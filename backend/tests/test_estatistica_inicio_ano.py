@@ -158,6 +158,16 @@ def test_permissoes_e_isolamento(cenario):
     assert _cliente(admin_b).get(f'{API}escola?ano={ANO}').json()['data']['grupos'][2]['mapa']['matriculados']['t'] == 1
 
 
+def test_enderecos_com_barra_final_como_o_frontend_os_pede(cenario):
+    admin = Usuario.objects.create_user(email='dir3@a.mz', password='SchoolPass2026!', role='ADMIN_ESCOLA', nome='Dir', escola=cenario['esc'])
+    c = _cliente(admin)
+    t1 = cenario['t1'].id
+    for url in (f'{API}minhas/?ano={ANO}', f'{API}turma/{t1}/', f'{API}turma/{t1}/pdf/?carimbo=nao',
+                f'{API}classe/?classe=8ª Classe&ano={ANO}', f'{API}classe/xlsx/?classe=8ª Classe&ano={ANO}&carimbo=nao',
+                f'{API}escola/?ano={ANO}', f'{API}escola/pdf/?ano={ANO}&carimbo=nao'):
+        assert c.get(url).status_code == 200, url
+
+
 def test_matricula_guarda_os_novos_campos_pela_api(cenario):
     admin = Usuario.objects.create_user(email='dir2@a.mz', password='SchoolPass2026!', role='ADMIN_ESCOLA', nome='Dir', escola=cenario['esc'])
     r = _cliente(admin).post('/api/v1/alunos', {

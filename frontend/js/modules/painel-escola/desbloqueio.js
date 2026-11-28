@@ -113,7 +113,7 @@ async function carregarPrazosTrimestrais() {
 
       const setVal = (id, val) => {
         const el = document.getElementById(id);
-        if (el) el.value = val ? val.substring(0, 10) : '';
+        if (el) el.value = val ? String(val).substring(0, 10) : ''; // datas (AAAA-MM-DD) e números (duração)
       };
       const setCheck = (id, val) => {
         const el = document.getElementById(id);

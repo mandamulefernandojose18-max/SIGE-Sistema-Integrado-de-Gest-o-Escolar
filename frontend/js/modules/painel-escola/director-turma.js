@@ -4,8 +4,8 @@
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
 // ==================== PAINEL DO DIRECTOR DE TURMA ====================
-let dtTurmaAtivaId = null;
-let dtAbaAtiva = 'pauta';
+// dtTurmaAtivaId: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
+// dtAbaAtiva: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
 
 async function carregarPainelDirectorTurma() {
   const select = document.getElementById('dtTurmaSelect');
@@ -326,22 +326,7 @@ function gerarTabelaPautaHtml(d) {
   `;
 }
 
-async function eliminarEscolaSuperAdmin(escolaId, nome) {
-  if (!confirm(`ATENÇÃO ENGENHEIRO:\nTem a certeza que deseja ELIMINAR DEFINITIVAMENTE a escola [${nome}] e todos os seus dados?\nEsta operação não pode ser revertida!`)) return;
-
-  try {
-    const res = await apiFetch(`/api/v1/saas-admin/escolas/${escolaId}`, {
-      method: 'DELETE'
-    });
-    if (res.success) {
-      alert(res.message || 'Escola eliminada com sucesso');
-      carregarPainelSaaS();
-      carregarEscolasSuperAdminSelect();
-    }
-  } catch (err) {
-    alert(err.message || 'Erro ao eliminar escola');
-  }
-}
+// eliminarEscolaSuperAdmin: usa-se a versao do js/app.js.
 
 async function descarregarExtratoEscolaSuperAdmin(escolaId) {
   try {

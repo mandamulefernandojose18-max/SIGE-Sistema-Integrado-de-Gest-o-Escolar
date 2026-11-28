@@ -131,9 +131,9 @@ async function carregarAlunosParaPagamentoMovel() {
 // ==============================================================================
 async function carregarConfiguracoesGateway() {
   try {
-    const res = await apiFetch('/api/v1/ferramentas/configuracao/obter/', { ignoreAuthRedirect: true });
-    if (res && res.success && res.data) {
-      const d = res.data;
+    const res = await apiFetch('/api/v1/ferramentas/configuracao/', { ignoreAuthRedirect: true });
+    if (res && res.success && res.config) {
+      const d = res.config;
       const inpAndroidRapido = document.getElementById('gwAndroidUrlInput');
       const inpAndroidCfg = document.getElementById('cfgAndroidGatewayUrl');
       const inpMpesaShortcode = document.getElementById('cfgMpesaShortcode');
@@ -159,7 +159,7 @@ async function carregarConfiguracoesGateway() {
 async function salvarUrlAndroidRapida() {
   const url = (document.getElementById('gwAndroidUrlInput')?.value || '').trim();
   try {
-    const res = await apiFetch('/api/v1/ferramentas/configuracao/salvar/', {
+    const res = await apiFetch('/api/v1/ferramentas/configuracao/', {
       method: 'POST',
       body: JSON.stringify({ android_gateway_url: url })
     });
@@ -184,7 +184,7 @@ async function testarConexaoAndroidGateway() {
   }
   mostrarToast('A verificar conexão com o telemóvel Android...', 'info');
   try {
-    const res = await apiFetch('/api/v1/ferramentas/configuracao/salvar/', {
+    const res = await apiFetch('/api/v1/ferramentas/configuracao/', {
       method: 'POST',
       body: JSON.stringify({ android_gateway_url: url })
     });
@@ -201,7 +201,7 @@ async function salvarConfiguracoesCompletasGateway() {
   const mpesaShortcode = (document.getElementById('cfgMpesaShortcode')?.value || '').trim();
 
   try {
-    const res = await apiFetch('/api/v1/ferramentas/configuracao/salvar/', {
+    const res = await apiFetch('/api/v1/ferramentas/configuracao/', {
       method: 'POST',
       body: JSON.stringify({
         android_gateway_url: androidUrl,

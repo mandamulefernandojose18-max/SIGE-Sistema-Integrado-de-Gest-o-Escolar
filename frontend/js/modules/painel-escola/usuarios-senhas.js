@@ -4,7 +4,7 @@
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
 // ==================== COFRE DE CREDENCIAIS DA ESCOLA ====================
-let cacheUsuariosCofre = [];
+// cacheUsuariosCofre: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
 
 async function carregarCofreUsuarios() {
   const container = document.getElementById('tabelaCofreUsuariosCorpo');

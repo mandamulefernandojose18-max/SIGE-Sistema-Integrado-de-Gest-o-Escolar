@@ -111,9 +111,17 @@
         return;
       }
 
+      var detalhe = (json && (json.message || json.detail)) || '';
+      // Servidor em baixo (5xx) ou demasiadas tentativas (429) não é palavra-passe errada: avisar e manter os campos.
+      if (res.status >= 500 || res.status === 429) {
+        mostrarFeedback('warning', res.status === 429 ? 'bi-hourglass-split' : 'bi-wifi-off', res.status === 429
+          ? 'Demasiadas tentativas. Aguarde um minuto e volte a tentar.'
+          : 'Serviço temporariamente indisponível. Tente novamente dentro de instantes.');
+        return;
+      }
+
       var bloco2 = el('loginBloco2FA');
       if (bloco2) bloco2.classList.add('d-none');
-      var detalhe = (json && (json.message || json.detail)) || '';
       var l = detalhe.toLowerCase();
       var bloqueado = detalhe && (l.indexOf('bloque') >= 0 || l.indexOf('inactiv') >= 0 || l.indexOf('desactiv') >= 0 ||
         l.indexOf('subscri') >= 0 || l.indexOf('expir') >= 0);

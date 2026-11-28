@@ -6,7 +6,7 @@
  */
 // ==================== COFRE DE CREDENCIAIS MASTER ====================
 const estadoCofre = { pagina: 1, paginas: 1, temporizador: null, escolasCarregadas: false };
-let cacheUsuariosCofre = [];
+// cacheUsuariosCofre: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
 
 function _escCofre(v) {
   return typeof escapeHtml === 'function'

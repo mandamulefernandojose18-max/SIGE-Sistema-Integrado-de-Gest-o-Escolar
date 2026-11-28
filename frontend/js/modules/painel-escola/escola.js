@@ -31,76 +31,7 @@ window.atualizarPreviewCodigoEscolaConfig = function() {
   setTxt('labelBadgeSECR', prev.codigo_secr);
 };
 
-async function carregarEscolaETurmas() {
-  try {
-    const resInfo = await apiFetch('/api/v1/escola-admin/info');
-    if (resInfo.success) {
-      const e = resInfo.data;
-      state.escolaAtual = e;
-      if (state.tenant) {
-        state.tenant.codigo_escola = e.codigo_escola;
-        state.tenant.tipo_escola = e.tipo_escola;
-      }
-      document.getElementById('confEscolaNome').value = e.nome;
-      document.getElementById('confEscolaAnoLetivo').value = e.ano_letivo_ativo;
-      document.getElementById('confEscolaTrimestreAtivo').value = e.trimestre_ativo || '1_TRIMESTRE';
-      if (document.getElementById('confEscolaPublicacaoNotas')) {
-        document.getElementById('confEscolaPublicacaoNotas').value = e.publicacao_notas_trimestre || 'TODOS';
-      }
-      document.getElementById('confEscolaTelefone').value = e.telefone || '';
-      document.getElementById('confEscolaEmail').value = e.email;
-      document.getElementById('confEscolaDirector').value = e.director_nome || '';
-      document.getElementById('confEscolaDAP').value = e.dap_nome || '';
-      document.getElementById('confEscolaChefeSec').value = e.chefe_secretaria_nome || '';
-      document.getElementById('confEscolaEmblema').checked = !!e.usar_emblema_nacional;
-
-      const selTipo = document.getElementById('confEscolaTipo');
-      if (selTipo) selTipo.value = e.tipo_escola || 'S';
-
-      const codEscola = e.codigo_escola || '0101S0001';
-      const codGD = e.codigo_gabinete_director || `GD${codEscola}`;
-      const codDP = e.codigo_direccao_pedagogica || `DP${codEscola}`;
-      const codSECR = e.codigo_secretaria || `SECR${codEscola}`;
-      const setTxt = (id, txt) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = txt;
-      };
-      setTxt('confEscolaCodigoBadge', codEscola);
-      setTxt('confCodigoGD', codGD);
-      setTxt('confCodigoDP', codDP);
-      setTxt('confCodigoSECR', codSECR);
-      setTxt('labelBadgeGD', codGD);
-      setTxt('labelBadgeDP', codDP);
-      setTxt('labelBadgeSECR', codSECR);
-
-      // Logótipo da Escola & Catálogo de Identidade Visual
-      if (e.galeria_logos && Array.isArray(e.galeria_logos)) {
-        state.escolaAtual.galeria_logos = e.galeria_logos;
-        if (state.tenant) state.tenant.galeria_logos = e.galeria_logos;
-      }
-      const logoVal = e.logo_url || e.logo_base64 || '';
-      const finalLogoInput = document.getElementById('confEscolaLogoFinalValue');
-      if (finalLogoInput) finalLogoInput.value = logoVal;
-      const urlInput = document.getElementById('confEscolaLogoUrl');
-      if (urlInput) urlInput.value = '';
-      window.atualizarVisualizacaoLogo(logoVal, e.usar_emblema_nacional);
-      window.renderizarGaleriaLogos();
-
-      // Províncias
-      const selectProv = document.getElementById('confEscolaProvincia');
-      selectProv.innerHTML = (state.geografia.provincias || []).map(p => 
-        `<option value="${p}" ${p === e.provincia ? 'selected' : ''}>${p}</option>`
-      ).join('');
-      atualizarDistritosEscola(e.provincia || 'Maputo Cidade', e.distrito);
-      carregarCarimbo();
-    }
-
-    // Carregar turmas no painel integrado e dedicado
-    await carregarTurmas();
-  } catch (err) {
-    console.error('Erro ao carregar dados da escola:', err);
-  }
-}
+// carregarEscolaETurmas: usa-se a versao do js/app.js.
 
 // ==================== GALERIA DE LOGÓTIPOS & PERMUTAÇÃO INSTANTÂNEA ====================
 window.obterGaleriaLogosEscola = function() {

@@ -1950,3 +1950,15 @@ Nota (v2.9.111): o redesenho visual ficou apenas nas páginas públicas (início
 **Atenção a correcções anteriores:** notas atribuídas automaticamente pelo Nº manuscrito antes desta versão podem estar no aluno errado (sobretudo no aluno cujo Nº é igual ao da turma): confirmar no sub-menu «Provas corrigidas».
 
 Medido em 69 folhas reais: 69 lidas (antes 65), respostas iguais nas que já se liam, Nº identificado em 38 sem nenhuma atribuição errada. Testes: `tests/test_omr_leitura.py`, `tests/test_correcao_automatica.py`.
+
+### Revisão geral de erros pela consola do navegador (v2.9.115)
+Inspecção de todos os painéis numa cópia local com base de dados descartável (F12: consola e rede). Corrigido:
+- **Módulos que nunca carregavam** (`Identifier ... has already been declared`): utilizadores e senhas, pautas, exames, impressão, director de turma e notas do aluno. **Regra:** um ficheiro em `js/modules/` nunca volta a declarar `let`/`const` que já exista no `js/app.js`.
+- **Cópias antigas que anulavam correcções** do `app.js` (acessos, certificados, recibos, logótipos, edição de turma, painel financeiro, eliminação de escola, material escolar do aluno): removidas. Material escolar (escola e professor) usa só o `app.js`.
+- **Central de Impressão:** filtro Classe/Geral, certificado só em classes com exame, caderneta por disciplina e pré-visualização com o PDF do servidor voltam a funcionar (módulo único `painel-escola/impressao.js`, também usado pelo financeiro, que só acrescenta ao `app.js`); ano lectivo dos ficheiros segue o seleccionado.
+- **Endereços de API errados:** anos lectivos (`/escola-admin/anos-letivos`), configuração do gateway (`/ferramentas/configuracao/`), estatística de início do ano (rotas aceitam barra final).
+- **Editar alocação docente:** novo `PUT /api/v1/professores/alocar/<id>` (`turma_id`, `disciplina_id`; só registos da própria escola; recusa duplicados).
+- Funções em falta na assinatura da escola e no plano SaaS; prazos de desbloqueio; imagens com caminho relativo nas rotas por perfil (Nginx); perfil do professor; avisos duplicados «Uncaught (in promise)».
+- **Login:** servidor indisponível (5xx) ou excesso de tentativas (429) deixam de aparecer como «Credenciais inválidas».
+
+O bloqueio de F12 e do botão direito no ecrã de login (`js/login-guard.js`) é intencional e mantém-se.

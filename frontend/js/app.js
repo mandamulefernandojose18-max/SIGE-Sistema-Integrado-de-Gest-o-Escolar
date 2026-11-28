@@ -714,6 +714,18 @@ function formatarMoedaTexto(valor) {
   return `${num.toLocaleString('pt-PT')} MZN`;
 }
 
+// Partilhadas pelas páginas de assinatura (escola e SaaS): número sem sufixo e data curta
+function formatarValorMZN(valor) {
+  const num = parseFloat(valor || 0);
+  return num.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatarDataPt(dataStr) {
+  if (!dataStr) return '-';
+  const d = new Date(String(dataStr).length === 10 ? dataStr + 'T00:00:00' : dataStr);
+  return isNaN(d) ? dataStr : d.toLocaleDateString('pt-PT');
+}
+
 function converterNumeroExtensoMeticais(valor, capitalizar = true) {
   if (valor === null || valor === undefined || valor === '' || isNaN(Number(valor))) {
     return capitalizar ? 'Zero meticais' : 'zero meticais';
@@ -1600,9 +1612,11 @@ async function apiFetch(endpoint, options = {}) {
   const reqPromise = runFetch();
   if (cacheKey) {
     _inFlightApiRequests.set(cacheKey, reqPromise);
+    // O erro é tratado por quem chamou (reqPromise); este ramo só limpa a cache e não pode gerar
+    // um segundo "Uncaught (in promise)" na consola.
     reqPromise.finally(() => {
       _inFlightApiRequests.delete(cacheKey);
-    });
+    }).catch(() => {});
   }
 
   return reqPromise;
@@ -3016,7 +3030,7 @@ async function carregarAnosLectivos() {
     return;
   }
   try {
-    const res = await apiFetch('/api/v1/configuracoes/anos-lectivos', { ignoreAuthRedirect: true });
+    const res = await apiFetch('/api/v1/escola-admin/anos-letivos', { ignoreAuthRedirect: true });
     if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
       state.anosLectivos = res.data;
     } else {
@@ -3319,12 +3333,14 @@ async function carregarScriptModulo(painel, viewId) {
   // redefinia carregarDisciplinas() e deixava a página presa em "A carregar...", por isso não é carregado.
   if (viewId === 'disciplinas') return;
   if (viewId.startsWith('estatistica-inicio-') || viewId === 'director-classe') return;  // codigo partilhado em js/estatistica-inicio-ano.js
+  // Material escolar: nos painéis de escola/professor a lógica vive no app.js (só o aluno tem módulo próprio)
+  if (viewId === 'material-escolar' && painel !== 'painel-aluno') return;
   const buildParam = (typeof sigeCurrentBuild === 'function' && sigeCurrentBuild()) || Date.now();
 
   const SCRIPTS_PROPRIOS = {
     'painel-aluno': ['aluno-notas', 'aluno-pagamentos', 'aluno-perfil', 'aluno-faltas', 'aluno-calendario', 'material-escolar'],
-    'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'material-escolar', 'pautas', 'provas-anti-ia', 'correcao-provas'],
-    'painel-financeiro': ['dashboard', 'impressao', 'pagamentos', 'prompt-gateway'],
+    'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'pautas', 'professor-perfil', 'provas-anti-ia', 'correcao-provas'],
+    'painel-financeiro': ['dashboard', 'pagamentos', 'prompt-gateway'], // impressao: módulo único em painel-escola
     'painel-superadmin': ['acessos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
   };
 
@@ -4585,6 +4601,8 @@ async function carregarEscolaETurmas() {
       document.getElementById('confEscolaNome').value = e.nome;
       document.getElementById('confEscolaAnoLetivo').value = e.ano_letivo_ativo;
       document.getElementById('confEscolaTrimestreAtivo').value = e.trimestre_ativo || '1_TRIMESTRE';
+      const selPublicacao = document.getElementById('confEscolaPublicacaoNotas');
+      if (selPublicacao) selPublicacao.value = e.publicacao_notas_trimestre || 'TODOS';
       document.getElementById('confEscolaTelefone').value = e.telefone || '';
       document.getElementById('confEscolaEmail').value = e.email;
       document.getElementById('confEscolaDirector').value = e.director_nome || '';
@@ -4692,6 +4710,7 @@ async function carregarEscolaETurmas() {
         `<option value="${p}" ${p === e.provincia ? 'selected' : ''}>${p}</option>`
       ).join('');
       atualizarDistritosEscola(e.provincia || 'Maputo Cidade', e.distrito);
+      if (typeof carregarCarimbo === 'function') carregarCarimbo(); // módulo escola.js
     }
 
     // Carregar turmas no painel integrado e dedicado
@@ -15093,7 +15112,7 @@ async function aoSelecionarTurmaImpressao() {
     const alunos = res.data || [];
     let opts = `<option value="TODOS">-- Todos os Alunos da Turma (${alunos.length} Alunos - Emissão em Lote) --</option>`;
     opts += alunos.map((a, idx) => 
-      `<option value="${a.id}">${a.numero || idx + 1}. ${a.nome} ${a.apelido || ''} (${a.matricula})</option>`
+      `<option value="${escapeHtml(a.id)}">${escapeHtml(a.numero || idx + 1)}. ${escapeHtml(a.nome)} ${escapeHtml(a.apelido || '')} (${escapeHtml(a.matricula)})</option>`
     ).join('');
     selectAluno.innerHTML = opts;
   } catch (err) {
@@ -15369,7 +15388,7 @@ async function descarregarPdfCentral() {
   const alunoId = document.getElementById('printSelectAluno')?.value;
   const orientacao = obterOrientacaoAtiva(tipo);
   const nomeAluno = (alunoId && alunoId !== 'TODOS') ? (obterNomeAlunoParaDownload(alunoId) || 'Estudante') : '';
-  const anoPadrao = (window.state && state.anoLetivo) || '2026';
+  const anoPadrao = document.getElementById('impressaoAnoSelect')?.value || state.anoLectivoFiltro || String(new Date().getFullYear());
   const nomeDocPadrao = `${nomeAluno} - ${anoPadrao}`;
 
   if (tipo === 'PAUTA_TURMA') {
@@ -15422,7 +15441,7 @@ async function descarregarDocxCentral() {
   const alunoId = document.getElementById('printSelectAluno')?.value;
   const orientacao = obterOrientacaoAtiva(tipo);
   const nomeAluno = (alunoId && alunoId !== 'TODOS') ? (obterNomeAlunoParaDownload(alunoId) || 'Estudante') : '';
-  const anoPadrao = (window.state && state.anoLetivo) || '2026';
+  const anoPadrao = document.getElementById('impressaoAnoSelect')?.value || state.anoLectivoFiltro || String(new Date().getFullYear());
   const nomeDocPadrao = `${nomeAluno} - ${anoPadrao}`;
 
   if (tipo === 'PAUTA_TURMA') {
@@ -15475,7 +15494,7 @@ async function descarregarXlsxCentral() {
   const alunoId = document.getElementById('printSelectAluno')?.value;
   const orientacao = obterOrientacaoAtiva(tipo);
   const nomeAluno = (alunoId && alunoId !== 'TODOS') ? (obterNomeAlunoParaDownload(alunoId) || 'Estudante') : '';
-  const anoPadrao = (window.state && state.anoLetivo) || '2026';
+  const anoPadrao = document.getElementById('impressaoAnoSelect')?.value || state.anoLectivoFiltro || String(new Date().getFullYear());
   const nomeDocPadrao = `${nomeAluno} - ${anoPadrao}`;
 
   if (!turmaId) return;
@@ -15494,7 +15513,7 @@ async function descarregarXlsxCentral() {
     if (alunoId && alunoId !== 'TODOS') {
       await downloadFicheiroBinario(`/api/v1/impressao/declaracao/${alunoId}/xlsx?orientacao=${orientacao}`, `Declaracao - ${nomeDocPadrao}.xlsx`);
     } else {
-      await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/xlsx?tipo=DECLARACAO&orientacao=${orientacao}`, `Declaracoes - Turma - ${anoPadrao}.docx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/xlsx?tipo=DECLARACAO&orientacao=${orientacao}`, `Declaracoes - Turma - ${anoPadrao}.xlsx`);
     }
   } else if (tipo === 'CERTIFICADO') {
     if (alunoId && alunoId !== 'TODOS') {
@@ -16861,7 +16880,7 @@ async function carregarPrazosTrimestrais() {
 
       const setVal = (id, val) => {
         const el = document.getElementById(id);
-        if (el) el.value = val ? val.substring(0, 10) : '';
+        if (el) el.value = val ? String(val).substring(0, 10) : ''; // datas (AAAA-MM-DD) e números (duração)
       };
       const setCheck = (id, val) => {
         const el = document.getElementById(id);
@@ -18936,7 +18955,7 @@ async function exportarEstatisticasWord() {
     });
     return;
   }
-  await downloadFicheiroBinario(`/api/v1/pautas/estatisticas-gerais/docx?anoLetivo=${ano}&periodo=${periodo}`, `Estatisticas_Aproveitamento_${ano}.docx`);
+  mostrarNotificacao('Gere primeiro as estatísticas (ano lectivo e Buscar) antes de exportar em Word.', 'warning');
 }
 
 // =========================================================================

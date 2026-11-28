@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
 
 from .models import Professor, AlocacaoDocente
-from .serializers import ProfessorSerializer, AlocacaoDocenteSerializer, CriarAlocacaoSerializer
+from .serializers import ProfessorSerializer, AlocacaoDocenteSerializer, CriarAlocacaoSerializer, EditarAlocacaoSerializer
 from apps.turmas.models import Turma
 from apps.disciplinas.models import Disciplina
 from apps.alunos.models import Aluno
@@ -110,6 +110,35 @@ class AlocarProfessorView(APIView):
             'message': 'Alocação docente criada com sucesso.',
             'data': AlocacaoDocenteSerializer(aloc).data
         }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+    def put(self, request, alocacao_id):
+        """Altera a turma e/ou a disciplina de uma alocação existente (o professor mantém-se)."""
+        aloc = _filtrar_alocacoes_da_escola(request, AlocacaoDocente.objects.all()).filter(id=alocacao_id).first()
+        if not aloc:
+            from django.http import Http404
+            raise Http404('Alocação não encontrada.')
+
+        serializer = EditarAlocacaoSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        # Turma e disciplina têm de ser da mesma escola da alocação (isolamento multi-tenant)
+        turma = get_object_or_404(Turma, id=serializer.validated_data['turma_id'], escola=aloc.escola)
+        disc = get_object_or_404(Disciplina, id=serializer.validated_data['disciplina_id'], escola=aloc.escola)
+
+        repetida = AlocacaoDocente.objects.filter(
+            escola=aloc.escola, professor=aloc.professor, disciplina=disc, turma=turma
+        ).exclude(id=aloc.id).exists()
+        if repetida:
+            return Response({'success': False, 'message': 'Este professor já tem essa disciplina nessa turma.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        aloc.turma = turma
+        aloc.disciplina = disc
+        aloc.save()
+        return Response({
+            'success': True,
+            'message': 'Alocação docente actualizada com sucesso.',
+            'data': AlocacaoDocenteSerializer(aloc).data
+        })
 
     def delete(self, request, alocacao_id):
         aloc = _filtrar_alocacoes_da_escola(request, AlocacaoDocente.objects.all()).filter(id=alocacao_id).first()

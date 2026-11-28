@@ -1311,15 +1311,7 @@ function alternarModoCodigoEdicaoEscola() {
 }
 window.alternarModoCodigoEdicaoEscola = alternarModoCodigoEdicaoEscola;
 
-function atualizarDistritosEdicaoEscola(provincia, distritoSelecionado = '') {
-  const distritos = state.geografia?.distritos?.[provincia] || [];
-  const select = document.getElementById('editEscolaDistrito');
-  if (select) {
-    select.innerHTML = distritos.map(d => 
-      `<option value="${d}" ${d === distritoSelecionado ? 'selected' : ''}>${d}</option>`
-    ).join('');
-  }
-}
+// atualizarDistritosEdicaoEscola: usa-se a versao do js/app.js.
 
 // ==================== 6. PREÇO DO PLANO ====================
 function modalEditarPrecoPlano(planoId, nome, precoAtual) {

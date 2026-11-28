@@ -4,10 +4,7 @@
  * 3 Possibilidades de Visualização e Publicação: I, II, III Trimestres e Todos
  */
 
-let stateAlunoNotas = {
-  periodoAtivo: 'TODOS',
-  dados: null
-};
+// stateAlunoNotas: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
 
 async function alternarTrimestreAluno(periodo) {
   stateAlunoNotas.periodoAtivo = periodo || 'TODOS';

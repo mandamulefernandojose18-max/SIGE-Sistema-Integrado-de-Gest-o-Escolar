@@ -206,6 +206,11 @@ class ProfessorSerializer(serializers.ModelSerializer):
 
         return resumo
 
+class EditarAlocacaoSerializer(serializers.Serializer):
+    disciplina_id = serializers.UUIDField()
+    turma_id = serializers.UUIDField()
+
+
 class CriarAlocacaoSerializer(serializers.Serializer):
     professor_id = serializers.UUIDField()
     disciplina_id = serializers.UUIDField()

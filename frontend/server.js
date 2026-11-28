@@ -636,6 +636,9 @@ window.SIGE_CONFIG = {
     return;
   }
 
+  // Imagens com caminho relativo ("img/...") pedidas a partir das rotas por perfil (ver nginx.conf)
+  pathname = pathname.replace(/^\/(?:saas|admin|direcao|pedagogico|secretaria|professor|aluno|encarregado|financeiro)(?=\/img\/)/, '');
+
   // Rotas limpas: /login -> login.html; /<perfil>/<página> -> painel.html (ver js/rotas.js e nginx.conf)
   if (pathname === '/login' || pathname === '/login/') {
     pathname = '/login.html';

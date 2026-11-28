@@ -460,8 +460,15 @@ function aoMudarModoDataLimite() {
   }
 }
 
+function aoMudarPlanoConfig() {
+  calcularMultaAutomatica();
+}
+
 function obterValorBaseContrato() {
-  const precoMensal = parseFloat(assinaturaAtualSelecionada?.plano_detalhes?.preco_mensal || 0);
+  // O valor base segue o plano escolhido no formulário (não apenas o plano já gravado)
+  const idPlano = document.getElementById('cfgPlanoId')?.value;
+  const planoEscolhido = planosSaasCache.find(p => String(p.id) === idPlano) || assinaturaAtualSelecionada?.plano_detalhes;
+  const precoMensal = parseFloat(planoEscolhido?.preco_mensal || 0);
   const per = document.getElementById('cfgPeriodicidade')?.value || 'mensal';
   if (per === 'trimestral') return precoMensal * 3 * 0.95;
   if (per === 'semestral') return precoMensal * 6 * 0.90;
@@ -988,16 +995,7 @@ async function executarCicloDiarioManual() {
   }
 }
 
-function formatarValorMZN(valor) {
-  const num = parseFloat(valor || 0);
-  return num.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function formatarDataPt(dataStr) {
-  if (!dataStr) return '-';
-  const d = new Date(dataStr + 'T00:00:00');
-  return isNaN(d) ? dataStr : d.toLocaleDateString('pt-PT');
-}
+// formatarValorMZN e formatarDataPt vivem no js/app.js (também usadas pela assinatura da escola)
 
 function formatarDataHoraPt(dtStr) {
   if (!dtStr) return '-';

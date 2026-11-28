@@ -1140,13 +1140,13 @@ window.atualizarCamposParametrosExameNaInterface = atualizarCamposParametrosExam
 // SUPORTE A REGIME INTEGRAL E PARCIAL POR GRUPO DE DISCIPLINA E CLASSE
 // =====================================================================
 
-let _professoresExameCache = [];
-let _classesExameCache = [];
-let _disciplinasExameCache = [];
-let _autorizacoesExameCache = new Map(); // profId -> { professor_id, professor_nome, classes: Set(), disciplinas: Set(), ativo: true }
-let _modoPermissaoExames = 'ALGUNS_PROFESSORES';
-let _abaAtivaPermissoesExame = 'disciplina'; // 'disciplina' ou 'professor'
-let _disciplinaAtivaPermissoes = null;
+// _professoresExameCache: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
+// _classesExameCache: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
+// _disciplinasExameCache: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
+// _autorizacoesExameCache: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
+// _modoPermissaoExames: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
+// _abaAtivaPermissoesExame: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
+// _disciplinaAtivaPermissoes: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
 
 function selecionarModoPermissaoExame(modo) {
   _modoPermissaoExames = modo || 'ALGUNS_PROFESSORES';

@@ -3,9 +3,11 @@
  * Ficheiro de código independente do menu: aluno-pagamentos.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
-async function carregarAlunoPagamentos() {
+async function carregarAlunoPagamentos(anoFiltro) {
   try {
-    const res = await apiFetch('/api/v1/alunos/me/pagamentos');
+    const ano = anoFiltro || state.anosPorView?.['aluno-pagamentos'] || state.anoLectivoVisualizacao || '';
+    const url = ano ? `/api/v1/alunos/me/pagamentos?ano=${encodeURIComponent(ano)}` : '/api/v1/alunos/me/pagamentos';
+    const res = await apiFetch(url);
     if (res.success && Array.isArray(res.data)) {
       const pagamentos = res.data;
       
@@ -53,8 +55,8 @@ async function carregarAlunoPagamentos() {
         } else {
           tbody.innerHTML = pagamentos.map(p => `
             <tr>
-              <td><strong>${p.descricao || 'Mensalidade Escolar'}</strong></td>
-              <td><code>${p.mes_referencia || '-'}</code></td>
+              <td><strong>${escapeHtml(p.descricao || 'Mensalidade Escolar')}</strong></td>
+              <td><code>${escapeHtml(p.mes_referencia || '-')}</code></td>
               <td><strong class="text-success">${formatarMoeda(p.valor || 0)}</strong></td>
               <td>${p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString('pt-PT') : '-'}</td>
               <td>

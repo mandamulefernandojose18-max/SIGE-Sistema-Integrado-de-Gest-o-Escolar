@@ -42,6 +42,32 @@ class TestIsolamentoAlocacoesEFerramentas:
         assert res.status_code == 404
         assert AlocacaoDocente.objects.filter(id=self.aloc_b.id).exists()
 
+    def test_nao_edita_alocacao_de_outra_escola(self):
+        res = self.client.put(f'/api/v1/professores/alocar/{self.aloc_b.id}/',
+                              {'turma_id': str(self.aloc_b.turma_id), 'disciplina_id': str(self.aloc_b.disciplina_id)},
+                              format='json')
+        assert res.status_code == 404
+
+    def test_edita_alocacao_so_com_turma_e_disciplina_da_propria_escola(self):
+        prof = Professor.objects.create(escola=self.escola_a, nome='Prof A', email='prof.a@iso.mz', especialidade='Física')
+        disc = Disciplina.objects.create(escola=self.escola_a, nome='Física', codigo='FIS')
+        turma1 = Turma.objects.create(escola=self.escola_a, nome='10ª A', grau_ano='10ª Classe')
+        turma2 = Turma.objects.create(escola=self.escola_a, nome='10ª C', grau_ano='10ª Classe')
+        aloc = AlocacaoDocente.objects.create(escola=self.escola_a, professor=prof, disciplina=disc, turma=turma1)
+        url = f'/api/v1/professores/alocar/{aloc.id}/'
+
+        res = self.client.put(url, {'turma_id': str(self.aloc_b.turma_id), 'disciplina_id': str(disc.id)}, format='json')
+        assert res.status_code == 404
+
+        res = self.client.put(url, {'turma_id': str(turma2.id), 'disciplina_id': str(disc.id)}, format='json')
+        assert res.status_code == 200
+        aloc.refresh_from_db()
+        assert aloc.turma_id == turma2.id
+
+        AlocacaoDocente.objects.create(escola=self.escola_a, professor=prof, disciplina=disc, turma=turma1)
+        res = self.client.put(url, {'turma_id': str(turma1.id), 'disciplina_id': str(disc.id)}, format='json')
+        assert res.status_code == 400
+
     def test_nao_le_caderneta_de_outra_escola(self):
         res = self.client.get(f'/api/v1/professores/caderneta/{self.aloc_b.id}/completa/')
         assert res.status_code == 404
