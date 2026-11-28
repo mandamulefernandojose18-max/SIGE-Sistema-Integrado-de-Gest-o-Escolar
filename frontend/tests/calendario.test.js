@@ -56,6 +56,58 @@ test('uma descarga falhada não anuncia sucesso', async () => {
   assert.deepEqual(avisos, ['info']);
 });
 
+// Desenha a tabela com um evento e devolve cada botão: o código do onclick e os atributos data-*
+async function desenharTabela(evento, role = 'DIRECTOR_ESCOLA') {
+  const corpo = { innerHTML: '' };
+  const { contexto } = preparar({ role });
+  contexto.document.getElementById = (id) => (id === 'tabelaEventosCalendario' ? corpo : null);
+  contexto.apiFetch = async () => [evento];
+  contexto.escapeHtml = (s) => String(s).replace(/[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  await contexto.carregarEventosCalendario();
+  const texto = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g,
+    (_, n) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[n]));
+  return [...corpo.innerHTML.matchAll(/<button\b[^>]*>/g)].map((m) => {
+    const atributos = Object.fromEntries([...m[0].matchAll(/([a-z-]+)="([^"]*)"/g)].map((a) => [a[1], texto(a[2])]));
+    return { atributos, etiqueta: m[0] };
+  });
+}
+
+const HOSTIL = 'Reunião d\'avaliação "final"\'); alert(1); (\'';
+
+test('o botão de remover passa o título como texto, mesmo com aspas', async () => {
+  const botoes = await desenharTabela({ id: 'ev1', titulo: HOSTIL, data_inicio: '2026-03-09', status_aprovacao: 'APROVADO_DIRECTOR' });
+  const { atributos } = botoes.find((b) => (b.atributos.onclick || '').startsWith('eliminarEventoCalendario'));
+  assert.equal(atributos.title, 'Remover');
+  const chamadas = [];
+  new Function('eliminarEventoCalendario', atributos.onclick)
+    .call({ dataset: { titulo: atributos['data-titulo'] } }, (...a) => chamadas.push(a));
+  assert.deepEqual(chamadas, [['ev1', HOSTIL]]);
+});
+
+test('o nome do anexo também nunca entra no código do botão', async () => {
+  const botoes = await desenharTabela({ id: 'ev2', titulo: 'x', data_inicio: '2026-03-09', nome_documento: HOSTIL });
+  const { atributos } = botoes.find((b) => (b.atributos.onclick || '').startsWith('descarregarAnexo'));
+  assert.equal(atributos.onclick, "descarregarAnexoEventoCalendario('ev2', this.dataset.nome)");
+  assert.equal(atributos['data-nome'], HOSTIL);
+});
+
+test('só a direcção vê o botão de remover', async () => {
+  const botoes = await desenharTabela({ id: 'ev3', titulo: 'x', data_inicio: '2026-03-09' }, 'PROFESSOR');
+  assert.ok(!botoes.some((b) => (b.atributos.onclick || '').startsWith('eliminarEventoCalendario')));
+});
+
+test('remover pede confirmação e só então envia o pedido', async () => {
+  for (const confirma of [false, true]) {
+    const { contexto } = preparar();
+    const pedidos = [];
+    contexto.confirm = () => confirma;
+    contexto.apiFetch = async (url, opcoes) => { pedidos.push([url, opcoes && opcoes.method]); return []; };
+    await contexto.eliminarEventoCalendario('ev1', 'x');
+    assert.deepEqual(pedidos, confirma ? [['/api/v1/documentos/calendario/ev1/', 'DELETE']] : []);
+  }
+});
+
 test('nenhum módulo procura o token em chaves que não são gravadas', () => {
   const pasta = path.join(RAIZ, 'js', 'modules');
   for (const painel of fs.readdirSync(pasta)) {

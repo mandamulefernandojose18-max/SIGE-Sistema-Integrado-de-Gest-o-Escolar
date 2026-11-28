@@ -2025,6 +2025,9 @@ Os dois pontos liam o token de uma chave que nunca era gravada (`sige_access_tok
 ### Descargas do calendário escolar (v2.9.123)
 O documento oficial, os anexos dos eventos e o modelo CSV procuravam o token em chaves que não são gravadas. Passam pelo descarregamento central (`downloadFicheiroBinario`): token da sessão renovado se expirou, cabeçalho da escola, mensagens do servidor e a mesma regra do logótipo dos restantes documentos. Testes: `frontend/tests/calendario.test.js`.
 
+### Remover evento do calendário (v2.9.124)
+O botão de remover tinha uma aspa em falta e não fazia nada. Corrigido; pede confirmação antes de apagar. Os textos escritos por utilizadores (título do evento e nomes de ficheiros) passam a seguir em atributos `data-*`, fora do código dos botões.
+
 ### Repor o token do DuckDNS no servidor
 Gerar o token em duckdns.org e executar no computador de administração (o token é pedido sem aparecer no ecrã e fica só no servidor, com permissão 600). A resposta esperada é `OK`.
 

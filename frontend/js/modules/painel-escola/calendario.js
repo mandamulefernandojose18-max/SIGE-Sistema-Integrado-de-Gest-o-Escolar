@@ -52,13 +52,14 @@ async function carregarEventosCalendario() {
 
       let btnEliminar = '';
       if (podeAprovar) {
-        btnEliminar = `<button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="eliminarEventoCalendario('${ev.id}', '${escapeHtml(ev.titulo)}') title="Remover"><i class="bi bi-trash"></i></button>`;
+        // Textos escritos por utilizadores vão em data-*: nunca dentro do código do onclick (uma aspa partia-o ou injectava código)
+        btnEliminar = `<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" data-titulo="${escapeHtml(ev.titulo)}" onclick="eliminarEventoCalendario('${ev.id}', this.dataset.titulo)" title="Remover" aria-label="Remover evento"><i class="bi bi-trash"></i></button>`;
       }
 
       let anexoHtml = '<span class="text-muted small">-</span>';
       if (ev.tem_documento || ev.nome_documento) {
         const nomeAnexo = ev.nome_documento || 'Documento Anexo';
-        anexoHtml = `<button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 text-truncate" style="max-width: 160px;" onclick="descarregarAnexoEventoCalendario('${ev.id}', '${escapeHtml(nomeAnexo)}')" title="Descarregar anexo: ${escapeHtml(nomeAnexo)}">
+        anexoHtml = `<button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 text-truncate" style="max-width: 160px;" data-nome="${escapeHtml(nomeAnexo)}" onclick="descarregarAnexoEventoCalendario('${ev.id}', this.dataset.nome)" title="Descarregar anexo: ${escapeHtml(nomeAnexo)}">
           <i class="bi bi-paperclip me-1"></i>${escapeHtml(nomeAnexo)}
         </button>`;
       }
@@ -129,7 +130,7 @@ async function carregarDocumentoOficialCalendario() {
                 </div>
               </div>
               <div class="d-flex gap-2 flex-wrap">
-                <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm" onclick="descarregarDocumentoOficialCalendario('${escapeHtml(doc.nome_arquivo || 'calendario_escolar.pdf')}')">
+                <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm" data-nome="${escapeHtml(doc.nome_arquivo || 'calendario_escolar.pdf')}" onclick="descarregarDocumentoOficialCalendario(this.dataset.nome)">
                   <i class="bi bi-cloud-arrow-down-fill me-1"></i> Descarregar Documento
                 </button>
                 ${podeGerir ? `
