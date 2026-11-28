@@ -31,6 +31,7 @@ from common.utils.geografia_mocambique import (
     COMPORTAMENTOS,
     TIPOS_ESCOLA,
     obter_codigos_orgaos_escola,
+    codigo_ja_existe_globalmente,
 )
 
 
@@ -57,6 +58,20 @@ def garantir_contas_institucionais_escola(escola, data=None):
 
     slug_cod = cod_escola.lower() or str(escola.id)[:8].lower()
 
+    def titular(codigo, papeis):
+        # A conta do cargo que já tem o código oficial é a titular; só na falta dela se usa a mais antiga.
+        do_cargo = Usuario.objects.filter(escola=escola, role__in=papeis).order_by('date_joined')
+        return do_cargo.filter(codigo_acesso__iexact=codigo).first() or do_cargo.first()
+
+    def livre(codigo, user=None):
+        # Nunca atribuir um código que já pertença a outro registo (evita falhar a gravação).
+        return not codigo_ja_existe_globalmente(
+            codigo,
+            exclude_usuario_id=getattr(user, 'id', None),
+            exclude_aluno_id=getattr(user, 'aluno_id', None),
+            exclude_prof_id=getattr(user, 'professor_id', None),
+        )
+
     # 1. Director da Escola (Admin Geral) - GD + codigo_escola
     admin_nome = (
         data.get('adminNome')
@@ -68,7 +83,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
     admin_senha = (data.get('adminSenha') or '').strip()
 
     admin_user = (
-        Usuario.objects.filter(escola=escola, role__in=['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA']).first()
+        titular(cod_gd, ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'])
         or (Usuario.objects.filter(email__iexact=admin_email_req).first() if admin_email_req else None)
     )
     if not admin_user:
@@ -82,7 +97,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
             role='ADMIN_ESCOLA',
             escola=escola,
             telefone=data.get('telefone') or escola.telefone or '',
-            codigo_acesso=cod_gd,
+            codigo_acesso=cod_gd if livre(cod_gd) else None,
             senha_redefinida=bool(admin_senha and admin_senha != cod_gd),
         )
     else:
@@ -90,7 +105,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
         if admin_user.escola_id != escola.id:
             admin_user.escola = escola
             changed = True
-        if admin_user.codigo_acesso != cod_gd:
+        if admin_user.codigo_acesso != cod_gd and livre(cod_gd, admin_user):
             admin_user.codigo_acesso = cod_gd
             if not admin_user.senha_redefinida and not admin_senha:
                 admin_user.set_password(cod_gd)
@@ -116,7 +131,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
     dp_senha = (data.get('dapSenha') or '').strip()
 
     dp_user = (
-        Usuario.objects.filter(escola=escola, role='DAP').first()
+        titular(cod_dp, ['DAP'])
         or (Usuario.objects.filter(email__iexact=dp_email_req).first() if dp_email_req else None)
     )
     if not dp_user:
@@ -130,7 +145,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
             role='DAP',
             escola=escola,
             telefone=escola.telefone or '',
-            codigo_acesso=cod_dp,
+            codigo_acesso=cod_dp if livre(cod_dp) else None,
             senha_redefinida=bool(dp_senha and dp_senha != cod_dp),
         )
     else:
@@ -138,7 +153,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
         if dp_user.escola_id != escola.id:
             dp_user.escola = escola
             changed = True
-        if dp_user.codigo_acesso != cod_dp:
+        if dp_user.codigo_acesso != cod_dp and livre(cod_dp, dp_user):
             dp_user.codigo_acesso = cod_dp
             if not dp_user.senha_redefinida and not dp_senha:
                 dp_user.set_password(cod_dp)
@@ -164,7 +179,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
     secr_senha = (data.get('secretariaSenha') or '').strip()
 
     secr_user = (
-        Usuario.objects.filter(escola=escola, role='CHEFE_SECRETARIA').first()
+        titular(cod_secr, ['CHEFE_SECRETARIA'])
         or (Usuario.objects.filter(email__iexact=secr_email_req).first() if secr_email_req else None)
     )
     if not secr_user:
@@ -178,7 +193,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
             role='CHEFE_SECRETARIA',
             escola=escola,
             telefone=escola.telefone or '',
-            codigo_acesso=cod_secr,
+            codigo_acesso=cod_secr if livre(cod_secr) else None,
             senha_redefinida=bool(secr_senha and secr_senha != cod_secr),
         )
     else:
@@ -186,7 +201,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
         if secr_user.escola_id != escola.id:
             secr_user.escola = escola
             changed = True
-        if secr_user.codigo_acesso != cod_secr:
+        if secr_user.codigo_acesso != cod_secr and livre(cod_secr, secr_user):
             secr_user.codigo_acesso = cod_secr
             if not secr_user.senha_redefinida and not secr_senha:
                 secr_user.set_password(cod_secr)

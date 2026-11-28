@@ -1962,3 +1962,9 @@ Inspecção de todos os painéis numa cópia local com base de dados descartáve
 - **Login:** servidor indisponível (5xx) ou excesso de tentativas (429) deixam de aparecer como «Credenciais inválidas».
 
 O bloqueio de F12 e do botão direito no ecrã de login (`js/login-guard.js`) é intencional e mantém-se.
+
+### Contas oficiais da direcção sem códigos repetidos (v2.9.116)
+Na sincronização feita em cada deploy (e ao guardar uma escola) o sistema podia tentar dar o código GD/DP/SECR a uma segunda conta do mesmo cargo e falhava (o erro ficava só no registo do deploy).
+- A conta titular é a que **já tem** o código oficial; só na falta dela se usa a conta mais antiga do cargo.
+- Um código que já pertença a outro registo nunca é atribuído, e deixou de ser copiado para todas as contas do cargo.
+- Teste: `backend/tests/test_contas_institucionais.py`.

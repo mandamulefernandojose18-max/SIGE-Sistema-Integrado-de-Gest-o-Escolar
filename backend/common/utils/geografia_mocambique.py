@@ -619,11 +619,9 @@ def sincronizar_todos_codigos_oficiais() -> dict:
 
     from apps.tenants.views import garantir_contas_institucionais_escola
     for esc in Escola.objects.all():
-        garantir_contas_institucionais_escola(esc)
-        cod_esc = (esc.codigo_escola or '0101S0001').strip().upper()
-        resumo['usuarios'] += Usuario.objects.filter(escola=esc, role__in=['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA']).exclude(codigo_acesso=f"GD{cod_esc}").update(codigo_acesso=f"GD{cod_esc}")
-        resumo['usuarios'] += Usuario.objects.filter(escola=esc, role='DAP').exclude(codigo_acesso=f"DP{cod_esc}").update(codigo_acesso=f"DP{cod_esc}")
-        resumo['usuarios'] += Usuario.objects.filter(escola=esc, role__in=['CHEFE_SECRETARIA', 'ADMINISTRATIVO']).exclude(codigo_acesso=f"SECR{cod_esc}").update(codigo_acesso=f"SECR{cod_esc}")
+        # Cada código oficial pertence a uma só conta (a titular do cargo): não se copia para as restantes.
+        contas = garantir_contas_institucionais_escola(esc)
+        resumo['usuarios'] += sum(1 for u in contas if u and u.codigo_acesso)
 
     from django.db.models import Q
     for t in Turma.objects.select_related('escola', 'director_turma', 'director_classe').filter(
