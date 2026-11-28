@@ -2,18 +2,24 @@
 <html lang="pt-PT">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="sige-build" content="20261120_2200">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SIGE">
+  <meta name="application-name" content="SIGE">
+  <meta name="sige-build" content="20261128_2000">
   <title>SIGE — Sistema Integrado de Gestão Escolar</title>
   <meta name="description" content="SIGE: plataforma de gestão escolar para Moçambique. Cadernetas, pautas, notas no padrão do MEC, propinas, horários, assistente virtual e estatísticas, para cada perfil da escola.">
   <meta name="theme-color" content="#0b2a27">
   <link rel="canonical" href="https://sigesaas.duckdns.org/">
   <link rel="icon" type="image/png" href="/img/logo-sige.png">
-  <link rel="apple-touch-icon" href="/img/logo-sige.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.json">
   <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/site/site.css">
+  <link rel="stylesheet" href="/css/pwa.css?v=20261128_2000">
 </head>
 <body class="site" data-pagina="inicio">
   <header id="site-cabecalho"><noscript><p class="p-3"><a href="/">Início</a> · <a href="/contacto.html">Contacto</a> · <a href="/privacidade.html">Privacidade</a> · <a href="/termos.html">Termos</a> · <a href="/login">Entrar</a></p></noscript></header>
@@ -50,9 +56,9 @@
             <a class="btn btn-sige btn-lg mt-3" href="#seguranca">Ver segurança</a></div>
           <div class="col-lg-4 d-none d-lg-block text-center"><i class="bi bi-buildings-fill icone-grande" aria-hidden="true"></i></div></div></div></div>
         <div class="carousel-item slide-5"><div class="container slide-conteudo"><div class="row align-items-center w-100">
-          <div class="col-lg-8"><h2 class="titulo">No telemóvel, no computador, mesmo com internet fraca</h2>
-            <p class="lead mt-3">Aplicação instalável (PWA), pensada para ecrãs pequenos e para continuar a funcionar quando a ligação falha.</p>
-            <a class="btn btn-sige btn-lg mt-3" href="/contacto.html">Falar connosco</a></div>
+          <div class="col-lg-8"><h2 class="titulo">No telemóvel e no computador, sempre actualizado</h2>
+            <p class="lead mt-3">Aplicação instalável no Android, no iPhone e no computador, pensada para ecrãs pequenos. Funciona online, com os dados sempre actualizados.</p>
+            <div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-sige btn-lg" href="/contacto.html">Falar connosco</a><button type="button" class="btn btn-sige-contorno btn-lg d-none" data-pwa-instalar><i class="bi bi-download me-1"></i>Instalar aplicação</button></div></div>
           <div class="col-lg-4 d-none d-lg-block text-center"><i class="bi bi-phone-fill icone-grande" aria-hidden="true"></i></div></div></div></div>
       </div>
       <button class="carousel-control-prev" type="button" data-bs-target="#carrossel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
@@ -102,12 +108,14 @@
     <section class="faixa-cta">
       <div class="container"><h2 class="fw-bold">Quer levar o SIGE para a sua escola?</h2>
         <p class="mb-4">Fale connosco ou entre se já tem conta.</p>
-        <a class="btn btn-sige btn-lg me-2" href="/contacto.html">Contactar</a><a class="btn btn-sige-contorno btn-lg" href="/login">Entrar</a></div>
+        <a class="btn btn-sige btn-lg me-2" href="/contacto.html">Contactar</a><a class="btn btn-sige-contorno btn-lg" href="/login">Entrar</a>
+        <button type="button" class="btn btn-sige-contorno btn-lg ms-2 d-none" data-pwa-instalar><i class="bi bi-download me-1"></i>Instalar aplicação</button></div>
     </section>
   </main>
 
   <div id="site-rodape"></div>
   <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="/site/site.js" defer></script>
+  <script src="/js/pwa.js?v=20261128_2000"></script>
 </body>
 </html>

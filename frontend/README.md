@@ -7,7 +7,7 @@ Aplicação Web Single-Page Application (SPA / PWA) oficial para gestão escolar
 ## Características
 - **Desacoplado da API**: comunica-se com o backend Django REST Framework via RESTful API com CORS e autenticação Bearer JWT.
 - **Zero Dependências Externas em Runtime**: pode ser servido localmente via Node.js nativo (`server.js`) ou em produção via Nginx Alpine (`nginx.conf`).
-- **PWA Ready**: suporte a Service Worker (`service-worker.js`) e Web App Manifest (`manifest.json`) com suporte a cache offline.
+- **PWA instalável e exclusivamente online**: Android, iPhone/iPad e computador (`manifest.json`, `icons/`, `js/pwa.js`, `css/pwa.css`). O `service-worker.js` não guarda nada em cache: sem ligação mostra apenas um aviso.
 - **Detecção Dinâmica de Ambiente**: configurado via `js/config.js` para apontar automaticamente para a API em desenvolvimento (`http://localhost:8000/api/v1`) ou produção.
 - **Central de Impressão e Gestão**:
   - Geração e visualização de Boletins, Pautas, Actas, Certificados e Declarações.
@@ -31,7 +31,7 @@ O Nginx de produção serve apenas `frontend/dist`. Para desenvolvimento use `np
 
 A documentação detalhada da interface está organizada no diretório `docs/`:
 
-- 📐 **[Arquitetura do Frontend](docs/ARCHITECTURE.md):** Padrões SPA Vanilla, roteamento client-side, gestão de sessão JWT, tratamento de erro HTTP 402 e estratégia offline PWA.
+- 📐 **[Arquitetura do Frontend](docs/ARCHITECTURE.md):** Padrões SPA Vanilla, roteamento client-side, gestão de sessão JWT, tratamento de erro HTTP 402 e aplicação instalável (PWA).
 - 📱 **[Catálogo de Telas e Módulos](docs/PAGES_AND_MODULES.md):** Relação completa das 21 telas/visões detectadas no DOM, tabelas, formulários e mais de 65 chamadas à API RESTful mapeadas.
 - 🔌 **[Guia de Integração Frontend ↔ Backend](docs/INTEGRATION_GUIDE.md):** Detalhes da função `apiFetch`, injeção de tokens Bearer JWT, rotas consumidas por módulo e download de arquivos (PDF, XLSX, DOCX).
 

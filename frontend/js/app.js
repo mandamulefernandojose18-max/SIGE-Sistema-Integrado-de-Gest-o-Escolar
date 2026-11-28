@@ -603,34 +603,33 @@ async function sigeChecarVersaoServidor() {
 
 // Inicialização dos detectores em segundo plano (garante disparo fiável quando há nova versão)
 function inicializarDetectorActualizacoes() {
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      const buildAtual = sigeCurrentBuild() || Date.now();
-      navigator.serviceWorker.register('/service-worker.js?v=' + encodeURIComponent(buildAtual)).then((reg) => {
-        sigeUpdateState.registration = reg;
+  // O registo do service worker é feito por js/pwa.js (partilhado com o login e a página inicial)
+  if (window.SIGE_PWA) {
+    window.SIGE_PWA.registarServiceWorker().then((reg) => {
+      if (!reg) return;
+      sigeUpdateState.registration = reg;
 
-        // Se já houver um worker esperando ativação
-        if (reg.waiting) {
-          sigeUpdateState.workerEsperando = reg.waiting;
-          sigeChecarVersaoServidor();
-        }
+      // Se já houver um worker esperando ativação
+      if (reg.waiting) {
+        sigeUpdateState.workerEsperando = reg.waiting;
+        sigeChecarVersaoServidor();
+      }
 
-        // Ao detectar novo worker instalado enquanto um já controlava a página
-        reg.addEventListener('updatefound', () => {
-          const newWorker = reg.installing;
-          if (!newWorker) return;
+      // Ao detectar novo worker instalado enquanto um já controlava a página
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
 
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              sigeUpdateState.workerEsperando = newWorker;
-              sigeChecarVersaoServidor();
-            }
-          });
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            sigeUpdateState.workerEsperando = newWorker;
+            sigeChecarVersaoServidor();
+          }
         });
+      });
 
-        reg.update().catch(() => {});
-      }).catch(() => {});
-    });
+      reg.update().catch(() => {});
+    }).catch(() => {});
   }
 
   // Checar version.json logo 2.5 segundos após a carga da página (detecta se abriu a partir de cache)
@@ -18067,29 +18066,6 @@ async function reporSenhaParaCodigoOficial(userId, codigoAcesso) {
   }
 }
 
-
-
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  const btn = document.getElementById('btnInstallPwa');
-  if (btn) btn.classList.remove('d-none');
-});
-
-async function instalarPwa() {
-  if (!deferredPrompt) {
-    alert('A aplicação SIGE já está pronta para uso no seu navegador.');
-    return;
-  }
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  if (outcome === 'accepted') {
-    const btn = document.getElementById('btnInstallPwa');
-    if (btn) btn.classList.add('d-none');
-  }
-  deferredPrompt = null;
-}
 
 
 function renderizarPautaGeralImpressao(d) {

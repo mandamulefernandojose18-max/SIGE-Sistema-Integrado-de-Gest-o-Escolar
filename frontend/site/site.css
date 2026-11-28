@@ -151,5 +151,5 @@ body.site { font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -app
 /* erros */
 .pagina-erro { background: radial-gradient(60% 80% at 50% 0%, rgba(251,191,36,.22), transparent 60%), linear-gradient(135deg, #0b2a27, #0f766e); }
 
-@media (max-width: 575.98px) { .secao { padding: 3.2rem 0; } .hero-carousel .carousel-item, .hero-carousel .slide-conteudo { min-height: 480px; } }
+@media (max-width: 575.98px) { .secao { padding: 3.2rem 0; } .hero-carousel .carousel-item, .hero-carousel .slide-conteudo { min-height: 480px; } .hero-carousel .slide-conteudo { padding-left: 9%; padding-right: 9%; } }
 @media (prefers-reduced-motion: reduce) { .hero-carousel .icone-grande { animation: none; } .cartao, .btn-sige { transition: none; } }

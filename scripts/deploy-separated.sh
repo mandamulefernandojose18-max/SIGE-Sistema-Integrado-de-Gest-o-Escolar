@@ -63,8 +63,8 @@ for PAGINA_HTML in index login painel; do
 done
 
 if [ -f "frontend/service-worker.js" ]; then
-    sed -i "s/const CACHE_NAME = .*/const CACHE_NAME = 'sige-cache-${COMMIT_HASH}';/g" frontend/service-worker.js
-    log_info "frontend/service-worker.js CACHE_NAME sincronizado com o commit ${COMMIT_HASH}."
+    sed -i "s/const SW_VERSAO = .*/const SW_VERSAO = 'sige-online-${COMMIT_HASH}';/g" frontend/service-worker.js
+    log_info "frontend/service-worker.js SW_VERSAO sincronizada com o commit ${COMMIT_HASH}."
 fi
 
 # Build do frontend: minifica o JS proprio para frontend/dist (servido pelo Nginx). Corre num contentor Node efemero.

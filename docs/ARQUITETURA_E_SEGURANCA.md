@@ -11,7 +11,7 @@
 O **SIGE (Sistema Integrado de Gestão Escolar)** foi arquitetado como uma aplicação **SaaS Multi-Tenant** de alto desempenho e confiabilidade jurídica, estruturada no modelo desacoplado em duas camadas principais:
 
 1. **Camada de Backend (API RESTful):** Desenvolvida em **Python 3.12** com **Django 5.1** e **Django REST Framework (DRF)**. É o núcleo central responsável pela execução de regras de negócio, garantia de integridade transacional, processamento matemático de notas e emissão de documentos oficiais.
-2. **Camada de Frontend (SPA / PWA):** Desenvolvida em **Vanilla JavaScript moderno (ES6+)**, **HTML5**, **CSS3**, **Bootstrap 5.3** e **Chart.js**. Funciona como uma Single-Page Application responsiva, com suporte a Progressive Web App (PWA) e funcionamento otimizado em dispositivos móveis e desktops.
+2. **Camada de Frontend (SPA / PWA):** Desenvolvida em **Vanilla JavaScript moderno (ES6+)**, **HTML5**, **CSS3**, **Bootstrap 5.3** e **Chart.js**. Funciona como uma Single-Page Application responsiva, instalável como Progressive Web App (PWA) no Android, iPhone e computador, exclusivamente online (o service worker não guarda páginas nem dados no dispositivo).
 
 ```mermaid
 flowchart TD
@@ -19,7 +19,7 @@ flowchart TD
         UI_Login["Portal de Entrada (Login Inteligente & Auto-Inscrição)"]
         UI_Painel["SPA SIGE (18 Módulos de Interface Reativa)"]
         UI_QR["Página Pública de Validação QR (verificar-certificado.html)"]
-        SW["Service Worker PWA (Cache Estratégico & Suporte Offline)"]
+        SW["Service Worker PWA (só de rede, sem dados em cache)"]
     end
 
     subgraph Perimetro ["Perímetro de Rede & Proxy Reverso"]

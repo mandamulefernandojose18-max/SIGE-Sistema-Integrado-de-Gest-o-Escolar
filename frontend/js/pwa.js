@@ -1,0 +1,185 @@
+/* SIGE — Aplicação instalável (PWA): registo do service worker, instalação e aviso de ligação.
+ * Partilhado pela página inicial, pelo login e pelo painel. O SIGE funciona exclusivamente online:
+ * este módulo não guarda dados nem repete pedidos.
+ *
+ * Qualquer elemento com o atributo data-pwa-instalar passa a ser um botão de instalação: começa
+ * escondido (classe d-none) e só aparece onde a instalação é possível e ainda não foi feita.
+ */
+(function () {
+  'use strict';
+
+  var pedidoInstalacao = null; // evento beforeinstallprompt (Android e Chrome/Edge no computador)
+  var instalada = false;
+  var registo = null;          // promessa do registo do service worker (uma só por página)
+
+  // ------------------------------------------------------------------ service worker
+  function registarServiceWorker() {
+    if (registo) return registo;
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+      registo = Promise.resolve(null);
+      return registo;
+    }
+    registo = new Promise(function (resolver) {
+      function registar() {
+        var meta = document.querySelector('meta[name="sige-build"]');
+        var build = (meta && meta.getAttribute('content')) || '';
+        navigator.serviceWorker
+          .register('/service-worker.js?v=' + encodeURIComponent(build), { updateViaCache: 'none' })
+          .then(resolver, function () { resolver(null); });
+      }
+      if (document.readyState === 'complete') registar();
+      else window.addEventListener('load', registar, { once: true });
+    });
+    return registo;
+  }
+
+  // ------------------------------------------------------------------ plataforma
+  function emModoAplicacao() {
+    return window.navigator.standalone === true ||
+      (!!window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+  }
+
+  // 'ios' | 'safari-mac' | null — plataformas que instalam pelo menu do próprio navegador
+  function instalacaoManual() {
+    var ua = navigator.userAgent || '';
+    // iPadOS identifica-se como Macintosh: distingue-se pelo ecrã táctil
+    if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    var safari = /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox/.test(ua);
+    var versao = /Version\/(\d+)/.exec(ua);
+    if (safari && /Macintosh/.test(ua) && versao && Number(versao[1]) >= 17) return 'safari-mac';
+    return null;
+  }
+
+  function podeInstalar() {
+    return !instalada && !emModoAplicacao() && (!!pedidoInstalacao || !!instalacaoManual());
+  }
+
+  function actualizarBotoes() {
+    var mostrar = podeInstalar();
+    var botoes = document.querySelectorAll('[data-pwa-instalar]');
+    for (var i = 0; i < botoes.length; i++) botoes[i].classList.toggle('d-none', !mostrar);
+  }
+
+  // ------------------------------------------------------------------ instalação
+  var INSTRUCOES = {
+    'ios': {
+      titulo: 'Instalar o SIGE no iPhone ou iPad',
+      passos: [
+        'Toque no botão Partilhar do navegador (quadrado com uma seta para cima).',
+        'Escolha «Adicionar ao ecrã principal».',
+        'Confirme em «Adicionar». O ícone do SIGE fica no ecrã principal.'
+      ]
+    },
+    'safari-mac': {
+      titulo: 'Instalar o SIGE no Mac',
+      passos: [
+        'No Safari, abra o menu «Ficheiro».',
+        'Escolha «Adicionar à Dock».',
+        'Confirme em «Adicionar». O SIGE passa a abrir numa janela própria.'
+      ]
+    },
+    'outro': {
+      titulo: 'Instalar o SIGE',
+      passos: [
+        'No Chrome ou no Edge, abra o menu do navegador.',
+        'Escolha «Instalar aplicação» ou «Adicionar ao ecrã principal».',
+        'Se a opção não aparecer, o SIGE já está instalado ou este navegador não permite instalar.'
+      ]
+    }
+  };
+
+  function elemento(tag, classe, texto) {
+    var no = document.createElement(tag);
+    if (classe) no.className = classe;
+    if (texto) no.textContent = texto;
+    return no;
+  }
+
+  function mostrarInstrucoes(plataforma) {
+    var info = INSTRUCOES[plataforma] || INSTRUCOES.outro;
+    var anterior = document.getElementById('sigePwaInstrucoes');
+    if (anterior) anterior.remove();
+
+    var janela = elemento('dialog', 'sige-pwa-janela');
+    janela.id = 'sigePwaInstrucoes';
+    janela.setAttribute('aria-labelledby', 'sigePwaTitulo');
+    var titulo = elemento('h2', '', info.titulo);
+    titulo.id = 'sigePwaTitulo';
+    var lista = elemento('ol');
+    info.passos.forEach(function (passo) { lista.appendChild(elemento('li', '', passo)); });
+    var nota = elemento('p', 'sige-pwa-nota', 'A aplicação precisa de ligação à internet para funcionar.');
+    var fechar = elemento('button', 'sige-pwa-botao', 'Compreendido');
+    fechar.type = 'button';
+    fechar.addEventListener('click', function () { janela.close(); });
+    janela.addEventListener('close', function () { janela.remove(); });
+    janela.append(titulo, lista, nota, fechar);
+    document.body.appendChild(janela);
+    if (typeof janela.showModal === 'function') janela.showModal();
+    else janela.setAttribute('open', '');
+  }
+
+  function instalar() {
+    if (!pedidoInstalacao) {
+      mostrarInstrucoes(instalacaoManual() || 'outro');
+      return Promise.resolve();
+    }
+    var pedido = pedidoInstalacao;
+    pedidoInstalacao = null; // cada pedido do navegador só pode ser usado uma vez
+    pedido.prompt();
+    return pedido.userChoice.then(actualizarBotoes, actualizarBotoes);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault();
+    pedidoInstalacao = ev;
+    instalada = false;
+    actualizarBotoes();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    instalada = true;
+    pedidoInstalacao = null;
+    actualizarBotoes();
+  });
+
+  document.addEventListener('click', function (ev) {
+    var botao = ev.target && ev.target.closest ? ev.target.closest('[data-pwa-instalar]') : null;
+    if (!botao) return;
+    ev.preventDefault();
+    instalar();
+  });
+
+  // ------------------------------------------------------------------ ligação à internet
+  function actualizarAvisoLigacao() {
+    var aviso = document.getElementById('sigeAvisoLigacao');
+    if (navigator.onLine !== false) {
+      if (aviso) aviso.remove();
+      return;
+    }
+    if (aviso || !document.body) return;
+    aviso = elemento('div', 'sige-pwa-aviso',
+      'Sem ligação à internet. O SIGE funciona apenas online: aguarde a ligação antes de gravar.');
+    aviso.id = 'sigeAvisoLigacao';
+    aviso.setAttribute('role', 'alert');
+    document.body.appendChild(aviso);
+  }
+
+  window.addEventListener('online', actualizarAvisoLigacao);
+  window.addEventListener('offline', actualizarAvisoLigacao);
+
+  // ------------------------------------------------------------------ arranque
+  function iniciar() {
+    actualizarBotoes();
+    actualizarAvisoLigacao();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+
+  window.SIGE_PWA = {
+    registarServiceWorker: registarServiceWorker,
+    instalar: instalar,
+    emModoAplicacao: emModoAplicacao
+  };
+
+  registarServiceWorker();
+})();

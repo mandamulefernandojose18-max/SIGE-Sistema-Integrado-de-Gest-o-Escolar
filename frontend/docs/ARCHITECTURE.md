@@ -6,12 +6,12 @@ O frontend do **SIGE (Sistema Integrado de Gestão Escolar)** foi concebido como
 Utiliza:
 - **Linguagem Base:** JavaScript Moderno (Vanilla ES6+);
 - **Layout & Estilos:** HTML5 semântico, Bootstrap 5 e CSS3 personalizado;
-- **Progressive Web App (PWA):** `manifest.json` e `service-worker.js` com suporte a instalação e cache offline de ativos estáticos;
+- **Progressive Web App (PWA):** `manifest.json`, `js/pwa.js` e `service-worker.js` permitem instalar a aplicação; funciona exclusivamente online;
 - **Comunicação RESTful:** Chamadas assíncronas via `fetch` nativo encapsuladas no módulo central `apiFetch`.
 
 ```mermaid
 flowchart TD
-    Browser[Navegador / Dispositivo PWA] --> SW[Service Worker: Cache First para Assets]
+    Browser[Navegador / Dispositivo PWA] --> SW[Service Worker: só de rede, sem cache]
     SW --> DOM[index.html: Container SPA]
     DOM --> AppJS[js/app.js: Router & Controller Central]
     
@@ -20,7 +20,7 @@ flowchart TD
         Views[Gerenciador de Views / Telas]
         Tables[Tabelas & Paginação Dinâmica]
         Print[Central de Impressão & Exportação]
-        Offline[Detecção de Conexão Online/Offline]
+        Ligacao[Aviso de falta de ligação]
     end
     
     AppJS --> Modulos
@@ -71,9 +71,12 @@ O frontend possui um interceptor global em `apiFetch` que:
 
 ---
 
-## 4. Estratégia Offline & PWA
+## 4. Aplicação Instalável (PWA) — Exclusivamente Online
 
-- **Manifest (`manifest.json`):** Permite a instalação do SIGE na área de trabalho ou ecrã inicial do smartphone/tablet como aplicativo nativo.
+- **Manifest (`manifest.json`):** instalação no ecrã principal do Android e do iPhone/iPad e como aplicação no computador; arranca em `/login`. Ícones em `icons/` (gerados por `scripts/gerar_icones_pwa.py`).
+- **Módulo `js/pwa.js`:** registo único do service worker, botões de instalação (`data-pwa-instalar`) e aviso de falta de ligação.
 - **Service Worker (`service-worker.js`):**
-  - Faz cache dos assets imutáveis (CSS, JS, ícones, brasão da República de Moçambique).
-  - Garante carregamento instantâneo mesmo em redes instáveis ou lentas nas escolas provinciais.
+  - Não guarda nada em cache e apaga as caches de versões anteriores.
+  - Não intercepta a API, os ficheiros nem os pedidos de escrita.
+  - Se uma página não puder ser aberta por falta de ligação, mostra um aviso (não há modo offline).
+- **Estilos (`css/pwa.css`):** áreas seguras, ecrãs tácteis e modo de aplicação instalada.

@@ -1,0 +1,72 @@
+/* SIGE — Aplicação instalável: janela de instalação, aviso de ligação, áreas seguras e ecrãs tácteis.
+ * Carregado pela página inicial, pelo login e pelo painel (e pelas restantes páginas públicas). */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
+
+/* ---------------------------------------------------------------- aviso "sem ligação" */
+.sige-pwa-aviso {
+  position: fixed; z-index: 10070; left: 50%; transform: translateX(-50%);
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  width: max-content; max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: 12px;
+  background: #92400e; color: #fff; text-align: center; font-size: .88rem; font-weight: 600; line-height: 1.4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+}
+
+/* ---------------------------------------------------------------- janela de instalação */
+.sige-pwa-janela {
+  width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto;
+  padding: 22px 22px 18px; border: 0; border-radius: 18px; background: #fff; color: #1e293b;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.sige-pwa-janela::backdrop { background: rgba(15, 23, 42, .6); }
+.sige-pwa-janela h2 { margin: 0 0 12px; font-size: 1.1rem; font-weight: 700; }
+.sige-pwa-janela ol { margin: 0 0 12px; padding-left: 1.25rem; line-height: 1.55; }
+.sige-pwa-janela li { margin-bottom: 6px; }
+.sige-pwa-nota { margin: 0 0 14px; font-size: .82rem; color: #64748b; }
+.sige-pwa-botao { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: #1e3a8a; color: #fff; font-weight: 700; cursor: pointer; }
+.sige-pwa-botao:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- botões "Instalar aplicação" */
+.lg-instalar {
+  display: flex; align-items: center; justify-content: center; gap: .45rem; width: 100%; min-height: 44px; margin-top: 1rem;
+  border: 1px solid rgba(94, 234, 212, .45); border-radius: 12px; background: transparent; color: #99f6e4; font-size: .9rem; font-weight: 700; cursor: pointer;
+}
+.lg-instalar:hover { background: rgba(94, 234, 212, .12); color: #fff; }
+.lg-instalar:focus-visible { outline: 3px solid rgba(56, 189, 248, .7); outline-offset: 2px; }
+/* Em ecrãs pequenos a barra superior já está cheia: a instalação fica no menu lateral */
+@media (max-width: 991.98px) { #btnInstallPwa { display: none !important; } }
+
+/* ---------------------------------------------------------------- áreas seguras (entalhe e barra inferior)
+ * Sem entalhe, env() vale 0 e a disposição fica igual à de sempre. */
+.topbar {
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 992px) { .topbar { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); } }
+#sidebar { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); }
+.app-footer { padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important; }
+#sigeBannerActualizacaoPendente { bottom: env(safe-area-inset-bottom, 0px); }
+.lg-pagina {
+  padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+           max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+}
+.site .site-nav { padding-top: calc(.5rem + env(safe-area-inset-top, 0px)); }
+.site .site-rodape { padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------------------------------------------------------------- iPhone/iPad
+ * Campos com menos de 16px fazem o Safari ampliar a página ao tocar. Os campos compactos (-sm) mantêm-se. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 991.98px) {
+    .form-control:not(.form-control-sm), .form-select:not(.form-select-sm), .lg-campo input { font-size: 16px; }
+  }
+}
+
+/* ---------------------------------------------------------------- aplicação instalada
+ * "Puxar para actualizar" recarregaria o painel e terminaria a sessão (não há sessão persistente). */
+@media (display-mode: standalone), (display-mode: minimal-ui) {
+  html, body { overscroll-behavior-y: contain; }
+}
+@media print { .sige-pwa-aviso, .sige-pwa-janela { display: none !important; } }

@@ -61,7 +61,7 @@ flowchart TD
     subgraph Clientes ["Camada de Cliente (Web / Mobile PWA)"]
         LoginPublic["Portal Público (Login, Auto-Inscrição, Verificador QR)"]
         SPA["SPA SIGE (frontend/index.html + js/app.js - 18 Vistas)"]
-        SW["Service Worker PWA (Cache & Instalação Offline)"]
+        SW["Service Worker PWA (Instalação; exclusivamente online)"]
     end
 
     subgraph Proxy ["Servidor Web / Reverse Proxy"]
@@ -101,7 +101,7 @@ flowchart TD
 | **Motor Word (`.docx`)** | `python-docx` 1.1.2 | Geração de documentos editáveis rigorosamente formatados em *Times New Roman* |
 | **Motor Excel (`.xlsx`)** | `openpyxl` 3.1.5 | Geração de grelhas eletrónicas de cadernetas, pautas e estatísticas em *Times New Roman* |
 | **Servidor de Aplicação** | `gunicorn` 23.0 (Linux/Docker), `waitress` (Windows), `whitenoise` 6.9 | Execução WSGI multi-worker em produção e entrega otimizada de ficheiros estáticos |
-| **Frontend SPA / PWA** | HTML5, CSS3, Vanilla JavaScript (ES6+), Bootstrap 5.3.3, Chart.js 4.4.4 | Interface reativa de página única, gráficos analíticos em tempo real e suporte PWA instalável |
+| **Frontend SPA / PWA** | HTML5, CSS3, Vanilla JavaScript (ES6+), Bootstrap 5.3.3, Chart.js 4.4.4 | Interface reativa de página única, gráficos analíticos em tempo real e aplicação instalável (PWA, exclusivamente online) |
 | **Base de Dados** | PostgreSQL 16 (`psycopg` 3.2.4) / Supabase RLS / SQLite3 | Persistência relacional transacional com *CheckConstraints*, *UniqueConstraints* e *Row-Level Security* |
 | **DevOps & Infraestrutura** | Docker, Docker Compose, Nginx Alpine, GitHub Actions | Contentorização, proxy reverso HTTPS, integração contínua (Pytest) e deploy automatizado via SSH |
 
@@ -422,7 +422,7 @@ Em cada trimestre (`1_TRIMESTRE`, `2_TRIMESTRE`, `3_TRIMESTRE`), cada disciplina
 
 ### 5.2. Botão Sincronizar (Barra Superior)
 - O botão azul **Sincronizar** (`#btnActualizacaoPendente`) aparece na barra superior **apenas quando o sistema tem uma actualização pendente** (nova versão detectada em `version.json`). Fica oculto nos restantes momentos.
-- Ao clicar, aplica a actualização (limpa a cache, activa o novo service worker e recarrega a aplicação). O aviso flutuante associado também usa o azul.
+- Ao clicar, aplica a actualização (activa o novo service worker e recarrega a aplicação). O aviso flutuante associado também usa o azul.
 
 ## 6. O Que Faz Cada Módulo do Sistema (19 Módulos e Fluxos Operacionais)
 
@@ -1288,7 +1288,7 @@ O SIGE implementa um mecanismo de deteção de actualizações sem indicadores p
 2. **Ao Alternar ou Focar Abas (`visibilitychange`):** Dispara a checagem sempre que o utilizador regressa à aba do SIGE.
 3. **Polling Contínuo (60 segundos):** Durante a utilização activa, consulta silenciosamente o ficheiro estático `/version.json` a cada minuto.
 4. **Navegação Modular:** Validação oportunista ao alternar de tela ou módulo se tiverem passado mais de 30 segundos da última checagem.
-5. **Ciclo de Vida do Service Worker (`updatefound`):** O script de deploy actualiza o `CACHE_NAME` com o commit hash, acionando o evento nativo de novo worker instalado.
+5. **Ciclo de Vida do Service Worker (`updatefound`):** O registo (`js/pwa.js`) leva o build no endereço e o deploy actualiza a constante `SW_VERSAO`, acionando o evento nativo de novo worker instalado.
 
 ### 13.3 Aplicação da Actualização em Um Clique
 - **Função `sigeAplicarActualizacao()`:**
@@ -1972,3 +1972,38 @@ Na sincronização feita em cada deploy (e ao guardar uma escola) o sistema podi
 ### Token do DuckDNS fora do repositório (v2.9.117)
 O `scripts/deploy-separated.sh` deixou de ter o token escrito no código. Lê-o, por esta ordem, da variável `DUCKDNS_TOKEN`, do ficheiro `/var/www/sige/duckdns/token` (só no servidor, permissão 600) ou usa o `duckdns/duck.sh` já criado por `scripts/setup-duckdns.ps1`. Sem nenhum deles, ou se o DuckDNS recusar a actualização, o deploy avisa e continua.
 O token antigo continua no histórico do git: gerar um novo em duckdns.org e guardá-lo em `/var/www/sige/duckdns/token` (apagar ou recriar o `duck.sh` antigo).
+
+## 24. Aplicação instalável (PWA) exclusivamente online (v2.9.119)
+
+O SIGE instala-se como aplicação no Android, no iPhone/iPad e no computador. **Não há funcionamento offline**: sem internet não se consulta nem se grava nada.
+
+### 24.1 Como instalar
+
+| Dispositivo | Como |
+| :--- | :--- |
+| Android (Chrome, Edge) | Botão «Instalar aplicação» (início, login ou menu lateral do painel) |
+| Computador (Chrome, Edge) | Botão «Instalar aplicação» / «Instalar App» ou o ícone na barra de endereço |
+| iPhone e iPad | O botão mostra as instruções: Partilhar → «Adicionar ao ecrã principal» |
+| Mac (Safari 17 ou superior) | O botão mostra as instruções: Ficheiro → «Adicionar à Dock» |
+
+O botão só aparece onde a instalação é possível e desaparece quando o SIGE já está aberto como aplicação. Navegadores sem suporte (ex.: Firefox no computador) continuam a usar o sistema normalmente.
+
+### 24.2 Componentes
+
+- `manifest.json`: identidade `/`, arranque em `/login`, janela própria, ícones normais e *maskable*.
+- `icons/`: gerados de `img/logo-sige.png` por `python frontend/scripts/gerar_icones_pwa.py` (192, 512, *maskable* e `apple-touch-icon` 180).
+- `js/pwa.js` (início, login e painel): regista o service worker, gere a instalação (`data-pwa-instalar`) e mostra o aviso «Sem ligação à internet».
+- `css/pwa.css`: áreas seguras (entalhe e barra inferior), campos de 16 px no iPhone (sem ampliação automática) e, na aplicação instalada, sem «puxar para actualizar» (recarregar termina a sessão).
+- `service-worker.js`: só de rede.
+
+### 24.3 Garantias de segurança e integridade
+
+1. O service worker **não guarda nada em cache** e, ao activar, apaga as caches das versões anteriores.
+2. Pedidos à API, `/media/`, `/ferramentas/`, ficheiros e pedidos de escrita **não são interceptados**: não há filas nem repetição de gravações.
+3. Só a abertura de páginas é acompanhada: sem ligação, mostra um aviso gerado pelo próprio service worker (HTTP 503, `no-store`, CSP com *nonce*).
+4. A sessão não mudou: continua sem persistência (fechar, recarregar ou o telemóvel suspender a aplicação volta a pedir o login).
+5. Sem alterações no backend, na base de dados, no RBAC nem no isolamento entre escolas.
+
+### 24.4 Testes
+
+`cd frontend && npm test` executa `tests/pwa.test.js` (manifesto, ícones, páginas e comportamento do service worker).

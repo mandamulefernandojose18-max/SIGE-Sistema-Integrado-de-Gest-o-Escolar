@@ -9,17 +9,23 @@
       window.location.replace('https://sigesaas.duckdns.org' + window.location.pathname + window.location.search);
     }
   </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="sige-build" content="20261120_2200">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SIGE">
+  <meta name="application-name" content="SIGE">
+  <meta name="sige-build" content="20261128_2000">
   <title>Entrar — SIGE</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/img/logo-sige.png">
-  <link rel="apple-touch-icon" href="/img/logo-sige.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <meta name="theme-color" content="#0f766e">
   <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <script src="/js/seguranca-xss.js?v=20261120_2100"></script>
   <link rel="stylesheet" href="/css/sige-login.css?v=20261122_2">
+  <link rel="stylesheet" href="/css/pwa.css?v=20261128_2000">
 </head>
 <body>
 
@@ -73,6 +79,8 @@
         <a href="javascript:void(0)" id="linkEsqueciSenha" class="lg-link">Esqueci a senha</a>
       </div>
 
+      <button type="button" class="lg-instalar d-none" data-pwa-instalar><i class="bi bi-download"></i> Instalar aplicação</button>
+
       <p class="lg-rodape">&copy; 2026 SIGE &bull; Sistema Integrado de Gest&atilde;o Escolar</p>
     </form>
   </main>
@@ -108,6 +116,7 @@
 <script src="/js/login-guard.js?v=20261117_1500"></script>
 <script src="/js/login-bg.js?v=20261118_1500" defer></script>
 <script src="/js/login-fx.js?v=20261118_1500" defer></script>
-<script src="/js/login.js?v=20261120_2200"></script>
+<script src="/js/pwa.js?v=20261128_2000"></script>
+<script src="/js/login.js?v=20261128_2000"></script>
 </body>
 </html>
