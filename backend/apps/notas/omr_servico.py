@@ -364,6 +364,30 @@ def _validar_proporcao(quatro):
     return 0.65 * esperada <= r <= 1.4 * esperada
 
 
+def _marca_do_contorno(cv2, c, x0, y0, cy, lado_min, lado_max):
+    """(x, y, lado) se o contorno (numa janela com origem x0, y0 junto ao canto de ordenada cy) pode ser uma marca."""
+    area = cv2.contourArea(c)
+    _centro, (rw, rh), _a = cv2.minAreaRect(c)
+    if min(rw, rh) < lado_min or max(rw, rh) > lado_max or min(rw, rh) / max(rw, rh) < 0.45:
+        return None
+    if area / (rw * rh) < 0.75:     # quadrado cheio (0.55 deixava passar riscos de caneta e falhava folhas boas)
+        return None
+    m = cv2.moments(c)
+    if m['m00'] <= 0:
+        return None
+    gx, gy = m['m10'] / m['m00'] + x0, m['m01'] / m['m00'] + y0
+    lado = (rw + rh) / 2
+    if min(rw, rh) / max(rw, rh) < 0.7:
+        # marca cortada pelo scanner/impressora (mais larga do que alta): o lado verdadeiro é o maior e o centro
+        # conta-se a partir da aresta que não foi cortada (a de dentro da folha)
+        _bx, by, bw_, bh_ = cv2.boundingRect(c)
+        if bw_ <= bh_ * 1.3:
+            return None
+        lado = float(bw_)
+        gy = (by + bh_ - lado / 2 + y0) if cy == 0 else (by + lado / 2 + y0)
+    return gx, gy, lado
+
+
 def _quatro_por_cantos(cv2, np, img):
     """Procura a marca preta em cada canto da imagem (digitalizações e fotos com a folha a ocupar a imagem toda).
 
@@ -385,25 +409,10 @@ def _quatro_por_cantos(cv2, np, img):
             bw = cv2.morphologyEx(bw, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
             contornos, _ = cv2.findContours(bw, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
             for c in contornos:
-                area = cv2.contourArea(c)
-                (px, py), (rw, rh), _a = cv2.minAreaRect(c)
-                if min(rw, rh) < lado_min or max(rw, rh) > lado_max or min(rw, rh) / max(rw, rh) < 0.45:
+                marca = _marca_do_contorno(cv2, c, x0, y0, cy, lado_min, lado_max)
+                if not marca:
                     continue
-                if area / (rw * rh) < 0.75:     # quadrado cheio (0.55 deixava passar riscos de caneta e falhava folhas boas)
-                    continue
-                m = cv2.moments(c)
-                if m['m00'] <= 0:
-                    continue
-                gx, gy = m['m10'] / m['m00'] + x0, m['m01'] / m['m00'] + y0
-                lado = (rw + rh) / 2
-                if min(rw, rh) / max(rw, rh) < 0.7:
-                    # marca cortada pelo scanner/impressora (mais larga do que alta): o lado verdadeiro é o maior e
-                    # o centro conta-se a partir da aresta que não foi cortada (a de dentro da folha)
-                    bx, by, bw_, bh_ = cv2.boundingRect(c)
-                    if bw_ <= bh_ * 1.3:
-                        continue
-                    lado = float(bw_)
-                    gy = (by + bh_ - lado / 2 + y0) if cy == 0 else (by + lado / 2 + y0)
+                gx, gy, lado = marca
                 d = (gx - cx) ** 2 + (gy - cy) ** 2
                 if melhor is None or d < melhor[0]:
                     melhor = (d, gx, gy, lado)
@@ -433,9 +442,85 @@ def _quatro_por_cantos(cv2, np, img):
     return res
 
 
-def endireitar(img):
-    """Devolve (bgr_endireitada LARGURA_PX×ALTURA_PX, info). Levanta ErroOMR se não achar as 4 marcas."""
-    cv2, np = _cv()
+def _candidatas_por_canto(cv2, np, img, maximo=3):
+    """Para cada canto, os quadrados cheios que podem ser a marca (os mais próximos do canto primeiro).
+
+    Usa aberturas morfológicas grandes, que soltam os riscos de caneta colados à marca: sem isto a marca verdadeira era
+    recusada, escolhia-se um quadrado do QR ou do rodapé e a folha inteira ficava por corrigir."""
+    h, w = img.shape[:2]
+    sw, sh = int(w * 0.22), int(h * 0.22)
+    zonas = [(0, 0), (w - sw, 0), (w - sw, h - sh), (0, h - sh)]
+    cantos = [(0, 0), (w, 0), (w, h), (0, h)]
+    lado_min, lado_max = 0.010 * w, 0.045 * w
+    res = []
+    for (x0, y0), (cx, cy) in zip(zonas, cantos):
+        z = cv2.GaussianBlur(img[y0:y0 + sh, x0:x0 + sw].max(axis=2), (3, 3), 0)
+        achadas = []
+        for lim in (90, 120, 60):
+            base = cv2.morphologyEx((z < lim).astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+            for abre in (3, int(w * 0.009) | 1, int(w * 0.013) | 1):
+                bw = cv2.morphologyEx(base, cv2.MORPH_OPEN, np.ones((abre, abre), np.uint8))
+                contornos, _ = cv2.findContours(bw, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+                for c in contornos:
+                    marca = _marca_do_contorno(cv2, c, x0, y0, cy, lado_min, lado_max)
+                    if not marca:
+                        continue
+                    gx, gy, lado = marca
+                    if any(abs(gx - a[1]) < lado / 2 and abs(gy - a[2]) < lado / 2 for a in achadas):
+                        continue
+                    achadas.append(((gx - cx) ** 2 + (gy - cy) ** 2, gx, gy, lado))
+        res.append([a[1:] for a in sorted(achadas)[:maximo]])
+    return res
+
+
+def _completar_paralelogramo(quatro):
+    """Um canto em falta (None) deduz-se dos outros três: tl + br = tr + bl."""
+    em_falta = [i for i, p in enumerate(quatro) if p is None]
+    if not em_falta:
+        return list(quatro)
+    k = em_falta[0]
+    oposto, a, b = quatro[(k + 2) % 4], quatro[(k + 1) % 4], quatro[(k + 3) % 4]
+    saida = list(quatro)
+    saida[k] = (a[0] + b[0] - oposto[0], a[1] + b[1] - oposto[1], a[2])
+    return saida
+
+
+def _erro_rectangulo(quatro):
+    """Quanto os 4 pontos se afastam do rectângulo das marcas de uma folha A4 (0 = perfeito)."""
+    import math
+    tl, tr, br, bl = _ordenar_retrato(quatro)
+    cima, baixo = math.dist(tl[:2], tr[:2]), math.dist(bl[:2], br[:2])
+    esq, dir_ = math.dist(tl[:2], bl[:2]), math.dist(tr[:2], br[:2])
+    d1, d2 = math.dist(tl[:2], br[:2]), math.dist(tr[:2], bl[:2])
+    larg, alt = (cima + baixo) / 2, (esq + dir_) / 2
+    if not larg or not alt:
+        return 9.0
+    esperada = (210.0 - 2 * CENTRO_MARCA_MM) / (297.0 - 2 * CENTRO_MARCA_MM)
+    return (abs(cima - baixo) / larg + abs(esq - dir_) / alt + abs(d1 - d2) / ((d1 + d2) / 2)
+            + abs(larg / alt - esperada) / esperada)
+
+
+def _quadros_alternativos(cv2, np, img, maximo=8):
+    """Outras combinações possíveis das marcas dos cantos (incluindo um canto deduzido), das mais rectangulares para as menos."""
+    import itertools
+    largura = img.shape[1]
+    combos = []
+    for escolha in itertools.product(*[c + [None] for c in _candidatas_por_canto(cv2, np, img)]):
+        if sum(p is None for p in escolha) > 1:
+            continue
+        quatro = _completar_paralelogramo(escolha)
+        lados = [p[2] for p in quatro]
+        if max(lados) > 1.7 * min(lados) or not _validar_proporcao(_ordenar_retrato(quatro)):
+            continue
+        x = [p[0] for p in quatro]
+        abertura = (max(x) - min(x)) / largura         # entre quadros igualmente rectangulares, o maior (o das marcas)
+        deduzido = any(p is None for p in escolha)
+        combos.append((_erro_rectangulo(quatro) + (0.02 if deduzido else 0.0) - 0.05 * abertura, len(combos), quatro))
+    return [c[2] for c in sorted(combos)[:maximo]]
+
+
+def _marcas_dos_cantos(cv2, np, img):
+    """As 4 marcas escolhidas à primeira (ordenadas em retrato). Levanta ErroOMR se não as achar."""
     cinza = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     quatro = _quatro_por_cantos(cv2, np, img)
     if quatro and not _validar_proporcao(_ordenar_retrato(quatro)):
@@ -449,12 +534,57 @@ def endireitar(img):
     if not _validar_proporcao(quatro):
         raise ErroOMR('As marcas dos cantos não têm a forma de uma folha A4 (fotografia muito inclinada ou folha dobrada). '
                       'Fotografe de cima, com a folha bem esticada.')
+    return quatro
+
+
+def _endireitar_por(cv2, np, img, quatro):
     cm = CENTRO_MARCA_MM * PPM
     dst = np.float32([[cm, cm], [LARGURA_PX - cm, cm], [LARGURA_PX - cm, ALTURA_PX - cm], [cm, ALTURA_PX - cm]])
     src = np.float32([p[:2] for p in quatro])
     M = cv2.getPerspectiveTransform(src, dst)
     page = cv2.warpPerspective(img, M, (LARGURA_PX, ALTURA_PX), flags=cv2.INTER_LINEAR, borderValue=(255, 255, 255))
     return page, M
+
+
+def endireitar(img):
+    """Devolve (bgr_endireitada LARGURA_PX×ALTURA_PX, M). Levanta ErroOMR se não achar as 4 marcas."""
+    cv2, np = _cv()
+    return _endireitar_por(cv2, np, img, _marcas_dos_cantos(cv2, np, img))
+
+
+CORR_BOA = 0.50                 # a grelha coincide com o modelo: o endireitamento está certo
+RETANGULO_BOM = 0.05            # digitalizações direitas ficam abaixo disto
+
+
+def _alinhar_folha(cv2, np, img, n, n_alt, modelo):
+    """Endireita a folha e confirma-o contra a grelha. Se as marcas escolhidas à primeira não servirem (risco de caneta
+    num canto, canto cortado), experimenta as outras combinações e fica com a que melhor coincide com a grelha.
+
+    Devolve dict(page, M, tinta, rodada, cinza_inv, corr, desl)."""
+    def avaliar(quatro):
+        page, M = _endireitar_por(cv2, np, img, quatro)
+        page, tinta, rodada, inv = _orientar_completo(cv2, np, page, n, n_alt, modelo)
+        corr, desl = _correlacao_grelha(cv2, np, tinta, modelo, n, n_alt)
+        return {'page': page, 'M': M, 'tinta': tinta, 'rodada': rodada, 'cinza_inv': inv, 'corr': corr, 'desl': desl}
+
+    melhor, erro, suspeito = None, None, True
+    try:
+        quatro = _marcas_dos_cantos(cv2, np, img)
+        melhor = avaliar(quatro)
+        suspeito = melhor['corr'] < CORR_BOA or _erro_rectangulo(quatro) > RETANGULO_BOM
+    except ErroOMR as e:
+        erro = e
+    if suspeito:
+        for quatro in _quadros_alternativos(cv2, np, img):
+            outro = avaliar(quatro)
+            if melhor is None or outro['corr'] > melhor['corr'] + 0.02:
+                melhor = outro
+            if melhor['corr'] >= CORR_BOA and _erro_rectangulo(quatro) <= RETANGULO_BOM:
+                break
+    # um quadro alternativo só conta se a grelha coincidir: senão mantém-se a mensagem «faltam as marcas»
+    if melhor is None or (erro is not None and melhor['corr'] < CORR_BOA):
+        raise erro or ErroOMR('Não foi possível alinhar a folha.')
+    return melhor
 
 
 # ---------------------------------------------------------------------------
@@ -653,13 +783,30 @@ def _ler_qr(cv2, np, page, original, M, rodada):
 
 # ---------------------------------------------------------------------------
 # Identificação do aluno pelo Nº escrito à mão (folha não personalizada, sem QR)
-# O nome em letra cursiva não se lê com fiabilidade; o Nº (dígitos) lê-se bem e coincide com o último segmento do código
-# oficial do aluno (0101S0001.12.01.2026.cg.NN): é a chave usada para identificar o aluno dentro da turma da prova.
+# O nome em letra cursiva não se lê com fiabilidade; o Nº (dígitos) coincide com o último segmento do código oficial do
+# aluno (0101S0001.12.01.2026.cg.NN): é a chave usada para identificar o aluno dentro da turma da prova.
+# REGRA: atribuir a folha ao aluno errado é muito pior do que não a atribuir. Lê-se SÓ a coluna «Nº» (nunca a «TURMA»),
+# em 4 versões do recorte, e na dúvida devolve-se None: a folha fica guardada para o professor escolher o aluno.
 # ---------------------------------------------------------------------------
+NUMEROS_POSSIVEIS = range(1, 100)
+OCR_VOTOS_MIN = 3               # versões do recorte (em 4) que têm de dar o mesmo Nº
+OCR_RELATIVA_MIN = 0.65         # peso do Nº escolhido entre todos os Nºs possíveis
+OCR_ABSOLUTA_MIN = 0.04         # abaixo disto o que está escrito não se parece com Nº nenhum
+
+
 @functools.lru_cache(maxsize=1)
 def _motor_ocr():
-    from rapidocr_onnxruntime import RapidOCR
-    return RapidOCR()
+    """Só o reconhecimento de texto (sem detecção): leve (~70 MB) e num só núcleo."""
+    import os
+
+    import rapidocr_onnxruntime as pacote
+    import yaml
+    from rapidocr_onnxruntime.ch_ppocr_rec import TextRecognizer
+    base = os.path.dirname(pacote.__file__)
+    with open(os.path.join(base, 'config.yaml'), encoding='utf-8') as f:
+        cfg = yaml.safe_load(f)['Rec']
+    cfg.update(model_path=os.path.join(base, cfg['model_path']), intra_op_num_threads=1, inter_op_num_threads=1)
+    return TextRecognizer(cfg)
 
 
 def _memoria_livre_mb():
@@ -673,20 +820,130 @@ def _memoria_livre_mb():
     return 10 ** 6          # sem /proc (Windows/desenvolvimento): sem limite
 
 
+def _recortar_numero(cv2, np, folha):
+    """A escrita da coluna «Nº» (84–101 mm), sem a linha impressa nem a «TURMA». Devolve (cinza, mascara) ou None."""
+    ppm = folha.shape[1] / 210.0
+
+    def p(mm):
+        return int(round(mm * ppm))
+    topo, x0, x1 = p(60.0), p(82.7), p(101.0)
+    cinza = folha[topo:p(74.0), x0:x1].min(axis=2)               # tinta azul e preta ficam ambas escuras
+    # linha impressa por baixo do campo: a linha de pixéis mais preenchida entre 66,5 e 71,5 mm
+    faixa = cinza[p(66.5) - topo:p(71.5) - topo, p(84.4) - x0:p(88.8) - x0] < 170
+    linha = p(66.5) - topo + int(np.argmax(faixa.sum(axis=1)))
+    z = cinza[max(0, linha - p(4.7)):linha + p(1.3), :].copy()
+    escuro = (z < 175).astype(np.uint8)
+    yl, t = min(linha, p(4.7)), p(0.35)
+    # apaga a linha impressa, mas mantém os traços da caneta que a atravessam
+    por_cima = escuro[max(0, yl - t - 3):max(1, yl - t), :].any(axis=0).astype(np.uint8)
+    por_cima = cv2.dilate(por_cima[None, :], np.ones((1, 3), np.uint8))[0].astype(bool)
+    escuro[max(0, yl - t):yl + t + 1, ~por_cima] = 0
+    n, rotulos, st, _c = cv2.connectedComponentsWithStats(escuro, 8)
+    bons = []
+    for i in range(1, n):
+        x, y, w, h, area = st[i]
+        if area < 1.5 * (0.25 * ppm) ** 2 or h < p(0.6):          # pontos e restos da linha
+            continue
+        if y + h <= p(0.7) or (x == 0 and w < p(1.0)):            # resto do rótulo «Nº» ou fim da escrita da «TURMA»
+            continue
+        bons.append(i)
+    if not bons:
+        return None
+    bons.sort(key=lambda i: st[i][0])
+    grupo = [bons[0]]                            # os dígitos estão juntos: pára no primeiro espaço grande
+    for i in bons[1:]:
+        if st[i][0] - max(st[j][0] + st[j][2] for j in grupo) > p(2.6):
+            break
+        grupo.append(i)
+    mascara = np.isin(rotulos, grupo)
+    ys, xs = np.nonzero(mascara)
+    if xs.max() - xs.min() < p(0.4) or ys.max() - ys.min() < p(1.4):
+        return None
+    perto = cv2.dilate(mascara.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    limpo = np.where(perto, z, 255).astype(np.uint8)
+    corte = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+    return limpo[corte], mascara[corte]
+
+
+def _versoes_numero(cv2, np, cinza, mascara):
+    """4 versões do mesmo recorte (margens e contraste diferentes), à altura que o reconhecedor espera."""
+    h = cinza.shape[0]
+
+    def margem(a, v, lados):
+        return cv2.copyMakeBorder(a, int(h * v), int(h * v), int(h * lados), int(h * lados), cv2.BORDER_CONSTANT, value=255)
+    contraste = np.clip((cinza.astype(np.float32) - 60) * 255 / 170, 0, 255).astype(np.uint8)
+    grosso = np.where(cv2.dilate(mascara.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, 0, 255).astype(np.uint8)
+    saida = []
+    for a in (margem(cinza, 0.15, 0.3), margem(contraste, 0.25, 0.8), margem(grosso, 0.2, 0.5), margem(contraste, 0.1, 0.15)):
+        a = cv2.resize(a, (max(8, int(a.shape[1] * 48 / a.shape[0])), 48), interpolation=cv2.INTER_CUBIC)
+        saida.append(cv2.cvtColor(a, cv2.COLOR_GRAY2BGR))
+    return saida
+
+
+def _probabilidades_digitos(np, motor, imagem):
+    """Matriz (passos, 11) do reconhecedor: coluna 0 = vazio, 1..10 = dígitos 0..9 (as letras não interessam)."""
+    _c, altura, largura = motor.rec_image_shape
+    x = motor.resize_norm_img(imagem, max(largura / altura, imagem.shape[1] / imagem.shape[0]))[None].astype(np.float32)
+    saida = motor.session(x)[0][0]
+    letras = motor.postprocess_op.character
+    return saida[:, [0] + [letras.index(str(d)) for d in range(10)]].astype(np.float64)
+
+
+def _probabilidade_por_numero(np, P, numeros):
+    """P(Nº escrito) para cada número, somando as formas «7» e «07» (algoritmo CTC, todos os números de uma vez)."""
+    formas = [(i, s) for i, n in enumerate(numeros) for s in ([str(n), f'0{n}'] if n < 10 else [str(n)])]
+    alvo = np.zeros((len(formas), 5), np.int64)              # vazio, d1, vazio, d2, vazio
+    tam = np.zeros(len(formas), np.int64)
+    for k, (_i, s) in enumerate(formas):
+        for j, ch in enumerate(s[:2]):
+            alvo[k, 2 * j + 1] = int(ch) + 1
+        tam[k] = 2 * len(s[:2]) + 1
+    valido = np.arange(5)[None, :] < tam[:, None]
+    salto = (alvo[:, 3] != 0) & (alvo[:, 3] != alvo[:, 1])    # passa de um dígito ao outro sem vazio no meio
+    a = np.zeros(alvo.shape)
+    a[:, :2] = P[0][alvo[:, :2]]
+    escala = np.zeros(len(formas))
+    for t in range(1, len(P)):
+        novo = a.copy()
+        novo[:, 1:] += a[:, :-1]
+        novo[:, 3] += np.where(salto, a[:, 1], 0.0)
+        a = novo * P[t][alvo] * valido
+        z = np.maximum(a.sum(axis=1), 1e-300)
+        a /= z[:, None]
+        escala += np.log(z)
+    k = np.arange(len(formas))
+    prob = np.exp(escala) * (a[k, tam - 1] + a[k, tam - 2])
+    saida = np.zeros(len(numeros))
+    np.add.at(saida, [i for i, _s in formas], prob)
+    return saida
+
+
+def decidir_numero(np, por_versao, numeros=NUMEROS_POSSIVEIS):
+    """`por_versao`: matriz (versões × números) de probabilidades. Devolve (numero, certeza) só se for seguro."""
+    total = por_versao.sum(axis=1, keepdims=True)
+    relativa = por_versao / np.maximum(total, 1e-300)
+    j = int(relativa.mean(axis=0).argmax())
+    certeza = float(relativa.mean(axis=0)[j])
+    votos = int((relativa.argmax(axis=1) == j).sum())
+    if votos < OCR_VOTOS_MIN or certeza < OCR_RELATIVA_MIN or float(por_versao.mean(axis=0)[j]) < OCR_ABSOLUTA_MIN:
+        return None
+    return numeros[j], certeza
+
+
 def ler_numero_manuscrito(jpeg_alta):
-    """Lê o «Nº» escrito à mão no campo TURMA/Nº da folha endireitada. Devolve (numero, confianca) ou None.
-    Só dígitos com confiança ≥ 0,9; o último número do campo é o Nº (o anterior é a turma)."""
+    """Lê o «Nº» escrito à mão na folha endireitada. Devolve (numero, certeza) ou None (na dúvida: None)."""
     try:
-        import re
-        if _memoria_livre_mb() < 450:          # servidor pequeno: o OCR (~200 MB) só corre com memória sobrando (nunca derruba o site)
+        if _memoria_livre_mb() < 200:          # servidor pequeno: sem memória livre não se corre o OCR (nunca derruba o site)
             return None
         cv2, np = _cv()
         im = cv2.imdecode(np.frombuffer(jpeg_alta, np.uint8), cv2.IMREAD_COLOR)
-        ppm = im.shape[1] / 210.0
-        rec = im[int(63 * ppm):int(77 * ppm), int(72 * ppm):int(104 * ppm)]
-        res, _t = _motor_ocr()(rec)
-        nums = [(int(r[1]), float(r[2])) for r in (res or []) if re.fullmatch(r'\d{1,3}', str(r[1]).strip()) and float(r[2]) >= 0.9]
-        return nums[-1] if nums else None
+        recorte = _recortar_numero(cv2, np, im)
+        if recorte is None:
+            return None
+        motor = _motor_ocr()
+        matriz = np.array([_probabilidade_por_numero(np, _probabilidades_digitos(np, motor, v), NUMEROS_POSSIVEIS)
+                           for v in _versoes_numero(cv2, np, *recorte)])
+        return decidir_numero(np, matriz)
     except Exception:
         return None
 
@@ -1018,10 +1275,10 @@ def ler_pagina(img, n_perguntas, n_alternativas, procurar_qr=True, fonte=None, c
         raise ErroOMR('Configuração de folha inválida.')
     letras = 'ABCDEF'[:n_alternativas]
     nitidez = float(cv2.Laplacian(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.CV_64F).var())
-    page, M = endireitar(img)
     modelo = _modelo(n_perguntas, n_alternativas)
-    page, tinta, rodada, cinza_inv = _orientar_completo(cv2, np, page, n_perguntas, n_alternativas, modelo)
-    corr, desl = _correlacao_grelha(cv2, np, tinta, modelo, n_perguntas, n_alternativas)
+    a = _alinhar_folha(cv2, np, img, n_perguntas, n_alternativas, modelo)
+    page, M, tinta, rodada, cinza_inv = a['page'], a['M'], a['tinta'], a['rodada'], a['cinza_inv']
+    corr, desl = a['corr'], a['desl']
     # (em PDF digitalizado o QR lê-se na imagem original, fora daqui: evita procurá-lo duas vezes)
     qr = identificar(_ler_qr(cv2, np, page, img, M, rodada)) if procurar_qr else None
     n_qr = int((qr or {}).get('n') or 0)

@@ -156,7 +156,8 @@
     });
 
     el('linkEsqueciSenha').addEventListener('click', function () {
-      if (window.bootstrap && bootstrap.Modal) new bootstrap.Modal(el('modalEsqueciSenha')).show();
+      // clicar fora não fecha a janela (não se perde o que já foi escrito)
+      if (window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(el('modalEsqueciSenha'), { backdrop: 'static' }).show();
     });
   });
 })();

@@ -876,8 +876,9 @@
     }
     if (visorIdx !== ((i + lista.length) % lista.length)) return;   // o utilizador já mudou de folha
     if (url) img.src = url; else img.removeAttribute('src');
+    var motivo = pendente ? (o.x.avisos || []).filter(function (a) { return a.indexOf('Nº') >= 0 || a.indexOf('Folha de ') === 0; }).join(' ') : '';
     legenda.textContent = (visorIdx + 1) + '/' + lista.length + ' · ' + (nome || 'aluno por identificar') +
-      (nota != null ? ' · nota ' + fmt(nota) : '') + ' · ' + estado;
+      (nota != null ? ' · nota ' + fmt(nota) : '') + ' · ' + estado + (motivo ? ' · ' + motivo : '');
   }
   // Atribui a folha corrigida (sem aluno) ao aluno escolhido: grava a correcção e a prova corrigida desse aluno
   async function atribuirDoVisor() {
@@ -885,6 +886,9 @@
     if (!o || o.tipo !== 'lote' || o.x.estado !== 'pendente') return;
     var id = $('cpAutoVerAluno').value;
     if (!id) { toast('Escolha o aluno a quem pertence esta folha.', 'warning'); return; }
+    var ja = prova.alunos.filter(function (x) { return x.aluno_id === id; })[0];
+    if (ja && ja.correcao && ja.correcao.estado !== 'RASCUNHO' &&
+        !confirm(ja.nome + ' já tem correcção (' + rotuloEstado(ja.correcao) + ', ' + fmt(ja.correcao.nota) + ' valores). Substituir por esta folha?')) return;
     var it = o.x; it.aluno_id = id; it.versao = $('cpAutoVerVersao').value || it.versao;
     $('cpAutoVerGuardar').disabled = true;
     try {
@@ -937,6 +941,15 @@
     await recarregarMantendo(); painelLote();
     btn.disabled = false;
   }
+  function resumoCorreccao(seg, total, atribuidas, aguardaAluno, falhadas) {
+    var t = 'Correcção terminada em ' + (seg || '?') + ' s: ' + total + ' folha(s) carregada(s) · ' + atribuidas + ' atribuída(s) ao aluno';
+    if (aguardaAluno) t += ' · ' + aguardaAluno + ' corrigida(s) à espera que escolha o aluno (em «Ver provas corrigidas»)';
+    if (falhadas.length) {
+      var quais = falhadas.slice(0, 20).map(function (x) { return x.origem + ' pág. ' + x.pagina; }).join(', ') + (falhadas.length > 20 ? '…' : '');
+      t += ' · ATENÇÃO: ' + falhadas.length + ' NÃO corrigida(s): ' + quais + ' (veja o motivo abaixo)';
+    }
+    return t + '.';
+  }
   async function lerFolhas() {
     var fich = Array.prototype.slice.call($('cpAutoFicheiros').files || []);
     if (!fich.length) { toast('Escolha as fotografias ou PDFs das folhas.', 'warning'); return; }
@@ -961,7 +974,7 @@
     var barra = $('cpAutoBarra'), barraI = $('cpAutoBarraI');
     barra.classList.remove('d-none'); barraI.style.width = '3%';
     prog.className = 'small mt-2 text-primary'; prog.textContent = 'Correcção automática iniciada…';
-    var feitoTotal = 0, totalGeral = 0;
+    var feitoTotal = 0, totalGeral = 0, atribuidas = 0, aguardaAluno = 0, semResposta = false;
     // Uma folha lida: regista-a e, com o aluno identificado (QR ou código de barras), grava a correcção e a folha corrigida
     // (não lança na caderneta). Dúvidas resolvidas pela leitura: marca fraca/rasura = letra mais provável; o resto em branco;
     // duas marcas = nula.
@@ -1013,16 +1026,25 @@
         var ini = await chamar(API + encodeURIComponent(prova.id) + '/corrigir-lote/', json('POST', { upload_id: up.json.data.upload_id, nome: nomeF }));
         if (!ini.ok) { lote.push({ estado: 'erro', origem: nomeF, pagina: 1, erro: msg(ini), respostas: [], duvidas: [], avisos: [] }); continue; }
         var jobId = ini.json.data.job_id; totalGeral += ini.json.data.total_paginas;
-        var est = null;
+        var est = null, falhasSeguidas = 0;
         while (true) {
-          await new Promise(function (r) { setTimeout(r, 700); });
-          var st = await chamar(API + encodeURIComponent(prova.id) + '/corrigir-lote/' + encodeURIComponent(jobId) + '/');
-          if (!st.ok) { lote.push({ estado: 'erro', origem: nomeF, pagina: 1, erro: msg(st), respostas: [], duvidas: [], avisos: [] }); break; }
-          est = st.json.data;
+          await new Promise(function (r) { setTimeout(r, falhasSeguidas ? Math.min(5000, 700 * falhasSeguidas) : 700); });
+          var rs;
+          try { rs = await chamar(API + encodeURIComponent(prova.id) + '/corrigir-lote/' + encodeURIComponent(jobId) + '/'); }
+          catch (_) { rs = { ok: false, json: { message: 'Sem ligação ao servidor.' } }; }
+          if (!rs.ok) {          // uma falha de ligação não pára o lote: o servidor continua a corrigir; volta-se a perguntar
+            if (++falhasSeguidas < 60) { prog.textContent = 'A ligação falhou; a correcção continua no servidor. A tentar de novo…'; continue; }
+            semResposta = true;
+            lote.push({ estado: 'erro', origem: nomeF, pagina: 1, erro: msg(rs) + ' A correcção pode continuar no servidor: abra a prova daqui a uns minutos.', respostas: [], duvidas: [], avisos: [] });
+            break;
+          }
+          falhasSeguidas = 0;
+          est = rs.json.data;
           prog.textContent = 'A corrigir ' + nomeF + ' — ' + est.feitas + '/' + est.total + ' folha(s) em ' + Math.round((Date.now() - t0) / 1000) + ' s…';
           barraI.style.width = Math.max(3, Math.min(97, Math.round(100 * est.feitas / Math.max(1, est.total)))) + '%';
           if (est.estado !== 'A_CORRER') break;
         }
+        if (est) { atribuidas += est.corrigidas || 0; aguardaAluno += est.sem_aluno || 0; }
         if (est && est.estado === 'ERRO') lote.push({ estado: 'erro', origem: nomeF, pagina: 1, erro: est.mensagem || 'Falhou a correcção.', respostas: [], duvidas: [], avisos: [] });
         if (est) (est.itens || []).filter(function (x) { return x.estado === 'ERRO'; }).forEach(function (x) {
           lote.push({ estado: 'erro', origem: nomeF, pagina: x.pagina, erro: x.erro || 'Erro', respostas: [], duvidas: [], avisos: [] });
@@ -1055,11 +1077,11 @@
         } catch (_) { /* o registo é secundário: a correcção já está feita */ }
       }
     } finally { estadoCartaoAuto(); barra.classList.add('d-none'); }
-    var feitas = lote.filter(function (x) { return x.estado === 'confirmada'; }).length;
-    prog.className = 'small mt-2 ' + (feitas ? 'text-success fw-semibold' : 'text-danger');
-    prog.textContent = !lote.length ? 'Não foi lida nenhuma folha.' : ('Correcção terminada em ' + (prog.dataset.seg || '?') + ' s: notas lançadas nas cadernetas e PDF descarregado.');
+    // resumo honesto: quantas folhas ficaram atribuídas, quantas esperam o aluno e quais NÃO foram corrigidas
+    var falhadas = lote.filter(function (x) { return x.estado === 'erro'; });
+    prog.className = 'small mt-2 fw-semibold ' + (falhadas.length || semResposta || !totalGeral ? 'text-danger' : aguardaAluno ? 'text-warning-emphasis' : 'text-success');
+    prog.textContent = !totalGeral && !falhadas.length ? 'Não foi lida nenhuma folha.' : resumoCorreccao(prog.dataset.seg, totalGeral, atribuidas, aguardaAluno, falhadas);
     marcarRepetidos(); painelLote();
-    if (feitas) { await recarregarMantendo(); painelLote(); }
     mostrarConcluido();
     if (listaVisor().length) mostrarVisor(0);
   }

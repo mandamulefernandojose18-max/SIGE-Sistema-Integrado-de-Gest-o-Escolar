@@ -1,3 +1,8 @@
+// ==================== JANELAS: CLICAR FORA NÃO FECHA ====================
+// Um clique fora da janela, a meio de um cadastro ou de uma edição, fazia perder tudo o que já estava escrito.
+// Vale para todas as janelas: fecham-se pelos botões (× / Cancelar) ou pela tecla Esc.
+if (window.bootstrap && window.bootstrap.Modal) window.bootstrap.Modal.Default.backdrop = 'static';
+
 // ==================== FILTROS SEMPRE LIMPOS (NENHUM CAMPO CARREGA DADOS SEM ESCOLHA DO UTILIZADOR) ====================
 // Regra: nenhuma caixa de selecção de dados (classe, secção, turma, disciplina, trimestre, aluno...) pode vir com uma
 // opção real já escolhida. Sempre que uma <select> de dados é preenchida, é-lhe acrescentada a opção em branco

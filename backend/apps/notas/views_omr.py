@@ -68,7 +68,15 @@ def guardar_pendente(escola, prova, utilizador, origem, out, alta):
     with open(os.path.join(pasta, nome), 'wb') as f:
         f.write(bruto)
     caminho = f'{svc._pasta_escola(escola)}/{nome}'.replace('\\', '/')
-    anterior = FolhaPendente.objects.filter(prova=prova, origem=origem, pagina=out['pagina']).first()
+    # Dois ficheiros diferentes com o mesmo nome não se podem substituir um ao outro (perdiam-se folhas): só se
+    # actualiza a folha guardada se for a MESMA (mesmas respostas); senão guarda-se ao lado, com um número.
+    base, k = origem, 1
+    while True:
+        anterior = FolhaPendente.objects.filter(prova=prova, origem=origem, pagina=out['pagina']).first()
+        if not anterior or anterior.respostas == out['respostas']:
+            break
+        k += 1
+        origem = f'{base[:245]} ({k})'
     if anterior:
         _apagar_ficheiro_pendente(anterior)
     f, _ = FolhaPendente.objects.update_or_create(
@@ -90,6 +98,14 @@ def _apagar_ficheiro_pendente(f):
             os.remove(caminho)
         except OSError:
             pass
+
+
+def _retirar_pendente(prova, origem, pagina, respostas):
+    """A folha ficou corrigida num aluno: se tinha ficado guardada sem aluno numa leitura anterior, sai dessa lista."""
+    from .models import FolhaPendente
+    for f in FolhaPendente.objects.filter(prova=prova, pagina=pagina, respostas=respostas, origem__startswith=origem[:245]):
+        _apagar_ficheiro_pendente(f)
+        f.delete()
 
 
 def _pendente_json(f):
@@ -585,8 +601,16 @@ class LeituraOmrView(APIView):
             if len(cand) == 1:
                 al = cand[0]
                 corr0 = CorrecaoProva.objects.filter(prova=prova, aluno=al).first()
-                out['aluno'] = {'id': str(al.id), 'nome': al.nome, 'matricula': al.matricula, 'estado_actual': corr0.estado if corr0 else None}
-                out['avisos'].append(f'Aluno identificado pelo Nº {numero} escrito à mão (certeza {int(conf * 100)} %): confirme o nome.')
+                lidas = resolver_respostas(out['respostas'], out['duvidas'])
+                if corr0 and corr0.estado != 'RASCUNHO' and (corr0.respostas != lidas or corr0.versao != (out['versao'] or '')):
+                    # um Nº manuscrito nunca substitui sozinho outra correcção do aluno: decide o professor
+                    out['avisos'].append(f'O Nº {numero} lido nesta folha é de {al.nome}, que já tem outra correcção: '
+                                         'confirme a quem pertence esta folha.')
+                else:
+                    out['aluno'] = {'id': str(al.id), 'nome': al.nome, 'matricula': al.matricula, 'estado_actual': corr0.estado if corr0 else None}
+                    out['avisos'].append(f'Aluno identificado pelo Nº {numero} escrito à mão (certeza {int(conf * 100)} %): confirme o nome.')
+            else:
+                out['avisos'].append(f'Nº {numero} lido, mas não há um único aluno com esse Nº nesta turma: escolha o aluno.')
         alta = out.pop('alta', b'')
         out.update({'acertos': None, 'nota': None, 'corrigida': None, 'pendente_id': None, 'guardada': False})
         versao_ok = (not versoes) or bool(out['versao'])
@@ -601,6 +625,7 @@ class LeituraOmrView(APIView):
                 chave = prova.gabaritos.get(corr.versao or '-') or next(iter(prova.gabaritos.values()))
                 out.update({'guardada': True, 'nota': corr.nota, 'acertos': sum(1 for a, b in zip(corr.respostas, chave) if a == b),
                             'imagem': '', 'previa': ''})
+                _retirar_pendente(prova, origem, out['pagina'], out['respostas'])
                 if out['aluno'].get('estado_actual'):
                     out['avisos'].append('Este aluno já tinha correcção; foi substituída.')
                 return out
@@ -617,9 +642,11 @@ class LeituraOmrView(APIView):
                             'corrigida': 'data:image/jpeg;base64,' + base64.b64encode(r['jpg']).decode('ascii')})
         except Exception:
             pass     # sem versão (ou chave) a folha fica só lida; o professor escolhe a versão e corrige
-        if not out.get('aluno') and alta:
-            # sem aluno identificado: guarda a folha no sistema (para não se perder ao recarregar); o professor
-            # atribui o aluno quando quiser, ou elimina-a
+        if alta and (guardar or not out.get('aluno')):
+            # nenhuma folha lida se perde: sem aluno, sem versão ou com falha ao guardar, fica guardada no sistema e o
+            # professor atribui o aluno quando quiser, ou elimina-a
+            if out.get('aluno'):
+                out['avisos'].append(f'Folha de {out["aluno"]["nome"]} ainda por corrigir: confirme o aluno e a versão.')
             try:
                 out['pendente_id'] = guardar_pendente(escola, prova, utilizador, origem, out, alta)
                 if guardar:

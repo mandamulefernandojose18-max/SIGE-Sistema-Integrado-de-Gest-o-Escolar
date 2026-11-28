@@ -1922,7 +1922,7 @@ Novo endpoint `POST /api/v1/notas/provas-fisicas/<id>/corrigir-lote/` (`{upload_
 
 ### Identificação do aluno pelo Nº escrito à mão (v2.9.106)
 
-Folhas sem QR: o sistema lê com OCR (rapidocr-onnxruntime) o Nº escrito à mão e identifica o aluno da turma cujo código oficial termina nesse Nº (…ano.area.NN), só com certeza ≥ 90 % e aluno único; fica um aviso para confirmar. O nome em cursivo não se lê com fiabilidade e não é usado. O OCR só corre se houver ≥ 450 MB de memória livre (`SIGE_OCR_NUMERO=0` desliga). Quem não for identificado fica «sem aluno» na lista e na vista, com o recorte dos dados escritos.
+Folhas sem QR: o sistema lê com OCR (rapidocr-onnxruntime, só o reconhecimento) o Nº escrito à mão e identifica o aluno da turma cujo código oficial termina nesse Nº (…ano.area.NN). O nome em cursivo não se lê com fiabilidade e não é usado. O OCR só corre se houver ≥ 200 MB de memória livre (`SIGE_OCR_NUMERO=0` desliga). Quem não for identificado fica «sem aluno» na lista e na vista, com o recorte dos dados escritos. Regras de segurança (v2.9.114, abaixo): atribuir a folha ao aluno errado é pior do que não a atribuir.
 
 
 ### Lista de notas da avaliação redesenhada (v2.9.107)
@@ -1934,3 +1934,19 @@ Ao terminar uma correcção automática o sistema guarda um **registo** (`Correc
 API (`views_registos.py`): `GET /notas/provas-fisicas/registos/`, `POST /notas/provas-fisicas/<id>/registos/`, `GET /notas/provas-fisicas/registos/<rid>/ficheiro/?t=pdf|xlsx|folhas|zip`, `DELETE /notas/provas-fisicas/registos/<rid>/`. Testes: `tests/test_correcao_registos.py`.
 
 Nota (v2.9.111): o redesenho visual ficou apenas nas páginas públicas (início, contacto, privacidade, termos e login: `site/site.css` e `css/sige-login.css`). O painel após o login voltou ao aspecto original.
+
+### Correcção de provas sem folhas saltadas e janelas que não fecham ao clicar fora (v2.9.114)
+
+**Causas encontradas** (em digitalizações reais): (1) o leitor do «Nº» apanhava o campo **TURMA** (ex.: 12), várias folhas eram atribuídas ao mesmo aluno e substituíam-se; (2) um risco de caneta junto à marca de um canto fazia escolher um quadrado do QR e a folha era recusada («a grelha não coincide»); (3) folhas identificadas mas sem versão, ou com falha ao gravar, não ficavam guardadas; (4) uma falha de ligação durante o progresso parava o acompanhamento do lote.
+
+**Regras actuais:**
+- **Marcas dos cantos** (`_alinhar_folha`): se as 4 marcas escolhidas à primeira não coincidirem com a grelha, experimentam-se as outras combinações (aberturas morfológicas que soltam os riscos; um canto pode ser deduzido) e fica a de maior correlação. As folhas que já se liam não mudam.
+- **Nº manuscrito** (`ler_numero_manuscrito`): lê-se **só a coluna «Nº»** (nunca a «TURMA»), sem a linha impressa, em 4 versões do recorte e só com dígitos; aceita-se apenas se ≥ 3 versões concordarem, com peso ≥ 65 % entre todos os Nºs. Na dúvida, a folha fica à espera que o professor escolha o aluno.
+- O mesmo Nº lido em duas ou mais folhas do lote: **nenhuma** é atribuída sozinha. Um Nº manuscrito **nunca substitui** uma correcção diferente que o aluno já tenha; atribuir à mão a um aluno já corrigido pede confirmação.
+- **Nenhuma folha lida se perde:** sem aluno, sem versão ou com falha ao gravar fica guardada como pendente; dois ficheiros diferentes com o mesmo nome não se substituem; páginas que falhem nos processos paralelos repetem-se uma a uma.
+- No fim, o ecrã diz quantas folhas foram atribuídas, quantas esperam o aluno e **quais não foram corrigidas** (ficheiro e página).
+- **Janelas:** clicar fora já não fecha nenhuma janela (`bootstrap.Modal.Default.backdrop = 'static'`); fecham-se pelos botões ou pela tecla Esc.
+
+**Atenção a correcções anteriores:** notas atribuídas automaticamente pelo Nº manuscrito antes desta versão podem estar no aluno errado (sobretudo no aluno cujo Nº é igual ao da turma): confirmar no sub-menu «Provas corrigidas».
+
+Medido em 69 folhas reais: 69 lidas (antes 65), respostas iguais nas que já se liam, Nº identificado em 38 sem nenhuma atribuição errada. Testes: `tests/test_omr_leitura.py`, `tests/test_correcao_automatica.py`.

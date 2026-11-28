@@ -15,7 +15,8 @@ import os
 import threading
 import time
 import uuid
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from collections import Counter
+from concurrent.futures import BrokenExecutor, ProcessPoolExecutor, as_completed
 from multiprocessing import get_context
 
 ORCAMENTO_S = 60          # tempo máximo exigido para o lote
@@ -70,8 +71,8 @@ def trabalhar_pagina(caminho, idx, prova, n_mc, n_alt, versoes, professor, ler_n
         ler_numero = os.environ.get('SIGE_OCR_NUMERO', '1') == '1'
     pre = None
     res = cpu.get('res')
-    if res and res.get('alta') and ler_numero and not cpu.get('qr') and not res.get('codigo_barras'):
-        cpu['ocr_num'] = omr.ler_numero_manuscrito(res['alta'])      # folha sem QR: lê o Nº escrito à mão
+    if res and res.get('alta') and ler_numero and not (cpu.get('qr') or {}).get('a') and not res.get('codigo_barras'):
+        cpu['ocr_num'] = omr.ler_numero_manuscrito(res['alta'])      # folha sem aluno no QR: lê o Nº escrito à mão
     if res and res.get('alta'):
         qr = cpu.get('qr') or {}
         versao = (qr.get('v') or '').upper()
@@ -137,6 +138,19 @@ def iniciar(escola, prova, utilizador, caminho_upload, nome_origem, professor):
     return job_id, total
 
 
+def _anular_numeros_repetidos(resultados):
+    """O mesmo Nº lido em duas ou mais folhas do lote: nenhuma se atribui sozinha (senão uma substituía a outra)."""
+    vezes = Counter(r['cpu']['ocr_num'][0] for r in resultados)
+    for r in resultados:
+        numero = r['cpu']['ocr_num'][0]
+        if vezes[numero] > 1:
+            r['cpu']['ocr_num'] = None
+            res = r['cpu'].get('res')
+            if res:
+                res['avisos'] = list(res.get('avisos') or []) + [
+                    f'O Nº {numero} foi lido em {vezes[numero]} folhas: escolha o aluno de cada uma.']
+
+
 def _correr(caminho, estado, escola, prova, utilizador, caminho_upload, nome_origem, professor):
     from django.db import connection
 
@@ -145,41 +159,90 @@ def _correr(caminho, estado, escola, prova, utilizador, caminho_upload, nome_ori
     n_alt = prova.n_alternativas
     versoes = [v for v in (prova.versoes or []) if v]
     ultimo = 0.0
+
+    def progresso():
+        nonlocal ultimo
+        estado['segundos'] = round(time.time() - estado['inicio'], 1)
+        if time.time() - ultimo > 0.4:
+            ultimo = time.time()
+            _gravar_estado(caminho, estado)
+
+    def guardar(idx, r=None, erro=None):
+        """Grava o resultado de uma página (base de dados e disco) e regista-o no estado. Uma folha má não pára o lote."""
+        try:
+            if r is None:
+                raise erro
+            pag = LeituraOmrView._pagina(escola, prova, r['cpu'], r['idx'], n_mc, n_alt, versoes, professor,
+                                         utilizador, nome_origem, True, pre=r['pre'])
+        except Exception as e:
+            pag = {'ok': False, 'pagina': idx + 1, 'erro': str(e) or type(e).__name__}
+        registar(pag)
+
+    def registar(pag):
+        if not pag.get('ok'):
+            estado['erros'] += 1
+            estado['itens'].append({'pagina': pag.get('pagina'), 'estado': 'ERRO', 'erro': pag.get('erro', '')})
+        elif pag.get('guardada'):
+            estado['corrigidas'] += 1
+            estado['itens'].append({'pagina': pag['pagina'], 'estado': 'CORRIGIDA', 'nota': pag.get('nota'),
+                                    'aluno': (pag.get('aluno') or {}).get('nome', '')})
+        elif pag.get('pendente_id'):
+            estado['sem_aluno'] += 1
+            estado['itens'].append({'pagina': pag['pagina'], 'estado': 'SEM_ALUNO', 'nota': pag.get('nota'),
+                                    'aviso': ' '.join(pag.get('avisos') or [])[:200]})
+        else:                    # lida mas não ficou guardada em lado nenhum: tem de aparecer como erro
+            estado['erros'] += 1
+            estado['itens'].append({'pagina': pag.get('pagina'), 'estado': 'ERRO',
+                                    'erro': 'A folha foi lida mas não ficou guardada: volte a carregá-la. '
+                                            + ' '.join(pag.get('avisos') or [])[:150]})
+        progresso()
+
     try:
         global _POOL
-        try:
+
+        def submeter():
             ex = _pool()
-            futuros = {ex.submit(trabalhar_pagina, caminho_upload, i, prova, n_mc, n_alt, versoes, professor): i
-                       for i in range(estado['total'])}
+            return {ex.submit(trabalhar_pagina, caminho_upload, i, prova, n_mc, n_alt, versoes, professor): i
+                    for i in range(estado['total'])}
+        try:
+            futuros = submeter()
         except Exception:                                   # pool avariado: recria-o e tenta uma vez
             with _POOL_LOCK:
                 _POOL = None
-            ex = _pool()
-            futuros = {ex.submit(trabalhar_pagina, caminho_upload, i, prova, n_mc, n_alt, versoes, professor): i
-                       for i in range(estado['total'])}
+            futuros = submeter()
+        com_numero, falhadas = [], []
         for fut in as_completed(futuros):
             try:
                 r = fut.result()
-                pag = LeituraOmrView._pagina(escola, prova, r['cpu'], r['idx'], n_mc, n_alt, versoes, professor,
-                                             utilizador, nome_origem, True, pre=r['pre'])
-            except Exception as e:                                   # uma folha má não pára o lote
-                pag = {'ok': False, 'pagina': futuros[fut] + 1, 'erro': str(e)}
+            except Exception as e:
+                falhadas.append(futuros[fut])
+                if isinstance(e, BrokenExecutor):           # um processo morreu (ex.: falta de memória)
+                    with _POOL_LOCK:
+                        _POOL = None
+                continue
             estado['feitas'] += 1
-            if not pag.get('ok'):
-                estado['erros'] += 1
-                estado['itens'].append({'pagina': pag.get('pagina'), 'estado': 'ERRO', 'erro': pag.get('erro', '')})
-            elif pag.get('guardada'):
-                estado['corrigidas'] += 1
-                estado['itens'].append({'pagina': pag['pagina'], 'estado': 'CORRIGIDA', 'nota': pag.get('nota'),
-                                        'aluno': (pag.get('aluno') or {}).get('nome', '')})
+            if r['cpu'].get('ocr_num'):
+                com_numero.append(r)            # só se grava depois de ler todas: é preciso saber se o Nº se repete
+                progresso()
             else:
-                estado['sem_aluno'] += 1
-                estado['itens'].append({'pagina': pag['pagina'], 'estado': 'SEM_ALUNO', 'nota': pag.get('nota'),
-                                        'aviso': ' '.join(pag.get('avisos') or [])[:200]})
-            estado['segundos'] = round(time.time() - estado['inicio'], 1)
-            if time.time() - ultimo > 0.4 or estado['feitas'] == estado['total']:
-                ultimo = time.time()
-                _gravar_estado(caminho, estado)
+                guardar(r['idx'], r)
+        # nenhuma página fica para trás: as que falharam nos processos paralelos repetem-se aqui, uma a uma
+        for idx in sorted(falhadas):
+            try:
+                r = trabalhar_pagina(caminho_upload, idx, prova, n_mc, n_alt, versoes, professor)
+            except Exception as e:
+                estado['feitas'] += 1
+                guardar(idx, erro=e)
+                continue
+            estado['feitas'] += 1
+            if r['cpu'].get('ocr_num'):
+                com_numero.append(r)
+                progresso()
+            else:
+                guardar(idx, r)
+        _anular_numeros_repetidos(com_numero)
+        for r in sorted(com_numero, key=lambda x: x['idx']):
+            guardar(r['idx'], r)
         estado['estado'] = 'CONCLUIDO'
     except Exception as e:
         estado['estado'] = 'ERRO'

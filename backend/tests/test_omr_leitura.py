@@ -316,6 +316,71 @@ def test_deriva_vertical_nao_gera_questao_nula_nas_ultimas_linhas():
         assert 'N' not in lidas
 
 
+def test_risco_de_caneta_no_canto_nao_salta_a_folha():
+    # folhas reais com um risco a tocar na marca de cima à direita eram recusadas («a grelha não coincide»): escolhia-se
+    # um quadrado do QR no lugar da marca. A folha tem de ser lida na mesma.
+    marcas = {i + 1: ch for i, ch in enumerate(GABARITO)}
+    img = _pintar(_renderizar(_desenhar_folha_pdf(20, 4)), 20, 4, marcas)
+    px = DPI / 25.4
+    cx, cy = int((210 - omr.CENTRO_MARCA_MM) * px), int(omr.CENTRO_MARCA_MM * px)
+    for k in range(-3, 4):
+        cv2.line(img, (cx - int(7 * px), cy + int(k * 0.8 * px)), (cx + int(5 * px), cy - int((k + 2) * 0.9 * px)), (20, 20, 20), 4)
+    res = omr.ler_pagina(img, 20, 4, procurar_qr=False)
+    assert res['respostas'] == GABARITO
+    assert res['alinhamento'] >= omr.CORR_BOA
+
+
+def _folha_com_campos(turma, numero):
+    """Campos TURMA e Nº desenhados como na folha oficial, na imagem endireitada (10 px/mm)."""
+    from reportlab.lib.units import mm
+    from reportlab.pdfgen import canvas as rl_canvas
+    buf = io.BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=(fr.PAG_L * mm, fr.PAG_A * mm))
+    fr._campo(c, fr.MARGEM + 58, 61.3, 12, 'TURMA', turma, 12)
+    fr._campo(c, fr.MARGEM + 72, 61.3, 5, 'Nº', numero, 12)
+    c.showPage()
+    c.save()
+    ok, jpg = cv2.imencode('.jpg', _renderizar(buf.getvalue(), dpi=254))
+    assert ok
+    return jpg.tobytes()
+
+
+def test_o_leitor_do_numero_nunca_le_a_turma():
+    # o erro grave: lia-se a «TURMA 12» como «Nº 12» e várias folhas substituíam-se umas às outras no mesmo aluno
+    sem_numero = cv2.imdecode(np.frombuffer(_folha_com_campos('12', ''), np.uint8), cv2.IMREAD_COLOR)
+    assert omr._recortar_numero(cv2, np, sem_numero) is None
+    assert omr.ler_numero_manuscrito(_folha_com_campos('12', '')) is None
+
+
+def test_le_o_numero_escrito_na_coluna_do_numero(monkeypatch):
+    pytest.importorskip('rapidocr_onnxruntime')
+    monkeypatch.setattr(omr, '_memoria_livre_mb', lambda: 10 ** 6)
+    for numero in ('53', '35'):
+        lido = omr.ler_numero_manuscrito(_folha_com_campos('12', numero))
+        assert lido and lido[0] == int(numero), (numero, lido)
+
+
+def test_numero_so_se_aceita_quando_e_seguro():
+    nums = list(omr.NUMEROS_POSSIVEIS)
+
+    def versoes(*escolhas):
+        m = np.full((len(escolhas), len(nums)), 1e-6)
+        for k, (n, p) in enumerate(escolhas):
+            m[k, nums.index(n)] = p
+        return m
+    assert omr.decidir_numero(np, versoes((35, .9), (35, .8), (35, .7), (35, .9)))[0] == 35
+    assert omr.decidir_numero(np, versoes((35, .9), (35, .8), (31, .7), (31, .9))) is None      # versões discordam
+    assert omr.decidir_numero(np, versoes((35, .001), (35, .002), (35, .001), (35, .001))) is None  # escrita ilegível
+
+
+def test_probabilidade_do_numero_soma_a_forma_com_zero():
+    # colunas: vazio, 0..9. Escrito «0», vazio, «7»
+    P = np.full((3, 11), 1e-9)
+    P[0, 1] = P[1, 0] = P[2, 8] = 1.0
+    prob = omr._probabilidade_por_numero(np, P, list(range(1, 100)))
+    assert int(prob.argmax()) + 1 == 7 and prob.max() > 0.9
+
+
 def test_numero_do_aluno_e_ocr_so_com_memoria():
     assert omr.numero_do_aluno('0101S0001.12.01.2026.cg.35') == 35
     assert omr.numero_do_aluno('0101S0001.12.01.2026.cg') is None

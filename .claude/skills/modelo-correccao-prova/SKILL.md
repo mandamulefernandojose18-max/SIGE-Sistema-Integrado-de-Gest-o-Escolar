@@ -100,5 +100,8 @@ A correcção em lote **nunca** pode levar mais de **1 minuto** e **nunca** pode
 - **Digitalizar com o scanner** (`frontend/downloads/sige-scanner.ps1`, WIA, alimentador automático, 200 dpi cor): o botão
   liga ao assistente local (127.0.0.1:47811), digitaliza TODAS as folhas, devolve um PDF e inicia a correcção em lote,
   o lançamento e o PDF. A UI mostra os segundos da digitalização e da correcção.
-- **Folha não personalizada** (dados escritos à mão): sem QR a folha fica guardada «sem aluno» e a vista mostra o recorte
-  «I Dados do aluno» (`/folhas-pendentes/<id>/dados/`) para identificar o aluno num clique. (Não há OCR de letra manuscrita.)
+- **Folha não personalizada** (dados escritos à mão): lê-se por OCR **só a coluna «Nº»** (`ler_numero_manuscrito`), **nunca
+  a «TURMA»**; na dúvida, com Nº repetido no lote ou com outra correcção já existente do aluno, a folha fica guardada «sem
+  aluno» e a vista mostra o recorte «I Dados do aluno» (`/folhas-pendentes/<id>/dados/`) para identificar num clique. O
+  nome em cursivo não se lê. **Nunca** atribuir uma folha a um aluno quando há dúvida.
+- **Nenhuma folha se salta:** toda a página carregada acaba corrigida, pendente ou listada como erro com o motivo.

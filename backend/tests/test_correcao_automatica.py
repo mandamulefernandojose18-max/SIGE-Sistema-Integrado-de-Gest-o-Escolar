@@ -331,6 +331,72 @@ class TestCorreccaoAutomaticaApi:
         assert c.post(base, {'upload_id': 'nao-e-um-uuid'}, format='multipart').status_code == 410
         assert self._como(self.director).post(base + 'upload/', {'ficheiro': self._foto('ABCDABCDAB')}, format='multipart').status_code == 403
 
+    def test_lote_nao_salta_folhas_nem_substitui_alunos_pelo_numero_manuscrito(self, monkeypatch, tmp_path):
+        import json
+        from concurrent.futures import Future
+        from concurrent.futures.process import BrokenProcessPool
+
+        import numpy as np
+
+        from apps.notas import lote_servico, omr_servico as omr
+        from apps.notas.models import CorrecaoProva, FolhaPendente, ProvaFisica
+
+        prova = ProvaFisica.objects.get(id=self._prova()['id'])
+        alunos = [self.aluno] + [Aluno.objects.create(
+            escola=self.escola, turma=self.turma, matricula=f'OMR_00{k}', nome=f'Aluno {k}',
+            data_nascimento='2009-01-01', genero='M') for k in (2, 3)]
+        for k, a in enumerate(alunos, start=1):          # o Nº do aluno é o último segmento do código
+            Aluno.objects.filter(pk=a.pk).update(matricula=f'0001.01.2026.cg.{k:02d}')
+        c = self._como(self.professor)
+        c.put(f'{BASE}{prova.id}/correcoes/{alunos[2].id}/', {'respostas': 'AAAAAAAAAA', 'versao': ''}, format='json')
+        ok, jpg = cv2.imencode('.jpg', np.full((2970, 2100, 3), 255, np.uint8))
+        assert ok
+        # pág. 1 → aluno 1 (o processo morre à primeira); págs. 2 e 3 → mesmo Nº; pág. 4 → aluno que já tem outra correcção
+        numeros = [1, 2, 2, 3]
+
+        def pagina(caminho, idx, *resto):
+            res = {'respostas': 'ABCDABCDAB', 'duvidas': [], 'avisos': [], 'alinhamento': 0.6, 'previa': '', 'pagina': '',
+                   'alta': jpg.tobytes()}
+            return {'idx': idx, 'cpu': {'res': res, 'qr': None, 'ocr_num': (numeros[idx], 0.99)}, 'pre': None}
+
+        class Processos:
+            def submit(self, fn, caminho, idx, *resto):
+                f = Future()
+                if idx == 0:
+                    f.set_exception(BrokenProcessPool('o processo morreu'))
+                else:
+                    f.set_result(fn(caminho, idx, *resto))
+                return f
+
+        monkeypatch.setattr(lote_servico, 'trabalhar_pagina', pagina)
+        monkeypatch.setattr(lote_servico, '_pool', Processos)
+        envio, estado_json = tmp_path / 'folhas.bin', tmp_path / 'job.json'
+        envio.write_bytes(b'x')
+        estado = {'total': 4, 'feitas': 0, 'corrigidas': 0, 'sem_aluno': 0, 'erros': 0, 'inicio': 0, 'itens': []}
+        lote_servico._correr(str(estado_json), estado, self.escola, prova, self.professor, str(envio), 'folhas.pdf', 'Prof')
+        final = json.loads(estado_json.read_text(encoding='utf-8'))
+        assert final['estado'] == 'CONCLUIDO' and final['feitas'] == 4, final
+        assert (final['corrigidas'], final['sem_aluno'], final['erros']) == (1, 3, 0), final
+        assert CorrecaoProva.objects.get(prova=prova, aluno=alunos[0]).respostas == 'ABCDABCDAB'
+        assert not CorrecaoProva.objects.filter(prova=prova, aluno=alunos[1]).exists()
+        assert CorrecaoProva.objects.get(prova=prova, aluno=alunos[2]).respostas == 'AAAAAAAAAA'   # não foi substituída
+        pendentes = list(FolhaPendente.objects.filter(prova=prova).order_by('pagina'))
+        assert [p.pagina for p in pendentes] == [2, 3, 4]
+        assert any('lido em 2 folhas' in a for a in pendentes[0].avisos)
+        assert any('já tem outra correcção' in a for a in pendentes[2].avisos)
+        assert omr.numero_do_aluno('0001.01.2026.cg.03') == 3
+
+    def test_ficheiros_com_o_mesmo_nome_nao_apagam_folhas_guardadas(self):
+        from apps.notas.models import FolhaPendente, ProvaFisica
+        from apps.notas.views_omr import guardar_pendente
+
+        prova = ProvaFisica.objects.get(id=self._prova()['id'])
+        out = {'pagina': 1, 'respostas': 'ABCDABCDAB'}
+        a = guardar_pendente(self.escola, prova, self.professor, 'scan.pdf', out, b'jpg')
+        b = guardar_pendente(self.escola, prova, self.professor, 'scan.pdf', {**out, 'respostas': 'DDDDDDDDDD'}, b'jpg')
+        c = guardar_pendente(self.escola, prova, self.professor, 'scan.pdf', out, b'jpg')       # a mesma folha outra vez
+        assert a != b and a == c and FolhaPendente.objects.filter(prova=prova).count() == 2
+
     def test_leitura_recusa_folha_de_outra_escola_e_de_outra_prova(self):
         prova = self._prova()
         c = self._como(self.professor)
