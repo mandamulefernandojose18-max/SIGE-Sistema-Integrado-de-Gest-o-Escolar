@@ -136,10 +136,21 @@ done
 # 3. DEPLOY ISOLADO DA WEB (Frontend SPA / Nginx com HTTPS Let's Encrypt)
 # ------------------------------------------------------------------------------
 log_info "[3/5] === INICIANDO DEPLOY SEPARADO: WEB (FRONTEND HTTPS) ==="
-DUCKDNS_TOKEN="1b67494d-fda0-411c-bf42-580288317db0"
 DUCKDNS_SUBDOMAIN="sigesaas"
 SSL_DOMAIN="sigesaas.duckdns.org"
-curl -sk "https://www.duckdns.org/update?domains=${DUCKDNS_SUBDOMAIN},sigesass&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null 2>&1 || true
+# O token do DuckDNS NUNCA fica no repositorio: vem do ambiente ou de ficheiros que so existem no servidor.
+DUCKDNS_DIR="${PROJECT_DIR}/duckdns"
+if [ -z "${DUCKDNS_TOKEN:-}" ] && [ -f "${DUCKDNS_DIR}/token" ]; then
+    DUCKDNS_TOKEN="$(tr -d '[:space:]' < "${DUCKDNS_DIR}/token")"
+fi
+if [ -n "${DUCKDNS_TOKEN:-}" ]; then
+    curl -sk "https://www.duckdns.org/update?domains=${DUCKDNS_SUBDOMAIN},sigesass&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null 2>&1 || true
+elif [ -f "${DUCKDNS_DIR}/duck.sh" ]; then
+    # Criado por scripts/setup-duckdns.ps1; usa-se o endereco actual do servidor.
+    sed "s/ip=[0-9.]*/ip=${VM_IP}/" "${DUCKDNS_DIR}/duck.sh" | bash || true
+else
+    log_warn "DuckDNS: sem token no servidor (${DUCKDNS_DIR}/token); o apontamento do dominio nao foi actualizado."
+fi
 mkdir -p "${PROJECT_DIR}/certs"
 
 # Garante que o certificado SSL existe antes de subir o Nginx em 443

@@ -2,6 +2,8 @@ node_modules/
 dist/
 .env
 .env.local
+# Token e script do DuckDNS: só existem no servidor
+duckdns/
 *.log
 npm-debug.log*
 yarn-debug.log*

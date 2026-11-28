@@ -1968,3 +1968,7 @@ Na sincronização feita em cada deploy (e ao guardar uma escola) o sistema podi
 - A conta titular é a que **já tem** o código oficial; só na falta dela se usa a conta mais antiga do cargo.
 - Um código que já pertença a outro registo nunca é atribuído, e deixou de ser copiado para todas as contas do cargo.
 - Teste: `backend/tests/test_contas_institucionais.py`.
+
+### Token do DuckDNS fora do repositório (v2.9.117)
+O `scripts/deploy-separated.sh` deixou de ter o token escrito no código. Lê-o, por esta ordem, da variável `DUCKDNS_TOKEN`, do ficheiro `/var/www/sige/duckdns/token` (só no servidor, permissão 600) ou usa o `duckdns/duck.sh` já criado por `scripts/setup-duckdns.ps1`. Sem nenhum deles o deploy avisa e continua.
+O token antigo continua no histórico do git: gerar um novo em duckdns.org e guardá-lo em `/var/www/sige/duckdns/token` (apagar ou recriar o `duck.sh` antigo).
