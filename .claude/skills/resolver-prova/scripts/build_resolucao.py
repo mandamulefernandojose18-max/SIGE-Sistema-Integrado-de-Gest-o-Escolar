@@ -162,7 +162,8 @@ def build_pdf(c, outdir, imgdir):
             res.append(Spacer(1, 2))
             res.append(Paragraph(esc("__Nota:__ " + q["nota"]), ital))
         res.append(Spacer(1, 3))
-        res.append(Paragraph(esc("**Resposta: alínea %s.**" % q["resp"]), base))
+        if q["resp"] != "—":
+            res.append(Paragraph(esc("**Resposta: alínea %s.**" % q["resp"]), base))
         data.append([Paragraph(str(q["n_label"] if "n_label" in q else q["n"]), cellb), Paragraph(q["resp"], cellb),
                      Paragraph(esc(q["tipo"]), cell), res])
     rt = Table(data, colWidths=[1.2 * cm, 1.3 * cm, 2.3 * cm, 13.2 * cm], repeatRows=1, splitInRow=1)
@@ -344,7 +345,8 @@ def build_docx(c, outdir):
         flow(cell, q["passos"])
         if q.get("nota"):
             para(cell, "__Nota:__ " + q["nota"], size=10)
-        para(cell, "**Resposta: alínea %s.**" % q["resp"], size=10.5)
+        if q["resp"] != "—":
+            para(cell, "**Resposta: alínea %s.**" % q["resp"], size=10.5)
 
     # rodape com numero de pagina
     fp = sec.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
