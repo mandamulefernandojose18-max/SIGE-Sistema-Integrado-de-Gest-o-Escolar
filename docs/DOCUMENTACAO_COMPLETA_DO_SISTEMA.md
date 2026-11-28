@@ -2022,6 +2022,9 @@ Os dois pontos liam o token de uma chave que nunca era gravada (`sige_access_tok
 - **«Ver Anexo» do Super Admin** (`pagamentos-saas.js`): pede o ficheiro com o token da sessão, renova-o se expirou e abre-o a partir de um blob local.
 - Testes: `frontend/tests/comprovativos.test.js`. A API e as permissões não mudaram.
 
+### Descargas do calendário escolar (v2.9.123)
+O documento oficial, os anexos dos eventos e o modelo CSV procuravam o token em chaves que não são gravadas. Passam pelo descarregamento central (`downloadFicheiroBinario`): token da sessão renovado se expirou, cabeçalho da escola, mensagens do servidor e a mesma regra do logótipo dos restantes documentos. Testes: `frontend/tests/calendario.test.js`.
+
 ### Repor o token do DuckDNS no servidor
 Gerar o token em duckdns.org e executar no computador de administração (o token é pedido sem aparecer no ecrã e fica só no servidor, com permissão 600). A resposta esperada é `OK`.
 

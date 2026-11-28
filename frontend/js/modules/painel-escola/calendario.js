@@ -185,34 +185,12 @@ function descarregarAnexoEventoCalendario(id, nomeArquivo) {
   downloadFicheiroBinarioDirecto(url, nomeArquivo || 'anexo_evento.pdf');
 }
 
+// Usa o descarregamento central (app.js): token da sessão renovado se expirou, escola activa,
+// regras do logótipo e mensagem do servidor quando algo falha (já avisa o utilizador).
 async function downloadFicheiroBinarioDirecto(url, nomeArquivo) {
-  try {
-    mostrarToast('A iniciar transferência do documento...', 'info');
-    const token = localStorage.getItem('token') || localStorage.getItem('sige_token');
-    const headers = {};
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    const escolaAtivaId = (state.user?.role === 'SUPERADMIN' ? localStorage.getItem('sige_selected_tenant') : null)
-      || state.tenant?.id
-      || state.user?.escola_id;
-    if (escolaAtivaId) headers['X-Escola-ID'] = escolaAtivaId;
-
-    const resp = await fetch(url, { headers });
-    if (!resp.ok) {
-      const errJson = await resp.json().catch(() => ({}));
-      throw new Error(errJson.message || `Erro ${resp.status} no download`);
-    }
-    const blob = await resp.blob();
-    const blobUrl = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = nomeArquivo;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.URL.revokeObjectURL(blobUrl);
+  mostrarToast('A iniciar transferência do documento...', 'info');
+  if (await downloadFicheiroBinario(url, nomeArquivo)) {
     mostrarToast('Documento descarregado com sucesso!', 'success');
-  } catch (e) {
-    mostrarToast('Falha ao descarregar documento: ' + e.message, 'danger');
   }
 }
 

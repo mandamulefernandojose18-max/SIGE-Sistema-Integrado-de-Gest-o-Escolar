@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node --test tests/prompt-gateway.test.js tests/pwa.test.js tests/comprovativos.test.js",
+    "test": "node --test tests/prompt-gateway.test.js tests/pwa.test.js tests/comprovativos.test.js tests/calendario.test.js",
     "docs": "node scripts/update_docs.js",
     "build": "node scripts/build.js"
   },
