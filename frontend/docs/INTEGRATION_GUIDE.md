@@ -2,55 +2,25 @@
 
 ## 1. Configuração da URL Base da API (`js/config.js`)
 
-O frontend detecta dinamicamente a porta e o host onde está rodando. O arquivo `js/config.js` estabelece a variável global:
-
-```javascript
-window.SIGE_CONFIG = {
-  API_BASE_URL: window.ENV_API_URL || (
-    (window.location.port && window.location.port !== '8000' && window.location.port !== '80')
-      ? (window.location.protocol + '//' + window.location.hostname + ':8000/api/v1')
-      : '/api/v1'
-  )
-};
-```
+`js/config.js` define `window.SIGE_CONFIG.API_BASE_URL`. Em produção e em desenvolvimento por HTTP o valor é o caminho relativo `/api/v1` (proxy do Nginx ou de `server.js`); `window.ENV_API_URL` permite apontar para outro endereço.
 
 ---
 
 ## 2. Padrão de Chamada à API (`apiFetch`)
 
-Todas as requisições HTTP do frontend passam pela função centralizada `apiFetch(endpoint, options)`:
+Os pedidos autenticados passam pela função central `apiFetch(endpoint, options)` de `js/app.js`:
+
+- junta o token da sessão (`state.token`, guardado em `sessionStorage` como `sige_token`) e o cabeçalho `X-Tenant-ID`;
+- envia JSON por omissão e respeita `FormData` (envio de ficheiros);
+- em `401` renova o token uma vez; trata `402` e as respostas de assinatura suspensa ou restrita;
+- devolve o JSON já lido e lança `Error` com a mensagem do servidor quando a resposta não é de sucesso;
+- `options.timeout` altera o prazo (60 s por omissão).
 
 ```javascript
-async function apiFetch(endpoint, options = {}) {
-    const url = endpoint.startsWith('http') ? endpoint : `${window.SIGE_CONFIG.API_BASE_URL}${endpoint}`;
-    
-    const headers = {
-        'Content-Type': 'application/json',
-        ...(options.headers || {})
-    };
-
-    const token = localStorage.getItem('sige_access_token');
-    if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    const response = await fetch(url, { ...options, headers });
-    
-    // Tratamento de Expiração de Licença SaaS (HTTP 402)
-    if (response.status === 402) {
-        exibirAvisoSubscricaoExpirada();
-        throw new Error('Subscrição expirada');
-    }
-
-    // Tratamento de Sessão Expirada (HTTP 401)
-    if (response.status === 401) {
-        efetuarLogout();
-        throw new Error('Sessão expirada');
-    }
-
-    return response;
-}
+const res = await apiFetch('/saas/registar-pagamento/', { method: 'POST', body: formData, timeout: 180000 });
 ```
+
+Para ficheiros binários usar `downloadFicheiroBinario(url, nome)`. Quando for mesmo necessário um `fetch` directo, usar `formatarUrlApi(caminho)`, o cabeçalho `Authorization: Bearer ${state.token}` e, em `401`, `renovarTokenAcesso()`. **Nunca** ler o token de outras chaves de armazenamento.
 
 ---
 

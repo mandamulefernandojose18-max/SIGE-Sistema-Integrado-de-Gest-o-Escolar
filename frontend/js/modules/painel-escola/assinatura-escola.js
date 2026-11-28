@@ -264,17 +264,13 @@ async function salvarPagamentoEscola(event) {
   }
 
   try {
-    const token = localStorage.getItem('sige_access_token');
-    const apiBase = window.SIGE_CONFIG?.API_BASE_URL || '/api/v1';
-    const res = await fetch(`${apiBase}/saas/registar-pagamento/`, {
+    // apiFetch junta o token da sessão e a escola, renova o token expirado e devolve a mensagem do servidor.
+    // O anexo pode demorar em ligações lentas: prazo maior do que o das chamadas normais.
+    const data = await apiFetch('/saas/registar-pagamento/', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      },
-      body: formData
+      body: formData,
+      timeout: 180000
     });
-
-    const data = await res.json();
 
     if (data && data.success) {
       mostrarToast('Comprovativo submetido com sucesso! O pagamento será verificado pelo Administrador do Sistema.', 'success');
@@ -286,7 +282,11 @@ async function salvarPagamentoEscola(event) {
     }
   } catch (err) {
     console.error('[SAAS-ESCOLA] Erro ao submeter pagamento:', err);
-    mostrarToast('Erro de ligação ao servidor.', 'danger');
+    // TypeError = sem rede; AbortError = prazo esgotado. Nos outros casos a mensagem vem do servidor.
+    const semResposta = err.name === 'TypeError' || err.name === 'AbortError';
+    mostrarToast(semResposta
+      ? 'Sem resposta do servidor. Verifique a ligação e volte a tentar (a mesma referência nunca é registada duas vezes).'
+      : (err.message || 'Falha ao submeter comprovativo.'), 'danger');
   } finally {
     if (btn) btn.disabled = false;
   }

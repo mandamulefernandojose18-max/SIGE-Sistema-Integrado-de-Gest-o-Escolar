@@ -2016,6 +2016,12 @@ Em `painel.html`, a etiqueta `<script>` do Bootstrap não estava fechada e engol
 - **Login e página inicial** (onde a aplicação instalada abre): `js/pwa.js` consulta `/version.json` ao abrir (2,5 s), a cada minuto e ao voltar à aplicação; se o build do servidor for diferente, mostra «Há uma nova versão do SIGE disponível» com o botão «Actualizar agora». No painel mantém-se apenas o aviso de `js/app.js`.
 - Uma página aberta depois da publicação já vem na versão nova, por isso não mostra aviso.
 
+### Comprovativos de pagamento da assinatura (v2.9.122)
+Os dois pontos liam o token de uma chave que nunca era gravada (`sige_access_token`) e o servidor recusava o pedido.
+- **Envio pela escola** (`assinatura-escola.js`): passa por `apiFetch`, com o token da sessão, a escola e renovação do token; mostra a mensagem do servidor (ex.: referência repetida) e tem prazo de 3 minutos para ligações lentas. O limite indicado no formulário passa a ser o real: 5 MB.
+- **«Ver Anexo» do Super Admin** (`pagamentos-saas.js`): pede o ficheiro com o token da sessão, renova-o se expirou e abre-o a partir de um blob local.
+- Testes: `frontend/tests/comprovativos.test.js`. A API e as permissões não mudaram.
+
 ### Repor o token do DuckDNS no servidor
 Gerar o token em duckdns.org e executar no computador de administração (o token é pedido sem aparecer no ecrã e fica só no servidor, com permissão 600). A resposta esperada é `OK`.
 

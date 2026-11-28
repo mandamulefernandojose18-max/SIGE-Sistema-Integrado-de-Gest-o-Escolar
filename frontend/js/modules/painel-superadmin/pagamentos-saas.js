@@ -75,11 +75,12 @@ async function carregarResumoSuperAdmin() {
 async function abrirComprovativoSaas(pagamentoId) {
   const janela = window.open('', '_blank');
   try {
-    const token = localStorage.getItem('sige_access_token');
-    const apiBase = window.SIGE_CONFIG?.API_BASE_URL || '/api/v1';
-    const resp = await fetch(`${apiBase}/saas/pagamentos/${encodeURIComponent(pagamentoId)}/comprovativo/`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
+    // O ficheiro é binário (apiFetch só trata texto/JSON): pede-se com o token da sessão e renova-se se expirou.
+    const endereco = formatarUrlApi(`/api/v1/saas/pagamentos/${encodeURIComponent(pagamentoId)}/comprovativo/`);
+    const pedir = () => fetch(endereco, { headers: { 'Authorization': `Bearer ${state.token}` } });
+    let resp = await pedir();
+    if (resp.status === 401 && await renovarTokenAcesso()) resp = await pedir();
+    if (resp.status === 401) throw new Error('Sessão expirada. Inicie sessão novamente.');
     if (!resp.ok) throw new Error(resp.status === 404 ? 'Este pagamento não tem anexo disponível.' : 'Não foi possível abrir o anexo.');
     const tipo = (resp.headers.get('Content-Type') || '').split(';')[0];
     if (!['application/pdf', 'image/png', 'image/jpeg'].includes(tipo)) throw new Error('Tipo de anexo não permitido.');
