@@ -13,6 +13,20 @@ button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
   box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
 }
 
+/* ---------------------------------------------------------------- aviso "nova versão" (login e página inicial)
+ * Acima da faixa de cookies (z-index 2000), para nunca ficar escondido. */
+.sige-pwa-versao {
+  position: fixed; z-index: 10050; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px;
+  width: max-content; max-width: calc(100vw - 24px); padding: 12px 16px; border-radius: 16px;
+  background: #fff; color: #0f172a; border: 2px solid #1e3a8a; font-size: .92rem; font-weight: 600; text-align: center;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .3);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.sige-pwa-versao-botao { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #1e3a8a; color: #fff; font-weight: 700; cursor: pointer; }
+.sige-pwa-versao-botao:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+
 /* ---------------------------------------------------------------- janela de instalação */
 .sige-pwa-janela {
   width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto;
@@ -56,6 +70,25 @@ button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
 .site .site-nav { padding-top: calc(.5rem + env(safe-area-inset-top, 0px)); }
 .site .site-rodape { padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px)); }
 
+/* ---------------------------------------------------------------- barra superior em telemóvel e tablet
+ * Nada pode alargar a página para além do ecrã: se alargar, o telemóvel desenha os avisos fixos
+ * (como o de nova actualização) fora da área visível. O nome e o último acesso passam a quebrar linha. */
+@media (max-width: 991.98px) {
+  .topbar > div { min-width: 0; max-width: 100%; }
+  .topbar > div:last-child { flex-wrap: wrap; }
+  .topbar .dropdown { min-width: 0; max-width: 100%; }
+  .topbar .dropdown > .btn { max-width: 100%; white-space: normal; }
+  .topbar .dropdown .text-start { min-width: 0; }
+  .topbar #topbarUserName, .topbar #topbarUltimoAcesso, .topbar #topbarUltimoAcesso strong { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Aviso de actualização do painel em telemóvel: texto a toda a largura, botões por baixo */
+@media (max-width: 575.98px) {
+  #sigeBannerActualizacaoPendente > .d-flex { flex-wrap: wrap; }
+  #sigeBannerActualizacaoPendente > .d-flex > .flex-grow-1 { flex: 1 1 0; min-width: 0; }
+  #sigeBannerActualizacaoPendente > .d-flex > :last-child { flex-direction: row-reverse !important; align-items: center; justify-content: flex-start; gap: 16px !important; width: 100%; }
+}
+
 /* ---------------------------------------------------------------- iPhone/iPad
  * Campos com menos de 16px fazem o Safari ampliar a página ao tocar. Os campos compactos (-sm) mantêm-se. */
 @supports (-webkit-touch-callout: none) {
@@ -69,4 +102,4 @@ button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
 @media (display-mode: standalone), (display-mode: minimal-ui) {
   html, body { overscroll-behavior-y: contain; }
 }
-@media print { .sige-pwa-aviso, .sige-pwa-janela { display: none !important; } }
+@media print { .sige-pwa-aviso, .sige-pwa-versao, .sige-pwa-janela { display: none !important; } }

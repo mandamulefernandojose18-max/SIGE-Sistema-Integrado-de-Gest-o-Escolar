@@ -2011,6 +2011,11 @@ O botão só aparece onde a instalação é possível e desaparece quando o SIGE
 ### Painel volta a carregar `config.js` (v2.9.120)
 Em `painel.html`, a etiqueta `<script>` do Bootstrap não estava fechada e engolia a linha seguinte, pelo que `js/config.js` não era executado no painel. A etiqueta foi fechada; um teste impede que volte a acontecer em qualquer página.
 
+### Aviso de nova versão visível em todos os ecrãs (v2.9.121)
+- **Painel no telemóvel:** o nome e o «último acesso» na barra superior não quebravam linha e alargavam a página para além do ecrã; o aviso «Nova Actualização Disponível» era desenhado fora da área visível. A barra passa a ajustar-se à largura e, em telemóvel, os botões do aviso ficam por baixo do texto (`css/pwa.css`).
+- **Login e página inicial** (onde a aplicação instalada abre): `js/pwa.js` consulta `/version.json` ao abrir (2,5 s), a cada minuto e ao voltar à aplicação; se o build do servidor for diferente, mostra «Há uma nova versão do SIGE disponível» com o botão «Actualizar agora». No painel mantém-se apenas o aviso de `js/app.js`.
+- Uma página aberta depois da publicação já vem na versão nova, por isso não mostra aviso.
+
 ### Repor o token do DuckDNS no servidor
 Gerar o token em duckdns.org e executar no computador de administração (o token é pedido sem aparecer no ecrã e fica só no servidor, com permissão 600). A resposta esperada é `OK`.
 

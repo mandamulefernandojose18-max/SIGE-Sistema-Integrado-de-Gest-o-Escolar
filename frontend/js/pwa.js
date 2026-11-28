@@ -167,10 +167,51 @@
   window.addEventListener('online', actualizarAvisoLigacao);
   window.addEventListener('offline', actualizarAvisoLigacao);
 
+  // ------------------------------------------------------------------ nova versão (login e página inicial)
+  // No painel o aviso é o de js/app.js (#sigeBannerActualizacaoPendente); aqui não se duplica.
+  var INTERVALO_VERSAO = 60 * 1000;
+
+  function mostrarAvisoVersao() {
+    if (document.getElementById('sigeAvisoVersao')) return;
+    var aviso = elemento('div', 'sige-pwa-versao');
+    aviso.id = 'sigeAvisoVersao';
+    aviso.setAttribute('role', 'status');
+    var texto = elemento('span', '', 'Há uma nova versão do SIGE disponível.');
+    var botao = elemento('button', 'sige-pwa-versao-botao', 'Actualizar agora');
+    botao.type = 'button';
+    botao.addEventListener('click', function () { window.location.reload(); });
+    aviso.append(texto, botao);
+    document.body.appendChild(aviso);
+  }
+
+  function verificarVersao() {
+    var meta = document.querySelector('meta[name="sige-build"]');
+    var local = meta && meta.getAttribute('content');
+    if (!local || document.getElementById('sigeBannerActualizacaoPendente')) return Promise.resolve(false);
+    return fetch('/version.json?_t=' + Date.now(), { cache: 'no-store' })
+      .then(function (resposta) { return resposta.ok ? resposta.json() : null; })
+      .then(function (dados) {
+        if (!dados || !dados.build || dados.build === local) return false;
+        mostrarAvisoVersao();
+        return true;
+      })
+      .catch(function () { return false; }); // sem ligação: volta a tentar mais tarde
+  }
+
+  function vigiarVersao() {
+    setTimeout(verificarVersao, 2500);
+    setInterval(verificarVersao, INTERVALO_VERSAO);
+    // Ao voltar à aplicação (no telemóvel a página pode ficar dias em memória)
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') verificarVersao();
+    });
+  }
+
   // ------------------------------------------------------------------ arranque
   function iniciar() {
     actualizarBotoes();
     actualizarAvisoLigacao();
+    vigiarVersao();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();

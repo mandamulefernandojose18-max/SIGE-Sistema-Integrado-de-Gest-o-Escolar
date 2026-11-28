@@ -64,6 +64,63 @@ test('cada <script src> é fechado logo a seguir (senão engole o script seguint
   }
 });
 
+// ---------------------------------------------------------------- aviso de nova versão
+async function correrPwa({ build, noServidor, temBannerDoPainel = false }) {
+  const acrescentados = [];
+  const temporizadores = [];
+  const ouvintes = {};
+  const elemento = () => ({ setAttribute() {}, addEventListener() {}, append() {}, classList: { toggle() {} } });
+  const documento = {
+    readyState: 'complete',
+    visibilityState: 'visible',
+    body: { appendChild: (no) => acrescentados.push(no) },
+    createElement: elemento,
+    querySelector: () => ({ getAttribute: () => build }),
+    querySelectorAll: () => [],
+    getElementById: (id) => (id === 'sigeBannerActualizacaoPendente' && temBannerDoPainel ? {} :
+      acrescentados.find((no) => no.id === id) || null),
+    addEventListener: (tipo, fn) => { ouvintes[tipo] = fn; }
+  };
+  const navegador = { userAgent: '', onLine: true };
+  const janela = { addEventListener() {}, isSecureContext: false, navigator: navegador };
+  vm.runInNewContext(ler('js/pwa.js'), {
+    window: janela,
+    document: documento,
+    navigator: navegador,
+    fetch: async () => new Response(JSON.stringify({ build: noServidor })),
+    Date, Promise, Number, encodeURIComponent,
+    setTimeout: (fn) => temporizadores.push(fn),
+    setInterval: (fn) => temporizadores.push(fn)
+  });
+  const verificar = async () => {
+    ouvintes.visibilitychange();
+    for (const fn of temporizadores) await fn();
+    await new Promise((r) => setImmediate(r));
+  };
+  await verificar();
+  await verificar();
+  return acrescentados.filter((no) => no.id === 'sigeAvisoVersao').length;
+}
+
+test('login e início avisam, uma só vez, quando há uma nova versão', async () => {
+  assert.equal(await correrPwa({ build: 'a1', noServidor: 'b2' }), 1);
+});
+
+test('sem versão nova não há aviso', async () => {
+  assert.equal(await correrPwa({ build: 'a1', noServidor: 'a1' }), 0);
+});
+
+test('no painel o aviso não é duplicado (é o do app.js)', async () => {
+  assert.equal(await correrPwa({ build: 'a1', noServidor: 'b2', temBannerDoPainel: true }), 0);
+});
+
+test('version.json e as páginas do repositório têm o mesmo build', () => {
+  const { build } = JSON.parse(ler('version.json'));
+  for (const pagina of ['index.html', 'login.html', 'painel.html']) {
+    assert.ok(ler(pagina).includes(`<meta name="sige-build" content="${build}">`), pagina);
+  }
+});
+
 // ---------------------------------------------------------------- service worker
 function carregarServiceWorker({ rede, chaves = [] }) {
   const ouvintes = {};
