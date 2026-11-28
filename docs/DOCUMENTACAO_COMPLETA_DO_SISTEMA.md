@@ -2007,3 +2007,13 @@ O botão só aparece onde a instalação é possível e desaparece quando o SIGE
 ### 24.4 Testes
 
 `cd frontend && npm test` executa `tests/pwa.test.js` (manifesto, ícones, páginas e comportamento do service worker).
+
+### Painel volta a carregar `config.js` (v2.9.120)
+Em `painel.html`, a etiqueta `<script>` do Bootstrap não estava fechada e engolia a linha seguinte, pelo que `js/config.js` não era executado no painel. A etiqueta foi fechada; um teste impede que volte a acontecer em qualquer página.
+
+### Repor o token do DuckDNS no servidor
+Gerar o token em duckdns.org e executar no computador de administração (o token é pedido sem aparecer no ecrã e fica só no servidor, com permissão 600). A resposta esperada é `OK`.
+
+```powershell
+ssh -t -i "$env:USERPROFILE\.ssh\sige_vm_key" root@sigesaas.duckdns.org 'umask 077; mkdir -p /var/www/sige/duckdns; printf Token:; read -rs T; echo; printf %s $T > /var/www/sige/duckdns/token; curl -s https://www.duckdns.org/update?domains=sigesaas\&token=$T\&ip=; echo'
+```

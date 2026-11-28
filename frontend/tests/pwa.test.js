@@ -56,6 +56,14 @@ test('o módulo PWA é carregado antes do código de cada página principal', ()
   assert.match(ler('index.html'), /\/js\/pwa\.js/);
 });
 
+test('cada <script src> é fechado logo a seguir (senão engole o script seguinte)', () => {
+  for (const pagina of fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html'))) {
+    for (const m of ler(pagina).matchAll(/<script\b[^>]*\bsrc=[^>]*>(?!\s*<\/script>)/g)) {
+      assert.fail(`${pagina}: etiqueta não fechada em ${m[0]}`);
+    }
+  }
+});
+
 // ---------------------------------------------------------------- service worker
 function carregarServiceWorker({ rede, chaves = [] }) {
   const ouvintes = {};
