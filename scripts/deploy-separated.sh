@@ -143,13 +143,17 @@ DUCKDNS_DIR="${PROJECT_DIR}/duckdns"
 if [ -z "${DUCKDNS_TOKEN:-}" ] && [ -f "${DUCKDNS_DIR}/token" ]; then
     DUCKDNS_TOKEN="$(tr -d '[:space:]' < "${DUCKDNS_DIR}/token")"
 fi
+DUCKDNS_RESPOSTA=""
 if [ -n "${DUCKDNS_TOKEN:-}" ]; then
-    curl -sk "https://www.duckdns.org/update?domains=${DUCKDNS_SUBDOMAIN},sigesass&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null 2>&1 || true
+    DUCKDNS_RESPOSTA=$(curl -sk "https://www.duckdns.org/update?domains=${DUCKDNS_SUBDOMAIN}&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" || true)
+    # Endereço antigo (com gralha): pedido à parte para não invalidar a resposta do domínio oficial.
+    curl -sk "https://www.duckdns.org/update?domains=sigesass&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null 2>&1 || true
 elif [ -f "${DUCKDNS_DIR}/duck.sh" ]; then
-    # Criado por scripts/setup-duckdns.ps1; usa-se o endereco actual do servidor.
-    sed "s/ip=[0-9.]*/ip=${VM_IP}/" "${DUCKDNS_DIR}/duck.sh" | bash || true
-else
-    log_warn "DuckDNS: sem token no servidor (${DUCKDNS_DIR}/token); o apontamento do dominio nao foi actualizado."
+    # Criado por scripts/setup-duckdns.ps1; usa-se o endereco actual do servidor e le-se a resposta.
+    DUCKDNS_RESPOSTA=$(sed -e "s/ip=[0-9.]*/ip=${VM_IP}/" -e 's| *>/dev/null.*||' "${DUCKDNS_DIR}/duck.sh" | bash || true)
+fi
+if [ "${DUCKDNS_RESPOSTA}" != "OK" ]; then
+    log_warn "DuckDNS: apontamento do dominio NAO actualizado (sem token ou token recusado). Guarde um token valido em ${DUCKDNS_DIR}/token"
 fi
 mkdir -p "${PROJECT_DIR}/certs"
 
