@@ -18,7 +18,8 @@ android {
     defaultConfig {
         // Identificador definitivo na Google Play: não pode mudar depois da primeira publicação
         applicationId 'org.duckdns.sigesaas.app'
-        minSdk 23
+        // Android 5.0: o mais antigo que as bibliotecas actuais e o Chrome permitem (ver README.md)
+        minSdk 21
         targetSdk 36
         versionCode codigoVersao
         versionName versaoSige

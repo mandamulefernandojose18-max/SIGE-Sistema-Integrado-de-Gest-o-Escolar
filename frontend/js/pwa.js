@@ -226,8 +226,31 @@
     });
   }
 
+  // ------------------------------------------------------------------ telemóveis antigos
+  // O SIGE precisa de Chrome 80 (Android) ou Safari 13.4 (iPhone). Abaixo disso o painel não arranca:
+  // em vez de um ecrã parado, explica-se o que fazer. Este ficheiro mantém-se em JavaScript antigo.
+  function navegadorAntigo() {
+    try {
+      new Function('var a = {}; return a?.b ?? 1;');
+      return false;
+    } catch (e) {
+      // Só um erro de sintaxe prova que é antigo (uma política de segurança daria EvalError)
+      return !!e && e.name === 'SyntaxError';
+    }
+  }
+
+  function avisarNavegadorAntigo() {
+    if (!navegadorAntigo() || !document.body || document.getElementById('sigeAvisoNavegador')) return;
+    var aviso = elemento('div', 'sige-pwa-aviso',
+      'Este navegador é antigo e o SIGE pode não funcionar. Actualize o Chrome (Android) ou o iOS (iPhone).');
+    aviso.id = 'sigeAvisoNavegador';
+    aviso.setAttribute('role', 'alert');
+    document.body.appendChild(aviso);
+  }
+
   // ------------------------------------------------------------------ arranque
   function iniciar() {
+    avisarNavegadorAntigo();
     actualizarBotoes();
     actualizarAvisoLigacao();
     vigiarVersao();

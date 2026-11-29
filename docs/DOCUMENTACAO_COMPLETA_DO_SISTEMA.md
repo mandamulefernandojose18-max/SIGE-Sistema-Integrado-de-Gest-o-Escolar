@@ -2113,3 +2113,8 @@ O fluxo `.github/workflows/android.yml` produz o `.apk` de teste e o `.aab` da l
 
 ### Logótipo no ecrã de login (v2.9.129)
 A caixa do logótipo mostra agora só o emblema (`icons/icon-512.png`). O logótipo completo, com a legenda por baixo, saía da caixa quadrada e sobrepunha-se ao nome «SIGE».
+
+### Compatibilidade com telemóveis (v2.9.130)
+- Aplicação Android: `minSdk` 21 (Android 5.0). Navegador: Chrome 80 ou Safari/iOS 13.4, no mínimo; abaixo disso `js/pwa.js` mostra um aviso para actualizar.
+- O certificado actual (Let's Encrypt, cadeia ISRG) pode ser recusado em Android anterior a 7.1.1.
+- Tabela completa em `android/README.md`. Não testado em aparelhos antigos.

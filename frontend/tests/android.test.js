@@ -76,6 +76,40 @@ test('a assinatura do sistema fica fora da aplicação Android', () => {
   assert.match(ler('js/app.js'), /viewId === 'assinatura-escola' && window\.SIGE_PWA\?\.emAppAndroid\(\)/);
 });
 
+function avisosAoArrancar(funcao) {
+  const acrescentados = [];
+  const janela = { location: { search: '' }, isSecureContext: false, navigator: {}, addEventListener() {} };
+  const contexto = {
+    window: janela, navigator: { userAgent: '', onLine: true },
+    document: {
+      referrer: '', readyState: 'complete', body: { appendChild: (no) => acrescentados.push(no) },
+      createElement: () => ({ setAttribute() {} }),
+      querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {}
+    },
+    Date, Promise, Number, String, encodeURIComponent, setTimeout() {}, setInterval() {}
+  };
+  if (funcao) contexto.Function = funcao;
+  vm.runInNewContext(ler('js/pwa.js'), contexto);
+  return acrescentados.filter((no) => no.id === 'sigeAvisoNavegador').length;
+}
+
+test('um navegador antigo recebe uma explicação; um actual não', () => {
+  const falha = (nome) => function () { const e = new Error(nome); e.name = nome; throw e; };
+  assert.equal(avisosAoArrancar(falha('SyntaxError')), 1);
+  assert.equal(avisosAoArrancar(falha('EvalError')), 0);
+  assert.equal(avisosAoArrancar(), 0);
+});
+
+test('o módulo PWA é legível pelos navegadores antigos que tem de avisar', () => {
+  const codigo = ler('js/pwa.js').replace(/\/\/.*$/gm, '').replace(/'[^'\n]*'/g, "''");
+  assert.doesNotMatch(codigo, /=>|\?\.|\?\?|`|\b(const|let|class|async|await)\b\s/);
+});
+
+test('o pacote aceita desde o Android 5.0', () => {
+  assert.match(doAndroid('app/build.gradle'), /minSdk 21\b/);
+  assert.doesNotMatch(doAndroid('app/src/main/AndroidManifest.xml'), /uses-feature|screenOrientation/);
+});
+
 test('o pacote Android usa o mesmo identificador e o domínio oficial', () => {
   assert.ok(ler('js/pwa.js').includes(`'${PACOTE}'`));
   assert.ok(doAndroid('app/build.gradle').includes(`applicationId '${PACOTE}'`));
