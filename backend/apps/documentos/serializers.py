@@ -15,7 +15,8 @@ class CalendarioEscolarSerializer(serializers.ModelSerializer):
             'documento_base64', 'tem_documento', 'status_aprovacao', 'criado_por',
             'criado_por_nome', 'aprovado_por', 'aprovado_por_nome', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        # A escola vem sempre da sessão e a aprovação só da acção «aprovar»: o cliente não os escreve
+        read_only_fields = ['id', 'escola', 'status_aprovacao', 'criado_por', 'aprovado_por', 'created_at', 'updated_at']
         extra_kwargs = {
             'documento_base64': {'write_only': True}
         }

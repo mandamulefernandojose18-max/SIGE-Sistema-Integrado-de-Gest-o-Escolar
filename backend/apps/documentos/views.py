@@ -1407,6 +1407,7 @@ class FichaDOCXView(APIView):
 
 from rest_framework import viewsets, permissions
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from .models import CalendarioEscolar, ComunicadoEscolar, DocumentoCalendarioOficial
 from .serializers import CalendarioEscolarSerializer, ComunicadoEscolarSerializer, DocumentoCalendarioOficialSerializer
 from apps.accounts.audit import registrar_auditoria
@@ -1462,10 +1463,37 @@ def _mapear_trimestre_calendario(texto):
         return '3_TRIMESTRE'
     return 'GERAL'
 
+class PermissaoCalendario(permissions.BasePermission):
+    """Calendário escolar: todos os utilizadores da escola consultam; escrever depende do perfil.
+
+    Uma acção de escrita que não esteja na tabela é recusada.
+    """
+    message = 'O seu perfil não tem permissão para esta operação no calendário escolar.'
+
+    APROVAR = frozenset({'SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'})
+    DOCUMENTO_OFICIAL = APROVAR | {'DAP'}
+    PROPOR = DOCUMENTO_OFICIAL | {'CHEFE_SECRETARIA'}
+    ESCRITA = {
+        'create': PROPOR,
+        'importar_ficheiro': PROPOR,
+        'update': APROVAR,
+        'partial_update': APROVAR,
+        'destroy': APROVAR,
+        'aprovar': APROVAR,
+        'carregar_documento_oficial': DOCUMENTO_OFICIAL,
+        'remover_documento_oficial': DOCUMENTO_OFICIAL,
+    }
+
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS or getattr(request.user, 'is_superuser', False):
+            return True
+        return getattr(request.user, 'role', '') in self.ESCRITA.get(view.action, frozenset())
+
+
 class CalendarioEscolarViewSet(viewsets.ModelViewSet):
     queryset = CalendarioEscolar.objects.all()
     serializer_class = CalendarioEscolarSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PermissaoCalendario]
 
     def _obter_escola_requisicao(self, request):
         user = request.user
@@ -1501,14 +1529,14 @@ class CalendarioEscolarViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         escola = self._obter_escola_requisicao(self.request)
-        obj = serializer.save(escola=escola, criado_por=self.request.user)
+        if not escola:
+            raise ValidationError({'message': 'Escola não identificada.'})
+        # Todo o evento novo é uma proposta: só a acção «aprovar» o torna oficial
+        obj = serializer.save(escola=escola, criado_por=self.request.user, status_aprovacao='PROPOSTO_DAP', aprovado_por=None)
         registrar_auditoria(self.request.user, escola, 'CALENDARIO', 'CRIACAO', obj.id, f'Evento no calendário: {obj.titulo} ({obj.data_inicio})')
 
     @action(detail=True, methods=['post'], url_path='aprovar')
     def aprovar(self, request, pk=None):
-        role = getattr(request.user, 'role', '')
-        if role not in ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'] and not getattr(request.user, 'is_superuser', False):
-            return Response({'success': False, 'message': 'Aprovação de calendário exclusiva do Director da Escola.'}, status=403)
         obj = self.get_object()
         obj.status_aprovacao = 'APROVADO_DIRECTOR'
         obj.aprovado_por = request.user
@@ -1781,7 +1809,7 @@ class CalendarioEscolarViewSet(viewsets.ModelViewSet):
                 data_inicio=dt_inicio,
                 data_fim=dt_fim,
                 descricao=descricao,
-                status_aprovacao='APROVADO_DIRECTOR',
+                status_aprovacao='PROPOSTO_DAP',
                 criado_por=request.user
             )
             criados.append(ev)
@@ -1802,7 +1830,7 @@ class CalendarioEscolarViewSet(viewsets.ModelViewSet):
             'success': True,
             'count': len(criados),
             'erros_contagem': len(erros),
-            'message': f'Foram carregados e importados {len(criados)} eventos com sucesso no calendário escolar!',
+            'message': f'Foram importados {len(criados)} eventos para o calendário escolar. Ficam como «Proposto» até serem aprovados.',
             'data': CalendarioEscolarSerializer(criados, many=True).data
         })
 

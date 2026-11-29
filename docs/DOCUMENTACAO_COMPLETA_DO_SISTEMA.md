@@ -2028,6 +2028,20 @@ O documento oficial, os anexos dos eventos e o modelo CSV procuravam o token em 
 ### Remover evento do calendário (v2.9.124)
 O botão de remover tinha uma aspa em falta e não fazia nada. Corrigido; pede confirmação antes de apagar. Os textos escritos por utilizadores (título do evento e nomes de ficheiros) passam a seguir em atributos `data-*`, fora do código dos botões.
 
+### Calendário escolar: permissões por perfil (v2.9.125)
+
+| Operação (`/api/v1/documentos/calendario/`) | Perfis |
+| :--- | :--- |
+| Consultar e descarregar | Todos os utilizadores da escola |
+| Propor e importar eventos (ficam «Proposto») | Super Admin, Administrador, Director, DAP, Chefe da Secretaria |
+| Aprovar, editar e remover eventos | Super Admin, Administrador, Director |
+| Publicar e remover o documento oficial | Super Admin, Administrador, Director, DAP |
+
+- A regra é aplicada na API (`PermissaoCalendario`; uma operação de escrita fora da tabela é recusada); o painel esconde os botões correspondentes.
+- A escola vem sempre da sessão; `status_aprovacao`, `aprovado_por` e `criado_por` não são aceites do cliente. Só a acção «aprovar» torna um evento oficial.
+- Todos os eventos novos, incluindo os importados e os da Direcção, ficam «Proposto» até à aprovação; o Assistente Virtual só apresenta eventos aprovados. Os eventos que já existiam não mudam.
+- Testes: `backend/tests/test_calendario_permissoes.py`.
+
 ### Repor o token do DuckDNS no servidor
 Gerar o token em duckdns.org e executar no computador de administração (o token é pedido sem aparecer no ecrã e fica só no servidor, com permissão 600). A resposta esperada é `OK`.
 

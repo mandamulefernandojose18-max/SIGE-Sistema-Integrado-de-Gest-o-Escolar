@@ -187,6 +187,10 @@
 | `GET` | `/api/v1/material-escolar/disciplinas-aluno/?ano=` | `ALUNO` | Disciplinas da classe e área/secção em que o aluno estudou naquele ano. O material (`/material-escolar/?disciplina_id=&ano=`) só é devolvido ao aluno para uma destas disciplinas. |
 | `GET` | `/api/v1/alunos/me/faltas/pdf/?ano= | `ALUNO` | PDF das faltas de todas as disciplinas do ano lectivo (gerado automaticamente). |
 | `GET` | `/api/v1/documentos/calendario/documento_oficial/?ano=` e `download_documento_oficial/?ano=` | Autenticado | Calendário académico oficial do ano (o aluno apenas vê/descarrega). |
+| `GET` | `/api/v1/documentos/calendario/`, `<uuid>/`, `<uuid>/download_anexo/`, `modelo_csv/` | Autenticado | Eventos do calendário da escola. |
+| `POST` | `/api/v1/documentos/calendario/` e `importar_ficheiro/` | Super Admin, Administrador, Director, `DAP`, Chefe da Secretaria | Propõe ou importa eventos (ficam «Proposto»). |
+| `POST` `PUT` `PATCH` `DELETE` | `<uuid>/aprovar/` e `<uuid>/` | Super Admin, Administrador, Director | Aprova, edita ou remove um evento. A escola e a aprovação não se alteram por edição. |
+| `POST` | `carregar_documento_oficial/` e `remover_documento_oficial/` | Super Admin, Administrador, Director, `DAP` | Publica ou remove o documento oficial. |
 
 ---
 

@@ -3,7 +3,23 @@
  * Gestão de eventos lectivos, importação em lote por ficheiro (Excel/CSV) e documento oficial do calendário (PDF/Word).
  */
 
+// O que o perfil pode fazer. Espelha PermissaoCalendario da API, que é quem decide: aqui só se escondem botões.
+function permissoesCalendario() {
+  const role = state.user?.role || '';
+  const aprovar = ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'].includes(role);
+  const documento = aprovar || role === 'DAP';
+  return { aprovar, documento, propor: documento || role === 'CHEFE_SECRETARIA' };
+}
+
+function ajustarBotoesCalendario() {
+  const { propor } = permissoesCalendario();
+  ['btnNovoEventoCalendario', 'btnCarregarDocCalendario'].forEach((id) => {
+    document.getElementById(id)?.classList.toggle('d-none', !propor);
+  });
+}
+
 async function carregarEventosCalendario() {
+  ajustarBotoesCalendario();
   const tbody = document.getElementById('tabelaEventosCalendario');
   if (!tbody) return;
   tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-arrow-repeat spin me-2"></i>A carregar calendário...</td></tr>';
@@ -29,14 +45,13 @@ async function carregarEventosCalendario() {
     if (!Array.isArray(lista) || lista.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">
         <i class="bi bi-calendar-x display-6 d-block mb-2 opacity-50"></i>
-        Nenhum evento registado no calendário lectivo.<br>
-        <span class="small">Utilize <strong>"Propor Novo Evento"</strong> ou <strong>"Carregar Documento / Ficheiro"</strong> para adicionar eventos.</span>
+        Nenhum evento registado no calendário lectivo.
+        ${permissoesCalendario().propor ? '<br><span class="small">Utilize <strong>"Propor Novo Evento"</strong> ou <strong>"Carregar Documento / Ficheiro"</strong> para adicionar eventos.</span>' : ''}
       </td></tr>`;
       return;
     }
     
-    const role = state.user?.role || '';
-    const podeAprovar = ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'].includes(role);
+    const podeAprovar = permissoesCalendario().aprovar;
     let html = '';
     
     lista.forEach(ev => {
@@ -95,8 +110,7 @@ async function carregarDocumentoOficialCalendario() {
   try {
     const res = await apiFetch(`/api/v1/documentos/calendario/documento_oficial/${param}`);
     const doc = res?.data;
-    const role = state.user?.role || '';
-    const podeGerir = ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP'].includes(role);
+    const podeGerir = permissoesCalendario().documento;
 
     if (doc && doc.id) {
       let tamStr = '';
@@ -245,6 +259,8 @@ let _eventosPreviaImportacao = [];
 
 function modalCarregarDocumentoCalendario(abaPadrao = 'ficheiro') {
   _eventosPreviaImportacao = [];
+  const podeDocumento = permissoesCalendario().documento;
+  if (!podeDocumento) abaPadrao = 'ficheiro'; // quem só propõe eventos não publica o documento oficial
   const modalHtml = `
     <div class="modal fade" id="modalUploadDocCalendario" tabindex="-1">
       <div class="modal-dialog modal-lg">
@@ -261,7 +277,7 @@ function modalCarregarDocumentoCalendario(abaPadrao = 'ficheiro') {
                   <i class="bi bi-file-earmark-spreadsheet me-1"></i> 1. Importar Eventos via Ficheiro (Excel / CSV)
                 </button>
               </li>
-              <li class="nav-item">
+              <li class="nav-item ${podeDocumento ? '' : 'd-none'}">
                 <button class="nav-link py-2 fw-semibold ${abaPadrao === 'oficial' ? 'active' : ''}" id="tab-doc-btn" type="button" onclick="alternarAbaUploadCalendario('doc')">
                   <i class="bi bi-file-earmark-pdf me-1"></i> 2. Documento Oficial (PDF / Word / Circular)
                 </button>
@@ -726,7 +742,7 @@ async function salvarEventoCalendario() {
       body: JSON.stringify(payload)
     });
     if (res && res.success !== false) {
-      mostrarToast('Evento adicionado ao calendário!', 'success');
+      mostrarToast('Evento proposto. Fica como «Proposto» até ser aprovado.', 'success');
       bootstrap.Modal.getInstance(document.getElementById('modalAddCalendario'))?.hide();
       carregarEventosCalendario();
     }

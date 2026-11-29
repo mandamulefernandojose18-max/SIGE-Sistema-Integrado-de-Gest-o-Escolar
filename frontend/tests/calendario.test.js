@@ -108,6 +108,23 @@ test('remover pede confirmação e só então envia o pedido', async () => {
   }
 });
 
+test('cada perfil vê apenas os botões que a API lhe permite', () => {
+  const esperado = {
+    SUPERADMIN: [true, true, true], ADMIN_ESCOLA: [true, true, true], DIRECTOR_ESCOLA: [true, true, true],
+    DAP: [false, true, true], CHEFE_SECRETARIA: [false, false, true],
+    SECRETARIA: [false, false, false], FINANCEIRO: [false, false, false], PROFESSOR: [false, false, false]
+  };
+  for (const [role, [aprovar, documento, propor]] of Object.entries(esperado)) {
+    const { contexto } = preparar({ role });
+    assert.deepEqual({ ...contexto.permissoesCalendario() }, { aprovar, documento, propor }, role);
+    const escondidos = {};
+    contexto.document.getElementById = (id) => (id.startsWith('btn')
+      ? { classList: { toggle: (_, valor) => { escondidos[id] = valor; } } } : null);
+    contexto.ajustarBotoesCalendario();
+    assert.deepEqual(escondidos, { btnNovoEventoCalendario: !propor, btnCarregarDocCalendario: !propor }, role);
+  }
+});
+
 test('nenhum módulo procura o token em chaves que não são gravadas', () => {
   const pasta = path.join(RAIZ, 'js', 'modules');
   for (const painel of fs.readdirSync(pasta)) {
