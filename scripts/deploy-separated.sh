@@ -149,11 +149,17 @@ if [ -n "${DUCKDNS_TOKEN:-}" ]; then
     # Endereço antigo (com gralha): pedido à parte para não invalidar a resposta do domínio oficial.
     curl -sk "https://www.duckdns.org/update?domains=sigesass&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null 2>&1 || true
 elif [ -f "${DUCKDNS_DIR}/duck.sh" ]; then
-    # Criado por scripts/setup-duckdns.ps1; usa-se o endereco actual do servidor e le-se a resposta.
-    DUCKDNS_RESPOSTA=$(sed -e "s/ip=[0-9.]*/ip=${VM_IP}/" -e 's| *>/dev/null.*||' "${DUCKDNS_DIR}/duck.sh" | bash || true)
+    # Criado por scripts/setup-duckdns.ps1. So se LE o endereco (o ficheiro nao e executado nem alterado) e
+    # envia-se entre aspas: sem aspas, o '&' cortava o pedido antes do token e o DuckDNS respondia KO.
+    DUCKDNS_URL=$(grep -o 'https://www\.duckdns\.org/update?[^ "'\'']*' "${DUCKDNS_DIR}/duck.sh" | head -n 1 | sed "s/ip=[0-9.]*/ip=${VM_IP}/" || true)
+    if [ -n "${DUCKDNS_URL}" ]; then
+        DUCKDNS_RESPOSTA=$(curl -s --max-time 20 "${DUCKDNS_URL}" || true)
+    fi
 fi
-if [ "${DUCKDNS_RESPOSTA}" != "OK" ]; then
-    log_warn "DuckDNS: apontamento do dominio NAO actualizado (sem token ou token recusado). Guarde um token valido em ${DUCKDNS_DIR}/token"
+if [ "${DUCKDNS_RESPOSTA}" = "OK" ]; then
+    log_success "DuckDNS: apontamento do dominio actualizado."
+else
+    log_warn "DuckDNS: apontamento do dominio NAO actualizado (resposta: ${DUCKDNS_RESPOSTA:-nenhuma}). Verifique o token em ${DUCKDNS_DIR}/token ou ${DUCKDNS_DIR}/duck.sh"
 fi
 mkdir -p "${PROJECT_DIR}/certs"
 

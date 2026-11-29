@@ -2042,6 +2042,11 @@ O botão de remover tinha uma aspa em falta e não fazia nada. Corrigido; pede c
 - Todos os eventos novos, incluindo os importados e os da Direcção, ficam «Proposto» até à aprovação; o Assistente Virtual só apresenta eventos aprovados. Os eventos que já existiam não mudam.
 - Testes: `backend/tests/test_calendario_permissoes.py`.
 
+### Aviso do DuckDNS no deploy (v2.9.127)
+- O ficheiro `duckdns/token` é **opcional**: sem ele, o deploy usa o `duckdns/duck.sh` do servidor. Ambos só existem no servidor e não afectam directamente a versão web nem o PWA; servem para manter o domínio a apontar para o servidor.
+- Causa do aviso: o endereço dentro do `duck.sh` não tem aspas e o deploy executava o ficheiro, pelo que o `&` cortava o pedido antes do token (resposta `KO`).
+- Correcção: o deploy apenas lê o endereço do `duck.sh` (não o executa nem o altera), envia-o entre aspas e regista a resposta.
+
 ### Repor o token do DuckDNS no servidor
 Gerar o token em duckdns.org e executar no computador de administração (o token é pedido sem aparecer no ecrã e fica só no servidor, com permissão 600). A resposta esperada é `OK`.
 
