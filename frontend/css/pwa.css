@@ -102,4 +102,9 @@ button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
 @media (display-mode: standalone), (display-mode: minimal-ui) {
   html, body { overscroll-behavior-y: contain; }
 }
+/* ---------------------------------------------------------------- aplicação Android (Google Play)
+ * A assinatura do sistema não se trata dentro da aplicação da loja (regras de pagamentos do Google Play). */
+.sige-app-android #nav-assinatura-escola,
+.sige-app-android [onclick*="'assinatura-escola'"] { display: none !important; }
+
 @media print { .sige-pwa-aviso, .sige-pwa-versao, .sige-pwa-janela { display: none !important; } }

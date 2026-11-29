@@ -3383,7 +3383,9 @@ function atualizarFaixaAlertaSaaS(estado) {
   // Suspensão por falta de pagamento = modo de apenas leitura: avisa uma vez por sessão.
   if (estado === 'suspensa' && state.user?.role !== 'SUPERADMIN' && !window._avisoSuspensaoLeitura) {
     window._avisoSuspensaoLeitura = true;
-    mostrarToast('Subscrição suspensa: o sistema está em modo de apenas leitura. Regularize o pagamento na página de assinatura para voltar a editar.', 'warning');
+    mostrarToast(window.SIGE_PWA?.emAppAndroid()
+      ? 'Subscrição suspensa: o sistema está em modo de apenas leitura.'
+      : 'Subscrição suspensa: o sistema está em modo de apenas leitura. Regularize o pagamento na página de assinatura para voltar a editar.', 'warning');
   }
 }
 
@@ -3477,6 +3479,11 @@ window.addEventListener('popstate', () => {
 });
 async function navegarPara(viewId) {
   if (viewId === 'classes-exames' || viewId === 'disciplinas') viewId = 'plano-curricular';
+  // Aplicação Android (Google Play): a assinatura não abre aqui, nem por menu, endereço ou assistente.
+  if (viewId === 'assinatura-escola' && window.SIGE_PWA?.emAppAndroid()) {
+    mostrarToast('Esta área não está disponível na aplicação Android.', 'info');
+    viewId = 'dashboard';
+  }
   // Contexto do Assistente: guarda o último módulo aberto antes de abrir o próprio assistente.
   if (viewId !== 'assistente') window._sigeUltimaPagina = viewId;
   fecharSidebarMobile();

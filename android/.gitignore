@@ -1,0 +1,12 @@
+.gradle/
+build/
+app/build/
+local.properties
+# Chaves de assinatura e pacotes gerados nunca entram no repositório
+*.jks
+*.keystore
+*.p12
+*.base64.txt
+*.aab
+*.apk
+__pycache__/

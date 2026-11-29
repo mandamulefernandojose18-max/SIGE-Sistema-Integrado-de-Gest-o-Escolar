@@ -1,0 +1,51 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+// A versão visível na loja é a do SIGE; o versionCode tem de subir em cada envio (nº da execução no GitHub)
+def versaoSige = new JsonSlurper().parse(rootProject.file('../frontend/version.json'), 'UTF-8').version
+def codigoVersao = (System.getenv('SIGE_VERSION_CODE') ?: '1') as Integer
+// A chave de envio nunca está no repositório: chega por variáveis de ambiente (segredos do GitHub)
+def ficheiroChave = System.getenv('ANDROID_KEYSTORE_FILE')
+def senhaChave = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+
+android {
+    namespace 'org.duckdns.sigesaas.app'
+    compileSdk 36
+
+    defaultConfig {
+        // Identificador definitivo na Google Play: não pode mudar depois da primeira publicação
+        applicationId 'org.duckdns.sigesaas.app'
+        minSdk 23
+        targetSdk 36
+        versionCode codigoVersao
+        versionName versaoSige
+    }
+
+    signingConfigs {
+        release {
+            if (ficheiroChave) {
+                storeFile file(ficheiroChave)
+                storeType 'PKCS12'
+                storePassword senhaChave
+                keyAlias 'sige-upload'
+                keyPassword senhaChave
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ficheiroChave) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}

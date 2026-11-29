@@ -33,6 +33,25 @@
     return registo;
   }
 
+  // ------------------------------------------------------------------ aplicação Android (Google Play)
+  // O pacote em android/ abre o SIGE com ?app=android. A marca fica só neste separador (sessionStorage):
+  // o localStorage é partilhado com o Chrome e esconderia áreas também no navegador normal.
+  var PACOTE_ANDROID = 'org.duckdns.sigesaas.app';
+  var CHAVE_ANDROID = 'sige_app_android';
+
+  function detectarAppAndroid() {
+    var detectada = String(document.referrer || '').indexOf('android-app://' + PACOTE_ANDROID) === 0 ||
+      /[?&]app=android(&|$)/.test((window.location && window.location.search) || '');
+    try {
+      if (detectada) window.sessionStorage.setItem(CHAVE_ANDROID, '1');
+      else detectada = window.sessionStorage.getItem(CHAVE_ANDROID) === '1';
+    } catch (e) { /* armazenamento bloqueado: vale só a detecção desta página */ }
+    return detectada;
+  }
+
+  var appAndroid = detectarAppAndroid();
+  if (appAndroid && document.documentElement) document.documentElement.classList.add('sige-app-android');
+
   // ------------------------------------------------------------------ plataforma
   function emModoAplicacao() {
     return window.navigator.standalone === true ||
@@ -51,7 +70,7 @@
   }
 
   function podeInstalar() {
-    return !instalada && !emModoAplicacao() && (!!pedidoInstalacao || !!instalacaoManual());
+    return !instalada && !appAndroid && !emModoAplicacao() && (!!pedidoInstalacao || !!instalacaoManual());
   }
 
   function actualizarBotoes() {
@@ -219,7 +238,8 @@
   window.SIGE_PWA = {
     registarServiceWorker: registarServiceWorker,
     instalar: instalar,
-    emModoAplicacao: emModoAplicacao
+    emModoAplicacao: emModoAplicacao,
+    emAppAndroid: function () { return appAndroid; }
   };
 
   registarServiceWorker();

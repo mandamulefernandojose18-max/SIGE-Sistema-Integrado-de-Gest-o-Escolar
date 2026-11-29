@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cores iguais às do manifest.json do SIGE -->
+<resources>
+    <color name="barra_estado">#1E3A8A</color>
+    <color name="barra_navegacao">#0F172A</color>
+    <color name="fundo_arranque">#051A18</color>
+    <color name="fundo_icone">#0B3C66</color>
+</resources>

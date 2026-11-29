@@ -83,6 +83,7 @@ O **SIGE (Sistema Integrado de Gestão Escolar)** é uma plataforma corporativa 
 - **Motores Documentais**: `ReportLab` + `Pillow` + `qrcode` (PDF vetorial), `python-docx` (Word `.docx` em *Times New Roman*), `openpyxl` (Excel `.xlsx` em *Times New Roman*).
 - **Banco de Dados**: PostgreSQL 16 (produção / Docker / Supabase com RLS) e SQLite3 (desenvolvimento local rápido).
 - **Frontend**: Single-Page Application (SPA) e Progressive Web App (PWA) em HTML5, CSS3, Vanilla JS (ES6+), Bootstrap 5.3.3, Bootstrap Icons e Chart.js 4.4.4.
+- **Telemóvel**: aplicação Android para a Google Play em [`android/`](android/README.md); no iPhone/iPad usa-se a aplicação instalável (PWA).
 - **DevOps & Cloud**: Docker, Docker Compose, Nginx Alpine (SSL Let's Encrypt), GitHub Actions CI/CD.
 
 ---

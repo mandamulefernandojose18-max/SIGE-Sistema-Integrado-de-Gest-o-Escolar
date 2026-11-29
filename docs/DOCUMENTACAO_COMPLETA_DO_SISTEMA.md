@@ -2085,3 +2085,28 @@ A Direcção (Super Admin, Administrador, Director) mantém todas as operações
 - Correcção incluída: a API dos horários deixou de responder com erro 500.
 - Testes: `backend/tests/test_permissoes_perfis.py` (percorre todas as rotas com os perfis do portal e testa os perfis recurso a recurso).
 - Migração: `pagamentos/0007` (dados da comunicação de pagamento).
+
+## 25. Aplicação móvel: Android (Google Play) e iPhone (v2.9.128)
+
+| Telemóvel | Como se usa |
+| :--- | :--- |
+| Android | Aplicação `org.duckdns.sigesaas.app` (*Trusted Web Activity*), código em `android/` |
+| iPhone e iPad | Aplicação instalável pelo Safari (secção 24). Não há versão na App Store: a adesão anual da Apple ultrapassa o limite de US$ 6/mês |
+
+As duas usam o mesmo servidor, as mesmas contas, o mesmo RBAC e o mesmo isolamento entre escolas, e funcionam apenas online.
+
+### 25.1 Comportamento dentro da aplicação Android
+
+- Reconhecida por `?app=android` no endereço inicial ou pela origem `android-app://org.duckdns.sigesaas.app`; a marca fica só em `sessionStorage`, pelo que o navegador normal não é afectado (`js/pwa.js`).
+- «Assinatura do Sistema» fica escondida no menu e no ecrã de suspensão, e não abre por endereço nem pelo assistente (regras de pagamentos do Google Play). Gere-se no navegador.
+- O botão «Instalar aplicação» não aparece.
+
+Esta distinção é de apresentação: as permissões continuam a ser aplicadas pela API.
+
+### 25.2 Construção e publicação
+
+O fluxo `.github/workflows/android.yml` produz o `.apk` de teste e o `.aab` da loja. A assinatura usa os segredos `ANDROID_KEYSTORE_BASE64` e `ANDROID_KEYSTORE_PASSWORD`; a chave nunca entra no repositório. Depois do primeiro envio, `android/gerar_assetlinks.py` grava `frontend/.well-known/assetlinks.json` com a impressão digital da Play Console. Passos completos e ficha da loja: `android/README.md`.
+
+### 25.3 Testes
+
+`cd frontend && npm test` inclui `tests/android.test.js`. Falta validar num telemóvel Android e num iPhone reais (início de sessão, descargas de PDF/Excel/Word, câmara na correcção de provas e regresso à aplicação).

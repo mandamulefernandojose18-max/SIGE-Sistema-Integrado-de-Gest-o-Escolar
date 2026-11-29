@@ -1,0 +1,68 @@
+name: SIGE — Aplicação Android
+
+# Constrói o pacote da Google Play no GitHub, sem instalar ferramentas Android no computador.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "chore/**" ]
+    paths: [ "android/**", ".github/workflows/android.yml" ]
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    name: Construir APK de teste e pacote da loja
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Preparar a chave de envio
+        env:
+          CHAVE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$CHAVE_BASE64" ]; then
+            echo "$CHAVE_BASE64" | base64 -d > "$RUNNER_TEMP/sige-upload.p12"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/sige-upload.p12" >> "$GITHUB_ENV"
+            echo "NOME_PACOTE=sige-android-loja-assinado" >> "$GITHUB_ENV"
+          else
+            echo "::warning title=Pacote sem assinatura::Faltam os segredos ANDROID_KEYSTORE_BASE64 e ANDROID_KEYSTORE_PASSWORD. O .aab não pode ser enviado à Google Play."
+            echo "NOME_PACOTE=sige-android-loja-sem-assinatura" >> "$GITHUB_ENV"
+          fi
+
+      - name: Construir
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SIGE_VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon :app:assembleDebug :app:bundleRelease
+
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sige-upload.p12"
+
+      - name: Guardar o APK de teste
+        uses: actions/upload-artifact@v4
+        with:
+          name: sige-android-teste
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Guardar o pacote da loja
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NOME_PACOTE }}
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
