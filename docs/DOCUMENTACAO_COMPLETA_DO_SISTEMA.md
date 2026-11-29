@@ -2120,7 +2120,7 @@ A caixa do logótipo mostra agora só o emblema (`icons/icon-512.png`). O logót
 - Tabela completa em `android/README.md`. Não testado em aparelhos antigos.
 
 ### Certificado HTTPS e Android 5.0 (preparado a 29-11-2026, troca por executar)
-- Situação encontrada em produção: a renovação automática do `acme.sh` valida em `frontend/`, mas o Nginx serve `frontend/dist` (o ficheiro de validação devolve 404); há vários certificados a escrever na mesma pasta e nenhum recarrega o Nginx. O certificado em uso expira a **9 de Janeiro de 2027**.
+- **Renovação corrigida a 29-11-2026:** o `acme.sh` validava em `frontend/` (o Nginx serve `frontend/dist`), vários certificados escreviam na mesma pasta e o Nginx não era recarregado. Depois de `corrigir-renovacao` ficou um único certificado (`sigesaas.duckdns.org` e `sigesass.duckdns.org`), com recarga automática. Uma renovação forçada confirmou o percurso completo: certificado válido até **27 de Fevereiro de 2027**, próxima renovação a partir de 28 de Janeiro de 2027 (cron do `acme.sh`). Há cópia do estado anterior em `/root/sige-certs-antes-*` e `/root/sige-acme-antes-*`.
 - `scripts/certificado-sige.sh`: `estado` (só leitura), `corrigir-renovacao` (mantém a entidade actual) e `trocar` (Google Trust Services, cadeia até à «GlobalSign Root CA», aceite desde o Android 5.0; recuo automático). A assinatura cruzada termina a 28 de Janeiro de 2028.
 - A troca exige uma chave de registo da conta Google Cloud do dono. Passos em `android/README.md`.
 - Testes: `bash scripts/testar-certificado-sige.sh` (acme.sh, Docker e Nginx simulados).
