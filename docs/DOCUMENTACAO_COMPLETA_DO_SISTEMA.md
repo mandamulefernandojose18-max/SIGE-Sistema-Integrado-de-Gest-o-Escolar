@@ -2110,3 +2110,6 @@ O fluxo `.github/workflows/android.yml` produz o `.apk` de teste e o `.aab` da l
 ### 25.3 Testes
 
 `cd frontend && npm test` inclui `tests/android.test.js`. Falta validar num telemóvel Android e num iPhone reais (início de sessão, descargas de PDF/Excel/Word, câmara na correcção de provas e regresso à aplicação).
+
+### Logótipo no ecrã de login (v2.9.129)
+A caixa do logótipo mostra agora só o emblema (`icons/icon-512.png`). O logótipo completo, com a legenda por baixo, saía da caixa quadrada e sobrepunha-se ao nome «SIGE».
