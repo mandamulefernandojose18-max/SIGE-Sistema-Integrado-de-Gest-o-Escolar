@@ -566,7 +566,7 @@ class MinhaAssinaturaView(APIView):
 
     def get(self, request):
         user = request.user
-        if getattr(user, 'role', '') in ['ALUNO', 'PROFESSOR']:
+        if getattr(user, 'role', '') in ['ALUNO', 'ENCARREGADO', 'PROFESSOR']:
             return Response(
                 {
                     'success': False,
@@ -879,7 +879,7 @@ class MinhaAssinaturaConfigurarView(APIView):
 
     def post(self, request):
         user = request.user
-        if getattr(user, 'role', '') in ['ALUNO', 'PROFESSOR']:
+        if getattr(user, 'role', '') in ['ALUNO', 'ENCARREGADO', 'PROFESSOR']:
             return Response({'success': False, 'message': 'Acesso restrito à Direcção da instituição.'}, status=status.HTTP_403_FORBIDDEN)
 
         escola = getattr(user, 'escola', None)

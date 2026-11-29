@@ -1,9 +1,10 @@
 import base64
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import Certificado
 from apps.alunos.models import Aluno
 
-class CertificadoSerializer(serializers.ModelSerializer):
+class CertificadoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     aluno_nome = serializers.CharField(source='aluno.nome', read_only=True)
     aluno_matricula = serializers.CharField(source='aluno.matricula', read_only=True)
     escola_nome = serializers.CharField(source='escola.nome', read_only=True)

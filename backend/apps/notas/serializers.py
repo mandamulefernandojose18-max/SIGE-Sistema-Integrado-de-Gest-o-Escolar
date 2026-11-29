@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import Nota, PermissaoEdicaoNotas
 
 class NotaSerializer(serializers.ModelSerializer):
@@ -41,7 +42,8 @@ class PermissaoEdicaoNotasSerializer(serializers.ModelSerializer):
 
 from .models import PlanoAulaSumario, OcorrenciaDisciplinar
 
-class PlanoAulaSumarioSerializer(serializers.ModelSerializer):
+class PlanoAulaSumarioSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
+    campos_de_aprovacao = ('status_validacao', 'observacoes_dap', 'validado_por', 'data_validacao')
     turma_nome = serializers.CharField(source='turma.nome', read_only=True)
     disciplina_nome = serializers.CharField(source='disciplina.nome', read_only=True)
     professor_nome = serializers.CharField(source='professor.nome', read_only=True)
@@ -57,7 +59,8 @@ class PlanoAulaSumarioSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 
-class OcorrenciaDisciplinarSerializer(serializers.ModelSerializer):
+class OcorrenciaDisciplinarSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
+    campos_de_aprovacao = ('status_validacao', 'parecer_dap', 'validado_por', 'autor')
     aluno_nome = serializers.CharField(source='aluno.nome_completo', read_only=True)
     aluno_matricula = serializers.CharField(source='aluno.matricula', read_only=True)
     turma_nome = serializers.CharField(source='turma.nome', read_only=True, default='')

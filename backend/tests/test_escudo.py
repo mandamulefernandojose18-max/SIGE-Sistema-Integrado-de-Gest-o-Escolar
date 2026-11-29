@@ -1549,7 +1549,10 @@ def _foto_simulada_da_folha(pid, serial, largura=3000, graus=4, ruido=4):
     return cv2.imencode('.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()
 
 
-def test_verificar_foto_suspeita_diz_a_copia_a_pagina_e_as_perguntas(duas_escolas):
+def test_verificar_foto_suspeita_diz_a_copia_a_pagina_e_as_perguntas(duas_escolas, monkeypatch):
+    # O leitor pára ao fim de TEMPO_MAX_S: numa máquina ocupada o resultado dependeria da velocidade. Aqui testa-se a leitura.
+    from apps.escudo.services import leitor_foto
+    monkeypatch.setattr(leitor_foto, 'TEMPO_MAX_S', 600)
     c = _cliente(duas_escolas)
     pid = _pid(_criar(c))
     foto = _foto_simulada_da_folha(pid, 7)

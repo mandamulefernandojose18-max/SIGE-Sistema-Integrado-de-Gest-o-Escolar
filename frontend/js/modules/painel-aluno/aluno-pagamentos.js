@@ -61,14 +61,15 @@ async function carregarAlunoPagamentos(anoFiltro) {
               <td>${p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString('pt-PT') : '-'}</td>
               <td>
                 <span class="badge ${p.status === 'PAGO' ? 'bg-success' : 'bg-warning text-dark'}">
-                  ${p.status}
+                  ${escapeHtml(p.status)}
                 </span>
+                ${p.comunicado_em && p.status !== 'PAGO' ? `<div class="small text-primary fw-semibold mt-1"><i class="bi bi-hourglass-split me-1"></i>Aguarda confirmação da escola (ref. ${escapeHtml(p.comunicado_referencia || '')})</div>` : ''}
               </td>
               <td class="text-end">
                 <div class="d-inline-flex gap-1 align-items-center justify-content-end">
                   ${p.status !== 'PAGO' ? `
-                    <button class="btn btn-sm btn-success fw-bold shadow-sm d-inline-flex align-items-center gap-1" onclick="modalPagarSaldoCarteiraAluno('${p.id}', ${p.valor || 0}, '${(p.descricao || 'Mensalidade Escolar').replace(/'/g, "\\'")}', '${p.mes_referencia || ''}')" title="Efectuar pagamento do saldo com M-Pesa ou e-Mola">
-                      <i class="bi bi-phone-fill"></i> <span>Pagar</span>
+                    <button class="btn btn-sm btn-success fw-bold shadow-sm d-inline-flex align-items-center gap-1" data-descricao="${escapeHtml(p.descricao || 'Mensalidade Escolar')}" data-mes="${escapeHtml(p.mes_referencia || '')}" onclick="modalPagarSaldoCarteiraAluno('${p.id}', ${Number(p.valor) || 0}, this.dataset.descricao, this.dataset.mes)" title="Comunicar à escola um pagamento feito por M-Pesa ou e-Mola">
+                      <i class="bi bi-phone-fill"></i> <span>${p.comunicado_em ? 'Corrigir referência' : 'Comunicar pagamento'}</span>
                     </button>
                   ` : ''}
                   <div class="btn-group btn-group-sm">
@@ -95,7 +96,7 @@ function modalPagarSaldoCarteiraAluno(id, valor, descricao, mesRef) {
   const descSegura = escapeHtml(descricao || 'Mensalidade Escolar');
   const valorFormatado = formatarMoeda(valor);
 
-  abrirModal('Pagar Saldo com Carteira Móvel', `
+  abrirModal('Comunicar Pagamento por Carteira Móvel', `
     <form id="formPagarSaldoAluno" onsubmit="confirmarPagamentoSaldoAluno(event, '${id}')">
       <div class="p-3 mb-3 bg-light rounded border">
         <div class="d-flex justify-content-between align-items-center mb-1">
@@ -103,7 +104,7 @@ function modalPagarSaldoCarteiraAluno(id, valor, descricao, mesRef) {
           <strong class="text-dark">${descSegura} ${mesRef ? `(${mesRef})` : ''}</strong>
         </div>
         <div class="d-flex justify-content-between align-items-center">
-          <span class="text-muted small text-uppercase fw-semibold">Saldo a Pagar</span>
+          <span class="text-muted small text-uppercase fw-semibold">Valor em Dívida</span>
           <strong class="text-success fs-5">${valorFormatado}</strong>
         </div>
       </div>
@@ -127,19 +128,19 @@ function modalPagarSaldoCarteiraAluno(id, valor, descricao, mesRef) {
             <input type="tel" id="alunoLiqTelefone" class="form-control" placeholder="Ex: 84XXXXXXX ou 85XXXXXXX" maxlength="15" required>
           </div>
           <div class="col-sm-6">
-            <label class="form-label small fw-semibold">Código / Referência da Transacção</label>
-            <input type="text" id="alunoLiqReferencia" class="form-control" placeholder="Ex: MP261017.0001 (ou deixe em branco)">
+            <label class="form-label small fw-semibold">Código / Referência da Transacção *</label>
+            <input type="text" id="alunoLiqReferencia" class="form-control" placeholder="Ex: MP261017.0001" maxlength="100" required>
           </div>
         </div>
         <small class="text-muted d-block mt-2">
-          <i class="bi bi-shield-check me-1"></i>O saldo será debitado e liquidado no sistema, emitindo imediatamente o recibo oficial autenticado.
+          <i class="bi bi-shield-check me-1"></i>Primeiro faça a transferência no seu telemóvel e depois indique aqui a referência. O SIGE não retira dinheiro da sua carteira: a escola confirma o pagamento e só então emite o recibo.
         </small>
       </div>
 
       <div class="d-flex justify-content-end gap-2 pt-2 border-top">
         <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
         <button type="submit" id="btnAlunoPagar" class="btn btn-success fw-bold">
-          <i class="bi bi-check-circle me-1"></i> Confirmar Pagamento do Saldo
+          <i class="bi bi-send me-1"></i> Enviar Comunicação
         </button>
       </div>
     </form>
@@ -181,13 +182,13 @@ async function confirmarPagamentoSaldoAluno(event, id) {
 
     if (res && res.success) {
       fecharModal();
-      mostrarNotificacao(res.message || 'Pagamento com carteira móvel concluído com sucesso!', 'success');
+      mostrarNotificacao(res.message || 'Pagamento comunicado. Aguarda a confirmação da escola.', 'success');
       await carregarAlunoPagamentos();
     } else {
-      mostrarNotificacao(res?.message || 'Falha ao processar pagamento com carteira móvel.', 'danger');
+      mostrarNotificacao(res?.message || 'Falha ao comunicar o pagamento.', 'danger');
     }
   } catch (err) {
-    mostrarNotificacao('Erro ao pagar saldo com carteira móvel: ' + (err.message || ''), 'danger');
+    mostrarNotificacao('Erro ao comunicar o pagamento: ' + (err.message || ''), 'danger');
   } finally {
     if (btn) btn.disabled = false;
   }

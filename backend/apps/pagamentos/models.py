@@ -109,6 +109,11 @@ class Pagamento(models.Model):
     data_pagamento = models.DateTimeField(null=True, blank=True)
     metodo_pagamento = models.CharField(max_length=50, blank=True, null=True)  # MPESA, EMOLA, POS, TRANSFERENCIA, NUMERARIO
     recibo_numero = models.CharField(max_length=50, blank=True, null=True)
+    # Comunicação feita no portal pelo aluno/encarregado, a confirmar pela escola (não altera o estado)
+    comunicado_em = models.DateTimeField(null=True, blank=True)
+    comunicado_metodo = models.CharField(max_length=20, blank=True, default='')
+    comunicado_referencia = models.CharField(max_length=100, blank=True, default='')
+    comunicado_telefone = models.CharField(max_length=20, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

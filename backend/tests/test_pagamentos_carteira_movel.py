@@ -115,8 +115,8 @@ class TestPagamentoSaldoCarteiraMovel:
         assert res.data['success'] is True
         assert res.data['metodo_pagamento'] == 'EMOLA'
 
-    def test_aluno_paga_proprio_saldo_carteira_movel(self):
-        """Aluno autenticado liquida com sucesso o seu próprio saldo com carteira móvel."""
+    def test_aluno_comunica_o_pagamento_e_a_escola_confirma(self):
+        """O portal só comunica o pagamento: fica por confirmar, sem recibo, até a escola o liquidar."""
         self.client.force_authenticate(user=self.user_aluno_a)
         url = '/api/v1/alunos/me/pagamentos/'
         payload = {
@@ -125,12 +125,24 @@ class TestPagamentoSaldoCarteiraMovel:
             'telefone': '849988776',
             'referencia': 'MP_ALUNO_7788'
         }
-        res = self.client.post(url, payload, format='json')
+        res = self.client.post(url, {**payload, 'valor_pago': '0.01'}, format='json')
         assert res.status_code == 200
         assert res.data['success'] is True
-        assert res.data['metodo_pagamento'] == 'MPESA'
-        assert res.data['recibo_numero'].startswith('REC-')
+        assert res.data['aguarda_confirmacao'] is True
 
+        self.pagamento_a.refresh_from_db()
+        assert self.pagamento_a.status == 'PENDENTE'
+        assert self.pagamento_a.valor_pago == 0 and not self.pagamento_a.recibo_numero
+        assert self.pagamento_a.comunicado_referencia == 'MP_ALUNO_7788' and self.pagamento_a.comunicado_em
+
+        # Sem referência não há o que confirmar
+        assert self.client.post(url, {**payload, 'referencia': ''}, format='json').status_code == 400
+        # O próprio aluno não consegue confirmar
+        assert self.client.post(f'/api/v1/pagamentos/{self.pagamento_a.id}/liquidar/', payload, format='json').status_code == 403
+
+        self.client.force_authenticate(user=self.admin_a)
+        res = self.client.post(f'/api/v1/pagamentos/{self.pagamento_a.id}/liquidar/', payload, format='json')
+        assert res.status_code == 200 and res.data['recibo_numero'].startswith('REC-')
         self.pagamento_a.refresh_from_db()
         assert self.pagamento_a.status == 'PAGO'
 

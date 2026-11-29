@@ -17,6 +17,7 @@ from apps.alunos.models import Aluno
 from apps.professores.models import Professor, AlocacaoDocente
 from common.utils.avaliacoes_mocambique import calcular_media_trimestral
 from common.permissions.rbac import IsEscolaAdmin
+from common.permissions.perfis import EQUIPA, PEDAGOGICA, SECRETARIA, DireccaoOuPedagogica, PorPerfil
 from common.utils.tenant import get_tenant_escola
 
 _CAMPOS_AUDITADOS_NOTA = (
@@ -344,7 +345,7 @@ class NotaViewSet(viewsets.ModelViewSet):
             }, status=status.HTTP_400_BAD_REQUEST)
 
 class PrazosTrimestresView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DireccaoOuPedagogica]
 
     def get(self, request):
         escola = get_tenant_escola(request)
@@ -493,7 +494,7 @@ class PrazosTrimestresView(APIView):
         }, status=status.HTTP_200_OK)
 
 class AutorizacaoEdicaoView(APIView):
-    permission_classes = [IsAuthenticated, IsEscolaAdmin]
+    permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]
 
     def get(self, request):
         escola = get_tenant_escola(request)
@@ -569,7 +570,11 @@ from apps.accounts.audit import registrar_auditoria
 class PlanoAulaSumarioViewSet(viewsets.ModelViewSet):
     queryset = PlanoAulaSumario.objects.all()
     serializer_class = PlanoAulaSumarioSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PorPerfil]
+    perfis_escrita = frozenset({'PROFESSOR'})
+    perfis_por_accao = {'validar': EQUIPA}
+    perfis_leitura = PEDAGOGICA | {'PROFESSOR'}
+    campo_dono = 'professor_id'
 
     def get_queryset(self):
         user = self.request.user
@@ -600,8 +605,9 @@ class PlanoAulaSumarioViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         escola = get_tenant_escola(self.request) or getattr(self.request.user, 'escola', None)
         prof = serializer.validated_data.get('professor')
-        if not prof and hasattr(self.request.user, 'professor') and self.request.user.professor:
-            prof = self.request.user.professor
+        if getattr(self.request.user, 'role', '') == 'PROFESSOR':  # o professor só regista em nome próprio
+            from apps.professores.models import Professor
+            prof = Professor.objects.filter(id=self.request.user.professor_id, escola=escola).first()
         obj = serializer.save(escola=escola, professor=prof)
         registrar_auditoria(self.request.user, escola, 'SUMARIO', 'CRIACAO', obj.id, f'Sumário de aula #{obj.numero_aula} ({obj.tema})')
 
@@ -623,7 +629,11 @@ class PlanoAulaSumarioViewSet(viewsets.ModelViewSet):
 class OcorrenciaDisciplinarViewSet(viewsets.ModelViewSet):
     queryset = OcorrenciaDisciplinar.objects.all()
     serializer_class = OcorrenciaDisciplinarSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PorPerfil]
+    perfis_escrita = frozenset({'PROFESSOR'})
+    perfis_por_accao = {'homologar': EQUIPA}
+    perfis_leitura = PEDAGOGICA | SECRETARIA | {'PROFESSOR'}
+    campo_dono = 'autor_id'
 
     def get_queryset(self):
         user = self.request.user

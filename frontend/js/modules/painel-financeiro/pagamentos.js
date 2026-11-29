@@ -39,6 +39,7 @@ async function carregarPagamentos(anoParam) {
             <span class="badge ${p.status === 'PAGO' ? 'bg-success' : 'bg-warning text-dark'}">
               ${p.status}
             </span>
+            ${p.comunicado_em && p.status !== 'PAGO' ? `<div class="small text-primary fw-semibold mt-1"><i class="bi bi-hourglass-split me-1"></i>Comunicado pelo portal: ${escapeHtml(p.comunicado_metodo || '')}, ref. ${escapeHtml(p.comunicado_referencia || '')}. Confirme antes de liquidar.</div>` : ''}
           </td>
           <td class="text-end">
             <div class="btn-group btn-group-sm">

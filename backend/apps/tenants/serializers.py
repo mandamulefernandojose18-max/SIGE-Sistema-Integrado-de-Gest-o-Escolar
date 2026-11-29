@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import Plano, Escola, AssinaturaEscola, AnoLectivo, Pacote
 from .pacotes import CHAVES_FUNCIONALIDADES, DESCONTOS_PADRAO, PERIODOS_MESES, tabela_precos
 
@@ -310,7 +311,7 @@ class EscolaSerializer(serializers.ModelSerializer):
             data['plano'] = None
         return data
 
-class AnoLectivoSerializer(serializers.ModelSerializer):
+class AnoLectivoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     class Meta:
         model = AnoLectivo
         fields = ['id', 'ano', 'descricao', 'ativo', 'data_inicio', 'data_fim', 'created_at']

@@ -19,6 +19,7 @@ from .serializers import (
 from apps.alunos.models import Aluno
 from apps.turmas.models import Turma
 from common.permissions.rbac import IsEscolaAdmin
+from common.permissions.perfis import EQUIPA, FINANCAS, PEDAGOGICA, SECRETARIA, PorPerfil
 
 
 class PlanoPagamentoEscolaViewSet(viewsets.ModelViewSet):
@@ -94,7 +95,11 @@ class PlanoPagamentoEscolaViewSet(viewsets.ModelViewSet):
 
 class PagamentoViewSet(viewsets.ModelViewSet):
     serializer_class = PagamentoSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, PorPerfil]
+    perfis_escrita = FINANCAS
+    # o portal chega à acção só para receber 404/403 sobre o registo; quem confirma é a escola
+    perfis_por_accao = {'liquidar': FINANCAS | SECRETARIA | {'ALUNO', 'ENCARREGADO'}}
+    perfis_leitura = FINANCAS | SECRETARIA | {'ALUNO', 'ENCARREGADO'}
 
     def get_queryset(self):
         from common.utils.tenant import get_tenant_escola
@@ -192,12 +197,10 @@ class PagamentoViewSet(viewsets.ModelViewSet):
     def liquidar(self, request, pk=None):
         pagamento = self.get_object()
 
-        # Restrição de segurança: Se for aluno, só pode liquidar a sua própria propina
+        # Só a escola confirma pagamentos: o aluno e o encarregado comunicam-nos em /alunos/me/pagamentos/
         if getattr(request.user, 'role', '') in ('ALUNO', 'ENCARREGADO'):
-            from apps.alunos.educando import educandos_ids
-            if str(pagamento.aluno_id) not in {str(i) for i in educandos_ids(request.user)}:
-                from rest_framework.exceptions import PermissionDenied
-                raise PermissionDenied('Apenas o próprio aluno, o encarregado do educando ou a direcção da escola podem liquidar esta propina.')
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('A escola confirma o pagamento. Comunique-o no portal, com a referência da transacção.')
 
         serializer = LiquidarPagamentoSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -364,7 +367,11 @@ from apps.accounts.audit import registrar_auditoria
 class TransacaoFinanceiraViewSet(viewsets.ModelViewSet):
     queryset = TransacaoFinanceira.objects.all()
     serializer_class = TransacaoFinanceiraSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PorPerfil]
+    perfis_escrita = FINANCAS
+    perfis_por_accao = {'aprovar': EQUIPA}  # a própria acção só aceita a Direcção
+    perfis_leitura = FINANCAS
+    bloqueado_quando = ('status_aprovacao', 'APROVADO_DIRECTOR')
 
     def get_queryset(self):
         user = self.request.user
@@ -415,7 +422,11 @@ class TransacaoFinanceiraViewSet(viewsets.ModelViewSet):
 class FolhaSalarioViewSet(viewsets.ModelViewSet):
     queryset = FolhaSalario.objects.all()
     serializer_class = FolhaSalarioSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PorPerfil]
+    perfis_escrita = FINANCAS
+    perfis_por_accao = {'aprovar': EQUIPA}
+    perfis_leitura = FINANCAS | SECRETARIA | PEDAGOGICA
+    bloqueado_quando = ('status', 'APROVADO_DIRECTOR')
 
     def get_queryset(self):
         user = self.request.user
@@ -460,7 +471,11 @@ class FolhaSalarioViewSet(viewsets.ModelViewSet):
 class ItemPatrimonioViewSet(viewsets.ModelViewSet):
     queryset = ItemPatrimonio.objects.all()
     serializer_class = ItemPatrimonioSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PorPerfil]
+    perfis_escrita = FINANCAS
+    perfis_por_accao = {'homologar': EQUIPA}
+    perfis_leitura = FINANCAS
+    bloqueado_quando = ('status_validacao', 'HOMOLOGADO_DIRECTOR')
 
     def get_queryset(self):
         user = self.request.user

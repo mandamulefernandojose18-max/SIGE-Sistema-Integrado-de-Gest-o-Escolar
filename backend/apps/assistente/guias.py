@@ -58,7 +58,7 @@ GUIAS = [
               'cada um com código único e QR Code de verificação. Também pode imprimir-se pela Central de Impressão (PDF, Word ou Excel).'},
     {'id': 'pagar_propina', 'destino': 'aluno-pagamentos', 'rotulo': 'Abrir As Minhas Propinas',
      'chaves': [' como pago', ' pagar propina', ' pagar a propina', ' pagamento por', ' m pesa', ' mpesa', ' e mola', ' emola', ' recibo'],
-     'texto': 'Pode pagar a propina por carteira móvel (M-Pesa ou e-Mola), POS, transferência bancária ou numerário. No Espaço do Aluno → As Minhas Propinas vê as faturas pendentes e pagas; '
+     'texto': 'Pode pagar a propina por carteira móvel (M-Pesa ou e-Mola), POS, transferência bancária ou numerário. No Espaço do Aluno → As Minhas Propinas vê as faturas pendentes e pagas e, depois de transferir, comunica a referência para a escola confirmar; '
               'o recibo oficial (REC-...) só mostra "PAGO" depois de o pagamento ser confirmado, e até lá mostra "NÃO PAGO". Na secretaria pode liquidar-se mediante comprovativo (talão, mensagem M-Pesa/e-Mola ou dinheiro).'},
     {'id': 'cobrar_propina', 'destino': 'pagamentos', 'rotulo': 'Abrir Propinas & Mensalidades',
      'chaves': [' gerar propina', ' gerar cobranca', ' cobranca', ' cobrancas', ' faturacao em lote', ' plano de pagamento', ' tabela de propinas', ' liquidar'],

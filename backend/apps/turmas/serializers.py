@@ -1,8 +1,9 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import Turma
 from apps.professores.models import Professor
 
-class TurmaSerializer(serializers.ModelSerializer):
+class TurmaSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     total_alunos = serializers.SerializerMethodField()
     _count = serializers.SerializerMethodField()
     director_turma_nome = serializers.CharField(source='director_turma.nome', read_only=True, allow_null=True)
@@ -141,7 +142,7 @@ class TurmaSerializer(serializers.ModelSerializer):
 
 from .models import HorarioEscolar
 
-class HorarioEscolarSerializer(serializers.ModelSerializer):
+class HorarioEscolarSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     turma_nome = serializers.CharField(source='turma.nome', read_only=True)
     disciplina_nome = serializers.CharField(source='disciplina.nome', read_only=True)
     professor_nome = serializers.CharField(source='professor.nome', read_only=True, allow_null=True)

@@ -1,6 +1,7 @@
 import io
 import base64
 from rest_framework import viewsets, status, serializers
+from common.permissions.perfis import PEDAGOGICA, PorPerfil
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.decorators import action
@@ -164,7 +165,8 @@ def _restringir_ao_aluno(request, qs):
 
 class MaterialEscolarViewSet(viewsets.ModelViewSet):
     serializer_class = MaterialEscolarSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, PorPerfil]
+    perfis_escrita = PEDAGOGICA | {'PROFESSOR'}
 
     def get_queryset(self):
         escola = get_tenant_escola_from_request(self.request)

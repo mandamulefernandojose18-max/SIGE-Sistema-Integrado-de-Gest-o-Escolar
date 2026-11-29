@@ -81,7 +81,7 @@
 | `GET` | `/api/v1/auth/me/` | Autenticado | Retorna os dados do utilizador logado e da sua escola (`tenant`). |
 | `GET` | `/api/v1/auth/stats/` | Admin Escola | Retorna contagens de utilizadores por perfil na instituição. |
 | `POST` | `/api/v1/auth/minha-senha/` | Autenticado | Permite ao utilizador corrente alterar a sua própria palavra-passe. |
-| `POST` | `/api/v1/auth/usuarios/<uuid:user_id>/redefinir-senha/` | Admin Escola | Redefine a palavra-passe de um utilizador específico para o padrão inicial. |
+| `POST` | `/api/v1/auth/usuarios/<uuid:user_id>/redefinir-senha/` | Super Admin / Administrador / Director | Redefine a palavra-passe de um utilizador ou repõe o código inicial. |
 
 ---
 
@@ -316,8 +316,8 @@ Validações ligadas ao plano nas rotas existentes: `POST/PUT /disciplinas/` (cl
 | `GET` | `/api/v1/pagamentos/` | Financeiro / Aluno | Lista mensalidades e faturas com filtros por aluno, turma e status. |
 | `POST`| `/api/v1/pagamentos/` | Financeiro | Cria cobrança individual para um aluno (opcionalmente vinculada a um plano escolar). |
 | `GET` | `/api/v1/pagamentos/stats/` | Financeiro / Admin | KPIs de receita: Total Recebido, Pendente, Atrasado e taxa de adimplência. |
-| `POST`| `/api/v1/pagamentos/<uuid:pk>/liquidar/` | Financeiro / Secr / Aluno | Quita saldo de propina com Carteira Móvel (M-Pesa, e-Mola), POS, Banco ou Numerário e emite recibo `REC-...`. |
-| `POST`| `/api/v1/alunos/me/pagamentos/` | Aluno Autenticado | Permite ao aluno pagar o seu próprio saldo pendente com carteira móvel (M-Pesa ou e-Mola). |
+| `POST`| `/api/v1/pagamentos/<uuid:pk>/liquidar/` | Direcção / Finanças / Secretaria | Confirma o pagamento (M-Pesa, e-Mola, POS, banco ou numerário) e emite o recibo `REC-...`. |
+| `POST`| `/api/v1/alunos/me/pagamentos/` | Aluno / Encarregado | Comunica um pagamento já feito (`pagamento_id`, `metodo_pagamento`, `referencia` obrigatória, `telefone`). Fica por confirmar; não emite recibo. |
 | `POST`| `/api/v1/pagamentos/gerar-turma/` | Financeiro | Gera cobranças de um mês para toda a turma, permitindo vincular plano escolar. |
 
 

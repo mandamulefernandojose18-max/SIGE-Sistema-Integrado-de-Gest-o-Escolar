@@ -1,9 +1,10 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import Aluno, gerar_proxima_matricula
 from apps.turmas.models import Turma
 from apps.turmas.serializers import TurmaSerializer
 
-class AlunoSerializer(serializers.ModelSerializer):
+class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     turma = serializers.PrimaryKeyRelatedField(
         queryset=Turma.objects.all(),
         required=False,
@@ -195,7 +196,7 @@ class TransferirAlunoSerializer(serializers.Serializer):
 
 from .models import PresencaAluno, TransferenciaAnulacao
 
-class PresencaAlunoSerializer(serializers.ModelSerializer):
+class PresencaAlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     aluno_nome = serializers.CharField(source='aluno.nome_completo', read_only=True)
     aluno_matricula = serializers.CharField(source='aluno.matricula', read_only=True)
     turma_nome = serializers.CharField(source='turma.nome', read_only=True)

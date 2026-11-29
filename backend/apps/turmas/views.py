@@ -8,11 +8,16 @@ from rest_framework.decorators import action
 from .models import Turma
 from .serializers import TurmaSerializer
 from common.permissions.rbac import IsEscolaAdmin
+from common.permissions.perfis import EQUIPA, PEDAGOGICA, PorPerfil, so_do_portal, turmas_dos
+from common.utils.tenant import get_tenant_escola
 
 class TurmaViewSet(viewsets.ModelViewSet):
     serializer_class = TurmaSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, PorPerfil]
+    perfis_escrita = PEDAGOGICA
+    perfis_por_accao = {'nomear_directores': EQUIPA, 'homologar_directores': EQUIPA}  # regra própria na acção
 
+    @so_do_portal(lambda qs, ids: qs.filter(id__in=turmas_dos(ids)))
     def get_queryset(self):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(self.request)
@@ -1044,8 +1049,11 @@ from apps.accounts.audit import registrar_auditoria
 class HorarioEscolarViewSet(viewsets.ModelViewSet):
     queryset = HorarioEscolar.objects.all()
     serializer_class = HorarioEscolarSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PorPerfil]
+    perfis_escrita = PEDAGOGICA
+    perfis_por_accao = {'aprovar': EQUIPA}
 
+    @so_do_portal(lambda qs, ids: qs.filter(turma_id__in=turmas_dos(ids)))
     def get_queryset(self):
         user = self.request.user
         role = getattr(user, 'role', '')

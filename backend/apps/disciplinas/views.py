@@ -1,4 +1,5 @@
 from rest_framework import viewsets, status
+from common.permissions.perfis import PEDAGOGICA, PorPerfil
 from rest_framework.decorators import action
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -9,7 +10,8 @@ from .serializers import DisciplinaSerializer
 
 class DisciplinaViewSet(viewsets.ModelViewSet):
     serializer_class = DisciplinaSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, PorPerfil]
+    perfis_escrita = PEDAGOGICA
 
     def get_queryset(self):
         from common.utils.tenant import get_tenant_escola

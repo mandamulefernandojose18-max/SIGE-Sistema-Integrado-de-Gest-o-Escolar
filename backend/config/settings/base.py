@@ -90,6 +90,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'common.middleware.tenant.TenantMiddleware',
+    'common.permissions.portal.BarreiraPerfisMiddleware',
     'apps.tenants.saas_middleware.VerificarAssinaturaMiddleware',
     'apps.tenants.saas_middleware.VerificarFuncionalidadeMiddleware',
     'apps.certificados.middleware.CarimboDownloadsMiddleware',

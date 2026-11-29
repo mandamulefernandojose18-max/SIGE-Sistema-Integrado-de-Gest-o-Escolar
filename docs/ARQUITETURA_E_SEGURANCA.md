@@ -269,3 +269,11 @@ Em estrita conformidade com os princípios de confiabilidade jurídica e auditor
 
 ## Site público, `.htaccess` e páginas de erro (v2.9.84)
 Ver secção 22 da `DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`. Resumo: ficheiros sensíveis trancados no Nginx (produção) e em `.htaccess` (frontend, backend e raiz, para Apache); páginas 400/403/404/429/500/503 do SIGE; a API responde em JSON mesmo com o backend em baixo; formulário de contacto limitado a 5 mensagens por hora por IP, com armadilha anti-robô e sem guardar IP; verificação de cookies com consentimento.
+
+## Autorização por perfil na API (v2.9.126)
+
+Duas camadas, ambas no servidor (esconder botões no painel não é segurança):
+1. **Barreira do portal** (`BarreiraPerfisMiddleware`, depois do `TenantMiddleware`): alunos e encarregados só chegam às rotas declaradas, qualquer que seja a via de autenticação (Bearer, `?token=` ou cookie).
+2. **Permissões por recurso** (`PorPerfil`): a escrita da equipa segue a matriz oficial; o que não está declarado é recusado.
+
+A tabela completa está na secção 25 da documentação do sistema.

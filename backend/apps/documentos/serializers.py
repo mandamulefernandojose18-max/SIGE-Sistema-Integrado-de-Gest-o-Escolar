@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import CalendarioEscolar, ComunicadoEscolar, DocumentoCalendarioOficial
 
 class CalendarioEscolarSerializer(serializers.ModelSerializer):
@@ -41,7 +42,8 @@ class DocumentoCalendarioOficialSerializer(serializers.ModelSerializer):
         }
 
 
-class ComunicadoEscolarSerializer(serializers.ModelSerializer):
+class ComunicadoEscolarSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
+    campos_de_aprovacao = ('aprovado_pelo_director', 'aprovado_por', 'autor')
     autor_nome = serializers.CharField(source='autor.nome', read_only=True, default='')
     aprovado_por_nome = serializers.CharField(source='aprovado_por.nome', read_only=True, default='')
     publico_alvo_display = serializers.CharField(source='get_publico_alvo_display', read_only=True)

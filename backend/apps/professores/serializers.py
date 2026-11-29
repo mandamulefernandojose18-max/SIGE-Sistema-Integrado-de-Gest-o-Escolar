@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import Professor, AlocacaoDocente
 from apps.disciplinas.models import Disciplina
 from apps.turmas.models import Turma
@@ -68,7 +69,7 @@ class AlocacaoDocenteSerializer(serializers.ModelSerializer):
             data['disciplina_carga_horaria'] = getattr(disc, 'carga_horaria', 0)
         return data
 
-class ProfessorSerializer(serializers.ModelSerializer):
+class ProfessorSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     codigo = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     alocacoes = AlocacaoDocenteSerializer(many=True, read_only=True)
     total_carga_alocada = serializers.SerializerMethodField()

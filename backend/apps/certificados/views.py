@@ -8,13 +8,16 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 
 from common.permissions.rbac import IsDirectorEscola
+from common.permissions.perfis import PEDAGOGICA, SECRETARIA, PorPerfil
 from .models import Certificado, DocumentoCarimbado
 from .serializers import CertificadoSerializer
 from .carimbo import NIVEIS, gerar_previa_base64, nome_abreviado, verificar_assinatura
 
 class CertificadoViewSet(viewsets.ModelViewSet):
     serializer_class = CertificadoSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, PorPerfil]
+    perfis_escrita = SECRETARIA
+    perfis_leitura = SECRETARIA | PEDAGOGICA
 
     def get_queryset(self):
         from common.utils.tenant import get_tenant_escola

@@ -1411,6 +1411,7 @@ from rest_framework.exceptions import ValidationError
 from .models import CalendarioEscolar, ComunicadoEscolar, DocumentoCalendarioOficial
 from .serializers import CalendarioEscolarSerializer, ComunicadoEscolarSerializer, DocumentoCalendarioOficialSerializer
 from apps.accounts.audit import registrar_auditoria
+from common.permissions.perfis import EQUIPA, PorPerfil
 from apps.tenants.models import Escola
 import base64
 import csv
@@ -1855,7 +1856,9 @@ class CalendarioEscolarViewSet(viewsets.ModelViewSet):
 class ComunicadoEscolarViewSet(viewsets.ModelViewSet):
     queryset = ComunicadoEscolar.objects.all()
     serializer_class = ComunicadoEscolarSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PorPerfil]
+    perfis_escrita = EQUIPA
+    campo_dono = 'autor_id'
 
     def get_queryset(self):
         user = self.request.user

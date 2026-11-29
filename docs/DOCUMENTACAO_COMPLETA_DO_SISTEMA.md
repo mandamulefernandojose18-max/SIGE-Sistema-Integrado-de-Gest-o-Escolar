@@ -742,10 +742,10 @@ O módulo financeiro do SIGE implementa a gestão completa da tesouraria da inst
 - **Validação de Integridade Multi-Tenant (`validar_integridade_tenant`):**
   - O sistema impede em nível de modelo (`clean()`) e API que uma cobrança vincule um plano de pagamento ou aluno pertencente a outra escola.
 - **Deteção Automática de Atrasos:** Cobranças `PENDENTE` cuja `data_vencimento` já passou são automaticamente classificadas como `ATRASADO`.
-- **Liquidação Multicanal e Pagamento de Saldo com Carteira Móvel (`/pagamentos/<id>/liquidar` e `/alunos/me/pagamentos/`):**
+- **Comunicação e Liquidação de Pagamentos (`/alunos/me/pagamentos/` e `/pagamentos/<id>/liquidar/`):**
   - Permite liquidar o saldo devedor através dos métodos oficiais de Moçambique: **Carteira Móvel M-Pesa (`MPESA`)**, **Carteira Móvel e-Mola (`EMOLA`)**, **POS / Cartão (`POS`)**, **Transferência Bancária (`TRANSFERENCIA`)** ou **Numerário (`NUMERARIO`)**.
   - Suporta o registo do número de telefone móvel (`+258 84/85` ou `+258 86/87`) e do código/referência da transacção móvel para conciliação imediata.
-  - Acesso direto e responsivo tanto para a gestão escolar/secretaria como para o próprio aluno no **Espaço do Aluno**, com botão dedicado *"Pagar com Carteira Móvel"*.
+  - **O aluno e o encarregado apenas comunicam o pagamento** (carteira, telefone e referência obrigatória): a mensalidade continua em dívida, marcada «Aguarda confirmação da escola». Quem confirma e liquida é a escola (Direcção, Finanças ou Secretaria); o SIGE não movimenta dinheiro.
   - Gera automaticamente o número de recibo sequencial único (`REC-2026-00001`) pronto para impressão ou download em PDF/Word/Excel.
   - **Regra Estrita de Recibos Não Pagos vs. Pagos:** Para todos os recibos não pagos ou pendentes de liquidação/confirmação, o sistema exibe taxativamente a menção **"NÃO PAGO"** (marca d'água de segurança na diagonal, banner vermelho de alerta, valor liquidado a 0,00 MT e nota expressa de que o documento não constitui quitação). Apenas após liquidação ou confirmação efetiva no sistema é que o recibo passa a indicar **"PAGO"** (com carimbo/marca d'água verde e quitação oficial).
   - **Sincronização Total com Informações Atuais:** Todos os recibos (seja em modal web, impressão pelo navegador, PDF ReportLab ou Word DOCX) sincronizam em tempo real os dados atuais da instituição (Nome oficial, NUIT, Província, Distrito, Telefone, E-mail e Endereço) e do aluno (Nome completo, Matrícula canónica oficial, Turma, Grau/Classe, Turno, Sala e Encarregado de Educação), com carimbo digital de autenticação cronológica.
@@ -1019,7 +1019,7 @@ Todas as respostas seguem o envelope JSON padronizado por `common/responses/api_
 | `GET` | `/api/v1/auth/geografia` | Pública | Retorna as 11 províncias e 161 distritos oficiais de Moçambique. |
 | `GET` | `/api/v1/auth/logs-acesso` | Admin Escola | Lista o histórico de acessos, falhas de login e bloqueios da escola. |
 | `GET` | `/api/v1/auth/usuarios-cofre` | Admin / Direção / Secretaria | Sincroniza e lista todas as contas da escola com códigos de acesso oficiais e senhas padrão. |
-| `POST/PATCH` | `/api/v1/auth/usuarios-cofre/<pk>/redefinir-senha` | Admin / Direção / Secretaria | Redefine a senha de um utilizador e ativa/desativa a sua conta. |
+| `POST/PUT` | `/api/v1/auth/usuarios/<pk>/redefinir-senha` | Super Admin / Administrador / Director | Redefine a palavra-passe de um utilizador. |
 
 ### 9.3 Administração Master SaaS (`apps.tenants` — `/api/v1/saas-admin/`)
 > **Otimizacao de Alto Desempenho e Resiliencia:** Os endpoints de administracao Master SaaS utilizam consultas agregadas atomicas (select_related, prefetch_related e annotate), evitando consultas N+1. O Frontend consome metricas, escolas e planos em paralelo via Promise.allSettled, eliminando bloqueios em cascata, isolando rotas Master do header X-Tenant-ID e fornecendo botoes de recarregamento contextual para resiliencia de rede.
@@ -2048,3 +2048,35 @@ Gerar o token em duckdns.org e executar no computador de administração (o toke
 ```powershell
 ssh -t -i "$env:USERPROFILE\.ssh\sige_vm_key" root@sigesaas.duckdns.org 'umask 077; mkdir -p /var/www/sige/duckdns; printf Token:; read -rs T; echo; printf %s $T > /var/www/sige/duckdns/token; curl -s https://www.duckdns.org/update?domains=sigesaas\&token=$T\&ip=; echo'
 ```
+
+## 25. Permissões da API por perfil (v2.9.126)
+
+### 25.1 Alunos e encarregados (recusa por omissão)
+`common/permissions/portal.py` (`BarreiraPerfisMiddleware`) só deixa passar as rotas declaradas; uma rota nova nasce fechada para o portal.
+- **Consultam:** o próprio perfil, notas, faltas, horário e propinas (ou os dos seus educandos), comunicados, calendário, material escolar, assistente e os seus documentos (boletim, declaração, certificado, ficha e recibo).
+- **Escrevem apenas:** sessão, palavra-passe e 2FA; assistente; contacto do site; comunicação de pagamento; pedido de justificação de faltas.
+- As listagens partilhadas (alunos, turmas, horários, professores) são filtradas ao próprio ou aos educandos; a ficha dos professores não é entregue.
+
+### 25.2 Equipa da escola (criar, editar e apagar)
+A Direcção (Super Admin, Administrador, Director) mantém todas as operações. Regras baseadas na matriz oficial (`common/permissions/matriz.py`), aplicadas por `common/permissions/perfis.py`:
+
+| Recurso | Além da Direcção |
+| :--- | :--- |
+| Alunos | Secretaria (transferir de turma: também DAP) |
+| Disciplinas, turmas, horários, prazos de notas, regime de exames, visibilidade das notas, alocações, desbloqueios | DAP |
+| Professores | DAP e Secretaria |
+| Certificados | Secretaria |
+| Comunicados | Toda a equipa cria; cada um altera os seus |
+| Planos de aula e sumários | Professor (os seus) |
+| Ocorrências disciplinares | Professor (as suas) |
+| Material escolar | DAP e Professor |
+| Propinas | Finanças; a Secretaria confirma pagamentos |
+| Transacções, salários, património | Finanças; registos aprovados só a Direcção altera |
+| Anos lectivos, dados da escola, palavras-passe de utilizadores | Só a Direcção |
+
+- **Leitura restrita:** salários (Direcção, Finanças, DAP, Secretaria); transacções e património (Direcção e Finanças); provas anti-IA (professores, DAP e Direcção).
+- **Aprovações:** os campos de aprovação, validação e homologação só mudam pelas acções próprias.
+- **Isolamento:** a escola de um registo não muda e não se ligam registos de outra escola (`common/isolamento.py`).
+- Correcção incluída: a API dos horários deixou de responder com erro 500.
+- Testes: `backend/tests/test_permissoes_perfis.py` (percorre todas as rotas com os perfis do portal e testa os perfis recurso a recurso).
+- Migração: `pagamentos/0007` (dados da comunicação de pagamento).

@@ -14,11 +14,14 @@ from apps.disciplinas.models import Disciplina
 from apps.alunos.models import Aluno
 from apps.notas.models import Nota
 from common.permissions.rbac import IsEscolaAdmin, IsProfessor
+from common.permissions.perfis import PEDAGOGICA, SECRETARIA, DireccaoOuPedagogica, PorPerfil, so_do_portal
 
 class ProfessorViewSet(viewsets.ModelViewSet):
     serializer_class = ProfessorSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, PorPerfil]
+    perfis_escrita = SECRETARIA | PEDAGOGICA
 
+    @so_do_portal(lambda qs, ids: qs.none())
     def get_queryset(self):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(self.request)
@@ -67,7 +70,7 @@ class ProfessorViewSet(viewsets.ModelViewSet):
         return Response({'success': True, 'message': 'Professor excluído com sucesso.'})
 
 class AlocarProfessorView(APIView):
-    permission_classes = [IsAuthenticated, IsEscolaAdmin]
+    permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]
 
     def post(self, request):
         serializer = CriarAlocacaoSerializer(data=request.data)

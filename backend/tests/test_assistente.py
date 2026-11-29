@@ -165,7 +165,9 @@ class TestAssistente:
         prof_cli.force_authenticate(Usuario.objects.get(professor_id=prof.id))
         if HOJE.isoweekday() < 7:
             assert 'Matemática (A)' in self._r(prof_cli, 'Que aulas tenho hoje?')['resposta']
-        assert 'página Horários' in self._r(self.dir, 'Que aulas tenho hoje?')['resposta']
+        # ao domingo o assistente responde, para qualquer perfil, que não há aulas
+        esperado = 'página Horários' if HOJE.isoweekday() < 7 else 'No domingo não há aulas'
+        assert esperado in self._r(self.dir, 'Que aulas tenho hoje?')['resposta']
 
     def test_calendario_e_exames(self):
         assert 'Não há eventos futuros' in self._r(self.dir, 'Quais os próximos eventos?')['resposta']

@@ -1,9 +1,10 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import Pagamento, PlanoPagamentoEscola
 from apps.alunos.models import Aluno
 
 
-class PlanoPagamentoEscolaSerializer(serializers.ModelSerializer):
+class PlanoPagamentoEscolaSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     escola_nome = serializers.CharField(source='escola.nome', read_only=True)
     periodicidade_display = serializers.CharField(source='get_periodicidade_display', read_only=True)
     total_faturas = serializers.SerializerMethodField()
@@ -22,7 +23,7 @@ class PlanoPagamentoEscolaSerializer(serializers.ModelSerializer):
         return obj.pagamentos.count()
 
 
-class PagamentoSerializer(serializers.ModelSerializer):
+class PagamentoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     aluno_nome = serializers.CharField(source='aluno.nome', read_only=True)
     aluno_matricula = serializers.CharField(source='aluno.matricula', read_only=True)
     turma_nome = serializers.CharField(source='aluno.turma.nome', read_only=True, allow_null=True)
@@ -46,9 +47,11 @@ class PagamentoSerializer(serializers.ModelSerializer):
             'plano_pagamento', 'plano_pagamento_id', 'plano_nome',
             'descricao', 'mes_referencia', 'valor', 'valor_pago', 'status',
             'data_vencimento', 'data_pagamento', 'metodo_pagamento', 'recibo_numero',
+            'comunicado_em', 'comunicado_metodo', 'comunicado_referencia', 'comunicado_telefone',
             'created_at', 'updated_at'
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'comunicado_em', 'comunicado_metodo', 'comunicado_referencia', 'comunicado_telefone',
+                            'created_at', 'updated_at']
         extra_kwargs = {
             'aluno': {'required': False}
         }
@@ -113,7 +116,8 @@ class GerarPagamentosTurmaSerializer(serializers.Serializer):
 
 from .models import TransacaoFinanceira, FolhaSalario, ItemPatrimonio
 
-class TransacaoFinanceiraSerializer(serializers.ModelSerializer):
+class TransacaoFinanceiraSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
+    campos_de_aprovacao = ('status_aprovacao', 'aprovado_por', 'data_aprovacao', 'registado_por')
     registado_por_nome = serializers.CharField(source='registado_por.nome', read_only=True, default='')
     aprovado_por_nome = serializers.CharField(source='aprovado_por.nome', read_only=True, default='')
 
@@ -127,7 +131,8 @@ class TransacaoFinanceiraSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 
-class FolhaSalarioSerializer(serializers.ModelSerializer):
+class FolhaSalarioSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
+    campos_de_aprovacao = ('status', 'aprovado_por', 'processado_por')
     processado_por_nome = serializers.CharField(source='processado_por.nome', read_only=True, default='')
     aprovado_por_nome = serializers.CharField(source='aprovado_por.nome', read_only=True, default='')
 
@@ -141,7 +146,8 @@ class FolhaSalarioSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 
-class ItemPatrimonioSerializer(serializers.ModelSerializer):
+class ItemPatrimonioSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
+    campos_de_aprovacao = ('status_validacao', 'homologado_por', 'registado_por')
     registado_por_nome = serializers.CharField(source='registado_por.nome', read_only=True, default='')
     homologado_por_nome = serializers.CharField(source='homologado_por.nome', read_only=True, default='')
 

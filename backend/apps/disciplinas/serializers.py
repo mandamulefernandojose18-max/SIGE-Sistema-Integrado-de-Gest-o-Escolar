@@ -1,8 +1,9 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import Disciplina
 
 
-class DisciplinaSerializer(serializers.ModelSerializer):
+class DisciplinaSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     class Meta:
         model = Disciplina
         fields = '__all__'

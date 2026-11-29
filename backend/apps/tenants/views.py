@@ -21,6 +21,7 @@ from apps.accounts.serializers import UsuarioSerializer
 from apps.alunos.models import Aluno
 from apps.professores.models import Professor
 from common.permissions.rbac import IsSuperAdmin, IsEscolaAdmin
+from common.permissions.perfis import DireccaoOuPedagogica, PorPerfil, SoDireccao
 from common.utils.geografia_mocambique import (
     PROVINCIAS_MOCAMBIQUE,
     CODIGOS_PROVINCIAS_MOCAMBIQUE,
@@ -864,7 +865,7 @@ class VerificarExpiracoesView(APIView):
         })
 
 class EscolaAdminInfoView(APIView):
-    permission_classes = [IsAuthenticated, IsEscolaAdmin]
+    permission_classes = [IsAuthenticated, IsEscolaAdmin, SoDireccao]
 
     def get(self, request):
         from common.utils.tenant import get_tenant_escola
@@ -912,7 +913,7 @@ class EscolaAdminInfoView(APIView):
         return Response({'success': False, 'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
 
 class ToggleNotasView(APIView):
-    permission_classes = [IsAuthenticated, IsEscolaAdmin]
+    permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]
 
     def get(self, request):
         from common.utils.tenant import get_tenant_escola
@@ -1125,7 +1126,8 @@ class UsuariosCredenciaisView(APIView):
 
 class AnoLectivoViewSet(viewsets.ModelViewSet):
     serializer_class = AnoLectivoSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, PorPerfil]
+    perfis_escrita = frozenset()  # só a Direcção
 
     def get_queryset(self):
         from common.utils.tenant import get_tenant_escola
@@ -1195,7 +1197,7 @@ class ClassesExamesConfigView(APIView):
     Gestão do Regime Curricular da Instituição: Classes (1ª à 12ª) OU Níveis (Nível 1, Nível 2...),
     com definição mandatória do critério: "A Classe tem Exame: Sim ou Não" / "O Nível tem Exame: Sim ou Não".
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DireccaoOuPedagogica]
 
     CLASSES_SNE_PADRAO = [
         ('1ª Classe', False),

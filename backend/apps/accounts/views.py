@@ -13,7 +13,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 
 from .models import Usuario, LogAcesso
 from .serializers import UsuarioSerializer, LoginSerializer, RedefinirSenhaSerializer
-from common.permissions.rbac import IsEscolaAdmin
+from common.permissions.rbac import IsDirectorEscola, IsEscolaAdmin
 
 # Bloqueio temporário por tentativas falhadas (por identificador+IP e global por identificador).
 # Usa a cache do Django (por processo; com 2 workers o limite efectivo pode chegar ao dobro).
@@ -199,7 +199,7 @@ class UserStatsView(APIView):
         })
 
 class RedefinirSenhaView(APIView):
-    permission_classes = [IsAuthenticated, IsEscolaAdmin]
+    permission_classes = [IsAuthenticated, IsDirectorEscola]
 
     def _executar(self, request, user_id):
         serializer = RedefinirSenhaSerializer(data=request.data)

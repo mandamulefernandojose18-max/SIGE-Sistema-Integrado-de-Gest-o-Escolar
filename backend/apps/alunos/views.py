@@ -8,6 +8,7 @@ from django.db.models import Q, Count
 from django.utils import timezone
 
 from .educando import aluno_alvo_id, educandos_ids
+from common.permissions.perfis import PEDAGOGICA, SECRETARIA, PorPerfil, so_do_portal
 from .models import Aluno
 from .serializers import AlunoSerializer, TransferirAlunoSerializer
 from apps.turmas.models import Turma
@@ -16,8 +17,11 @@ from apps.pagamentos.models import Pagamento
 
 class AlunoViewSet(viewsets.ModelViewSet):
     serializer_class = AlunoSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, PorPerfil]
+    perfis_escrita = SECRETARIA
+    perfis_por_accao = {'transferir': SECRETARIA | PEDAGOGICA}
 
+    @so_do_portal(lambda qs, ids: qs.filter(id__in=ids))
     def get_queryset(self):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(self.request)
@@ -491,7 +495,9 @@ class AlunoMePagamentosView(APIView):
             'data_vencimento': p.data_vencimento,
             'data_pagamento': p.data_pagamento,
             'metodo_pagamento': p.metodo_pagamento,
-            'recibo_numero': p.recibo_numero
+            'recibo_numero': p.recibo_numero,
+            'comunicado_em': p.comunicado_em,
+            'comunicado_referencia': p.comunicado_referencia
         } for p in pagamentos]
         return Response({'success': True, 'data': data})
 
@@ -509,41 +515,30 @@ class AlunoMePagamentosView(APIView):
         if not pagamento:
             return Response({'success': False, 'message': 'Mensalidade não encontrada para este aluno.'}, status=status.HTTP_404_NOT_FOUND)
 
-        metodo_raw = request.data.get('metodo_pagamento', 'MPESA')
-        telefone = str(request.data.get('telefone', '')).strip()
-        referencia = str(request.data.get('referencia', '')).strip()
-        valor_pago = request.data.get('valor_pago') or pagamento.valor
+        if pagamento.status in ('PAGO', 'CANCELADO'):
+            return Response({'success': False, 'message': 'Esta mensalidade não está em dívida.'}, status=status.HTTP_400_BAD_REQUEST)
+        referencia = str(request.data.get('referencia', '')).strip()[:100]
+        if not referencia:
+            return Response({'success': False, 'message': 'Indique a referência da transacção (está na mensagem do M-Pesa ou e-Mola).'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        metodo = str(request.data.get('metodo_pagamento', 'MPESA')).upper().replace(' ', '').replace('-', '')
+        metodo = 'EMOLA' if 'EMOLA' in metodo else 'MPESA'
 
-        metodo_upper = str(metodo_raw).upper().replace(' ', '').replace('-', '')
-        if 'MPESA' in metodo_upper:
-            metodo_oficial = 'MPESA'
-            nome_metodo = 'M-Pesa (Vodacom)'
-        elif 'EMOLA' in metodo_upper:
-            metodo_oficial = 'EMOLA'
-            nome_metodo = 'e-Mola (Movitel)'
-        else:
-            metodo_oficial = 'MPESA'
-            nome_metodo = 'Carteira Móvel'
+        # O portal só COMUNICA o pagamento: o estado, o valor pago e o recibo são da escola, depois de confirmar.
+        pagamento.comunicado_em = timezone.now()
+        pagamento.comunicado_metodo = metodo
+        pagamento.comunicado_referencia = referencia
+        pagamento.comunicado_telefone = str(request.data.get('telefone', '')).strip()[:20]
+        pagamento.save(update_fields=['comunicado_em', 'comunicado_metodo', 'comunicado_referencia',
+                                      'comunicado_telefone', 'updated_at'])
+        registrar_auditoria(request.user, pagamento.escola, 'PAGAMENTO', 'COMUNICACAO', pagamento.id,
+                            f'Pagamento comunicado pelo portal ({metodo}, ref. {referencia})')
 
-        pagamento.valor_pago = valor_pago
-        pagamento.status = 'PAGO'
-        pagamento.data_pagamento = timezone.now().date()
-        pagamento.metodo_pagamento = metodo_oficial
-        if not pagamento.recibo_numero:
-            ano = timezone.now().year
-            num_seq = Pagamento.objects.filter(escola=pagamento.escola, status='PAGO').count() + 1
-            pagamento.recibo_numero = f"REC-{ano}-{num_seq:05d}"
-        pagamento.save()
-
-        msg = f"Saldo liquidado com sucesso via {nome_metodo}! Recibo Oficial: {pagamento.recibo_numero}"
         return Response({
             'success': True,
-            'message': msg,
-            'recibo_numero': pagamento.recibo_numero,
-            'metodo_pagamento': metodo_oficial,
-            'metodo_nome': nome_metodo,
-            'referencia': referencia,
-            'telefone': telefone
+            'aguarda_confirmacao': True,
+            'message': 'Pagamento comunicado. Fica a aguardar a confirmação da escola; o recibo é emitido depois de confirmado.',
+            'referencia': referencia
         })
 
 

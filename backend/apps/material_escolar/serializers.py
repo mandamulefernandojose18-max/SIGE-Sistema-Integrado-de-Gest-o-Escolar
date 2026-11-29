@@ -1,8 +1,9 @@
 from rest_framework import serializers
+from common.isolamento import IsolamentoEscolaMixin
 from .models import MaterialEscolar
 from apps.disciplinas.models import Disciplina
 
-class MaterialEscolarSerializer(serializers.ModelSerializer):
+class MaterialEscolarSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     escola_id = serializers.UUIDField(source='escola.id', read_only=True)
     escola_nome = serializers.CharField(source='escola.nome', read_only=True)
     disciplina_nome = serializers.CharField(source='disciplina.nome', read_only=True, allow_null=True)
