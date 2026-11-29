@@ -26,7 +26,7 @@ Nenhuma aplicação abrange todas as versões que já existiram. Os limites do S
 | Telemóvel | Situação |
 | :--- | :--- |
 | Android 7.1.1 ou superior, com Chrome 80 ou superior | Suportado |
-| Android 5.0 a 7.0 | A aplicação instala-se, mas o navegador pode recusar o certificado actual (Let's Encrypt) |
+| Android 5.0 a 7.0 | Requer a troca do certificado do servidor (ver «Certificado do servidor»); com o actual (Let's Encrypt) o navegador pode recusar a ligação |
 | Android 4.4 ou inferior | Não suportado (bibliotecas e Chrome sem actualizações) |
 | iPhone e iPad com iOS/iPadOS 13.4 ou superior | Suportado; antes do iOS 14.5 podem aparecer diferenças de espaçamento |
 | iOS anterior a 13.4 | Não suportado |
@@ -38,6 +38,34 @@ deduzidos do código e das ferramentas, não testados em aparelhos antigos.
 Dentro da aplicação Android o SIGE esconde «Assinatura do Sistema» e o botão «Instalar aplicação»
 (`frontend/js/pwa.js`, `frontend/css/pwa.css`, `navegarPara()` em `frontend/js/app.js`). A assinatura continua a
 gerir-se no navegador.
+
+## Certificado do servidor (Android 5.0 em diante)
+
+O Google Trust Services é gratuito e a sua cadeia termina na «GlobalSign Root CA», que o Android 5.0 conhece. Essa
+assinatura cruzada **termina em 28 de Janeiro de 2028**: antes dessa data é preciso rever a solução para Android 5 e 6.
+
+1. Na [Google Cloud Shell](https://shell.cloud.google.com/) (no navegador), com a sua conta Google, criar um projecto
+   e a chave de registo ([guia oficial](https://docs.cloud.google.com/certificate-manager/docs/public-ca-tutorial)):
+
+   ```bash
+   gcloud projects create ID_DO_PROJECTO
+   gcloud config set project ID_DO_PROJECTO
+   gcloud services enable publicca.googleapis.com
+   gcloud publicca external-account-keys create
+   ```
+
+   Guardar o `keyId` e o `b64MacKey` (servem uma vez, durante 7 dias). Não os escrever em conversas nem no repositório.
+2. No servidor, executar e colar os dois valores quando forem pedidos:
+
+   ```bash
+   cd /var/www/sige && bash scripts/certificado-sige.sh trocar
+   ```
+
+O script emite o certificado (RSA, só com os domínios oficiais), confirma a cadeia, guarda cópia do anterior, instala,
+verifica o site e repõe o anterior se algo falhar. No fim fica um único certificado a renovar-se sozinho.
+
+`bash scripts/certificado-sige.sh estado` mostra a situação sem alterar nada; `corrigir-renovacao` repara a renovação
+automática mantendo a entidade actual. Testes: `bash scripts/testar-certificado-sige.sh` (tudo simulado).
 
 ## Construir
 

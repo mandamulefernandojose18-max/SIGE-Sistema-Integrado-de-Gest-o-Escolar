@@ -2118,3 +2118,9 @@ A caixa do logótipo mostra agora só o emblema (`icons/icon-512.png`). O logót
 - Aplicação Android: `minSdk` 21 (Android 5.0). Navegador: Chrome 80 ou Safari/iOS 13.4, no mínimo; abaixo disso `js/pwa.js` mostra um aviso para actualizar.
 - O certificado actual (Let's Encrypt, cadeia ISRG) pode ser recusado em Android anterior a 7.1.1.
 - Tabela completa em `android/README.md`. Não testado em aparelhos antigos.
+
+### Certificado HTTPS e Android 5.0 (preparado a 29-11-2026, troca por executar)
+- Situação encontrada em produção: a renovação automática do `acme.sh` valida em `frontend/`, mas o Nginx serve `frontend/dist` (o ficheiro de validação devolve 404); há vários certificados a escrever na mesma pasta e nenhum recarrega o Nginx. O certificado em uso expira a **9 de Janeiro de 2027**.
+- `scripts/certificado-sige.sh`: `estado` (só leitura), `corrigir-renovacao` (mantém a entidade actual) e `trocar` (Google Trust Services, cadeia até à «GlobalSign Root CA», aceite desde o Android 5.0; recuo automático). A assinatura cruzada termina a 28 de Janeiro de 2028.
+- A troca exige uma chave de registo da conta Google Cloud do dono. Passos em `android/README.md`.
+- Testes: `bash scripts/testar-certificado-sige.sh` (acme.sh, Docker e Nginx simulados).
