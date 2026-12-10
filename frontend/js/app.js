@@ -499,6 +499,13 @@ window.sigeNotificarActualizacaoPendente = function(detalhes = {}) {
     }
   }
 
+  // Com o indicador de sincronização, a nova versão mostra-se só pelo ícone ti-refresh na barra superior
+  // (sem botão «Sincronizar» nem aviso de texto); o clique aplica a actualização.
+  if (window.SIGE_SYNC && window.SIGE_SYNC.novaVersaoDisponivel) {
+    window.SIGE_SYNC.novaVersaoDisponivel();
+    return;
+  }
+
   // 1. Botão na Topbar (se existir)
   const btnTopbar = document.getElementById('btnActualizacaoPendente');
   if (btnTopbar) {

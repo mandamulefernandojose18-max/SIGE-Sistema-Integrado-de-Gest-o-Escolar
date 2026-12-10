@@ -191,6 +191,11 @@
   var INTERVALO_VERSAO = 60 * 1000;
 
   function mostrarAvisoVersao() {
+    // Com o indicador de sincronização, a nova versão mostra-se só pelo ícone ti-refresh (sem aviso de texto)
+    if (window.SIGE_SYNC && window.SIGE_SYNC.novaVersaoDisponivel) {
+      window.SIGE_SYNC.novaVersaoDisponivel();
+      return;
+    }
     if (document.getElementById('sigeAvisoVersao')) return;
     var aviso = elemento('div', 'sige-pwa-versao');
     aviso.id = 'sigeAvisoVersao';

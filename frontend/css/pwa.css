@@ -38,6 +38,7 @@ button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
 .sige-sync[hidden] { display: none !important; }
 .sige-sync.sige-sync:hover, .sige-sync.sige-sync:focus-visible { border-color: currentColor; }
 .sige-sync .sige-sync-icone { display: inline-flex; width: 20px; height: 20px; }
+.sige-sync[data-estado="disponivel"]   { color: #4338ca; border-color: #c7d2fe; background: #eef2ff; cursor: pointer; }
 .sige-sync[data-estado="a-actualizar"] { color: #4338ca; border-color: #c7d2fe; background: #eef2ff; }
 .sige-sync[data-estado="concluido"]    { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
 .sige-sync[data-estado="falhou"]       { color: #b91c1c; border-color: #fecaca; background: #fef2f2; cursor: pointer; }

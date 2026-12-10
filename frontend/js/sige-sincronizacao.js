@@ -17,6 +17,13 @@
   var REFRESH = '<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>';
 
   var ESTADOS = {
+    // Nova versão do sistema pronta a instalar: ícone ti-refresh parado, clique para actualizar
+    'disponivel': {
+      icone: 'ti-refresh',
+      rotulo: 'Actualizar',
+      dica: 'Há uma nova versão do SIGE. Clique para actualizar.',
+      svg: REFRESH
+    },
     'a-actualizar': {
       icone: 'ti-refresh',
       rotulo: 'A actualizar',
@@ -158,6 +165,23 @@
     return (meta && meta.getAttribute('content')) || '';
   }
 
+  // Aplica a nova versão: no painel pelo procedimento completo de js/app.js (limpa caches e activa o
+  // novo service worker); nas outras páginas, ícone a girar e recarregamento.
+  function aplicarNovaVersao() {
+    if (typeof window.sigeAplicarActualizacao === 'function') {
+      window.sigeAplicarActualizacao();
+      return;
+    }
+    iniciarActualizacaoVersao();
+    setTimeout(function () { window.location.reload(); }, 600);
+  }
+
+  // Há uma nova versão: mostra só o ícone ti-refresh (sem aviso de texto). O clique chama `aplicar`.
+  function novaVersaoDisponivel() {
+    if (forcado && forcado.estado !== 'disponivel') return;   // já a actualizar ou a mostrar um resultado
+    forcar('disponivel', '', aplicarNovaVersao);
+  }
+
   function iniciarActualizacaoVersao() {
     try { window.sessionStorage.setItem(CHAVE_VERSAO, buildActual()); } catch (e) { /* armazenamento bloqueado */ }
     forcar('a-actualizar', 'A actualizar o SIGE para a nova versão…');
@@ -174,9 +198,7 @@
     if (actual && actual !== de) {
       forcar('concluido', 'O SIGE foi actualizado para a nova versão.');
     } else {
-      forcar('falhou', 'A actualização para a nova versão falhou. Clique para tentar de novo.', function () {
-        if (typeof window.sigeAplicarActualizacao === 'function') window.sigeAplicarActualizacao();
-      });
+      forcar('falhou', 'A actualização para a nova versão falhou. Clique para tentar de novo.', aplicarNovaVersao);
     }
   }
 
@@ -214,6 +236,7 @@
     estado: function () { return calcular(); },
     svg: function (estado) { return ESTADOS[estado] ? svgDe(estado) : ''; },
     iniciarActualizacaoVersao: iniciarActualizacaoVersao,
+    novaVersaoDisponivel: novaVersaoDisponivel,
     aoRepetir: null           // definido por js/app.js: volta a carregar a página actual
   };
 
@@ -221,7 +244,7 @@
     var botao = ev.target && ev.target.closest ? ev.target.closest('#sigeSyncIndicador') : null;
     if (!botao) return;
     var estado = calcular();
-    if (estado === 'falhou' && forcado && typeof forcado.repetir === 'function') {
+    if ((estado === 'falhou' || estado === 'disponivel') && forcado && typeof forcado.repetir === 'function') {
       var repetir = forcado.repetir;
       forcado = null;
       repetir();
