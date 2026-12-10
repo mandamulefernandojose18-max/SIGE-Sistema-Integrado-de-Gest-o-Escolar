@@ -87,6 +87,14 @@ def _resposta(formato, escola, dados, nome_base):
     return resp
 
 
+def _negar_turma(turma):
+    if not turma.director_turma_id:
+        raise PermissionDenied(
+            f'A {turma.nome} ({turma.grau_ano}) ainda não tem Director de Turma nomeado. '
+            'Peça à Direcção Pedagógica a nomeação; depois o Director da Turma tem acesso total a este mapa.')
+    raise PermissionDenied('Apenas o Director da Turma, o Director da Classe ou a gestão pedagógica podem ver este mapa.')
+
+
 class EstatisticaInicioAnoTurmaView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -94,9 +102,95 @@ class EstatisticaInicioAnoTurmaView(APIView):
         escola = _escola_ou_400(request)
         turma = _turma_ou_404(escola, turma_id)
         if not _pode_ver_turma(request.user, turma):
-            raise PermissionDenied('Apenas o Director da Turma, o Director da Classe ou a gestão pedagógica podem ver este mapa.')
+            _negar_turma(turma)
         dados = est.compilar_turma(escola, turma)
         return _resposta(formato, escola, dados, f'Estatistica_Inicio_Ano_{turma.nome}_{turma.ano_letivo}')
+
+
+CAMPOS_MAPA = ('genero', 'data_nascimento', 'necessidade_especial', 'orfandade',
+               'meio_transporte', 'tempo_casa_escola', 'local_residencia')
+
+
+def _opcoes_mapa():
+    from apps.alunos.models import Aluno
+    return {
+        'genero': [['M', 'Masculino'], ['F', 'Feminino']],
+        'necessidade_especial': [list(c) for c in Aluno.NEE_CHOICES],
+        'orfandade': [list(c) for c in Aluno.ORFANDADE_CHOICES],
+        'meio_transporte': [list(c) for c in Aluno.TRANSPORTE_CHOICES],
+        'tempo_casa_escola': [list(c) for c in Aluno.TEMPO_CHOICES],
+    }
+
+
+def _aluno_mapa(a):
+    d = {'id': str(a.id), 'nome': f"{a.nome or ''} {a.apelido or ''}".strip()}
+    for c in CAMPOS_MAPA:
+        v = getattr(a, c, '')
+        d[c] = v.isoformat() if hasattr(v, 'isoformat') else (v or '')
+    return d
+
+
+class EstatisticaInicioAnoTurmaAlunosView(APIView):
+    """Dados de matrícula que alimentam o mapa 03/03 da turma: o Director da Turma consulta e corrige-os aqui.
+
+    GET   -> alunos ATIVO da turma com os campos do mapa e as opções válidas.
+    PATCH -> {aluno_id, <campo>: valor, ...}; só os campos do mapa são aceites.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def _turma(self, request, turma_id):
+        escola = _escola_ou_400(request)
+        turma = _turma_ou_404(escola, turma_id)
+        if not _pode_ver_turma(request.user, turma):
+            _negar_turma(turma)
+        return escola, turma
+
+    def get(self, request, turma_id):
+        from apps.alunos.models import Aluno
+        escola, turma = self._turma(request, turma_id)
+        alunos = Aluno.objects.filter(escola=escola, turma=turma, status='ATIVO')
+        lista = sorted((_aluno_mapa(a) for a in alunos), key=lambda x: (x['nome'] or '').lower())
+        return Response({'success': True, 'data': {'alunos': lista, 'opcoes': _opcoes_mapa()}})
+
+    def patch(self, request, turma_id):
+        import datetime
+        from apps.alunos.models import Aluno
+        escola, turma = self._turma(request, turma_id)
+        aluno_id = request.data.get('aluno_id')
+        try:
+            aluno = Aluno.objects.get(id=aluno_id, escola=escola, turma=turma, status='ATIVO')
+        except (Aluno.DoesNotExist, ValueError, TypeError, Exception) as exc:
+            raise NotFound('Aluno não encontrado nesta turma.') from exc
+        opcoes = _opcoes_mapa()
+        alterados = []
+        for campo in CAMPOS_MAPA:
+            if campo not in request.data:
+                continue
+            valor = request.data.get(campo)
+            valor = '' if valor is None else str(valor).strip()
+            if campo == 'data_nascimento':
+                try:
+                    valor = datetime.date.fromisoformat(valor)
+                except ValueError as exc:
+                    raise ValidationError({campo: 'Data inválida (AAAA-MM-DD).'}) from exc
+                if valor > datetime.date.today():
+                    raise ValidationError({campo: 'A data de nascimento não pode ser futura.'})
+            elif campo == 'local_residencia':
+                valor = ' '.join(valor.split())[:120]
+            else:
+                validos = {c[0] for c in opcoes[campo]}
+                if campo == 'orfandade' and not valor:
+                    valor = 'NENHUMA'
+                if campo == 'genero' and not valor:
+                    raise ValidationError({campo: 'Indique o género.'})
+                if valor and valor not in validos:
+                    raise ValidationError({campo: 'Valor inválido.'})
+            setattr(aluno, campo, valor)
+            alterados.append(campo)
+        if not alterados:
+            raise ValidationError({'detail': 'Nenhum campo do mapa foi enviado.'})
+        aluno.save(update_fields=alterados)
+        return Response({'success': True, 'data': _aluno_mapa(aluno)})
 
 
 class EstatisticaInicioAnoClasseView(APIView):
