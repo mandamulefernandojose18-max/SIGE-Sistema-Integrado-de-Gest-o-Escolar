@@ -84,6 +84,11 @@ def build_pdf(c, outdir, imgdir):
         s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
         s = re.sub(r"__(.+?)__", r"<i>\1</i>", s)
+        # indices/expoentes unicode (H₂O, Fe³⁺) -> <sub>/<super> (a fonte STIX nao tem esses glifos)
+        sub = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+        sup = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", "0123456789+−")
+        s = re.sub(r"[₀-₉]+", lambda m: "<sub>%s</sub>" % m.group().translate(sub), s)
+        s = re.sub(r"[⁰¹²³⁴-⁹⁺⁻]+", lambda m: "<super>%s</super>" % m.group().translate(sup), s)
         return s
 
     def pic(spec, maxw=MAXW_PDF, align="CENTER"):
