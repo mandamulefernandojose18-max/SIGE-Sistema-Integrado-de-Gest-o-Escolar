@@ -29,7 +29,11 @@ class TurmaViewSet(viewsets.ModelViewSet):
         ano = self.request.query_params.get('ano_letivo') or self.request.query_params.get('ano')
         if ano and str(ano).upper() != 'TODOS':
             qs = qs.filter(ano_letivo=ano)
-        return qs.order_by('nome')
+        # Escola, directores e total de alunos activos vêm na mesma consulta (sem N+1 por turma)
+        from django.db.models import Count, Q
+        return (qs.select_related('escola', 'director_turma', 'director_classe')
+                  .annotate(_total_ativos=Count('alunos', filter=Q(alunos__status='ATIVO')))
+                  .order_by('nome'))
 
     def perform_create(self, serializer):
         from django.utils import timezone
@@ -1047,7 +1051,7 @@ class HorarioEscolarViewSet(viewsets.ModelViewSet):
         elif role == 'PROFESSOR' and getattr(user, 'professor_id', None):
             qs = qs.filter(professor_id=user.professor_id)
 
-        return qs.order_by('dia_semana', 'tempo')
+        return qs.select_related('turma', 'disciplina', 'professor').order_by('dia_semana', 'tempo')
 
     def perform_create(self, serializer):
         role = getattr(self.request.user, 'role', '')

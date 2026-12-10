@@ -22,6 +22,35 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  // Carregamento a pedido das bibliotecas pesadas (~3,5 MB): só são descarregadas
+  // na primeira exportação/importação, para o painel abrir depressa.
+  const LIBS = {
+    pdf: { global: () => window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable, src: ['/js/libs/jspdf.umd.min.js', '/js/libs/jspdf.plugin.autotable.min.js'] },
+    excel: { global: () => window.ExcelJS, src: ['/js/libs/exceljs.min.js'] },
+    word: { global: () => window.docx, src: ['/js/libs/docx.iife.js'] },
+    html2pdf: { global: () => window.html2pdf, src: ['/js/html2pdf.bundle.min.js'] }
+  };
+  const scriptsEmCurso = {};
+  function carregarScript(src) {
+    if (!scriptsEmCurso[src]) {
+      scriptsEmCurso[src] = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve();
+        s.onerror = () => { delete scriptsEmCurso[src]; s.remove(); reject(new Error('Falha ao carregar ' + src + '. Verifique a ligação.')); };
+        document.head.appendChild(s);
+      });
+    }
+    return scriptsEmCurso[src];
+  }
+  async function carregarLib(nome) {
+    const lib = LIBS[nome];
+    if (!lib || lib.global()) return;
+    for (const src of lib.src) await carregarScript(src);
+  }
+  if (typeof window !== 'undefined') window.sigeCarregarLib = carregarLib;
+
   // Utilitário para descarregar Blob no navegador
   async function descarregarBlob(blob, nomeFicheiro) {
     // Carimbo da escola: pergunta sempre «Sim ou Não» antes de entregar o ficheiro (excepto painel do aluno)
@@ -150,6 +179,7 @@
     metadadosExtras = {},
     rodapeAssinaturas = true
   }) {
+    await carregarLib('pdf');
     const { jsPDF } = window.jspdf || window;
     if (!jsPDF) {
       console.error('[SigeExport] jsPDF não está disponível globalmente.');
@@ -341,6 +371,7 @@
     nomeFicheiro = 'Relatorio.xlsx',
     metadadosExtras = {}
   }) {
+    await carregarLib('excel');
     const ExcelJS = window.ExcelJS;
     if (!ExcelJS) {
       console.error('[SigeExport] ExcelJS não está disponível globalmente.');
@@ -492,6 +523,7 @@
     nomeFicheiro = 'Documento.docx',
     metadadosExtras = {}
   }) {
+    await carregarLib('word');
     const docxLib = window.docx;
     if (!docxLib) {
       console.error('[SigeExport] docx.js não está disponível globalmente.');

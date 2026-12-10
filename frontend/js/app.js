@@ -84,6 +84,9 @@ async function exportarElementoParaPdf(elementoOuId, filename, orientation = 'la
     return;
   }
 
+  if (!window.html2pdf && window.sigeCarregarLib) {
+    try { await window.sigeCarregarLib('html2pdf'); } catch (e) { console.warn('html2pdf:', e); }
+  }
   inicializarPatchHtml2Pdf();
 
   let containerTemporario = null;

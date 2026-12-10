@@ -89,6 +89,7 @@
     if (/\.(csv|txt|tsv)$/.test(nome)) {
       linhas = lerCsv(await file.text());
     } else if (/\.xlsx$/.test(nome)) {
+      if (!window.ExcelJS && window.sigeCarregarLib) { try { await window.sigeCarregarLib('excel'); } catch (e) { /* aviso abaixo */ } }
       if (!window.ExcelJS) throw new Error('Leitor de Excel indisponível. Use um ficheiro .csv.');
       var wb = new window.ExcelJS.Workbook();
       await wb.xlsx.load(await file.arrayBuffer());
@@ -308,6 +309,7 @@
     var campos = camposDe(alvo);
     if (!campos.length) { aviso('Abra primeiro o formulário (Novo/Adicionar) para gerar o modelo com as colunas certas.', 'info'); return; }
     var cab = campos.map(function (f) { return f.rotulos[0]; });
+    if (!window.ExcelJS && window.sigeCarregarLib) { try { await window.sigeCarregarLib('excel'); } catch (e) { /* recorre ao CSV */ } }
     if (window.ExcelJS) {
       var wb = new window.ExcelJS.Workbook();
       var ws = wb.addWorksheet('Importação');

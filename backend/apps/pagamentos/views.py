@@ -394,7 +394,7 @@ class TransacaoFinanceiraViewSet(viewsets.ModelViewSet):
         status_aprov = self.request.query_params.get('status_aprovacao')
         if status_aprov:
             qs = qs.filter(status_aprovacao=status_aprov)
-        return qs.order_by('-data', '-created_at')
+        return qs.select_related('registado_por', 'aprovado_por').order_by('-data', '-created_at')
 
     def perform_create(self, serializer):
         escola = getattr(self.request, 'tenant', None) or getattr(self.request.user, 'escola', None)
@@ -449,7 +449,7 @@ class FolhaSalarioViewSet(viewsets.ModelViewSet):
         status_folha = self.request.query_params.get('status')
         if status_folha:
             qs = qs.filter(status=status_folha)
-        return qs.order_by('-ano', '-mes', 'funcionario_nome')
+        return qs.select_related('processado_por', 'aprovado_por').order_by('-ano', '-mes', 'funcionario_nome')
 
     def perform_create(self, serializer):
         escola = getattr(self.request, 'tenant', None) or getattr(self.request.user, 'escola', None)
@@ -495,7 +495,7 @@ class ItemPatrimonioViewSet(viewsets.ModelViewSet):
         estado = self.request.query_params.get('estado')
         if estado:
             qs = qs.filter(estado_conservacao=estado)
-        return qs.order_by('codigo')
+        return qs.select_related('registado_por', 'homologado_por').order_by('codigo')
 
     def perform_create(self, serializer):
         escola = getattr(self.request, 'tenant', None) or getattr(self.request.user, 'escola', None)

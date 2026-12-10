@@ -40,12 +40,11 @@ class TurmaSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at', 'updated_at']
 
     def get_total_alunos(self, obj):
-        return obj.alunos.filter(status='ATIVO').count()
+        total = getattr(obj, '_total_ativos', None)  # anotado no TurmaViewSet
+        return total if total is not None else obj.alunos.filter(status='ATIVO').count()
 
     def get__count(self, obj):
-        return {
-            'alunos': obj.alunos.filter(status='ATIVO').count()
-        }
+        return {'alunos': self.get_total_alunos(obj)}
 
     def get_codigo_director_turma_previsto(self, obj):
         from common.utils.geografia_mocambique import gerar_codigo_director_turma

@@ -600,7 +600,7 @@ class PlanoAulaSumarioViewSet(viewsets.ModelViewSet):
         elif role == 'PROFESSOR' and getattr(user, 'professor_id', None):
             qs = qs.filter(professor_id=user.professor_id)
 
-        return qs.order_by('-data', 'numero_aula')
+        return qs.select_related('turma', 'disciplina', 'professor').order_by('-data', 'numero_aula')
 
     def perform_create(self, serializer):
         escola = get_tenant_escola(self.request) or getattr(self.request.user, 'escola', None)
@@ -656,7 +656,7 @@ class OcorrenciaDisciplinarViewSet(viewsets.ModelViewSet):
         gravidade = self.request.query_params.get('gravidade')
         if gravidade:
             qs = qs.filter(gravidade=gravidade)
-        return qs.order_by('-data', '-created_at')
+        return qs.select_related('aluno', 'turma', 'autor').order_by('-data', '-created_at')
 
     def perform_create(self, serializer):
         escola = get_tenant_escola(self.request) or getattr(self.request.user, 'escola', None)

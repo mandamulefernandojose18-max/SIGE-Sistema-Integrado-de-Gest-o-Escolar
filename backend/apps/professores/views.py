@@ -26,7 +26,11 @@ class ProfessorViewSet(viewsets.ModelViewSet):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(self.request)
         if escola:
-            return Professor.objects.filter(escola=escola).prefetch_related('alocacoes__disciplina', 'alocacoes__turma').order_by('nome')
+            # Tudo o que o ProfessorSerializer lê vem em lote (sem consultas por professor/alocação)
+            return Professor.objects.filter(escola=escola).prefetch_related(
+                'alocacoes__disciplina', 'alocacoes__turma__director_turma',
+                'turmas_como_director_turma', 'turmas_como_director_classe',
+            ).order_by('nome')
         return Professor.objects.none()
 
     def perform_create(self, serializer):

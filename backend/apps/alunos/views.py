@@ -62,7 +62,8 @@ class AlunoViewSet(viewsets.ModelViewSet):
                 Q(numero_documento__icontains=search)
             )
 
-        return qs.order_by('nome')
+        # turma_nome/turma_grau no serializer: um só JOIN em vez de uma query por aluno
+        return qs.select_related('turma').order_by('nome')
 
     def perform_create(self, serializer):
         from common.utils.tenant import get_tenant_escola

@@ -2159,3 +2159,17 @@ Botão `#sigeSyncIndicador` na barra superior do painel, com o ícone de sincron
 - **Nova versão do sistema:** o botão «Sincronizar» só aparece quando há uma nova versão. Ao clicar, o botão e o aviso escondem-se e o indicador mostra «A actualizar» (substitui a janela com o círculo a rodar). A página recarrega e o indicador mostra «Concluído» se o build carregado mudou, ou «Falhou» se ficou o mesmo; neste caso o clique volta a aplicar a actualização. O build de partida guarda-se em `sessionStorage` (`sige_actualizacao_versao_de`).
 - **Também no login e na página inicial:** o aviso «Há uma nova versão… Actualizar agora» (`js/pwa.js`) mostra o mesmo indicador, flutuante no canto superior direito, com «A actualizar» e, depois de recarregar, «Concluído» ou «Falhou». Os estilos do indicador estão em `css/pwa.css`.
 - O tempo do resultado só começa a contar quando o indicador está visível no ecrã (no painel, a barra superior só aparece depois de a sessão ser retomada), para o resultado nunca se perder.
+
+## 26. Rapidez do carregamento e do processamento (v2.9.134)
+
+**Frontend (painel):**
+- As bibliotecas pesadas de documentos — jsPDF + AutoTable, Excel.js, docx.js e html2pdf (~3,5 MB) — deixaram de ser descarregadas ao abrir o painel. São carregadas **a pedido** na primeira exportação/importação por `window.sigeCarregarLib('pdf'|'excel'|'word'|'html2pdf')` (em `js/sige-document-export.js`); cada ficheiro é pedido uma só vez e uma falha de rede pode ser repetida no clique seguinte.
+- `SigeExport.exportarPdf/Excel/Word`, `exportarElementoParaPdf` (`app.js`) e o Importar de ficheiro (`.xlsx`) já chamam o carregador; código novo que use `window.ExcelJS`, `window.docx`, `window.jspdf` ou `window.html2pdf` deve fazer antes `await window.sigeCarregarLib(...)`.
+
+**Cache no Nginx (`frontend/nginx.conf`):**
+- `/vendor/`, `/js/libs/` e `html2pdf.bundle.min.js` (bibliotecas de terceiros que não mudam): cache de 30 dias no navegador.
+- HTML, JS, CSS e JSON do SIGE: `Cache-Control: no-cache, must-revalidate` (antes `no-store`). O navegador revalida sempre com ETag e recebe `304` sem corpo quando o ficheiro não mudou: actualizações continuam imediatas, mas sem voltar a descarregar ~2 MB em cada abertura.
+
+**Backend (consultas sem N+1):** as listagens passam a trazer as relações numa só consulta:
+- Turmas: `select_related(escola, director_turma, director_classe)` e o total de alunos activos anotado (`_total_ativos`) em vez de 2 contagens por turma.
+- Alunos (`turma`), Professores (alocações com director de turma, turmas dirigidas), Horários (`turma, disciplina, professor`), Sumários, Ocorrências disciplinares, Calendário, Comunicados, Transacções financeiras, Folhas de salário e Património (utilizadores que registam/aprovam).

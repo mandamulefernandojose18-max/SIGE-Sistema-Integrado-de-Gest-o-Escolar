@@ -1526,7 +1526,7 @@ class CalendarioEscolarViewSet(viewsets.ModelViewSet):
         tipo = self.request.query_params.get('tipo')
         if tipo:
             qs = qs.filter(tipo=tipo)
-        return qs.order_by('data_inicio')
+        return qs.select_related('criado_por', 'aprovado_por').order_by('data_inicio')
 
     def perform_create(self, serializer):
         escola = self._obter_escola_requisicao(self.request)
@@ -1879,7 +1879,7 @@ class ComunicadoEscolarViewSet(viewsets.ModelViewSet):
         elif role == 'PROFESSOR':
             qs = qs.filter(publico_alvo__in=['TODOS', 'PROFESSORES'])
 
-        return qs.order_by('-data_publicacao')
+        return qs.select_related('autor', 'aprovado_por').order_by('-data_publicacao')
 
     def perform_create(self, serializer):
         escola = getattr(self.request, 'tenant', None) or getattr(self.request.user, 'escola', None)
