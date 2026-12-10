@@ -98,30 +98,102 @@ def test_troca_de_senha_bloqueia_apos_varias_falhas(utilizadores):
     assert r.status_code == 429
 
 
-def test_login_bloqueia_apos_5_falhas_mesmo_com_senha_certa(utilizadores):
+def _tentar(c, senha='errada', email='admin.s@sige.mz', **extra):
+    return c.post('/api/v1/auth/login/', {'email': email, 'password': senha}, format='json', **extra)
+
+
+def test_login_bloqueia_apos_3_falhas_mesmo_com_senha_certa(utilizadores):
     c = APIClient()
-    for _i in range(5):
-        r = c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'errada'}, format='json')
-        assert r.status_code == 401
-    r = c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'SenhaForte123'}, format='json')
-    assert r.status_code == 429
+    r1, r2 = _tentar(c), _tentar(c)
+    assert (r1.status_code, r1.data['tentativas_restantes']) == (401, 2)
+    assert (r2.status_code, r2.data['tentativas_restantes']) == (401, 1)
+    r3 = _tentar(c)  # 3.ª falha: tranca logo
+    assert r3.status_code == 429 and r3.data['bloqueado'] is True
+    assert 'bloqueada' in r3.data['message'] and 7100 < r3.data['segundos_restantes'] <= 7200
+    r = _tentar(c, 'SenhaForte123')
+    assert r.status_code == 429 and r.data['bloqueado'] is True
+
+
+def test_bloqueio_abre_sozinho_depois_de_2_horas_e_nao_se_prolonga(utilizadores, monkeypatch):
+    from datetime import timedelta
+    from django.utils import timezone
+    from apps.accounts import bloqueio_login
+
+    c = APIClient()
+    for _i in range(3):
+        _tentar(c)
+    inicio = timezone.now()
+    # Tentativas durante o bloqueio não prolongam o prazo.
+    monkeypatch.setattr(bloqueio_login.timezone, 'now', lambda: inicio + timedelta(minutes=90))
+    assert _tentar(c).status_code == 429
+    monkeypatch.setattr(bloqueio_login.timezone, 'now', lambda: inicio + timedelta(minutes=119))
+    assert _tentar(c, 'SenhaForte123').status_code == 429
+    monkeypatch.setattr(bloqueio_login.timezone, 'now', lambda: inicio + timedelta(hours=2, seconds=1))
+    assert _tentar(c, 'SenhaForte123').status_code == 200
+
+
+def test_depois_do_bloqueio_conta_de_novo_desde_zero(utilizadores, monkeypatch):
+    from datetime import timedelta
+    from django.utils import timezone
+    from apps.accounts import bloqueio_login
+
+    c = APIClient()
+    for _i in range(3):
+        _tentar(c)
+    inicio = timezone.now()
+    monkeypatch.setattr(bloqueio_login.timezone, 'now', lambda: inicio + timedelta(hours=2, minutes=1))
+    r = _tentar(c)
+    assert r.status_code == 401 and r.data['tentativas_restantes'] == 2
 
 
 def test_login_sucesso_zera_contador(utilizadores):
     c = APIClient()
-    for _i in range(3):
-        assert c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'errada'}, format='json').status_code == 401
-    assert c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'SenhaForte123'}, format='json').status_code == 200
-    for _i in range(4):
-        assert c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'errada'}, format='json').status_code == 401
-    assert c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'SenhaForte123'}, format='json').status_code == 200
+    for _i in range(2):
+        assert _tentar(c).status_code == 401
+    assert _tentar(c, 'SenhaForte123').status_code == 200
+    for _i in range(2):
+        assert _tentar(c).status_code == 401
+    assert _tentar(c, 'SenhaForte123').status_code == 200
+
+
+def test_bloqueio_global_trava_ataque_de_varias_origens(utilizadores):
+    from apps.accounts import bloqueio_login
+    for i in range(bloqueio_login.MAX_FALHAS_GLOBAL):
+        c = APIClient()
+        r = _tentar(c, HTTP_X_REAL_IP=f'origem-{i}')
+        assert r.status_code in (401, 429)
+    r = _tentar(APIClient(), 'SenhaForte123', HTTP_X_REAL_IP='origem-nova')
+    assert r.status_code == 429 and r.data['bloqueado'] is True
+
+
+def test_falhas_do_codigo_2fa_tambem_bloqueiam(utilizadores):
+    _, admin = utilizadores
+    admin.totp_ativo = True
+    admin.totp_secret = 'JBSWY3DPEHPK3PXP'
+    admin.save()
+    c = APIClient()
+    for _i in range(2):
+        r = c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'SenhaForte123', 'codigo_2fa': '000000'},
+                   format='json')
+        assert r.status_code == 401 and r.data.get('requer_2fa')
+    r = c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'SenhaForte123', 'codigo_2fa': '000000'},
+               format='json')
+    assert r.status_code == 429 and r.data['bloqueado'] is True
+
+
+def test_estado_do_bloqueio_nao_guarda_identificador_em_claro(utilizadores):
+    from apps.accounts.models import BloqueioLogin
+    c = APIClient()
+    _tentar(c)
+    assert BloqueioLogin.objects.exists()
+    assert not BloqueioLogin.objects.filter(chave__icontains='admin').exists()
 
 
 def test_bloqueio_nao_afecta_outro_utilizador(utilizadores):
     escola, _ = utilizadores
     Usuario.objects.create_user(email='outro.s@sige.mz', password='OutraSenha123', role='ADMIN_ESCOLA', escola=escola)
     c = APIClient()
-    for _i in range(5):
+    for _i in range(3):
         c.post('/api/v1/auth/login/', {'email': 'admin.s@sige.mz', 'password': 'errada'}, format='json')
     r = c.post('/api/v1/auth/login/', {'email': 'outro.s@sige.mz', 'password': 'OutraSenha123'}, format='json')
     assert r.status_code == 200

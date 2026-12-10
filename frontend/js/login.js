@@ -113,6 +113,14 @@
 
       var detalhe = (json && (json.message || json.detail)) || '';
       // Servidor em baixo (5xx) ou demasiadas tentativas (429) não é palavra-passe errada: avisar e manter os campos.
+      if (json && json.bloqueado) {
+        // 3 tentativas falhadas: entrada trancada durante 2 horas (a mensagem do servidor diz até que horas).
+        var bloco3 = el('loginBloco2FA');
+        if (bloco3) bloco3.classList.add('d-none');
+        limparCampos();
+        mostrarFeedback('danger', 'bi-lock-fill', detalhe || 'Conta bloqueada temporariamente por tentativas falhadas.');
+        return;
+      }
       if (res.status >= 500 || res.status === 429) {
         mostrarFeedback('warning', res.status === 429 ? 'bi-hourglass-split' : 'bi-wifi-off', res.status === 429
           ? 'Demasiadas tentativas. Aguarde um minuto e volte a tentar.'
@@ -126,7 +134,14 @@
       var bloqueado = detalhe && (l.indexOf('bloque') >= 0 || l.indexOf('inactiv') >= 0 || l.indexOf('desactiv') >= 0 ||
         l.indexOf('subscri') >= 0 || l.indexOf('expir') >= 0);
       limparCampos();
-      mostrarFeedback('danger', 'bi-x-circle-fill', bloqueado ? detalhe : 'Credenciais invalidas.');
+      var restantes = json && typeof json.tentativas_restantes === 'number' ? json.tentativas_restantes : null;
+      var aviso = 'Credenciais invalidas.';
+      if (restantes !== null) {
+        aviso += restantes === 1
+          ? ' Resta 1 tentativa antes de a conta ficar bloqueada durante 2 horas.'
+          : ' Restam ' + restantes + ' tentativas antes de a conta ficar bloqueada durante 2 horas.';
+      }
+      mostrarFeedback('danger', 'bi-x-circle-fill', bloqueado ? detalhe : aviso);
       el('loginEmail').focus();
     } catch (err) {
       mostrarFeedback('warning', 'bi-wifi-off', 'Erro ao conectar ao servidor do SIGE: ' + (err && err.message ? err.message : 'Verifique a sua ligação de rede.'));

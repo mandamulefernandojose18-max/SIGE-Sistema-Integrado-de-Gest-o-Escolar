@@ -76,7 +76,7 @@
 
 | Método | Endpoint | Permissão | Descrição |
 | :---: | :--- | :---: | :--- |
-| `POST` | `/api/v1/auth/login/` | Pública | Autenticação inteligente (E-mail, Username, `GD`, `DP`, `SECR`, `PR`, `DT`, `DC` ou Aluno). |
+| `POST` | `/api/v1/auth/login/` | Pública | Autenticação inteligente (E-mail, Username, `GD`, `DP`, `SECR`, `PR`, `DT`, `DC` ou Aluno). 3 falhas → `429` com `bloqueado: true` durante 2 horas (`bloqueado_ate`, `segundos_restantes`, `Retry-After`); cada falha anterior devolve `401` com `tentativas_restantes`. |
 | `POST` | `/api/v1/auth/refresh/` | Pública | Renova o Access Token JWT a partir do Refresh Token. |
 | `GET` | `/api/v1/auth/me/` | Autenticado | Retorna os dados do utilizador logado e da sua escola (`tenant`). |
 | `GET` | `/api/v1/auth/stats/` | Admin Escola | Retorna contagens de utilizadores por perfil na instituição. |

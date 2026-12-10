@@ -13,12 +13,12 @@ from rest_framework_simplejwt.exceptions import TokenError
 
 from .models import Usuario, LogAcesso
 from .serializers import UsuarioSerializer, LoginSerializer, RedefinirSenhaSerializer
+from . import bloqueio_login
 from common.permissions.rbac import IsDirectorEscola, IsEscolaAdmin
 
-# Bloqueio temporário por tentativas falhadas (por identificador+IP e global por identificador).
-# Usa a cache do Django (por processo; com 2 workers o limite efectivo pode chegar ao dobro).
-LOGIN_MAX_FALHAS = 5            # por (identificador, IP)
-LOGIN_MAX_FALHAS_GLOBAL = 30    # por identificador, de qualquer IP
+# Limite da troca da própria senha (utilizador já autenticado). Usa a cache do Django.
+# O bloqueio da ENTRADA (3 falhas → 2 h) está em bloqueio_login.py, na base de dados.
+LOGIN_MAX_FALHAS = 5
 LOGIN_JANELA_SEGUNDOS = 15 * 60
 
 
@@ -39,11 +39,39 @@ def _ip_cliente(request):
 def _chaves_login(request):
     ident = (request.data.get('email') or request.data.get('usuario') or request.data.get('username')
              or request.data.get('codigo') or '')
-    ident = str(ident).strip().lower()
-    if not ident:
-        return None, None
-    h = hashlib.sha256(ident.encode('utf-8')).hexdigest()[:32]
-    return f'login_falhas:{h}:{_ip_cliente(request)}', f'login_falhas_global:{h}'
+    return bloqueio_login.chaves(ident, _ip_cliente(request))
+
+
+def _registar_falha_login(chave_ip, chave_global):
+    """Conta uma falha nas duas chaves. Devolve (falhas desta origem, fim do bloqueio ou None)."""
+    falhas, fim_ip = bloqueio_login.registar_falha(chave_ip, bloqueio_login.MAX_FALHAS)
+    _, fim_global = bloqueio_login.registar_falha(chave_global, bloqueio_login.MAX_FALHAS_GLOBAL)
+    fins = [f for f in (fim_ip, fim_global) if f]
+    return falhas, (max(fins) if fins else None)
+
+
+def _resposta_bloqueio(fim):
+    from django.utils import timezone
+    restante = max(1, int((fim - timezone.now()).total_seconds()))
+    minutos = -(-restante // 60)
+    hora = timezone.localtime(fim).strftime('%H:%M')
+    msg = (f'Conta bloqueada por {bloqueio_login.MAX_FALHAS} tentativas falhadas. '
+           f'Por segurança, só poderá voltar a entrar às {hora} (dentro de {minutos} minuto{"s" if minutos != 1 else ""}).')
+    return Response({'success': False, 'bloqueado': True, 'message': msg, 'detail': msg,
+                     'bloqueado_ate': fim.isoformat(), 'segundos_restantes': restante},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS, headers={'Retry-After': str(restante)})
+
+
+def _registar_bloqueio(request, user=None):
+    try:
+        LogAcesso.objects.create(
+            escola=getattr(user, 'escola', None), usuario=user,
+            ip=_ip_cliente(request),
+            user_agent=request.META.get('HTTP_USER_AGENT', ''),
+            tipo='LOGIN_BLOQUEADO'
+        )
+    except Exception:
+        pass
 
 
 class LogoutView(APIView):
@@ -69,10 +97,9 @@ class LoginView(APIView):
 
     def post(self, request):
         chave_ip, chave_global = _chaves_login(request)
-        if chave_ip and (cache.get(chave_ip, 0) >= LOGIN_MAX_FALHAS or cache.get(chave_global, 0) >= LOGIN_MAX_FALHAS_GLOBAL):
-            msg = 'Demasiadas tentativas falhadas. Tente novamente dentro de 15 minutos.'
-            return Response({'success': False, 'message': msg, 'detail': msg},
-                            status=status.HTTP_429_TOO_MANY_REQUESTS)
+        fim = bloqueio_login.bloqueado_ate(chave_ip, chave_global)
+        if fim:
+            return _resposta_bloqueio(fim)
 
         serializer = LoginSerializer(data=request.data)
         if not serializer.is_valid():
@@ -86,22 +113,18 @@ class LoginView(APIView):
                     msg = first_val
             elif isinstance(errors, list) and len(errors) > 0:
                 msg = str(errors[0])
+            extra = {}
             if chave_ip and msg.lower().startswith('credenciais'):
-                n_ip = _incrementar_falhas(chave_ip)
-                _incrementar_falhas(chave_global)
-                if n_ip == LOGIN_MAX_FALHAS:
-                    try:
-                        LogAcesso.objects.create(
-                            ip=_ip_cliente(request),
-                            user_agent=request.META.get('HTTP_USER_AGENT', ''),
-                            tipo='LOGIN_BLOQUEADO'
-                        )
-                    except Exception:
-                        pass
+                falhas, fim = _registar_falha_login(chave_ip, chave_global)
+                if fim:
+                    _registar_bloqueio(request)
+                    return _resposta_bloqueio(fim)
+                extra['tentativas_restantes'] = max(0, bloqueio_login.MAX_FALHAS - falhas)
             return Response({
                 'success': False,
                 'message': msg,
-                'detail': msg
+                'detail': msg,
+                **extra,
             }, status=status.HTTP_401_UNAUTHORIZED)
 
         data = serializer.validated_data
@@ -110,12 +133,22 @@ class LoginView(APIView):
         # Segundo factor (TOTP): só depois de a palavra-passe estar correcta e antes de emitir qualquer token.
         if getattr(user, 'totp_ativo', False):
             from .views_2fa import verificar_segundo_factor
-            resposta_2fa = verificar_segundo_factor(request, user, chave_ip, chave_global, _incrementar_falhas)
+            falhas_2fa = {}
+
+            def _falha_2fa(_chave):
+                # Chamado pelo 2FA uma vez por chave; contamos as duas de uma só vez.
+                if not falhas_2fa:
+                    falhas_2fa['r'] = _registar_falha_login(chave_ip, chave_global)
+
+            resposta_2fa = verificar_segundo_factor(request, user, chave_ip, chave_global, _falha_2fa)
             if resposta_2fa is not None:
+                fim = falhas_2fa.get('r', (0, None))[1]
+                if fim:
+                    _registar_bloqueio(request, user)
+                    return _resposta_bloqueio(fim)
                 return resposta_2fa
 
-        if chave_ip:
-            cache.delete(chave_ip)
+        bloqueio_login.limpar(chave_ip)
 
         # Registrar Log de Acesso
         LogAcesso.objects.create(

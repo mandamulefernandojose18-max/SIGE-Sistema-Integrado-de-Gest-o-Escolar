@@ -135,6 +135,23 @@ class LogAcesso(models.Model):
         ]
 
 
+class BloqueioLogin(models.Model):
+    """Contador de falhas de entrada e bloqueio temporário (3 falhas → 2 h).
+
+    Fica na base de dados (e não na cache de cada processo) para valer em todos os workers.
+    A chave é um hash SHA-256 do identificador (e do endereço de origem): não guarda nem um nem outro em claro.
+    Não pertence a nenhuma escola: protege a porta de entrada, antes de se saber quem é o utilizador.
+    """
+    chave = models.CharField(max_length=64, unique=True)
+    falhas = models.PositiveIntegerField(default=0)
+    primeira_falha = models.DateTimeField()
+    bloqueado_ate = models.DateTimeField(null=True, blank=True, db_index=True)
+    atualizado_em = models.DateTimeField(auto_now=True, db_index=True)
+
+    class Meta:
+        db_table = 'sige_bloqueios_login'
+
+
 class LogAuditoria(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, null=True, blank=True, related_name='logs_auditoria')
