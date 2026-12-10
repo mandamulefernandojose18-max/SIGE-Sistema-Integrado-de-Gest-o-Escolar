@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SIGE">
   <meta name="application-name" content="SIGE">
-  <meta name="sige-build" content="20261210_1200">
+  <meta name="sige-build" content="20261210_1700">
   <title>SIGE — Sistema Integrado de Gestão Escolar</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/img/logo-sige.png">
@@ -752,29 +752,9 @@
     #sigeBannerActualizacaoPendente {
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    #btnActualizacaoPendente .ti { vertical-align: -0.2em; }
-
-    /* Indicador de sincronização (ti-refresh) — 4 estados */
-    .sige-sync {
-      color: #15803d;
-      border: 1px solid #bbf7d0;
-      background: #f0fdf4;
-      cursor: default;
-      line-height: 1;
-    }
-    .sige-sync.sige-sync:hover, .sige-sync.sige-sync:focus-visible { border-color: currentColor; }
-    .sige-sync .sige-sync-icone { display: inline-flex; width: 20px; height: 20px; }
-    .sige-sync[data-estado="a-actualizar"] { color: #4338ca; border-color: #c7d2fe; background: #eef2ff; }
-    .sige-sync[data-estado="concluido"]    { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
-    .sige-sync[data-estado="falhou"]       { color: #b91c1c; border-color: #fecaca; background: #fef2f2; cursor: pointer; }
-    .sige-sync[data-estado="sem-ligacao"]  { color: #57534e; border-color: #d6d3d1; background: #f5f5f4; }
-    .sige-sync[data-estado="a-actualizar"] .sige-sync-icone svg { animation: sigeSyncGira 1s linear infinite; }
-    @keyframes sigeSyncGira { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .sige-sync[data-estado="a-actualizar"] .sige-sync-icone svg { animation: none; }
-    }
+    /* Indicador de sincronização (ti-refresh): estilos em css/pwa.css */
   </style>
-  <link rel="stylesheet" href="/css/pwa.css?v=20261129_1800">
+  <link rel="stylesheet" href="/css/pwa.css?v=20261210_1700">
 </head>
 <body>
 
@@ -996,7 +976,7 @@
         </button>
 
         <!-- Indicador de Sincronização (ti-refresh): A actualizar / Concluído / Falhou / Sem ligação — js/sige-sincronizacao.js -->
-        <button type="button" id="sigeSyncIndicador" class="btn btn-sm sige-sync d-inline-flex align-items-center text-nowrap d-none" data-estado="concluido" title="Sincronizado com o servidor" aria-label="Sincronização: Concluído">
+        <button type="button" id="sigeSyncIndicador" class="btn btn-sm sige-sync" hidden data-estado="concluido" title="Sincronizado com o servidor" aria-label="Sincronização: Concluído">
           <span class="sige-sync-icone ti ti-circle-check" aria-hidden="true"></span><span class="sige-sync-rotulo d-none d-xl-inline ms-1">Concluído</span>
         </button>
 
@@ -1219,9 +1199,9 @@
 <script src="/js/provas-anti-ia.js?v=20261108_1900"></script>
 <script src="/js/estatistica-inicio-ano.js?v=20261120_1000"></script>
 <script src="/js/rotas.js?v=20261120_2200"></script>
-<script src="/js/pwa.js?v=20261129_2100"></script>
-<script src="/js/sige-sincronizacao.js?v=20261210_1200"></script>
-<script src="/js/app.js?v=20261210_1200"></script>
+<script src="/js/pwa.js?v=20261210_1700"></script>
+<script src="/js/sige-sincronizacao.js?v=20261210_1700"></script>
+<script src="/js/app.js?v=20261210_1700"></script>
 <script src="/js/importar-ficheiro.js?v=20261122_0030"></script>
 </body>
 </html>

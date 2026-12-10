@@ -27,6 +27,34 @@ button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
 .sige-pwa-versao-botao { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #1e3a8a; color: #fff; font-weight: 700; cursor: pointer; }
 .sige-pwa-versao-botao:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
 
+/* ---------------------------------------------------------------- indicador de sincronização (ti-refresh)
+ * js/sige-sincronizacao.js. No painel está na barra superior; nas outras páginas é criado flutuante.
+ * Oculto (atributo hidden) salvo durante a sincronização e enquanto mostra o resultado. */
+.sige-sync {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px;
+  font-size: .875rem; font-weight: 500; line-height: 1; white-space: nowrap;
+  color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; cursor: default;
+}
+.sige-sync[hidden] { display: none !important; }
+.sige-sync.sige-sync:hover, .sige-sync.sige-sync:focus-visible { border-color: currentColor; }
+.sige-sync .sige-sync-icone { display: inline-flex; width: 20px; height: 20px; }
+.sige-sync[data-estado="a-actualizar"] { color: #4338ca; border-color: #c7d2fe; background: #eef2ff; }
+.sige-sync[data-estado="concluido"]    { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
+.sige-sync[data-estado="falhou"]       { color: #b91c1c; border-color: #fecaca; background: #fef2f2; cursor: pointer; }
+.sige-sync[data-estado="sem-ligacao"]  { color: #57534e; border-color: #d6d3d1; background: #f5f5f4; }
+.sige-sync[data-estado="a-actualizar"] .sige-sync-icone svg { animation: sigeSyncGira 1s linear infinite; }
+@keyframes sigeSyncGira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sige-sync[data-estado="a-actualizar"] .sige-sync-icone svg { animation: none; }
+}
+.sige-sync-flutuante {
+  position: fixed; z-index: 10060; padding: 8px 12px; font-size: .9rem;
+  top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+#btnActualizacaoPendente .ti { vertical-align: -0.2em; }
+
 /* ---------------------------------------------------------------- janela de instalação */
 .sige-pwa-janela {
   width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto;
@@ -107,4 +135,4 @@ button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
 .sige-app-android #nav-assinatura-escola,
 .sige-app-android [onclick*="'assinatura-escola'"] { display: none !important; }
 
-@media print { .sige-pwa-aviso, .sige-pwa-versao, .sige-pwa-janela { display: none !important; } }
+@media print { .sige-pwa-aviso, .sige-pwa-versao, .sige-pwa-janela, .sige-sync { display: none !important; } }

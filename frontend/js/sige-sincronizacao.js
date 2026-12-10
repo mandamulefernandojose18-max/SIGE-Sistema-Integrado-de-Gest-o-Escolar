@@ -58,8 +58,27 @@
 
   function svgDe(estado) { return SVG_ABRE + ESTADOS[estado].svg + '</svg>'; }
 
-  function desenhar(estado) {
+  // No painel o indicador está na barra superior; nas outras páginas (login, página inicial)
+  // cria-se um indicador flutuante no canto superior direito.
+  function obterBotao() {
     var botao = document.getElementById('sigeSyncIndicador');
+    if (botao || !document.body) return botao;
+    botao = document.createElement('button');
+    botao.type = 'button';
+    botao.id = 'sigeSyncIndicador';
+    botao.className = 'sige-sync sige-sync-flutuante';
+    botao.hidden = true;
+    botao.innerHTML = '<span class="sige-sync-icone ti" aria-hidden="true"></span><span class="sige-sync-rotulo"></span>';
+    document.body.appendChild(botao);
+    return botao;
+  }
+
+  function visivelNoEcra(botao) {
+    return !!botao && !botao.hidden && botao.getClientRects().length > 0;
+  }
+
+  function desenhar(estado) {
+    var botao = obterBotao();
     if (!botao) return;
     var info = ESTADOS[estado];
     botao.setAttribute('data-estado', estado);
@@ -85,8 +104,28 @@
   }
 
   function mostrar(visivel) {
-    var botao = document.getElementById('sigeSyncIndicador');
-    if (botao) botao.classList.toggle('d-none', !visivel);
+    var botao = obterBotao();
+    if (botao) botao.hidden = !visivel;
+  }
+
+  // O tempo do resultado só começa a contar quando o indicador está de facto no ecrã
+  // (no painel, depois de recarregar, a barra superior só aparece quando a sessão é retomada).
+  function ocultarDepois(ms) {
+    var espera = 0;
+    function verificar() {
+      var botao = obterBotao();
+      if (!visivelNoEcra(botao) && espera < 120) {   // até 60 s à espera que fique visível
+        espera++;
+        temporizador = setTimeout(verificar, 500);
+        return;
+      }
+      temporizador = setTimeout(function () {
+        temporizador = null;
+        mostrar(false);
+        if (forcado) { forcado = null; ultimoEstado = ''; }   // volta a seguir os pedidos à API (sem se mostrar)
+      }, ms);
+    }
+    verificar();
   }
 
   function actualizar() {
@@ -96,17 +135,11 @@
     if (temporizador) { clearTimeout(temporizador); temporizador = null; }
     desenhar(estado);
     if (forcado && forcado.dica && estado === forcado.estado) {
-      var botao = document.getElementById('sigeSyncIndicador');
+      var botao = obterBotao();
       if (botao) botao.title = forcado.dica;
     }
     mostrar(true);
-    if (OCULTAR_APOS[estado]) {
-      temporizador = setTimeout(function () {
-        temporizador = null;
-        mostrar(false);
-        if (forcado) { forcado = null; ultimoEstado = ''; }   // volta a seguir os pedidos à API (sem se mostrar)
-      }, OCULTAR_APOS[estado]);
-    }
+    if (OCULTAR_APOS[estado]) ocultarDepois(OCULTAR_APOS[estado]);
   }
 
   function forcar(estado, dica, repetir) {

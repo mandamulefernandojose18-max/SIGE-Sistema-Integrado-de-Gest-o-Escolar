@@ -198,7 +198,16 @@
     var texto = elemento('span', '', 'Há uma nova versão do SIGE disponível.');
     var botao = elemento('button', 'sige-pwa-versao-botao', 'Actualizar agora');
     botao.type = 'button';
-    botao.addEventListener('click', function () { window.location.reload(); });
+    botao.addEventListener('click', function () {
+      // Indicador de sincronização (js/sige-sincronizacao.js): «A actualizar» e, após recarregar, o resultado
+      aviso.remove();
+      if (window.SIGE_SYNC && window.SIGE_SYNC.iniciarActualizacaoVersao) {
+        window.SIGE_SYNC.iniciarActualizacaoVersao();
+        setTimeout(function () { window.location.reload(); }, 600);
+      } else {
+        window.location.reload();
+      }
+    });
     aviso.append(texto, botao);
     document.body.appendChild(aviso);
   }
