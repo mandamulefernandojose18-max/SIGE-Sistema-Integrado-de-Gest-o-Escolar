@@ -114,8 +114,16 @@ class AlocarProfessorView(APIView):
             'data': AlocacaoDocenteSerializer(aloc).data
         }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
-    def put(self, request, alocacao_id):
+    @staticmethod
+    def _sem_id():
+        # /alocar/ sem id: PUT e DELETE precisam de saber qual alocação mudar (antes rebentava com erro 500).
+        return Response({'success': False, 'message': 'Indique a alocação a alterar ou remover (alocar/<id>/).'},
+                        status=status.HTTP_400_BAD_REQUEST)
+
+    def put(self, request, alocacao_id=None):
         """Altera a turma e/ou a disciplina de uma alocação existente (o professor mantém-se)."""
+        if alocacao_id is None:
+            return self._sem_id()
         aloc = _filtrar_alocacoes_da_escola(request, AlocacaoDocente.objects.all()).filter(id=alocacao_id).first()
         if not aloc:
             from django.http import Http404
@@ -143,7 +151,9 @@ class AlocarProfessorView(APIView):
             'data': AlocacaoDocenteSerializer(aloc).data
         })
 
-    def delete(self, request, alocacao_id):
+    def delete(self, request, alocacao_id=None):
+        if alocacao_id is None:
+            return self._sem_id()
         aloc = _filtrar_alocacoes_da_escola(request, AlocacaoDocente.objects.all()).filter(id=alocacao_id).first()
         if not aloc:
             from django.http import Http404
