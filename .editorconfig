@@ -1,0 +1,6 @@
+# Todos os ficheiros do SIGE em UTF-8 (evita acentos corrompidos, ex. "Avaliação" lido como ANSI).
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true

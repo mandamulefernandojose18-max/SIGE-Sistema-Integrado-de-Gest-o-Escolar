@@ -34,7 +34,7 @@ class CertificadoViewSet(viewsets.ModelViewSet):
         aluno = serializer.validated_data.get('aluno')
         escola = get_tenant_escola(self.request) or (getattr(aluno, 'escola', None) if aluno else None)
         if not escola:
-            raise drf_serializers.ValidationError({'escola': 'Nenhuma instituiÃ§Ã£o identificada para emissÃ£o do certificado.'})
+            raise drf_serializers.ValidationError({'escola': 'Nenhuma instituição identificada para emissão do certificado.'})
         if aluno and aluno.escola_id != escola.id:
             raise drf_serializers.ValidationError({'aluno': 'O aluno selecionado pertence a uma escola diferente da ativa.'})
 
@@ -77,15 +77,15 @@ _nome_abreviado = nome_abreviado  # primeiro nome por extenso e iniciais dos res
 
 def _matricula_mascarada(matricula):
     m = (matricula or '').strip()
-    return ('â€¢â€¢â€¢â€¢' + m[-3:]) if len(m) > 3 else 'â€¢â€¢â€¢â€¢'
+    return ('••••' + m[-3:]) if len(m) > 3 else '••••'
 
 
 class VerificarCertificadoView(APIView):
-    """VerificaÃ§Ã£o pÃºblica (QR do certificado).
+    """Verificação pública (QR do certificado).
 
-    SÃ³ aceita um cÃ³digo EXISTENTE em `Certificado` (correspondÃªncia exacta) e devolve dados mÃ­nimos:
-    escola, tipo, data, nome abreviado e matrÃ­cula mascarada. Nunca devolve BI/documento nem notas,
-    nunca "adivinha" o aluno a partir do cÃ³digo e nunca inventa valores em falta.
+    Só aceita um código EXISTENTE em `Certificado` (correspondência exacta) e devolve dados mínimos:
+    escola, tipo, data, nome abreviado e matrícula mascarada. Nunca devolve BI/documento nem notas,
+    nunca "adivinha" o aluno a partir do código e nunca inventa valores em falta.
     """
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -93,7 +93,7 @@ class VerificarCertificadoView(APIView):
 
     @staticmethod
     def _responder_selo(selo):
-        """Documento emitido com carimbo de nÃ­vel B/C: sÃ³ dados mÃ­nimos, nunca notas nem identificaÃ§Ã£o completa."""
+        """Documento emitido com carimbo de nível B/C: só dados mínimos, nunca notas nem identificação completa."""
         escola = selo.escola
         valida = verificar_assinatura(selo)
         payload = {
@@ -119,8 +119,8 @@ class VerificarCertificadoView(APIView):
         }
         if valida is False:
             return Response({'success': False, 'autentico': False, 'data': {
-                **payload, 'mensagem': 'A assinatura digital deste documento nÃ£o confere com o registo.'},
-                'message': 'Assinatura digital invÃ¡lida.'}, status=status.HTTP_409_CONFLICT)
+                **payload, 'mensagem': 'A assinatura digital deste documento não confere com o registo.'},
+                'message': 'Assinatura digital inválida.'}, status=status.HTTP_409_CONFLICT)
         return Response({'success': True, 'autentico': True, 'data': {**payload, 'certificado': payload}})
 
     def get(self, request, codigo):
@@ -141,9 +141,9 @@ class VerificarCertificadoView(APIView):
                 'autentico': False,
                 'data': {
                     'autentico': False,
-                    'mensagem': 'O cÃ³digo informado nÃ£o corresponde a nenhum certificado emitido no sistema.'
+                    'mensagem': 'O código informado não corresponde a nenhum certificado emitido no sistema.'
                 },
-                'message': 'Documento nÃ£o encontrado ou cÃ³digo de autenticidade invÃ¡lido.'
+                'message': 'Documento não encontrado ou código de autenticidade inválido.'
             }, status=status.HTTP_404_NOT_FOUND)
 
         aluno, escola = cert.aluno, cert.escola
@@ -175,7 +175,7 @@ class VerificarCertificadoView(APIView):
 
 
 class CarimboConfigView(APIView):
-    """ConfiguraÃ§Ã£o do carimbo da escola (sÃ³ administraÃ§Ã£o da escola)."""
+    """Configuração do carimbo da escola (só administração da escola)."""
     permission_classes = [IsAuthenticated, IsDirectorEscola]
     TAMANHO_MAX_IMAGEM = 1_500_000  # bytes
 
@@ -201,7 +201,7 @@ class CarimboConfigView(APIView):
         if request.query_params.get('previa'):
             nivel = request.query_params.get('nivel') or escola.carimbo_nivel
             if nivel not in NIVEIS:
-                return Response({'success': False, 'message': 'NÃ­vel de carimbo invÃ¡lido.'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'success': False, 'message': 'Nível de carimbo inválido.'}, status=status.HTTP_400_BAD_REQUEST)
             dados['previa'] = gerar_previa_base64(escola, nivel)
         return Response({'success': True, 'data': dados})
 
@@ -213,9 +213,9 @@ class CarimboConfigView(APIView):
         nivel = d.get('nivel', escola.carimbo_nivel)
         origem = d.get('origem', escola.carimbo_origem)
         if nivel not in NIVEIS:
-            return Response({'success': False, 'message': 'NÃ­vel de carimbo invÃ¡lido.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'success': False, 'message': 'Nível de carimbo inválido.'}, status=status.HTTP_400_BAD_REQUEST)
         if origem not in ('GERADO', 'CARREGADO'):
-            return Response({'success': False, 'message': 'Origem do carimbo invÃ¡lida.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'success': False, 'message': 'Origem do carimbo inválida.'}, status=status.HTTP_400_BAD_REQUEST)
 
         imagem = d.get('imagem_base64')
         if d.get('remover_imagem'):
@@ -230,14 +230,14 @@ class CarimboConfigView(APIView):
                 formato = (im.format or '').upper()
                 im.verify()
             except Exception:
-                return Response({'success': False, 'message': 'A imagem do carimbo nÃ£o Ã© vÃ¡lida.'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'success': False, 'message': 'A imagem do carimbo não é válida.'}, status=status.HTTP_400_BAD_REQUEST)
             if formato not in ('PNG', 'JPEG'):
                 return Response({'success': False, 'message': 'A imagem do carimbo tem de ser PNG ou JPEG.'}, status=status.HTTP_400_BAD_REQUEST)
             if len(bruto) > self.TAMANHO_MAX_IMAGEM:
                 return Response({'success': False, 'message': 'A imagem do carimbo excede 1,5 MB.'}, status=status.HTTP_400_BAD_REQUEST)
             escola.carimbo_imagem_base64 = imagem
         if origem == 'CARREGADO' and not escola.carimbo_imagem_base64:
-            return Response({'success': False, 'message': 'Carregue a imagem do carimbo antes de escolher Â«Imagem carregada pela escolaÂ».'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'success': False, 'message': 'Carregue a imagem do carimbo antes de escolher «Imagem carregada pela escola».'}, status=status.HTTP_400_BAD_REQUEST)
 
         escola.carimbo_nivel = nivel
         escola.carimbo_origem = origem

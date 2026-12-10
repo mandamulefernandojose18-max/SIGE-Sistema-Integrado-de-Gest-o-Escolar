@@ -1,7 +1,7 @@
 /**
- * SIGE - PAINEL-ALUNO | Material Did�tico & Escolar
- * Ficheiro de c�digo independente do menu: material-escolar.js
- * Isolamento estrito de painel: Nenhuma liga��o entre pain�is de n�veis distintos.
+ * SIGE - PAINEL-ALUNO | Material Didáctico & Escolar
+ * Ficheiro de código independente do menu: material-escolar.js
+ * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
 // ==================== MATERIAL ESCOLAR POR CLASSE ====================
 state.materialEscolar = {

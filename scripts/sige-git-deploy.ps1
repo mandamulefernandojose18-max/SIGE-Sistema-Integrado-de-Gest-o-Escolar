@@ -34,6 +34,14 @@ Write-Host "  Ambiente: Producao | Branch: $Branch" -ForegroundColor Gray
 Write-Host "  Mensagem: $Message" -ForegroundColor Gray
 Write-Host ""
 
+# 0. CODIFICACAO: bloqueia texto corrompido (mojibake: acentos UTF-8 lidos como ANSI) antes de comitar
+Write-Host "[0/5] Verificando codificacao UTF-8 dos ficheiros..." -ForegroundColor Blue
+python "$PSScriptRoot\corrigir_mojibake.py"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "  ERRO: ha texto com acentos corrompidos. Corrigir com: python scripts\corrigir_mojibake.py --corrigir" -ForegroundColor Red
+    exit 1
+}
+
 # 1. GIT COMMIT
 Write-Host "[1/5] Verificando e comitando alteracoes locais..." -ForegroundColor Blue
 git add .
