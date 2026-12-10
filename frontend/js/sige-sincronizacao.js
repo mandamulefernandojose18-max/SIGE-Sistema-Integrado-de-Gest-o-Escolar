@@ -1,0 +1,140 @@
+/* SIGE — Indicador de sincronização (ícone ti-refresh na barra superior do painel).
+ *
+ * Quatro estados, ligados às chamadas reais à API (apiFetch em js/app.js) e à ligação à internet:
+ *   a-actualizar  ti-refresh        (azul, a rodar)   há pedidos à API em curso
+ *   concluido     ti-circle-check   (verde)           o último lote de pedidos terminou sem erro
+ *   falhou        ti-refresh-alert  (vermelho)        um pedido falhou; clicar volta a carregar a página actual
+ *   sem-ligacao   ti-cloud-off      (cinzento)        o navegador está sem internet (prevalece sobre os outros)
+ *
+ * Os ícones são SVG em linha (desenho dos Tabler Icons): não há fonte nem pedido externo a carregar.
+ * Este ficheiro mantém-se em JavaScript antigo (como js/pwa.js).
+ */
+(function () {
+  'use strict';
+
+  var SVG_ABRE = '<svg xmlns="http://www.w3.org/2000/svg" class="ti-svg" width="20" height="20" viewBox="0 0 24 24" ' +
+    'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+  var REFRESH = '<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>';
+
+  var ESTADOS = {
+    'a-actualizar': {
+      icone: 'ti-refresh',
+      rotulo: 'A actualizar',
+      dica: 'A sincronizar com o servidor…',
+      svg: REFRESH
+    },
+    'concluido': {
+      icone: 'ti-circle-check',
+      rotulo: 'Concluído',
+      dica: 'Sincronizado com o servidor',
+      svg: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/>'
+    },
+    'falhou': {
+      icone: 'ti-refresh-alert',
+      rotulo: 'Falhou',
+      dica: 'A sincronização falhou. Clique para tentar de novo.',
+      svg: REFRESH + '<path d="M12 9v3"/><path d="M12 15v.01"/>'
+    },
+    'sem-ligacao': {
+      icone: 'ti-cloud-off',
+      rotulo: 'Sem ligação',
+      dica: 'Sem ligação à internet. Aguarde a ligação antes de gravar.',
+      svg: '<path d="M3 3l18 18"/><path d="M18 18h-11c-2.598 0 -4.705 -1.998 -4.705 -4.464c0 -2.465 2.107 -4.463 4.705 -4.463' +
+        'c.112 -.5 .3 -.977 .554 -1.42m1.957 -1.968c1.156 -.664 2.553 -.936 3.927 -.76c1.963 .252 3.555 1.522 4.165 3.32' +
+        'c1.427 0 2.664 .85 3.149 2.124m-.488 3.524"/>'
+    }
+  };
+
+  var pendentes = 0;          // pedidos à API em curso
+  var falhaNoLote = false;    // houve uma falha desde que o lote actual começou
+  var ultimoEstado = 'concluido';
+
+  function offline() { return navigator.onLine === false; }
+
+  function svgDe(estado) { return SVG_ABRE + ESTADOS[estado].svg + '</svg>'; }
+
+  function desenhar(estado) {
+    var botao = document.getElementById('sigeSyncIndicador');
+    if (!botao) return;
+    var info = ESTADOS[estado];
+    botao.setAttribute('data-estado', estado);
+    botao.title = info.dica;
+    botao.setAttribute('aria-label', 'Sincronização: ' + info.rotulo);
+    var icone = botao.querySelector('.sige-sync-icone');
+    if (icone) {
+      icone.className = 'sige-sync-icone ti ' + info.icone;
+      icone.innerHTML = svgDe(estado);
+    }
+    var rotulo = botao.querySelector('.sige-sync-rotulo');
+    if (rotulo) rotulo.textContent = info.rotulo;
+  }
+
+  function calcular() {
+    if (offline()) return 'sem-ligacao';
+    if (pendentes > 0) return 'a-actualizar';
+    return falhaNoLote ? 'falhou' : 'concluido';
+  }
+
+  function actualizar() {
+    var estado = calcular();
+    if (estado === ultimoEstado) return;
+    ultimoEstado = estado;
+    desenhar(estado);
+  }
+
+  // Um GET que devolve 4xx (ex.: recurso opcional inexistente) não é falha de sincronização;
+  // falham os erros de rede/servidor e qualquer gravação (POST, PUT, PATCH, DELETE) recusada.
+  function contaComoFalha(metodo, erro) {
+    if (offline()) return false;
+    var status = erro && erro.status;
+    var leitura = !metodo || String(metodo).toUpperCase() === 'GET';
+    if (!leitura) return true;
+    return !status || status >= 500;
+  }
+
+  function inicio() {
+    if (pendentes === 0) falhaNoLote = false;
+    pendentes++;
+    actualizar();
+  }
+
+  function fim(ok, metodo, erro) {
+    pendentes = Math.max(0, pendentes - 1);
+    if (!ok && contaComoFalha(metodo, erro)) falhaNoLote = true;
+    actualizar();
+  }
+
+  // Acompanha uma promessa de pedido à API (chamado por apiFetch)
+  function acompanhar(promessa, metodo) {
+    inicio();
+    promessa.then(function () { fim(true, metodo); }, function (erro) { fim(false, metodo, erro); });
+    return promessa;
+  }
+
+  var api = {
+    acompanhar: acompanhar,
+    estado: function () { return calcular(); },
+    svg: function (estado) { return ESTADOS[estado] ? svgDe(estado) : ''; },
+    aoRepetir: null           // definido por js/app.js: volta a carregar a página actual
+  };
+
+  document.addEventListener('click', function (ev) {
+    var botao = ev.target && ev.target.closest ? ev.target.closest('#sigeSyncIndicador') : null;
+    if (!botao) return;
+    var estado = calcular();
+    if (estado === 'falhou' && typeof api.aoRepetir === 'function') {
+      falhaNoLote = false;
+      api.aoRepetir();
+      actualizar();
+    }
+  });
+
+  window.addEventListener('online', actualizar);
+  window.addEventListener('offline', actualizar);
+
+  function iniciar() { ultimoEstado = ''; actualizar(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+
+  window.SIGE_SYNC = api;
+})();

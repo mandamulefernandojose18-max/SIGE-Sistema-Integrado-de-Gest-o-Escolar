@@ -2135,3 +2135,18 @@ A caixa do logótipo mostra agora só o emblema (`icons/icon-512.png`). O logót
 - `scripts/certificado-sige.sh`: `estado` (só leitura), `corrigir-renovacao` (mantém a entidade actual) e `trocar` (Google Trust Services, cadeia até à «GlobalSign Root CA», aceite desde o Android 5.0; recuo automático). A assinatura cruzada termina a 28 de Janeiro de 2028.
 - A troca exige uma chave de registo da conta Google Cloud do dono. Passos em `android/README.md`.
 - Testes: `bash scripts/testar-certificado-sige.sh` (acme.sh, Docker e Nginx simulados).
+
+### Indicador de sincronização (v2.9.131)
+Botão `#sigeSyncIndicador` na barra superior do painel, com o ícone de sincronização `ti-refresh` (desenho Tabler em SVG embutido, sem fonte externa). Mostra quatro estados, a partir das chamadas reais à API (`apiFetch`) e da ligação do navegador:
+
+| Estado | Ícone | Cor | Quando |
+|---|---|---|---|
+| A actualizar | `ti-refresh` (a rodar) | azul | há pedidos à API em curso |
+| Concluído | `ti-circle-check` | verde | o último lote de pedidos terminou sem erro |
+| Falhou | `ti-refresh-alert` | vermelho | um pedido falhou; o clique volta a carregar a página actual |
+| Sem ligação | `ti-cloud-off` | cinzento | o navegador está sem internet (prevalece sobre os outros) |
+
+- Lógica em `frontend/js/sige-sincronizacao.js` (`window.SIGE_SYNC`); `apiFetch` acompanha só o pedido original (repetições internas incluídas nele) e os erros passam a levar `status`.
+- Um GET com resposta 4xx (recurso opcional inexistente, sem permissão) não conta como falha; contam os erros de rede, os 5xx e qualquer gravação recusada.
+- No telemóvel aparece só o ícone; o rótulo surge a partir de ecrãs largos. A rotação desliga-se com «reduzir movimento».
+- O botão «Sincronizar» de actualização pendente usa o mesmo ícone `ti-refresh`.

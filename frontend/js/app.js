@@ -1441,6 +1441,11 @@ window.renovarTokenAcesso = renovarTokenAcesso;
 
 const _inFlightApiRequests = new Map();
 
+// Indicador de sincronização: no estado «Falhou», o clique volta a carregar a página actual
+if (window.SIGE_SYNC) {
+  window.SIGE_SYNC.aoRepetir = () => navegarPara(state.currentView || 'dashboard');
+}
+
 async function apiFetch(endpoint, options = {}) {
   endpoint = sigeComEducando(endpoint);   // encarregado: acrescenta o educando escolhido às chamadas do portal
   const isGet = (!options.method || options.method.toUpperCase() === 'GET');
@@ -1569,7 +1574,9 @@ async function apiFetch(endpoint, options = {}) {
           msg = `Erro interno do servidor (HTTP ${res.status})`;
         }
       }
-      throw new Error(msg);
+      const erroApi = new Error(msg);
+      erroApi.status = res.status;   // usado pelo indicador de sincronização (js/sige-sincronizacao.js)
+      throw erroApi;
     }
 
     return json;
@@ -1609,6 +1616,10 @@ async function apiFetch(endpoint, options = {}) {
   };
 
   const reqPromise = runFetch();
+  // Indicador de sincronização: só o pedido original (as repetições internas já estão dentro dele)
+  if (!options._isRetry && !options._isFallback && window.SIGE_SYNC) {
+    window.SIGE_SYNC.acompanhar(reqPromise, options.method);
+  }
   if (cacheKey) {
     _inFlightApiRequests.set(cacheKey, reqPromise);
     // O erro é tratado por quem chamou (reqPromise); este ramo só limpa a cache e não pode gerar
