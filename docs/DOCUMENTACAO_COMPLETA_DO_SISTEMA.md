@@ -474,6 +474,7 @@ Acessível diretamente a partir do ecrã inicial de Login, sem necessidade de au
   - Cria múltiplas turmas de uma só vez para uma Classe, Área e Turno, atribuindo salas e capacidade máxima automaticamente.
 - **Formação e Distribuição Automática de Alunos (`/turmas/distribuir-alunos`):**
   - Distribui automaticamente os alunos sem turma (ou redistribui alunos de uma classe/área) pelas turmas disponíveis, respeitando rigorosamente o limite de vagas e aplicando o critério pedagógico escolhido: **Ordem Alfabética**, **Equilíbrio de Género (M/F)** ou **Faixa Etária**.
+  - **Enchimento sequencial (regra obrigatória):** os alunos são colocados por ordem das turmas (Turma 1, Turma 2, … por número, manhã antes da tarde) e a turma seguinte **só começa a receber alunos depois de a anterior atingir a capacidade máxima** definida. Não há distribuição em rodízio. Se todas as turmas disponíveis estiverem cheias, os alunos restantes ficam sem turma (nunca se excede o limite). Aplica-se a `distribuir-automaticamente`, `criar-lote` (com distribuição) e `gerar-e-enturmar-automatico`.
 - **Atribuição e Homologação de Director de Turma (`DT`) e Director de Classe (`DC`):**
   - O DAP/Admin propõe o professor para `director_turma` ou `director_classe` (estado inicial `PENDENTE`).
   - O **Director da Escola** executa a **Homologação Oficial** (`/turmas/<id>/homologar-cargo`), o que gera imediatamente os códigos de acesso `DT{cod_escola}.{classe}.{turma}` e `DC{cod_escola}.{classe}` no Cofre de Senhas.

@@ -729,9 +729,9 @@ class TurmaViewSet(viewsets.ModelViewSet):
                 turmas_novas.append(t_nova)
                 total_turmas_novas += 1
 
-            # Todas as turmas utilizáveis para este grupo (com prioridade MANHA primeiro)
+            # Todas as turmas utilizáveis para este grupo (MANHA primeiro, depois Turma 1, 2, 3... por número)
             todas_turmas_grupo = existentes_area + turmas_novas
-            todas_turmas_grupo.sort(key=lambda t: (0 if t.turno == 'MANHA' else (1 if t.turno == 'TARDE' else 2), t.nome))
+            todas_turmas_grupo.sort(key=lambda t: (0 if t.turno == 'MANHA' else (1 if t.turno == 'TARDE' else 2), _ordem_natural_turma(t)))
 
             # Ordenar alunos conforme critério de idade e género
             if criterio == 'IDADE_ASC':
@@ -759,39 +759,25 @@ class TurmaViewSet(viewsets.ModelViewSet):
                     if idx < len(fem): alunos_ordenados.append(fem[idx])
                     if idx < len(masc): alunos_ordenados.append(masc[idx])
 
-            # Enturmação dos alunos
+            # Enturmação sequencial: a turma seguinte só recebe alunos depois de a
+            # anterior atingir a capacidade máxima definida (nunca em rodízio).
             ocupacao = {t.id: t.alunos.filter(status='ATIVO').count() for t in todas_turmas_grupo}
             turma_idx = 0
             num_turmas = len(todas_turmas_grupo)
 
             for aluno in alunos_ordenados:
-                alocado = False
-                tentativas = 0
-                while tentativas < num_turmas:
-                    turma_alvo = todas_turmas_grupo[turma_idx % num_turmas]
-                    cap_limite = turma_alvo.capacidade_maxima or capacidade_maxima
-                    if ocupacao[turma_alvo.id] < cap_limite:
-                        aluno.turma = turma_alvo
-                        aluno.classe = turma_alvo.grau_ano
-                        aluno.area = turma_alvo.area
-                        aluno.save()
-                        ocupacao[turma_alvo.id] += 1
-                        total_alunos_alocados += 1
-                        alocado = True
-                        turma_idx += 1
-                        break
-                    else:
-                        turma_idx += 1
-                        tentativas += 1
-
-                if not alocado and todas_turmas_grupo:
-                    menor_t = min(todas_turmas_grupo, key=lambda t: ocupacao[t.id])
-                    aluno.turma = menor_t
-                    aluno.classe = menor_t.grau_ano
-                    aluno.area = menor_t.area
-                    aluno.save()
-                    ocupacao[menor_t.id] += 1
-                    total_alunos_alocados += 1
+                while turma_idx < num_turmas and ocupacao[todas_turmas_grupo[turma_idx].id] >= (
+                        todas_turmas_grupo[turma_idx].capacidade_maxima or capacidade_maxima):
+                    turma_idx += 1
+                if turma_idx >= num_turmas:
+                    break  # todas cheias: não exceder o limite máximo
+                turma_alvo = todas_turmas_grupo[turma_idx]
+                aluno.turma = turma_alvo
+                aluno.classe = turma_alvo.grau_ano
+                aluno.area = turma_alvo.area
+                aluno.save()
+                ocupacao[turma_alvo.id] += 1
+                total_alunos_alocados += 1
 
             detalhes_grupos.append({
                 'grau_ano': cls,
@@ -884,6 +870,14 @@ class TurmaViewSet(viewsets.ModelViewSet):
         })
 
 
+def _ordem_natural_turma(t):
+    """Chave de ordenação natural: Turma 2 antes de Turma 10; letras A, B, C..."""
+    import re
+    nome = t.nome or ''
+    m = re.search(r'(\d+)', nome)
+    return (0, int(m.group(1)), nome) if m else (1, 0, nome)
+
+
 def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, criterio='IDADE_ASC', apenas_sem_turma=True, capacidade_maxima=None):
     import random
     from apps.alunos.models import Aluno
@@ -970,7 +964,8 @@ def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, crite
         ocupacao[t.id] = ja_alocados
 
     alocados_count = 0
-    indices_por_area = {}
+    # Enchimento sequencial: Turma 1 até à capacidade máxima, só depois Turma 2, etc.
+    turmas = sorted(turmas, key=lambda t: ((t.grau_ano or ''), _ordem_natural_turma(t)))
 
     for aluno in alunos:
         aluno_area = (aluno.area or 'Geral').strip()
@@ -989,44 +984,18 @@ def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, crite
             # Fallback para turmas 'Geral' / 'Ensino Geral' ou todas se a escola não separou por área
             candidatas = [t for t in turmas if (t.area or 'Geral').strip().lower() in ['geral', 'ensino geral', 'tronco comum']] or turmas
 
-        total_cands = len(candidatas)
-        if total_cands == 0:
-            continue
+        # Primeira turma (por ordem) ainda abaixo da capacidade máxima
+        turma_alvo = next((t for t in candidatas if ocupacao[t.id] < (t.capacidade_maxima or 50)), None)
+        if turma_alvo is None:
+            continue  # todas cheias: o aluno fica sem turma, nunca acima do limite
 
-        chave_area = aluno_area.lower()
-        idx = indices_por_area.get(chave_area, 0)
-
-        tentativas = 0
-        alocado = False
-        while tentativas < total_cands:
-            turma_alvo = candidatas[idx % total_cands]
-            limite = turma_alvo.capacidade_maxima or 50
-            if ocupacao[turma_alvo.id] < limite:
-                aluno.turma = turma_alvo
-                aluno.classe = turma_alvo.grau_ano
-                if not aluno.area or str(aluno.area).strip().lower() in ['', 'geral', 'ensino geral', 'tronco comum']:
-                    aluno.area = turma_alvo.area
-                aluno.save()
-                ocupacao[turma_alvo.id] += 1
-                alocados_count += 1
-                alocado = True
-                indices_por_area[chave_area] = idx + 1
-                break
-            else:
-                idx += 1
-                tentativas += 1
-
-        if not alocado:
-            # Se todas as turmas da área atingiram capacidade, aloca na de menor ocupação da área
-            menor_turma = min(candidatas, key=lambda t: ocupacao[t.id])
-            aluno.turma = menor_turma
-            aluno.classe = menor_turma.grau_ano
-            if not aluno.area or str(aluno.area).strip().lower() in ['', 'geral', 'ensino geral', 'tronco comum']:
-                aluno.area = menor_turma.area
-            aluno.save()
-            ocupacao[menor_turma.id] += 1
-            alocados_count += 1
-            indices_por_area[chave_area] = idx + 1
+        aluno.turma = turma_alvo
+        aluno.classe = turma_alvo.grau_ano
+        if not aluno.area or str(aluno.area).strip().lower() in ['', 'geral', 'ensino geral', 'tronco comum']:
+            aluno.area = turma_alvo.area
+        aluno.save()
+        ocupacao[turma_alvo.id] += 1
+        alocados_count += 1
 
     resumo = [
         {

@@ -160,7 +160,7 @@
 | `PUT` | `/api/v1/turmas/<uuid:pk>/` | Admin / `DAP` | Atualiza turma, sala, capacidade e directores. |
 | `DELETE`| `/api/v1/turmas/<uuid:pk>/` | Admin / `DAP` | Remove turma (bloqueado se houver alunos matriculados). |
 | `POST`| `/api/v1/turmas/criar-lote/` | Admin / `DAP` | Criação automática de múltiplas turmas por classe e turno. |
-| `POST`| `/api/v1/turmas/distribuir-automaticamente/` | Admin / `DAP` | Distribui alunos sem turma respeitando a capacidade máxima e género. |
+| `POST`| `/api/v1/turmas/distribuir-automaticamente/` | Admin / `DAP` | Distribui alunos sem turma por enchimento sequencial: cada turma enche até à capacidade máxima antes de a seguinte receber alunos. |
 | `GET` | `/api/v1/turmas/previa-formacao-automatica/` | Admin / `DAP` | Pré-visualização da distribuição de alunos antes de confirmar. |
 | `POST`| `/api/v1/turmas/gerar-e-enturmar-automatico/` | Admin / `DAP` | Cria turmas necessárias e enturma todos os alunos elegíveis de uma só vez. |
 | `POST`| `/api/v1/turmas/renumerar-turmas/` | Admin / `DAP` | Padroniza a numeração sequencial das turmas da classe (`Turma 1, 2, 3...`). |
