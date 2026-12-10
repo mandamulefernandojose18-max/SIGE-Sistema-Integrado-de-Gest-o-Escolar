@@ -261,32 +261,40 @@ class PagamentoViewSet(viewsets.ModelViewSet):
 
         escola = getattr(request, 'tenant', None) or getattr(request.user, 'escola', None)
         is_super = getattr(request.user, 'role', '') == 'SUPERADMIN'
-        if escola and not is_super:
-            turma = get_object_or_404(Turma, id=data['turma_id'], escola=escola)
+        turma_id = data.get('turma_id')
+        classe = (data.get('classe') or '').strip()
+        if turma_id:
+            if escola and not is_super:
+                turma = get_object_or_404(Turma, id=turma_id, escola=escola)
+            else:
+                turma = get_object_or_404(Turma, id=turma_id)
+                escola = turma.escola or escola
+            alunos = Aluno.objects.filter(turma=turma, status='ATIVO')
+            alvo = f"da turma {turma.nome}"
         else:
-            turma = get_object_or_404(Turma, id=data['turma_id'])
-            escola = turma.escola or escola
-        alunos = Aluno.objects.filter(turma=turma, status='ATIVO')
+            # Escola inteira (ano lectivo activo) ou só uma classe: exige a escola do tenant
+            if not escola:
+                return Response({'success': False, 'message': 'Indique a turma.'}, status=status.HTTP_400_BAD_REQUEST)
+            turmas = Turma.objects.filter(escola=escola, ano_letivo=escola.ano_letivo_ativo)
+            classes = [c.strip() for c in (data.get('classes') or []) if c and c.strip()]
+            if classe:
+                turmas = turmas.filter(grau_ano=classe)
+            elif classes:
+                turmas = turmas.filter(grau_ano__in=classes)
+            alunos = Aluno.objects.filter(escola=escola, turma__in=turmas, status='ATIVO')
+            alvo = f"da {classe}" if classe else "da escola"
         plano_id = data.get('plano_id')
         plano = None
         if plano_id:
             plano = get_object_or_404(PlanoPagamentoEscola, id=plano_id, escola=escola)
 
-        criados = 0
-        ja_existentes = 0
-        for aluno in alunos:
-            # Impede duplicação de facturas do mesmo mês para o aluno
-            ja_tem = Pagamento.objects.filter(
-                escola=escola,
-                aluno=aluno,
-                mes_referencia=data['mes_referencia']
-            ).exclude(status='CANCELADO').exists()
+        # Impede duplicação: uma só factura por aluno e referência (mês, matrícula ou exame)
+        ja_facturados = set(Pagamento.objects.filter(
+            escola=escola, aluno__in=alunos, mes_referencia=data['mes_referencia']
+        ).exclude(status='CANCELADO').values_list('aluno_id', flat=True))
 
-            if ja_tem:
-                ja_existentes += 1
-                continue
-
-            Pagamento.objects.create(
+        novos = [
+            Pagamento(
                 escola=escola,
                 aluno=aluno,
                 plano_pagamento=plano,
@@ -296,17 +304,21 @@ class PagamentoViewSet(viewsets.ModelViewSet):
                 data_vencimento=data['data_vencimento'],
                 status='PENDENTE'
             )
-            criados += 1
+            for aluno in alunos.only('id') if aluno.id not in ja_facturados
+        ]
+        ja_existentes = len(ja_facturados)
+        Pagamento.objects.bulk_create(novos, batch_size=500)
+        criados = len(novos)
 
-        if criados == 0 and ja_existentes > 0:
+        if criados == 0:
             return Response({
                 'success': False,
-                'message': 'A factura já foi gerada no sistema.',
+                'message': 'A factura já foi gerada no sistema.' if ja_existentes else f'Não há alunos activos {alvo}.',
                 'totalGerados': 0,
                 'totalExistentes': ja_existentes
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        msg = f"Gerados {criados} pagamentos para os alunos da turma {turma.nome}."
+        msg = f"Gerados {criados} pagamentos para os alunos {alvo}."
         if ja_existentes > 0:
             msg += f" ({ja_existentes} já haviam sido gerados anteriormente)."
 

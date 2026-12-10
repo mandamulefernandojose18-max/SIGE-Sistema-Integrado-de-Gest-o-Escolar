@@ -748,6 +748,12 @@ O módulo financeiro do SIGE implementa a gestão completa da tesouraria da inst
 - **Emissão Individual e Geração em Lote por Turma (`/pagamentos/gerar-turma`):**
   - Permite selecionar um plano de pagamento escolar existente para preenchimento automático inteligente do valor, descrição e dia de vencimento, ou introduzir valores customizados.
   - Gera simultaneamente cobranças para todos os estudantes ativos da turma no mês de referência selecionado (Janeiro a Dezembro), prevenindo duplicidade de faturas.
+  - Sem `turma_id`, gera para todas as turmas do ano lectivo activo; `classe` limita a uma classe e `classes` (lista) às classes indicadas. Uma só factura por aluno e `mes_referencia` (criação em lote, `bulk_create`).
+- **Cobranças a partir das Matrículas (`frontend/pages/painel-escola/alunos.html`, v2.9.137):** três botões no cabeçalho de *Gestão de Alunos & Matrículas* abrem o modal `modalCobrancaMatriculas(tipo)` com filtros Classe → Turma (ou «Todas»):
+  - **Pagamento de Matrículas** — taxa de matrícula do ano lectivo (`mes_referencia = MATRIC-AAAA`).
+  - **Gerar Mensalidades do Mês** — mensalidade do mês escolhido, por omissão o actual (`mes_referencia = AAAA-MM`).
+  - **Gerar Nova Inscrição de Exame** — só classes com exame (`/impressao/classes`), por época (`mes_referencia = EXAME-AAAA-1E` ou `-2E`).
+  - Escrita reservada aos perfis financeiros (`FINANCAS`); quem já tem a factura não é cobrado de novo.
 - **Validação de Integridade Multi-Tenant (`validar_integridade_tenant`):**
   - O sistema impede em nível de modelo (`clean()`) e API que uma cobrança vincule um plano de pagamento ou aluno pertencente a outra escola.
 - **Deteção Automática de Atrasos:** Cobranças `PENDENTE` cuja `data_vencimento` já passou são automaticamente classificadas como `ATRASADO`.

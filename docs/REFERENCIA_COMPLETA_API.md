@@ -318,7 +318,7 @@ Validações ligadas ao plano nas rotas existentes: `POST/PUT /disciplinas/` (cl
 | `GET` | `/api/v1/pagamentos/stats/` | Financeiro / Admin | KPIs de receita: Total Recebido, Pendente, Atrasado e taxa de adimplência. |
 | `POST`| `/api/v1/pagamentos/<uuid:pk>/liquidar/` | Direcção / Finanças / Secretaria | Confirma o pagamento (M-Pesa, e-Mola, POS, banco ou numerário) e emite o recibo `REC-...`. |
 | `POST`| `/api/v1/alunos/me/pagamentos/` | Aluno / Encarregado | Comunica um pagamento já feito (`pagamento_id`, `metodo_pagamento`, `referencia` obrigatória, `telefone`). Fica por confirmar; não emite recibo. |
-| `POST`| `/api/v1/pagamentos/gerar-turma/` | Financeiro | Gera cobranças de um mês para toda a turma, permitindo vincular plano escolar. |
+| `POST`| `/api/v1/pagamentos/gerar-turma/` | Financeiro | Gera cobranças de um mês para toda a turma, permitindo vincular plano escolar. Sem `turma_id`: todas as turmas do ano lectivo activo, filtradas por `classe` ou `classes` (lista). Referências usadas pelas Matrículas: `MATRIC-AAAA`, `AAAA-MM`, `EXAME-AAAA-1E/2E`. |
 
 
 ---

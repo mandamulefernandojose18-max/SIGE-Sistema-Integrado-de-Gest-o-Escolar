@@ -105,11 +105,14 @@ class LiquidarPagamentoSerializer(serializers.Serializer):
     referencia = serializers.CharField(max_length=100, required=False, allow_blank=True, default='')
 
 class GerarPagamentosTurmaSerializer(serializers.Serializer):
-    turma_id = serializers.UUIDField()
+    # Sem turma_id: gera para todas as turmas do ano lectivo activo (ou só as da classe indicada)
+    turma_id = serializers.UUIDField(required=False, allow_null=True)
+    classe = serializers.CharField(required=False, allow_blank=True, default='')
+    classes = serializers.ListField(child=serializers.CharField(), required=False, default=list)
     plano_id = serializers.UUIDField(required=False, allow_null=True)
-    descricao = serializers.CharField()
-    mes_referencia = serializers.CharField()
-    valor = serializers.DecimalField(max_digits=12, decimal_places=2)
+    descricao = serializers.CharField(max_length=255)
+    mes_referencia = serializers.CharField(max_length=20)
+    valor = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0)
     data_vencimento = serializers.DateField()
 
 

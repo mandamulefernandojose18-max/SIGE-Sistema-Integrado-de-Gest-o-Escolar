@@ -14946,6 +14946,168 @@ async function modalGerarMensalidadesTurma() {
   });
 }
 
+// ==================== COBRANÇAS A PARTIR DAS MATRÍCULAS ====================
+// Pagamento de Matrículas, Mensalidades do Mês e Inscrição de Exame, por Classe → Turma
+// (ou a escola inteira). Uma só factura por aluno e referência: MATRIC-AAAA, AAAA-MM, EXAME-AAAA-NE.
+const COBRANCAS_MATRICULA = {
+  MATRICULA: { titulo: 'Pagamento de Matrículas', botao: 'Gerar Cobrança de Matrícula', icone: 'bi-receipt' },
+  MENSALIDADE: { titulo: 'Gerar Mensalidades do Mês', botao: 'Gerar Mensalidades', icone: 'bi-arrow-repeat' },
+  EXAME: { titulo: 'Gerar Nova Inscrição de Exame', botao: 'Gerar Inscrição de Exame', icone: 'bi-journal-check' }
+};
+
+async function modalCobrancaMatriculas(tipo) {
+  const cfg = COBRANCAS_MATRICULA[tipo];
+  if (!cfg) return;
+  let turmas = [], planos = [], classesExame = null;
+  try {
+    const pedidos = [
+      apiFetch('/api/v1/escola-admin/turmas'),
+      apiFetch('/api/v1/pagamentos/planos-escola?ativo=true').catch(() => ({ data: [] }))
+    ];
+    if (tipo === 'EXAME') pedidos.push(apiFetch('/api/v1/impressao/classes'));
+    const [rT, rP, rC] = await Promise.all(pedidos);
+    turmas = rT.data || [];
+    planos = rP.data || [];
+    if (rC) classesExame = new Set((rC.data || []).filter(c => c.tem_exame).map(c => String(c.classe).trim()));
+  } catch (err) {
+    mostrarAlerta(err.message || 'Não foi possível carregar as turmas.', 'warning', 'Aviso');
+    return;
+  }
+
+  const ano = String(state.tenant?.ano_letivo_ativo || new Date().getFullYear());
+  turmas = turmas.filter(t => !t.ano_letivo || String(t.ano_letivo) === ano);
+  if (classesExame) turmas = turmas.filter(t => classesExame.has(String(t.grau_ano || '').trim()));
+
+  const numClasse = c => { const m = String(c).match(/\d+/); return m ? Number(m[0]) : 999; };
+  const classes = Array.from(new Set(turmas.map(t => String(t.grau_ano || '').trim()).filter(Boolean)))
+    .sort((a, b) => numClasse(a) - numClasse(b) || a.localeCompare(b));
+
+  if (!classes.length) {
+    mostrarAlerta(tipo === 'EXAME'
+      ? `Não há turmas de classes com exame no ano lectivo ${ano}.`
+      : `Não há turmas registadas no ano lectivo ${ano}.`, 'info', cfg.titulo);
+    return;
+  }
+
+  const hoje = new Date();
+  const mesAtual = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+  const optClasses = `<option value="">${tipo === 'EXAME' ? 'Todas as classes com exame' : 'Todas as classes'}</option>` +
+    classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  const optPlanos = `<option value="">-- Personalizado / Sem Plano Vinculado --</option>` +
+    planos.map(p => `<option value="${escapeHtml(p.id)}" data-valor="${escapeHtml(p.valor)}" data-dia="${escapeHtml(p.dia_vencimento_padrao || '')}">${escapeHtml(p.nome)} (${formatarMoedaTexto(p.valor)})</option>`).join('');
+
+  const campoRef = tipo === 'MENSALIDADE'
+    ? `<label class="form-label small fw-semibold">Mês de Referência *</label>
+       <input type="month" id="cmMes" class="form-control" value="${mesAtual}" required>`
+    : tipo === 'EXAME'
+      ? `<label class="form-label small fw-semibold">Época *</label>
+         <select id="cmEpoca" class="form-select"><option value="1">1ª Época</option><option value="2">2ª Época</option></select>`
+      : `<label class="form-label small fw-semibold">Ano Lectivo</label>
+         <input type="text" class="form-control" value="${escapeHtml(ano)}" disabled>`;
+
+  abrirModal(cfg.titulo, `
+    <form id="formCobrancaMatriculas">
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">1. Classe</label>
+          <select id="cmClasse" class="form-select">${optClasses}</select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">2. Turma</label>
+          <select id="cmTurma" class="form-select"></select>
+        </div>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-6">${campoRef}</div>
+        <div class="col-6">
+          <label class="form-label small fw-semibold">Valor (MZN) *</label>
+          <input type="number" id="cmValor" class="form-control" min="0" step="0.01" required>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Plano de Propinas da Escola (Opcional)</label>
+        <select id="cmPlano" class="form-select">${optPlanos}</select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Descrição *</label>
+        <input type="text" id="cmDesc" class="form-control" maxlength="255" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Data de Vencimento *</label>
+        <input type="date" id="cmVenc" class="form-control" required>
+      </div>
+      <p class="small text-muted mb-3"><i class="bi bi-info-circle me-1"></i>Gera uma cobrança pendente para cada aluno activo do âmbito escolhido. Quem já tiver esta factura não é cobrado de novo.</p>
+      <button type="submit" class="btn btn-primary w-100"><i class="bi ${cfg.icone} me-1"></i>${cfg.botao}</button>
+    </form>
+  `);
+
+  const $ = id => document.getElementById(id);
+  const preencherTurmas = () => {
+    const cls = $('cmClasse').value;
+    const lista = turmas.filter(t => !cls || String(t.grau_ano || '').trim() === cls);
+    $('cmTurma').innerHTML = `<option value="">Todas as turmas${cls ? ' da ' + escapeHtml(cls) : ''}</option>` +
+      lista.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.nome)}</option>`).join('');
+  };
+  const referencia = () => tipo === 'MENSALIDADE' ? ($('cmMes').value || mesAtual)
+    : tipo === 'EXAME' ? `EXAME-${ano}-${$('cmEpoca').value}E` : `MATRIC-${ano}`;
+  const descricaoPadrao = () => {
+    const cls = $('cmClasse').value;
+    if (tipo === 'MENSALIDADE') return `Mensalidade de ${referencia()}`;
+    if (tipo === 'EXAME') return `Inscrição de Exame ${$('cmEpoca').value}ª Época ${ano}${cls ? ' - ' + cls : ''}`;
+    return `Taxa de Matrícula ${ano}${cls ? ' - ' + cls : ''}`;
+  };
+  let descEditada = false;
+  const actualizarDesc = () => { if (!descEditada) $('cmDesc').value = descricaoPadrao(); };
+
+  preencherTurmas();
+  actualizarDesc();
+  $('cmVenc').value = new Date(hoje.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+  $('cmDesc').addEventListener('input', () => { descEditada = true; });
+  $('cmClasse').addEventListener('change', () => { preencherTurmas(); actualizarDesc(); });
+  if ($('cmMes')) $('cmMes').addEventListener('change', actualizarDesc);
+  if ($('cmEpoca')) $('cmEpoca').addEventListener('change', actualizarDesc);
+  $('cmPlano').addEventListener('change', () => {
+    const opt = $('cmPlano').selectedOptions[0];
+    if (!opt || !opt.value) return;
+    $('cmValor').value = opt.dataset.valor || '';
+    const dia = opt.dataset.dia;
+    if (dia) $('cmVenc').value = `${mesAtual}-${String(dia).padStart(2, '0')}`;
+  });
+
+  $('formCobrancaMatriculas').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await apiFetch('/api/v1/pagamentos/gerar-turma', {
+        method: 'POST',
+        body: JSON.stringify({
+          turma_id: $('cmTurma').value || null,
+          classe: $('cmClasse').value || '',
+          // "Todas as classes com exame": só as classes que têm exame, nunca a escola inteira
+          classes: (tipo === 'EXAME' && !$('cmClasse').value) ? classes : [],
+          plano_id: $('cmPlano').value || null,
+          mes_referencia: referencia(),
+          valor: Number($('cmValor').value),
+          data_vencimento: $('cmVenc').value,
+          descricao: $('cmDesc').value.trim()
+        })
+      });
+      if (res.success) {
+        mostrarNotificacao(res.message || 'Cobranças geradas com sucesso!', 'success');
+        fecharModal();
+      } else {
+        mostrarAlerta(res.message || 'Não foi possível gerar as cobranças.', 'warning', 'Aviso');
+      }
+    } catch (err) {
+      mostrarAlerta(err.message || 'Erro ao gerar as cobranças.', 'warning', 'Aviso');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+}
+window.modalCobrancaMatriculas = modalCobrancaMatriculas;
+
 async function abrirModalReciboPagamento(pagamentoId) {
   try {
     const res = await apiFetch(`/api/v1/impressao/recibo/${pagamentoId}`);
