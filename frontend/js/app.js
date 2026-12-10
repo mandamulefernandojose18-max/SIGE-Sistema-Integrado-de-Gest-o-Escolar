@@ -3341,7 +3341,7 @@ async function carregarPaginaModulo(painel, viewId) {
         }
       }
       if (resp && resp.ok) {
-        html = await resp.text();
+        html = sigeCorrigirMojibake(await resp.text());
         cachePaginasModular[urlPagina] = html;
       }
     }
@@ -3360,6 +3360,42 @@ async function carregarPaginaModulo(painel, viewId) {
   }
   return null;
 }
+
+// Rede de segurança contra acentos corrompidos (mojibake: UTF-8 lido como Windows-1252).
+// Os ficheiros são verificados no deploy (scripts/corrigir_mojibake.py); isto repara em tempo real o que escapar.
+const SIGE_CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87,
+  0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+  0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A,
+  0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
+const SIGE_RE_MOJIBAKE = /[Â-ô][\u0080-¿€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]+/g;
+function sigeCorrigirMojibake(texto) {
+  SIGE_RE_MOJIBAKE.lastIndex = 0;
+  if (typeof texto !== 'string' || typeof TextDecoder === 'undefined' || !SIGE_RE_MOJIBAKE.test(texto)) return texto;
+  SIGE_RE_MOJIBAKE.lastIndex = 0;
+  const dec = new TextDecoder('utf-8', { fatal: true });
+  const desfazer = (t) => {
+    const bytes = [];
+    for (const ch of t) {
+      const c = ch.codePointAt(0);
+      if (c <= 0xFF) bytes.push(c); else if (SIGE_CP1252[c] !== undefined) bytes.push(SIGE_CP1252[c]); else return null;
+    }
+    try { return dec.decode(new Uint8Array(bytes)); } catch (_) { return null; }
+  };
+  for (let i = 0; i < 4; i++) {
+    let alterado = false;
+    texto = texto.replace(SIGE_RE_MOJIBAKE, (m) => {
+      for (let fim = m.length; fim > 1; fim--) {
+        const r = desfazer(m.slice(0, fim));
+        if (r !== null && r !== m.slice(0, fim)) { alterado = true; return r + m.slice(fim); }
+      }
+      return m;
+    });
+    SIGE_RE_MOJIBAKE.lastIndex = 0;
+    if (!alterado) break;
+  }
+  return texto;
+}
+window.sigeCorrigirMojibake = sigeCorrigirMojibake;
 
 async function carregarScriptModulo(painel, viewId) {
   const idScript = `script-modulo-${viewId}`;
