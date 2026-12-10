@@ -2152,3 +2152,4 @@ Botão `#sigeSyncIndicador` na barra superior do painel, com o ícone de sincron
 - Um GET com resposta 4xx (recurso opcional inexistente, sem permissão) não conta como falha; contam os erros de rede, os 5xx e qualquer gravação recusada.
 - No telemóvel aparece só o ícone; o rótulo surge a partir de ecrãs largos. A rotação desliga-se com «reduzir movimento».
 - O botão «Sincronizar» de actualização pendente usa o mesmo ícone `ti-refresh`.
+- **Nova versão do sistema:** o botão «Sincronizar» só aparece quando há uma nova versão. Ao clicar, o botão e o aviso escondem-se e o indicador mostra «A actualizar» (substitui a janela com o círculo a rodar). A página recarrega e o indicador mostra «Concluído» se o build carregado mudou, ou «Falhou» se ficou o mesmo; neste caso o clique volta a aplicar a actualização. O build de partida guarda-se em `sessionStorage` (`sige_actualizacao_versao_de`).

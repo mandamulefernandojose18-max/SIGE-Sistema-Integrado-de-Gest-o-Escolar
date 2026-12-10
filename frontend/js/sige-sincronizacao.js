@@ -74,8 +74,12 @@
     if (rotulo) rotulo.textContent = info.rotulo;
   }
 
+  // Estado imposto pela actualização para uma nova versão (sobrepõe-se aos pedidos à API)
+  var forcado = null;         // { estado, dica, repetir }
+
   function calcular() {
     if (offline()) return 'sem-ligacao';
+    if (forcado) return forcado.estado;
     if (pendentes > 0) return 'a-actualizar';
     return falhaNoLote ? 'falhou' : 'concluido';
   }
@@ -91,9 +95,55 @@
     ultimoEstado = estado;
     if (temporizador) { clearTimeout(temporizador); temporizador = null; }
     desenhar(estado);
+    if (forcado && forcado.dica && estado === forcado.estado) {
+      var botao = document.getElementById('sigeSyncIndicador');
+      if (botao) botao.title = forcado.dica;
+    }
     mostrar(true);
     if (OCULTAR_APOS[estado]) {
-      temporizador = setTimeout(function () { temporizador = null; mostrar(false); }, OCULTAR_APOS[estado]);
+      temporizador = setTimeout(function () {
+        temporizador = null;
+        mostrar(false);
+        if (forcado) { forcado = null; ultimoEstado = ''; }   // volta a seguir os pedidos à API (sem se mostrar)
+      }, OCULTAR_APOS[estado]);
+    }
+  }
+
+  function forcar(estado, dica, repetir) {
+    forcado = estado ? { estado: estado, dica: dica || '', repetir: repetir || null } : null;
+    ultimoEstado = '';
+    actualizar();
+  }
+
+  // ------------------------------------------------------------------ nova versão do sistema
+  // Ao aplicar uma nova versão a página recarrega: o build de partida fica no sessionStorage e,
+  // na página recarregada, compara-se com o build actual para mostrar «Concluído» ou «Falhou».
+  var CHAVE_VERSAO = 'sige_actualizacao_versao_de';
+
+  function buildActual() {
+    var meta = document.querySelector('meta[name="sige-build"]');
+    return (meta && meta.getAttribute('content')) || '';
+  }
+
+  function iniciarActualizacaoVersao() {
+    try { window.sessionStorage.setItem(CHAVE_VERSAO, buildActual()); } catch (e) { /* armazenamento bloqueado */ }
+    forcar('a-actualizar', 'A actualizar o SIGE para a nova versão…');
+  }
+
+  function resultadoActualizacaoVersao() {
+    var de = null;
+    try {
+      de = window.sessionStorage.getItem(CHAVE_VERSAO);
+      window.sessionStorage.removeItem(CHAVE_VERSAO);
+    } catch (e) { return; }
+    if (de === null) return;
+    var actual = buildActual();
+    if (actual && actual !== de) {
+      forcar('concluido', 'O SIGE foi actualizado para a nova versão.');
+    } else {
+      forcar('falhou', 'A actualização para a nova versão falhou. Clique para tentar de novo.', function () {
+        if (typeof window.sigeAplicarActualizacao === 'function') window.sigeAplicarActualizacao();
+      });
     }
   }
 
@@ -130,6 +180,7 @@
     acompanhar: acompanhar,
     estado: function () { return calcular(); },
     svg: function (estado) { return ESTADOS[estado] ? svgDe(estado) : ''; },
+    iniciarActualizacaoVersao: iniciarActualizacaoVersao,
     aoRepetir: null           // definido por js/app.js: volta a carregar a página actual
   };
 
@@ -137,6 +188,12 @@
     var botao = ev.target && ev.target.closest ? ev.target.closest('#sigeSyncIndicador') : null;
     if (!botao) return;
     var estado = calcular();
+    if (estado === 'falhou' && forcado && typeof forcado.repetir === 'function') {
+      var repetir = forcado.repetir;
+      forcado = null;
+      repetir();
+      return;
+    }
     if (estado === 'falhou' && typeof api.aoRepetir === 'function') {
       falhaNoLote = false;
       api.aoRepetir();
@@ -148,7 +205,11 @@
   window.addEventListener('offline', actualizar);
 
   // Ao abrir: oculto, salvo se já estiver sem ligação ou com pedidos em curso
-  function iniciar() { if (offline() || pendentes > 0) { ultimoEstado = ''; actualizar(); } }
+  // Depois de recarregar por uma nova versão, mostra o resultado dessa actualização.
+  function iniciar() {
+    resultadoActualizacaoVersao();
+    if (!forcado && (offline() || pendentes > 0)) { ultimoEstado = ''; actualizar(); }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 

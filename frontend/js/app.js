@@ -526,8 +526,14 @@ window.sigeFecharBannerActualizacao = function() {
 
 // Aplicar actualização imediatamente (limpa cache, ativa novo service worker e recarrega)
 window.sigeAplicarActualizacao = async function() {
-  const modalEl = document.getElementById('modalActualizandoSige');
-  if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+  // O progresso e o resultado aparecem no indicador de sincronização (A actualizar → Concluído / Falhou);
+  // o botão e o aviso de nova versão escondem-se enquanto se actualiza.
+  document.getElementById('btnActualizacaoPendente')?.classList.add('d-none');
+  document.getElementById('sigeBannerActualizacaoPendente')?.classList.add('d-none');
+  const modalEl = window.SIGE_SYNC ? null : document.getElementById('modalActualizandoSige');
+  if (window.SIGE_SYNC) {
+    window.SIGE_SYNC.iniciarActualizacaoVersao();
+  } else if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
     const modalInst = new bootstrap.Modal(modalEl);
     modalInst.show();
   } else if (typeof mostrarNotificacao === 'function') {
