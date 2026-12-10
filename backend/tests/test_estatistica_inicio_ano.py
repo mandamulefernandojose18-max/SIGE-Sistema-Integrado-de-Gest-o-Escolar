@@ -179,3 +179,47 @@ def test_matricula_guarda_os_novos_campos_pela_api(cenario):
     a = Aluno.objects.get(nome='Novo')
     assert (a.orfandade, a.necessidade_especial, a.tempo_casa_escola, a.local_residencia) == ('MAE', 'ALB', 'DE_60_A_90', 'Liberdade')
 
+
+
+def test_director_de_turma_edita_os_dados_do_mapa(cenario):
+    esc, t1 = cenario['esc'], cenario['t1']
+    dt, estranho = _prof(esc, 'DtEd'), _prof(esc, 'EstranhoEd')
+    Turma.objects.filter(id=t1.id).update(director_turma=dt)
+
+    def prof_cli(p, mail):
+        u = Usuario.objects.create_user(email=mail, password='SchoolPass2026!', role='PROFESSOR', nome=p.nome, escola=esc)
+        Usuario.objects.filter(pk=u.pk).update(professor_id=p.id)
+        u.refresh_from_db()
+        return _cliente(u)
+
+    c = prof_cli(dt, 'dted@a.mz')
+    url = f'{API}turma/{t1.id}/alunos'
+    r = c.get(url)
+    assert r.status_code == 200
+    alunos = r.json()['data']['alunos']
+    assert len(alunos) == 2 and 'tempo_casa_escola' in r.json()['data']['opcoes']
+    alvo = next(a for a in alunos if a['genero'] == 'M')
+    r = c.patch(url, {'aluno_id': alvo['id'], 'meio_transporte': 'CARRO', 'local_residencia': '  Polana  Caniço ',
+                      'data_nascimento': '2013-05-01'}, format='json')
+    assert r.status_code == 200, r.content
+    a = Aluno.objects.get(id=alvo['id'])
+    assert (a.meio_transporte, a.local_residencia, a.data_nascimento.year) == ('CARRO', 'Polana Caniço', 2013)
+    # o mapa reflecte a correcção
+    m = c.get(f'{API}turma/{t1.id}').json()['data']['mapa']
+    assert next(i for i in m['transporte'] if i['codigo'] == 'CARRO')['h'] == 1
+    # valores inválidos e alunos de outra turma são recusados; estranho não edita
+    assert c.patch(url, {'aluno_id': alvo['id'], 'meio_transporte': 'AVIAO'}, format='json').status_code == 400
+    outro = Aluno.objects.filter(turma=cenario['t2']).first()
+    assert c.patch(url, {'aluno_id': str(outro.id), 'meio_transporte': 'CARRO'}, format='json').status_code == 404
+    assert c.patch(url, {'aluno_id': 'nao-e-uuid', 'meio_transporte': 'CARRO'}, format='json').status_code == 404
+    assert prof_cli(estranho, 'ested@a.mz').patch(url, {'aluno_id': alvo['id'], 'meio_transporte': 'A_PE'}, format='json').status_code == 403
+
+
+def test_turma_sem_director_explica_a_falta_de_nomeacao(cenario):
+    esc = cenario['esc']
+    p = _prof(esc, 'SemDt')
+    u = Usuario.objects.create_user(email='semdt@a.mz', password='SchoolPass2026!', role='PROFESSOR', nome='SemDt', escola=esc)
+    Usuario.objects.filter(pk=u.pk).update(professor_id=p.id)
+    u.refresh_from_db()
+    r = _cliente(u).get(f'{API}turma/{cenario["t2"].id}')
+    assert r.status_code == 403 and 'não tem Director de Turma nomeado' in r.json()['detail']

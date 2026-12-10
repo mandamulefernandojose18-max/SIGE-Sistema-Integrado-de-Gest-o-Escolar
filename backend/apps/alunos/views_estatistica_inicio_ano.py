@@ -2,6 +2,7 @@
 import re
 import unicodedata
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import HttpResponse
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -159,7 +160,7 @@ class EstatisticaInicioAnoTurmaAlunosView(APIView):
         aluno_id = request.data.get('aluno_id')
         try:
             aluno = Aluno.objects.get(id=aluno_id, escola=escola, turma=turma, status='ATIVO')
-        except (Aluno.DoesNotExist, ValueError, TypeError, Exception) as exc:
+        except (Aluno.DoesNotExist, ValueError, TypeError, DjangoValidationError) as exc:
             raise NotFound('Aluno não encontrado nesta turma.') from exc
         opcoes = _opcoes_mapa()
         alterados = []

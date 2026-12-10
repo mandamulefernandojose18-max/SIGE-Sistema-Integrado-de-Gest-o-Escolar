@@ -59,13 +59,92 @@
   }
 
   function barraAcoes(id) {
+    const ctx = CTX[id] || {};
+    const editar = ctx.tipo === 'turma'
+      ? `<button class="btn btn-outline-primary btn-sm" onclick="eiaEditar('${id}')"><i class="bi bi-pencil-square me-1"></i> Editar dados do mapa</button>`
+      : '';
     return `
       <div class="d-flex gap-2 flex-wrap no-print mb-3">
+        ${editar}
         <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> Imprimir</button>
         <button class="btn btn-outline-danger btn-sm" onclick="eiaBaixar('${id}','pdf')"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</button>
         <button class="btn btn-outline-success btn-sm" onclick="eiaBaixar('${id}','xlsx')"><i class="bi bi-file-earmark-excel me-1"></i> Excel</button>
       </div>`;
   }
+
+  // ---------- Edição (Director da Turma): corrige os dados de matrícula que alimentam o mapa ----------
+  function selectHtml(campo, valor, opcoes, vazio) {
+    const ops = (vazio !== null ? `<option value="">${esc(vazio)}</option>` : '') +
+      opcoes.map(([v, r]) => `<option value="${esc(v)}" ${String(valor) === String(v) ? 'selected' : ''}>${esc(r)}</option>`).join('');
+    return `<select class="form-select form-select-sm" data-campo="${campo}">${ops}</select>`;
+  }
+
+  window.eiaEditar = async function (containerId) {
+    const container = document.getElementById(containerId);
+    const ctx = CTX[containerId];
+    if (!container || !ctx || ctx.tipo !== 'turma') return;
+    container.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div><p class="small text-muted mt-2">A carregar os dados dos alunos...</p></div>';
+    let d;
+    try {
+      const res = await apiFetch(`${API}/turma/${encodeURIComponent(ctx.turmaId)}/alunos`, { noCache: true });
+      if (!res || !res.success || !res.data) throw new Error((res && (res.message || res.detail)) || 'Sem dados.');
+      d = res.data;
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-warning text-center">${esc(err.message || 'Não foi possível carregar os alunos.')}</div>`;
+      return;
+    }
+    const o = d.opcoes;
+    const voltar = `<button class="btn btn-success btn-sm" onclick="eiaMostrar(document.getElementById('${containerId}'), CTX_EIA('${containerId}'))"><i class="bi bi-check2-circle me-1"></i> Concluir e ver o mapa</button>`;
+    if (!d.alunos.length) {
+      container.innerHTML = `<div class="mb-3 no-print">${voltar}</div><div class="alert alert-light border text-center">Sem alunos matriculados (estado ATIVO) nesta turma.</div>`;
+      return;
+    }
+    const linhas = d.alunos.map((a, i) => `
+      <tr data-aluno="${esc(a.id)}">
+        <td class="text-muted">${i + 1}</td>
+        <td class="text-start text-nowrap">${esc(a.nome)}</td>
+        <td>${selectHtml('genero', a.genero, o.genero, null)}</td>
+        <td><input type="date" class="form-control form-control-sm" data-campo="data_nascimento" value="${esc(a.data_nascimento)}"></td>
+        <td>${selectHtml('necessidade_especial', a.necessidade_especial, o.necessidade_especial, 'Nenhuma')}</td>
+        <td>${selectHtml('orfandade', a.orfandade || 'NENHUMA', o.orfandade, null)}</td>
+        <td>${selectHtml('meio_transporte', a.meio_transporte, o.meio_transporte, '—')}</td>
+        <td>${selectHtml('tempo_casa_escola', a.tempo_casa_escola, o.tempo_casa_escola, '—')}</td>
+        <td><input type="text" maxlength="120" class="form-control form-control-sm" data-campo="local_residencia" value="${esc(a.local_residencia)}" placeholder="Bairro"></td>
+        <td class="eia-estado" style="width:24px"></td>
+      </tr>`).join('');
+    container.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 no-print">
+        <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>Cada alteração é gravada de imediato na ficha do aluno e entra no mapa, no PDF e no Excel.</div>
+        ${voltar}
+      </div>
+      <div class="table-responsive" style="max-height:65vh">
+        <table class="table table-bordered table-sm align-middle small mb-0" style="min-width:1100px">
+          <thead class="table-light" style="position:sticky;top:0;z-index:1"><tr>
+            <th>Nº</th><th>Aluno</th><th>Género</th><th>Data de nascimento</th><th>Necessidade educativa especial</th>
+            <th>Orfandade</th><th>Meio de transporte</th><th>Tempo casa–escola</th><th>Local de residência</th><th></th>
+          </tr></thead>
+          <tbody>${linhas}</tbody>
+        </table>
+      </div>`;
+    container.querySelectorAll('[data-campo]').forEach((el) => {
+      el.addEventListener('change', async () => {
+        const tr = el.closest('tr');
+        const estado = tr.querySelector('.eia-estado');
+        estado.innerHTML = '<span class="spinner-border spinner-border-sm text-primary"></span>';
+        try {
+          const res = await apiFetch(`${API}/turma/${encodeURIComponent(ctx.turmaId)}/alunos`, {
+            method: 'PATCH', body: JSON.stringify({ aluno_id: tr.dataset.aluno, [el.dataset.campo]: el.value }),
+          });
+          if (!res || !res.success) throw new Error((res && (res.message || res.detail)) || 'Falhou.');
+          estado.innerHTML = '<i class="bi bi-check-circle-fill text-success" title="Gravado"></i>';
+        } catch (err) {
+          estado.innerHTML = `<i class="bi bi-x-circle-fill text-danger" title="${esc(err.message || 'Não gravado')}"></i>`;
+        }
+      });
+    });
+  };
+
+  window.CTX_EIA = (id) => CTX[id];
 
   /** Vai buscar o mapa ao servidor e desenha-o em `container`. `ctx` = { tipo, turmaId?, classe?, ano }. */
   window.eiaMostrar = async function (container, ctx) {

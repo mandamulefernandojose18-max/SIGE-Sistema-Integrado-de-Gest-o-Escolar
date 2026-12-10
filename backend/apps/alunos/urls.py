@@ -19,11 +19,14 @@ router.register(r'', AlunoViewSet, basename='alunos')
 
 from .views_estatistica_inicio_ano import (
     EstatisticaInicioAnoTurmaView, EstatisticaInicioAnoClasseView,
-    EstatisticaInicioAnoEscolaView, EstatisticaInicioAnoMinhasView,
+    EstatisticaInicioAnoEscolaView, EstatisticaInicioAnoMinhasView, EstatisticaInicioAnoTurmaAlunosView,
 )
 
 urlpatterns = [
     path('estatistica-inicio-ano/minhas', EstatisticaInicioAnoMinhasView.as_view(), name='est_inicio_ano_minhas'),
+    # Antes da rota «turma/<id>/<formato>», senão «alunos» seria tomado por um formato.
+    path('estatistica-inicio-ano/turma/<uuid:turma_id>/alunos', EstatisticaInicioAnoTurmaAlunosView.as_view(), name='est_inicio_ano_turma_alunos'),
+    path('estatistica-inicio-ano/turma/<uuid:turma_id>/alunos/', EstatisticaInicioAnoTurmaAlunosView.as_view()),
     path('estatistica-inicio-ano/turma/<uuid:turma_id>', EstatisticaInicioAnoTurmaView.as_view(), name='est_inicio_ano_turma'),
     path('estatistica-inicio-ano/turma/<uuid:turma_id>/<str:formato>', EstatisticaInicioAnoTurmaView.as_view(), name='est_inicio_ano_turma_fmt'),
     path('estatistica-inicio-ano/classe', EstatisticaInicioAnoClasseView.as_view(), name='est_inicio_ano_classe'),
