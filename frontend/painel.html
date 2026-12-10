@@ -39,6 +39,8 @@
   <meta name="theme-color" content="#1e3a8a">
   <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/sige-preferencias.css?v=20261210_2200">
+  <script src="/js/sige-preferencias-ecra.js?v=20261210_2200"></script>
   <script src="/js/seguranca-xss.js?v=20261120_2100"></script>
   <script src="/vendor/chartjs/chart.umd.min.js"></script>
   <style>
@@ -1000,6 +1002,9 @@
           <i class="bi bi-file-earmark-check"></i><span class="d-none d-xxl-inline ms-1">Comprovativo de Contrato SIGE</span>
         </button>
 
+        <!-- Ajuste de Ecrã (escala) e alternância Claro/Escuro — js/sige-preferencias-ecra.js -->
+        <div id="sigePreferenciasEcra" class="no-print"></div>
+
         <!-- SuperAdmin Tenant Selector -->
         <div id="superAdminTenantSelectWrapper" style="display: none;">
           <select id="superAdminTenantSelect" class="form-select form-select-sm text-truncate" style="min-width: 190px; max-width: 280px;" aria-label="Seleccionar escola em inspecção" onchange="alternarEscolaSuperAdmin(this.value)">
@@ -1196,7 +1201,7 @@
 <script src="/js/rotas.js?v=20261120_2200"></script>
 <script src="/js/pwa.js?v=20261210_1700"></script>
 <script src="/js/sige-sincronizacao.js?v=20261210_1700"></script>
-<script src="/js/app.js?v=20261210_2000"></script>
+<script src="/js/app.js?v=20261210_2200"></script>
 <script src="/js/importar-ficheiro.js?v=20261210_2000"></script>
 </body>
 </html>

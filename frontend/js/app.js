@@ -135,6 +135,11 @@ async function exportarElementoParaPdf(elementoOuId, filename, orientation = 'la
         backgroundColor: '#ffffff',
         ignoreElements: (e) => e.classList?.contains('no-print') || e.tagName === 'BUTTON',
         onclone: (clonedDoc) => {
+          // Documentos saem sempre em modo claro e a 100 %, seja qual for a preferência de ecrã
+          clonedDoc.documentElement.setAttribute('data-bs-theme', 'light');
+          clonedDoc.documentElement.setAttribute('data-sige-tema', 'claro');
+          clonedDoc.documentElement.removeAttribute('data-sige-zoom');
+          clonedDoc.documentElement.style.removeProperty('zoom');
           // Forçar estritamente Times New Roman e proporções oficiais sem cortes
           const styleClone = clonedDoc.createElement('style');
           styleClone.textContent = `
@@ -202,12 +207,16 @@ async function exportarElementoParaPdf(elementoOuId, filename, orientation = 'la
       }
     };
 
+    // A escala do Ajuste de Ecrã (CSS zoom) distorce as medidas do html2canvas: retirar durante a captura
+    const zoomEcra = document.documentElement.style.zoom;
+    document.documentElement.style.removeProperty('zoom');
     try {
       await window.html2pdf().set(opt).from(alvoParaRender).save();
     } catch (err) {
       console.error('Erro ao gerar PDF com html2pdf:', err);
       window.print();
     } finally {
+      if (zoomEcra) document.documentElement.style.zoom = zoomEcra;
       if (containerTemporario && containerTemporario.parentNode) {
         containerTemporario.remove();
       }

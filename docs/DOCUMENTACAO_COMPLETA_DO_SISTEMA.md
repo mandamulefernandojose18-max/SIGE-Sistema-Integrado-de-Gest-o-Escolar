@@ -424,6 +424,14 @@ Em cada trimestre (`1_TRIMESTRE`, `2_TRIMESTRE`, `3_TRIMESTRE`), cada disciplina
 - O botão azul **Sincronizar** (`#btnActualizacaoPendente`) aparece na barra superior **apenas quando o sistema tem uma actualização pendente** (nova versão detectada em `version.json`). Fica oculto nos restantes momentos.
 - Ao clicar, aplica a actualização (activa o novo service worker e recarrega a aplicação). O aviso flutuante associado também usa o azul.
 
+### 5.3. Ajuste de Ecrã e Modo Claro/Escuro (Barra Superior) — v2.9.135
+- **Ajuste de Ecrã** (botão `bi-aspect-ratio`, `#sigePreferenciasEcra`): adapta o tamanho do painel ao dispositivo para evitar o zoom manual do navegador. Opções: **Automático (Recomendado)**, 100 % (Padrão Normal), 90 % (Laptop / Ecrã Médio), 85 % (Compacto / 1366×768), 80 % (Ultra Compacto), 75 % (Visão Ampla de Tabelas) e 110 % (Texto Ampliado). O emblema mostra a escala em uso, p. ex. `Auto (85%)`.
+  - Automático: ecrãs a partir de 1600 px ficam a 100 %; abaixo disso a escala é proporcional à largura (1366 px → 85 %, 1280 px → 80 %), nunca abaixo de 75 %; telemóveis e tablets (< 992 px) ficam a 100 % com o layout responsivo. Recalcula ao redimensionar a janela.
+- **Aparência**: botão de alternância rápida sol/lua (Claro ↔ Escuro) e, no mesmo menu, a escolha **Claro**, **Escuro** ou **Sistema** (segue a preferência do sistema operativo). Padrão: Claro.
+- As escolhas ficam guardadas no navegador do utilizador (`localStorage`: `sige_ecra_escala`, `sige_tema_modo`), aplicam-se antes de a página ser desenhada (sem "piscar") e sincronizam entre separadores. Nada é enviado ao servidor.
+- **Documentos oficiais não mudam:** pré-visualizações de pautas, boletins e folhas A4 continuam em papel branco no modo escuro; a impressão e a exportação PDF saem sempre em modo claro e a 100 %.
+- Código: `frontend/js/sige-preferencias-ecra.js` e `frontend/css/sige-preferencias.css` (carregados no `<head>` de `painel.html`).
+
 ## 6. O Que Faz Cada Módulo do Sistema (19 Módulos e Fluxos Operacionais)
 
 ### Módulo 1: Portal Público de Auto-Inscrição de Alunos (`#modalInscricaoPublica`)

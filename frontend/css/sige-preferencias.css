@@ -1,0 +1,178 @@
+/* SIGE — Ajuste de Ecrã e modo Claro/Escuro (js/sige-preferencias-ecra.js) */
+
+/* ---------- Escala: o CSS zoom também reduz vw/vh, compensar as larguras do layout ---------- */
+html[data-sige-zoom] #main-wrapper {
+  max-width: calc(100vw / var(--sige-zoom, 1) - var(--sidebar-width));
+}
+html[data-sige-zoom] body,
+html[data-sige-zoom] #main-wrapper {
+  min-height: calc(100vh / var(--sige-zoom, 1));
+}
+@media (max-width: 991.98px) {
+  html[data-sige-zoom] #main-wrapper { max-width: calc(100vw / var(--sige-zoom, 1)) !important; }
+}
+@media print {
+  html { zoom: 1 !important; }
+}
+
+/* ---------- Controlos na barra superior ---------- */
+#sigePreferenciasEcra { display: inline-flex; align-items: center; gap: 6px; }
+.sige-pref-alternar,
+.sige-pref-botao {
+  border: 1px solid var(--bs-border-color);
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+.sige-pref-alternar:hover,
+.sige-pref-botao:hover,
+.sige-pref-botao[aria-expanded="true"] {
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-emphasis-color);
+}
+.sige-pref-menu { width: 330px; max-width: 92vw; border-radius: 12px; overflow: hidden; }
+.sige-pref-cabecalho { padding: 12px 14px; }
+.sige-pref-cabecalho small { color: var(--bs-secondary-color); display: block; margin-top: 2px; line-height: 1.3; }
+.sige-pref-badge { background: rgba(124, 58, 237, 0.15); color: #7c3aed; font-weight: 600; }
+.sige-pref-opcao {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  white-space: normal; padding: 7px 14px; font-size: 0.9rem;
+}
+.sige-pref-opcao small { color: var(--bs-secondary-color); font-size: 0.76rem; }
+.sige-pref-visto { visibility: hidden; color: #7c3aed; font-size: 1.05rem; }
+.sige-pref-opcao.active,
+.sige-pref-opcao:active {
+  background: rgba(124, 58, 237, 0.12);
+  color: var(--bs-emphasis-color);
+}
+.sige-pref-opcao.active .sige-pref-visto { visibility: visible; }
+.sige-pref-auto { border-bottom: 1px solid var(--bs-border-color-translucent); margin-bottom: 2px; padding-top: 9px; padding-bottom: 9px; }
+.sige-pref-temas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sige-pref-tema {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: 1px solid var(--bs-border-color); color: var(--bs-body-color); font-size: 0.8rem; padding: 6px 4px;
+}
+.sige-pref-tema:hover { background: var(--bs-tertiary-bg); }
+.sige-pref-tema.active { border-color: #7c3aed; background: rgba(124, 58, 237, 0.12); color: var(--bs-emphasis-color); font-weight: 600; }
+.sige-pref-tema .bi { font-size: 1rem; }
+
+/* ---------- Modo Escuro (só no ecrã; impressão e PDF ficam sempre em claro) ---------- */
+@media screen {
+  html[data-sige-tema="escuro"] {
+    color-scheme: dark;
+    --bs-body-bg: #0b1220;
+    --bs-body-bg-rgb: 11, 18, 32;
+    --bs-body-color: #e2e8f0;
+    --bs-body-color-rgb: 226, 232, 240;
+    --bs-secondary-bg: #1a2436;
+    --bs-tertiary-bg: #162033;
+    --bs-border-color: #2a3650;
+    --bs-border-color-translucent: rgba(148, 163, 184, 0.18);
+  }
+  html[data-sige-tema="escuro"] body { background-color: #0b1220 !important; color: #e2e8f0; }
+  html[data-sige-tema="escuro"] .topbar { background: #111a2b; border-bottom-color: #22304a; }
+  html[data-sige-tema="escuro"] .card,
+  html[data-sige-tema="escuro"] .stat-card,
+  html[data-sige-tema="escuro"] .modal-content,
+  html[data-sige-tema="escuro"] .dropdown-menu,
+  html[data-sige-tema="escuro"] .list-group-item,
+  html[data-sige-tema="escuro"] .accordion-item {
+    background-color: #111a2b;
+    border-color: #22304a;
+    color: #e2e8f0;
+  }
+  html[data-sige-tema="escuro"] .card-header,
+  html[data-sige-tema="escuro"] .card-footer,
+  html[data-sige-tema="escuro"] .modal-header,
+  html[data-sige-tema="escuro"] .modal-footer { border-color: #22304a; }
+
+  /* Classes utilitárias claras usadas nas páginas */
+  html[data-sige-tema="escuro"] .bg-white,
+  html[data-sige-tema="escuro"] .bg-body { background-color: #111a2b !important; }
+  html[data-sige-tema="escuro"] .bg-light,
+  html[data-sige-tema="escuro"] .bg-body-tertiary,
+  html[data-sige-tema="escuro"] .bg-body-secondary { background-color: #162033 !important; }
+  html[data-sige-tema="escuro"] .text-dark,
+  html[data-sige-tema="escuro"] .text-black,
+  html[data-sige-tema="escuro"] .link-dark { color: #e2e8f0 !important; }
+  html[data-sige-tema="escuro"] .text-muted,
+  html[data-sige-tema="escuro"] .text-secondary { color: #94a3b8 !important; }
+  html[data-sige-tema="escuro"] .border,
+  html[data-sige-tema="escuro"] .border-top,
+  html[data-sige-tema="escuro"] .border-bottom,
+  html[data-sige-tema="escuro"] .border-start,
+  html[data-sige-tema="escuro"] .border-end { border-color: #2a3650 !important; }
+  html[data-sige-tema="escuro"] .btn-light {
+    --bs-btn-bg: #1a2436; --bs-btn-border-color: #2a3650; --bs-btn-color: #e2e8f0;
+    --bs-btn-hover-bg: #22304a; --bs-btn-hover-border-color: #334260; --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #22304a; --bs-btn-active-color: #fff;
+  }
+  html[data-sige-tema="escuro"] .btn-outline-dark {
+    --bs-btn-color: #e2e8f0; --bs-btn-border-color: #64748b;
+    --bs-btn-hover-bg: #e2e8f0; --bs-btn-hover-color: #0b1220;
+  }
+  html[data-sige-tema="escuro"] .table-light,
+  html[data-sige-tema="escuro"] thead.table-light th {
+    --bs-table-bg: #1a2436; --bs-table-color: #e2e8f0; --bs-table-border-color: #2a3650;
+  }
+  html[data-sige-tema="escuro"] .table { --bs-table-border-color: #2a3650; }
+  html[data-sige-tema="escuro"] .sige-select-ano-lectivo { background-color: #162033; color: #e2e8f0; border-color: #2a3650; }
+  html[data-sige-tema="escuro"] .table-responsive::-webkit-scrollbar-track { background: #162033; }
+  html[data-sige-tema="escuro"] .table-responsive::-webkit-scrollbar-thumb { background: #334260; }
+  html[data-sige-tema="escuro"] .app-footer { background-color: #0b1220 !important; }
+  html[data-sige-tema="escuro"] .alert-light { background: #162033; color: #e2e8f0; border-color: #2a3650; }
+
+  /* Fundos brancos escritos directamente nas páginas (style="background: #fff") */
+  html[data-sige-tema="escuro"] [style*="background: #fff;"],
+  html[data-sige-tema="escuro"] [style*="background:#fff;"],
+  html[data-sige-tema="escuro"] [style*="background: #ffffff"],
+  html[data-sige-tema="escuro"] [style*="background:#ffffff"],
+  html[data-sige-tema="escuro"] [style*="background-color: #fff;"],
+  html[data-sige-tema="escuro"] [style*="background-color:#fff;"],
+  html[data-sige-tema="escuro"] [style*="background-color: #ffffff"],
+  html[data-sige-tema="escuro"] [style*="background-color:#ffffff"],
+  html[data-sige-tema="escuro"] [style*="background: white"],
+  html[data-sige-tema="escuro"] [style*="background-color: white"] { background-color: #111a2b !important; }
+  html[data-sige-tema="escuro"] [style*="background: #f8fafc"],
+  html[data-sige-tema="escuro"] [style*="background-color: #f8fafc"],
+  html[data-sige-tema="escuro"] [style*="background: #f1f5f9"],
+  html[data-sige-tema="escuro"] [style*="background-color: #f1f5f9"] { background-color: #162033 !important; }
+
+  html[data-sige-tema="escuro"] .sige-pref-badge { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+  html[data-sige-tema="escuro"] .sige-pref-visto { color: #a78bfa; }
+
+  /* Pré-visualização de documentos oficiais (pautas, boletins, A4): continuam em "papel" branco */
+  html[data-sige-tema="escuro"] .printable-document,
+  html[data-sige-tema="escuro"] .documento-a4-pagina-unica,
+  html[data-sige-tema="escuro"] .documento-boletim-oficial {
+    color-scheme: light;
+    --bs-body-bg: #fff; --bs-body-bg-rgb: 255, 255, 255;
+    --bs-body-color: #212529; --bs-body-color-rgb: 33, 37, 41;
+    --bs-emphasis-color: #000; --bs-emphasis-color-rgb: 0, 0, 0;
+    --bs-secondary-color: rgba(33, 37, 41, 0.75);
+    --bs-secondary-bg: #e9ecef; --bs-tertiary-bg: #f8f9fa;
+    --bs-border-color: #dee2e6; --bs-heading-color: inherit;
+    background-color: #fff !important;
+    color: #000 !important;
+  }
+  html[data-sige-tema="escuro"] .printable-document .text-dark,
+  html[data-sige-tema="escuro"] .documento-a4-pagina-unica .text-dark,
+  html[data-sige-tema="escuro"] .documento-boletim-oficial .text-dark { color: #212529 !important; }
+  html[data-sige-tema="escuro"] .printable-document .bg-white,
+  html[data-sige-tema="escuro"] .documento-a4-pagina-unica .bg-white,
+  html[data-sige-tema="escuro"] .documento-boletim-oficial .bg-white,
+  html[data-sige-tema="escuro"] .printable-document [style*="#fff"],
+  html[data-sige-tema="escuro"] .documento-a4-pagina-unica [style*="#fff"],
+  html[data-sige-tema="escuro"] .documento-boletim-oficial [style*="#fff"],
+  html[data-sige-tema="escuro"] .printable-document [style*="white"],
+  html[data-sige-tema="escuro"] .documento-a4-pagina-unica [style*="white"],
+  html[data-sige-tema="escuro"] .documento-boletim-oficial [style*="white"] { background-color: #fff !important; }
+  html[data-sige-tema="escuro"] .printable-document .bg-light,
+  html[data-sige-tema="escuro"] .documento-a4-pagina-unica .bg-light,
+  html[data-sige-tema="escuro"] .documento-boletim-oficial .bg-light,
+  html[data-sige-tema="escuro"] .printable-document [style*="#f8fafc"],
+  html[data-sige-tema="escuro"] .documento-a4-pagina-unica [style*="#f8fafc"],
+  html[data-sige-tema="escuro"] .documento-boletim-oficial [style*="#f8fafc"],
+  html[data-sige-tema="escuro"] .printable-document [style*="#f1f5f9"],
+  html[data-sige-tema="escuro"] .documento-a4-pagina-unica [style*="#f1f5f9"],
+  html[data-sige-tema="escuro"] .documento-boletim-oficial [style*="#f1f5f9"] { background-color: #f8fafc !important; }
+}
