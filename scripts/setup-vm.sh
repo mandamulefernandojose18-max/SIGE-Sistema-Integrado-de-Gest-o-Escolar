@@ -99,6 +99,7 @@ if [ -f "$ENV_FILE" ]; then
     log_warn ".env já existe. Não será substituído automaticamente."
 else
     log_info "Criando .env de produção para o IP ${VM_IP}..."
+    PG_SENHA="$(openssl rand -hex 24)"
     cat > "$ENV_FILE" << ENVEOF
 # ============================================================
 # SIGE — Variáveis de Ambiente de PRODUÇÃO (VM Google Cloud)
@@ -113,11 +114,13 @@ DEBUG=False
 # Hosts permitidos (inclui o IP da VM)
 ALLOWED_HOSTS=${VM_IP},localhost,127.0.0.1
 
-# PostgreSQL (Supabase em Produção)
-DATABASE_URL=postgresql://postgres:SENHA_DA_BASE_DE_DADOS@db.pkokhrdsffwqsmscirrl.supabase.co:5432/postgres
+# PostgreSQL PRINCIPAL: contentor "postgres" na própria VM (Vultr)
+DATABASE_URL=postgresql://sige_user:${PG_SENHA}@postgres:5432/sige_db
 POSTGRES_DB=sige_db
 POSTGRES_USER=sige_user
-POSTGRES_PASSWORD=$(openssl rand -hex 16)
+POSTGRES_PASSWORD=${PG_SENHA}
+# Supabase = BACKUP (scripts/backup-supabase.sh, de 6 em 6 horas). Preencher a senha:
+SUPABASE_BACKUP_URL=postgresql://postgres:SENHA_DO_SUPABASE@db.pkokhrdsffwqsmscirrl.supabase.co:5432/postgres
 POSTGRES_HOST=postgres
 POSTGRES_PORT=5432
 

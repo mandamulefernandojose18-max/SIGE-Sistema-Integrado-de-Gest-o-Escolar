@@ -58,8 +58,11 @@ services:
     networks:
       - sige_network
 
+  # Base de dados PRINCIPAL (VM Vultr). O Supabase recebe uma cópia de 6 em 6 horas
+  # (scripts/backup-supabase.sh). Versão 17 = mesma versão do Supabase, para os dumps
+  # circularem nos dois sentidos. O volume antigo (postgres_data, versão 16) não é usado.
   postgres:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     container_name: sige_postgres
     restart: unless-stopped
     environment:
@@ -69,7 +72,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres17_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sige_user} -d ${POSTGRES_DB:-sige_db}"]
       interval: 10s
@@ -93,7 +96,7 @@ services:
       - sige_network
 
 volumes:
-  postgres_data:
+  postgres17_data:
     driver: local
 
 networks:

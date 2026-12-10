@@ -73,16 +73,18 @@ echo "[4/8] Criando ficheiro .env de produção..."
 ENV_FILE="${DEPLOY_DIR}/.env"
 
 if [ ! -f "$ENV_FILE" ]; then
+PG_SENHA="$(openssl rand -hex 24)"
 cat > "$ENV_FILE" << ENVEOF
 # SIGE — Produção Google Cloud VM — gerado automaticamente
 DJANGO_SETTINGS_MODULE=config.settings.production
 SECRET_KEY=$(openssl rand -hex 32)
 DEBUG=False
 ALLOWED_HOSTS=${VM_IP},localhost,127.0.0.1
-DATABASE_URL=postgresql://sige_user:sige_secure_pass_2026@postgres:5432/sige_db
+DATABASE_URL=postgresql://sige_user:${PG_SENHA}@postgres:5432/sige_db
 POSTGRES_DB=sige_db
 POSTGRES_USER=sige_user
-POSTGRES_PASSWORD=$(openssl rand -hex 16)
+POSTGRES_PASSWORD=${PG_SENHA}
+SUPABASE_BACKUP_URL=postgresql://postgres:SENHA_DO_SUPABASE@db.pkokhrdsffwqsmscirrl.supabase.co:5432/postgres
 POSTGRES_HOST=postgres
 POSTGRES_PORT=5432
 JWT_SECRET_KEY=$(openssl rand -hex 32)

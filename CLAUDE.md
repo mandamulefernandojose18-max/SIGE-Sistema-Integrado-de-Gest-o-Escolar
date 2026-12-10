@@ -43,7 +43,7 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
 - **Domínio:** Plataforma SaaS Multi-Tenant Corporativa de Gestão Escolar em Moçambique (conformidade com MEC).
 - **Backend:** Python 3.12, Django 5.1, Django REST Framework (DRF) 3.15, SimpleJWT, `drf-spectacular` (OpenAPI/Swagger).
 - **Motores Documentais:** `ReportLab` (PDF vetorial oficial), `python-docx` (Word `.docx` em *Times New Roman*), `openpyxl` (Excel `.xlsx` em *Times New Roman*).
-- **Banco de Dados:** PostgreSQL 16 com Row-Level Security (RLS) nativo (Produção/Supabase) e SQLite3 (Desenvolvimento local rápido).
+- **Banco de Dados:** PostgreSQL 17 com Row-Level Security (RLS). **Principal: contentor `postgres` na VM Vultr**; **Supabase = backup** (cópia de 6 em 6 h por `scripts/backup-supabase.sh`). SQLite3 no desenvolvimento local rápido.
 - **Frontend:** Single-Page Application (SPA) e Progressive Web App (PWA) em HTML5, CSS3, Vanilla JavaScript (ES6+ modular), Bootstrap 5.3.3, Bootstrap Icons, Chart.js 4.4.4.
 - **Produção / DevOps:** VM Ubuntu, Nginx Alpine (SSL Let's Encrypt), Docker Compose desacoplado, DuckDNS (`sigesaas.duckdns.org`).
 

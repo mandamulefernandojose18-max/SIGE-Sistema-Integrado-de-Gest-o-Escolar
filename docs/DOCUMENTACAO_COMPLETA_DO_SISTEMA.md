@@ -102,7 +102,7 @@ flowchart TD
 | **Motor Excel (`.xlsx`)** | `openpyxl` 3.1.5 | Geração de grelhas eletrónicas de cadernetas, pautas e estatísticas em *Times New Roman* |
 | **Servidor de Aplicação** | `gunicorn` 23.0 (Linux/Docker), `waitress` (Windows), `whitenoise` 6.9 | Execução WSGI multi-worker em produção e entrega otimizada de ficheiros estáticos |
 | **Frontend SPA / PWA** | HTML5, CSS3, Vanilla JavaScript (ES6+), Bootstrap 5.3.3, Chart.js 4.4.4 | Interface reativa de página única, gráficos analíticos em tempo real e aplicação instalável (PWA, exclusivamente online) |
-| **Base de Dados** | PostgreSQL 16 (`psycopg` 3.2.4) / Supabase RLS / SQLite3 | Persistência relacional transacional com *CheckConstraints*, *UniqueConstraints* e *Row-Level Security* |
+| **Base de Dados** | PostgreSQL 17 na VM Vultr (principal) + Supabase (backup de 6 em 6 h) (`psycopg` 3.2.4) / RLS / SQLite3 | Persistência relacional transacional com *CheckConstraints*, *UniqueConstraints* e *Row-Level Security* |
 | **DevOps & Infraestrutura** | Docker, Docker Compose, Nginx Alpine, GitHub Actions | Contentorização, proxy reverso HTTPS, integração contínua (Pytest) e deploy automatizado via SSH |
 
 ---
@@ -1192,6 +1192,17 @@ sige
 docker compose up -d --build
 ```
 Sobe os 4 contentores orquestrados (`sige_postgres` na porta `5432`, `sige_backend` na porta `8000`, `sige_frontend` Nginx nas portas `80/443/5173` e `sige_pgadmin` na porta `5050`).
+
+### 11.3-A Armazenamento: base principal na VM Vultr, Supabase como backup
+- **Base principal:** PostgreSQL **17** no contentor `sige_postgres` da própria VM Vultr (volume Docker `postgres17_data`). O backend liga-se a ela por `DATABASE_URL=postgresql://sige_user:<senha>@postgres:5432/sige_db` (sem saída para a internet, sem custo adicional). A versão 17 é a mesma do Supabase, para os dumps circularem nos dois sentidos. O volume antigo `postgres_data` (versão 16) deixou de ser usado e não é apagado automaticamente.
+- **Backup no Supabase:** `scripts/backup-supabase.sh` corre pelo cron de 6 em 6 horas (minuto 40; instalado pelo `deploy-separated.sh`). Faz `pg_dump` do esquema `public` para `/var/backups/sige/sige_<data>.dump` (guarda as últimas 14 cópias) e restaura-o no Supabase com `pg_restore --clean` numa **única transacção**: ou o Supabase fica com a cópia nova inteira, ou mantém a anterior. O URL do Supabase está em `SUPABASE_BACKUP_URL` no `.env` da VM (o script converte o endereço directo `db.<ref>.supabase.co` no *session pooler* IPv4).
+- **Protecções:** o backup não corre enquanto `DATABASE_URL` não apontar para o contentor local e recusa-se a enviar uma base sem `django_migrations` (nunca apaga o Supabase com uma base vazia). A entrada do esquema `public` é retirada da lista de restauro, para nunca ser apagada.
+- **Estado do último backup:** `cat /var/backups/sige/ULTIMO_BACKUP_SUPABASE` (linha com `OK` ou `FALHOU`); registo completo em `/var/log/sige_backup.log`. Backup manual: `bash /var/www/sige/scripts/backup-supabase.sh`.
+- **Antes das migrações do deploy** é feita uma cópia local (`backup-supabase.sh --so-local`).
+- **Migração inicial (feita uma vez):** `scripts/migrar-supabase-para-vultr.sh --ensaio` copia o Supabase para uma base temporária e compara a contagem de linhas de todas as tabelas, sem alterar nada; `--executar` pára o backend 1–2 minutos, copia o Supabase para `sige_db`, compara as contagens, gera uma senha aleatória nova para o PostgreSQL local, troca o `DATABASE_URL` (o URL do Supabase passa para `SUPABASE_BACKUP_URL`) e verifica o `/health/`. Em qualquer falha repõe o `.env` e volta ao Supabase. Guarda `.env.antes-vultr-<data>` e o dump `supabase_antes_da_migracao_<data>.dump`.
+- **Recuperar a partir do Supabase** (se a VM perder os dados): criar a base vazia e correr a cópia inversa como na migração inicial (`pg_dump` do Supabase → `pg_restore` local).
+- **Os ficheiros `supabase/migrations/*.sql` já não são aplicados pelo deploy:** as funções e políticas que criam viajam nos dumps, e voltar a correr o `20261017` repunha uma versão antiga de `confirmar_pagamento`.
+- **Custo:** nenhum acréscimo (mesma VM; plano gratuito do Supabase, base actual ~100 MB de 500 MB).
 
 ### 11.4 Testes Automatizados, CI/CD e Deploy na Cloud
 - **Suite de Testes (`pytest`):** Localizada em `backend/tests/test_sige_api.py`, valida autenticação JWT, isolamento multi-tenant, bloqueio HTTP 402, regras pedagógicas do MEC e geração documental:

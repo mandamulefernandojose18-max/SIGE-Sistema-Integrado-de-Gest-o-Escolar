@@ -5,7 +5,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-5.1-092E20.svg)](https://www.djangoproject.com/)
 [![DRF](https://img.shields.io/badge/DRF-3.15-A30000.svg)](https://www.django-rest-framework.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)](https://www.postgresql.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791.svg)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
 
 ---
@@ -81,7 +81,7 @@ O **SIGE (Sistema Integrado de Gestão Escolar)** é uma plataforma corporativa 
 
 - **Backend**: Python 3.12, Django 5.1.6, Django REST Framework (DRF) 3.15.2, SimpleJWT, `drf-spectacular` (Swagger/OpenAPI).
 - **Motores Documentais**: `ReportLab` + `Pillow` + `qrcode` (PDF vetorial), `python-docx` (Word `.docx` em *Times New Roman*), `openpyxl` (Excel `.xlsx` em *Times New Roman*).
-- **Banco de Dados**: PostgreSQL 16 (produção / Docker / Supabase com RLS) e SQLite3 (desenvolvimento local rápido).
+- **Banco de Dados**: PostgreSQL 17 na VM Vultr (base principal, contentor Docker) com cópia para o Supabase de 6 em 6 horas (backup), RLS, e SQLite3 (desenvolvimento local rápido). Ver `scripts/backup-supabase.sh`.
 - **Frontend**: Single-Page Application (SPA) e Progressive Web App (PWA) em HTML5, CSS3, Vanilla JS (ES6+), Bootstrap 5.3.3, Bootstrap Icons e Chart.js 4.4.4.
 - **Telemóvel**: aplicação Android para a Google Play em [`android/`](android/README.md); no iPhone/iPad usa-se a aplicação instalável (PWA).
 - **DevOps & Cloud**: Docker, Docker Compose, Nginx Alpine (SSL Let's Encrypt), GitHub Actions CI/CD.
