@@ -45,9 +45,14 @@
     }
   };
 
+  // O indicador fica oculto: aparece só durante a sincronização e para mostrar o resultado,
+  // escondendo-se depois destes tempos. «Sem ligação» fica visível enquanto não houver internet.
+  var OCULTAR_APOS = { 'concluido': 2500, 'falhou': 8000 };
+
   var pendentes = 0;          // pedidos à API em curso
   var falhaNoLote = false;    // houve uma falha desde que o lote actual começou
-  var ultimoEstado = 'concluido';
+  var ultimoEstado = '';
+  var temporizador = null;
 
   function offline() { return navigator.onLine === false; }
 
@@ -75,11 +80,21 @@
     return falhaNoLote ? 'falhou' : 'concluido';
   }
 
+  function mostrar(visivel) {
+    var botao = document.getElementById('sigeSyncIndicador');
+    if (botao) botao.classList.toggle('d-none', !visivel);
+  }
+
   function actualizar() {
     var estado = calcular();
     if (estado === ultimoEstado) return;
     ultimoEstado = estado;
+    if (temporizador) { clearTimeout(temporizador); temporizador = null; }
     desenhar(estado);
+    mostrar(true);
+    if (OCULTAR_APOS[estado]) {
+      temporizador = setTimeout(function () { temporizador = null; mostrar(false); }, OCULTAR_APOS[estado]);
+    }
   }
 
   // Um GET que devolve 4xx (ex.: recurso opcional inexistente) não é falha de sincronização;
@@ -132,7 +147,8 @@
   window.addEventListener('online', actualizar);
   window.addEventListener('offline', actualizar);
 
-  function iniciar() { ultimoEstado = ''; actualizar(); }
+  // Ao abrir: oculto, salvo se já estiver sem ligação ou com pedidos em curso
+  function iniciar() { if (offline() || pendentes > 0) { ultimoEstado = ''; actualizar(); } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 

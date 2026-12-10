@@ -2146,6 +2146,7 @@ Botão `#sigeSyncIndicador` na barra superior do painel, com o ícone de sincron
 | Falhou | `ti-refresh-alert` | vermelho | um pedido falhou; o clique volta a carregar a página actual |
 | Sem ligação | `ti-cloud-off` | cinzento | o navegador está sem internet (prevalece sobre os outros) |
 
+- **Oculto por omissão:** só aparece durante a sincronização e para mostrar o resultado. «Concluído» esconde-se ao fim de 2,5 s e «Falhou» ao fim de 8 s (tempo para clicar e tentar de novo); «Sem ligação» fica visível enquanto não houver internet.
 - Lógica em `frontend/js/sige-sincronizacao.js` (`window.SIGE_SYNC`); `apiFetch` acompanha só o pedido original (repetições internas incluídas nele) e os erros passam a levar `status`.
 - Um GET com resposta 4xx (recurso opcional inexistente, sem permissão) não conta como falha; contam os erros de rede, os 5xx e qualquer gravação recusada.
 - No telemóvel aparece só o ícone; o rótulo surge a partir de ecrãs largos. A rotação desliga-se com «reduzir movimento».
