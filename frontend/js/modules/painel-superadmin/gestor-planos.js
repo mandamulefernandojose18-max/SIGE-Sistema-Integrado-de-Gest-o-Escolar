@@ -74,12 +74,35 @@
       '</div></div></div>';
   }
 
+  // Sugestões de permissões (iguais aos pacotes de origem do sistema).
+  var SUGESTOES = {
+    essencial: [],
+    pedagogico: ['exames', 'estatisticas', 'rotina', 'pedagogia', 'comunicacao', 'material_escolar', 'portal_aluno', 'exportacao',
+      'folha_resposta', 'correcao_provas', 'mapas_estatistica', 'documentos_pdf', 'importacao', 'perfis_departamento', 'app_movel'],
+    completo: null // null = todas
+  };
+  function contarFuncs() {
+    var n = document.querySelectorAll('.gp-func:checked').length;
+    var el = document.getElementById('gpContaPerm'); if (el) el.textContent = n + '/' + catalogo.length;
+  }
   function montarFuncs(sel) {
     document.getElementById('gpFuncionalidades').innerHTML = catalogo.map(function (c) {
-      return '<div class="col-md-6"><div class="form-check"><input class="form-check-input gp-func" type="checkbox" id="gpf_' + esc(c.chave) + '" value="' + esc(c.chave) + '"' + (sel.indexOf(c.chave) >= 0 ? ' checked' : '') + '><label class="form-check-label small" for="gpf_' + esc(c.chave) + '">' + esc(c.rotulo) + '</label></div></div>';
+      return '<div class="form-check form-switch py-1 border-bottom"><input class="form-check-input gp-func" type="checkbox" role="switch" id="gpf_' + esc(c.chave) + '" value="' + esc(c.chave) + '"' + (sel.indexOf(c.chave) >= 0 ? ' checked' : '') + ' onchange="gpContarFuncs()">' +
+        '<label class="form-check-label" for="gpf_' + esc(c.chave) + '"><span class="fw-semibold small">' + esc(c.rotulo) + '</span><span class="d-block small text-muted">' + esc(c.descricao || '') + '</span></label></div>';
     }).join('');
+    contarFuncs();
   }
-  function abrir() { bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModal')).show(); }
+  window.gpContarFuncs = contarFuncs;
+  window.gpMarcarFuncs = function (marcar) {
+    document.querySelectorAll('.gp-func').forEach(function (e) { e.checked = marcar; }); contarFuncs();
+  };
+  window.gpSugestao = function (nome) {
+    var lista = SUGESTOES[nome];
+    var chaves = catalogo.map(function (c) { return c.chave; });
+    document.querySelectorAll('.gp-func').forEach(function (e) { e.checked = lista === null ? true : lista.indexOf(e.value) >= 0 && chaves.indexOf(e.value) >= 0; });
+    contarFuncs();
+  };
+  function erroForm(msg) { var e = document.getElementById('gpErro'); if (!e) return; e.textContent = msg || ''; e.style.display = msg ? '' : 'none'; }  function abrir() { erroForm(''); bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModal')).show(); }
   function v(id) { return document.getElementById(id).value; }
 
   window.carregarGestorPlanos = carregar;
@@ -108,26 +131,45 @@
   window.gpGuardar = async function () {
     var id = v('gpId');
     var nome = v('gpNome').trim();
-    if (!nome) return aviso('Indique o nome do plano.', 'warning');
+    var preco = Number(v('gpPreco') === '' ? NaN : v('gpPreco'));
+    var la = parseInt(v('gpLimAlunos'), 10), lp = parseInt(v('gpLimProf'), 10);
+    var dt = Number(v('gpDescTri') || 0), ds = Number(v('gpDescSem') || 0), da = Number(v('gpDescAnu') || 0);
+    if (!nome) return erroForm('Indique o nome do plano.');
+    if (!isFinite(preco) || preco < 0) return erroForm('O preço mensal deve ser um valor igual ou superior a 0.');
+    if (!(la >= 1) || !(lp >= 1)) return erroForm('Os limites de alunos e de professores devem ser pelo menos 1.');
+    if ([dt, ds, da].some(function (d) { return !isFinite(d) || d < 0 || d > 90; })) return erroForm('Os descontos devem estar entre 0 e 90%.');
+    var duplicado = planos.some(function (p) { return p.id !== id && p.nome.trim().toLowerCase() === nome.toLowerCase(); });
+    if (duplicado) return erroForm('Já existe um plano com este nome.');
     var corpo = {
-      nome: nome, descricao: v('gpDescricao').trim(), preco_mensal: Number(v('gpPreco') || 0),
-      limite_alunos: Number(v('gpLimAlunos') || 1), limite_professores: Number(v('gpLimProf') || 1),
-      descontos: { mensal: 0, trimestral: Number(v('gpDescTri') || 0), semestral: Number(v('gpDescSem') || 0), anual: Number(v('gpDescAnu') || 0) },
+      nome: nome, descricao: v('gpDescricao').trim(), preco_mensal: preco,
+      limite_alunos: la, limite_professores: lp,
+      descontos: { mensal: 0, trimestral: dt, semestral: ds, anual: da },
       recomendado: document.getElementById('gpRecomendado').checked,
       funcionalidades: Array.prototype.map.call(document.querySelectorAll('.gp-func:checked'), function (e) { return e.value; })
     };
     if (!id) {
-      corpo.codigo = v('gpCodigo').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
-      if (!corpo.codigo) return aviso('Indique o código do plano.', 'warning');
+      corpo.codigo = v('gpCodigo').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+      if (!corpo.codigo) return erroForm('Indique o código do plano (letras e números, sem espaços).');
+      if (planos.some(function (p) { return p.codigo === corpo.codigo; })) return erroForm('Já existe um plano com este código.');
+    } else {
+      var atual = planos.filter(function (p) { return p.id === id; })[0];
+      var perdidas = atual ? (atual.funcionalidades || []).filter(function (k) { return corpo.funcionalidades.indexOf(k) < 0; }) : [];
+      if (perdidas.length && atual.total_escolas > 0 &&
+          !confirm('Vai bloquear ' + perdidas.length + ' permissão(ões) para ' + atual.total_escolas + ' escola(s) deste plano. Continuar?')) return;
     }
+    var btn = document.getElementById('gpBtnGuardar'); erroForm('');
+    if (btn) { btn.disabled = true; btn.textContent = 'A guardar...'; }
     try {
       var res = await apiFetch(id ? '/api/v1/saas-admin/pacotes/' + id : '/api/v1/saas-admin/pacotes', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(corpo) });
       if (!res || !res.success) throw new Error((res && res.message) || 'Não foi possível guardar.');
       bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModal')).hide();
       aviso('Plano guardado.', 'success'); carregar();
-    } catch (e) { aviso(e.message || 'Erro ao guardar o plano.', 'danger'); }
-  };
-  // Exportação apenas em PDF e Excel (os planos visíveis, segundo a pesquisa e o filtro activos).
+    } catch (e) {
+      erroForm(e.message || 'Erro ao guardar o plano.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Guardar plano'; }
+    }
+  };  // Exportação apenas em PDF e Excel (os planos visíveis, segundo a pesquisa e o filtro activos).
   window.gpExportar = async function (formato) {
     var q = (document.getElementById('gpPesquisa').value || '').toLowerCase().trim();
     var est = (document.querySelector('input[name="gpEstado"]:checked') || {}).value || 'todos';
