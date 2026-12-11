@@ -50,7 +50,8 @@
     var incl = p.funcionalidades || [];
     var perms = catalogo.map(function (c) {
       var ok = incl.indexOf(c.chave) >= 0;
-      return '<li class="small ' + (ok ? '' : 'text-muted text-decoration-line-through') + '"><i class="bi ' + (ok ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-secondary') + ' me-1"></i>' + esc(c.rotulo) + '</li>';
+      return '<li class="small d-flex justify-content-between align-items-center gap-1 ' + (ok ? '' : 'text-muted') + '"><span class="' + (ok ? '' : 'text-decoration-line-through') + '"><i class="bi ' + (ok ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-secondary') + ' me-1"></i>' + esc(c.rotulo) + '</span>' +
+        '<button type="button" class="btn btn-sm py-0 px-1 ' + (ok ? 'btn-outline-danger' : 'btn-outline-success') + '" title="' + (ok ? 'Bloquear esta permissão neste plano' : 'Ativar esta permissão neste plano') + '" onclick="gpPermissao(\'' + esc(p.id) + '\',\'' + esc(c.chave) + '\')">' + (ok ? 'Bloquear' : 'Ativar') + '</button></li>';
     }).join('');
     var destaque = p.recomendado ? ' border-warning border-2 shadow' : '';
     return '<div class="col-md-6 col-xl-4"><div class="card h-100' + destaque + '"><div class="card-body d-flex flex-column">' +

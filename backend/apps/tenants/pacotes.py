@@ -58,6 +58,10 @@ PREFIXOS_API_FUNCIONALIDADE = [
     ('/api/v1/documentos/calendario', 'comunicacao'),
     ('/api/v1/documentos/comunicados', 'comunicacao'),
     ('/api/v1/material-escolar', 'material_escolar'),
+    ('/api/v1/notas/provas-fisicas', 'correcao_provas'),
+    ('/api/v1/documentos/folha-resposta', 'folha_resposta'),
+    ('/api/v1/impressao/folha-resposta', 'folha_resposta'),
+    ('/api/v1/assistente', 'assistente'),
 ]
 
 PERIODOS_MESES = {'mensal': 1, 'trimestral': 3, 'semestral': 6, 'anual': 12}

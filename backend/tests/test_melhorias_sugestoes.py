@@ -64,3 +64,12 @@ class TestEndpointsMelhorias:
         res = self.client.get(f'/api/v1/impressao/recibo/{self.aluno.id}/pdf/')
         assert res.status_code in (404, 400)
         assert res.get('Content-Type', '') != 'application/pdf'
+
+
+def test_novas_funcionalidades_bloqueaveis_por_plano():
+    from apps.tenants.pacotes import funcionalidade_para_caminho, CHAVES_FUNCIONALIDADES
+    assert funcionalidade_para_caminho('/api/v1/notas/provas-fisicas/') == 'correcao_provas'
+    assert funcionalidade_para_caminho('/api/v1/documentos/folha-resposta/exame/') == 'folha_resposta'
+    assert funcionalidade_para_caminho('/api/v1/assistente/chat/') == 'assistente'
+    assert {'correcao_provas', 'folha_resposta', 'assistente'} <= set(CHAVES_FUNCIONALIDADES)
+
