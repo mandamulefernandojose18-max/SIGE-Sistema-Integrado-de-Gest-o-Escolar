@@ -126,7 +126,30 @@
       aviso('Plano guardado.', 'success'); carregar();
     } catch (e) { aviso(e.message || 'Erro ao guardar o plano.', 'danger'); }
   };
-  window.gpAlternar = async function (id) {
+  // Exportação apenas em PDF e Excel (os planos visíveis, segundo a pesquisa e o filtro activos).
+  window.gpExportar = async function (formato) {
+    var q = (document.getElementById('gpPesquisa').value || '').toLowerCase().trim();
+    var est = (document.querySelector('input[name="gpEstado"]:checked') || {}).value || 'todos';
+    var vis = planos.filter(function (p) {
+      if (est === 'ativos' && !p.ativo) return false;
+      if (est === 'inativos' && p.ativo) return false;
+      return !q || (p.nome + ' ' + (p.descricao || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!vis.length) return aviso('Não há planos para exportar.', 'warning');
+    var rot = {}; catalogo.forEach(function (c) { rot[c.chave] = c.rotulo; });
+    var cabecalhos = ['Plano', 'Estado', 'Preço mensal (Mts)', 'Preço anual (Mts)', 'Máx. alunos', 'Máx. professores', 'Escolas', 'Permissões & recursos inclusos'];
+    var linhas = vis.map(function (p) {
+      var anual = p.precos && p.precos.anual ? p.precos.anual.preco : '';
+      return [p.nome, p.ativo ? 'Ativo' : 'Inativo', p.preco_mensal, anual, p.limite_alunos, p.limite_professores, p.total_escolas || 0,
+        (p.funcionalidades || []).map(function (k) { return rot[k] || k; }).join('; ') || 'Núcleo oficial do MEC'];
+    });
+    var base = { titulo: 'Gestor de Planos SaaS', subtitulo: 'Planos de pagamento do SIGE (valores em Meticais)', cabecalhos: cabecalhos, linhas: linhas, orientacao: 'landscape' };
+    try {
+      if (formato === 'pdf') await window.SigeExport.exportarPdf(Object.assign({ nomeFicheiro: 'Gestor_de_Planos_SaaS.pdf' }, base));
+      else await window.SigeExport.exportarExcel(Object.assign({ nomeFicheiro: 'Gestor_de_Planos_SaaS.xlsx' }, base));
+    } catch (e) { aviso(e.message || 'Não foi possível exportar.', 'danger'); }
+  };
+  window.gpAlternar =async function (id) {
     var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
     var acao = p.ativo ? 'desativar' : 'ativar';
     if (p.ativo && p.total_escolas > 0 && !confirm('O plano «' + p.nome + '» tem ' + p.total_escolas + ' escola(s). Desativar impede novas atribuições. Continuar?')) return;

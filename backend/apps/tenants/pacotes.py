@@ -25,6 +25,16 @@ CATALOGO_FUNCIONALIDADES = [
     ('auditoria', 'Auditoria avançada', 'Registo detalhado de operações.'),
     ('ia_anti_ia', 'Provas Anti-IA e IA do Guião', 'Escudo anti-IA e assistente de IA (com quota).'),
     ('gateway', 'Gateway SMS, WhatsApp e pagamentos móveis', 'Canais digitais com custo por consumo.'),
+    # Recursos comerciais adicionais (sem prefixo de API próprio: definem o que o plano promete à escola).
+    ('correcao_provas', 'Correcção automática de provas', 'Leitura óptica das folhas de resposta, lançamento na caderneta e provas corrigidas.'),
+    ('folha_resposta', 'Folhas de resposta personalizadas', 'Folhas por aluno/turma e dos admitidos a exame, com QR e código de barras.'),
+    ('mapas_estatistica', 'Mapas de Estatística (início do ano)', 'Estatística 03/03 por turma, classe e escola.'),
+    ('assistente', 'Assistente do sistema', 'Respostas e relatórios com os dados reais da escola.'),
+    ('importacao', 'Importação de Excel/CSV', 'Preencher alunos, professores e notas a partir de ficheiros.'),
+    ('documentos_pdf', 'Documentos oficiais em PDF', 'Boletins, declarações, certificados, pautas e guias com carimbo e verificação por QR.'),
+    ('perfis_departamento', 'Perfis por departamento', 'Direcção, Secretaria, Pedagógico, Financeiro, Professor e Aluno com permissões próprias.'),
+    ('app_movel', 'Aplicação móvel (Android/PWA)', 'Instalação no telemóvel e no computador (exclusivamente online).'),
+    ('suporte_prioritario', 'Suporte prioritário', 'Atendimento prioritário do Engenheiro do Sistema.'),
 ]
 CHAVES_FUNCIONALIDADES = [c[0] for c in CATALOGO_FUNCIONALIDADES]
 
