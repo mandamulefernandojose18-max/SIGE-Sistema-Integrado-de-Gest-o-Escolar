@@ -108,7 +108,10 @@ def gerar_pdf_documento(t, url_base):
     s_c = ParagraphStyle('GC', fontName='Times-Bold', fontSize=12, leading=16, alignment=1)
     s_t = ParagraphStyle('GT', fontName='Times-Bold', fontSize=14, leading=18, alignment=1)
     s_b = ParagraphStyle('GB', fontName='Times-Roman', fontSize=12, leading=17, alignment=4)
-    s_s = ParagraphStyle('GS', fontName='Times-Roman', fontSize=9, leading=12, alignment=1)
+    s_s = ParagraphStyle('GS', fontName='Times-Roman', fontSize=11, leading=14, alignment=1)
+    s_td = ParagraphStyle('GTD', fontName='Times-Roman', fontSize=12, leading=14.5, alignment=0)
+    s_tc = ParagraphStyle('GTC', fontName='Times-Roman', fontSize=12, leading=14.5, alignment=1)
+    s_th = ParagraphStyle('GTH', fontName='Times-Bold', fontSize=12, leading=14.5, alignment=1)
 
     titulo = 'DECLARAÇÃO DE ANULAÇÃO DE MATRÍCULA' if eh_anulacao else 'GUIA DE TRANSFERÊNCIA'
     classe = t.classe_snapshot or aluno.classe or '-'
@@ -163,20 +166,21 @@ def gerar_pdf_documento(t, url_base):
         faltas = resumo_faltas(aluno)
         el.append(Paragraph('<b>Aproveitamento escolar registado</b>', s_b))
         if disc:
-            linhas = [['Disciplina', 'MT1', 'MT2', 'MT3', 'Média Anual', 'Situação']]
+            linhas = [[Paragraph(h, s_th) for h in ('Disciplina', 'MT1', 'MT2', 'MT3', 'Média Anual', 'Situação')]]
             estilos = [
                 ('FONTNAME', (0, 0), (-1, 0), 'Times-Bold'), ('FONTNAME', (0, 1), (-1, -1), 'Times-Roman'),
-                ('FONTSIZE', (0, 0), (-1, -1), 10), ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e5e7eb')), ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
             ]
             for i, d in enumerate(disc, start=1):
-                linhas.append([d.get('nome', ''), _fmt_nota(d.get('t1')), _fmt_nota(d.get('t2')), _fmt_nota(d.get('t3')),
-                               _fmt_nota(d.get('media_anual')), d.get('situacao', '')])
+                _vermelho = lambda v, txt: (f'<font color="#dc2626">{txt}</font>' if isinstance(v, (int, float)) and v < 10 else txt)
+                linhas.append([Paragraph(esc(d.get('nome', '')), s_td)] + [
+                    Paragraph(_vermelho(d.get(k), esc(_fmt_nota(d.get(k)))), s_tc) for k in ('t1', 't2', 't3', 'media_anual')] + [Paragraph(esc(d.get('situacao', '')), s_tc)])
                 for col, k in ((1, 't1'), (2, 't2'), (3, 't3'), (4, 'media_anual')):
                     v = d.get(k)
                     if isinstance(v, (int, float)) and v < 10:
                         estilos.append(('TEXTCOLOR', (col, i), (col, i), colors.red))
-            tb = Table(linhas, colWidths=[6 * cm, 1.6 * cm, 1.6 * cm, 1.6 * cm, 2.6 * cm, 2.4 * cm], repeatRows=1)
+            tb = Table(linhas, colWidths=[5.9 * cm, 1.8 * cm, 1.8 * cm, 1.8 * cm, 2.9 * cm, 2.8 * cm], repeatRows=1)
             tb.setStyle(TableStyle(estilos))
             el.append(tb)
         else:

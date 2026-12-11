@@ -3726,7 +3726,23 @@ async function navegarPara(viewId) {
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
   const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
-    const anoDestaView = state.anosPorView ? state.anosPorView[viewId] : null;
+    // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
+    // volta ao ano lectivo activo (ou, no aluno, ao mais recente) e os dados são recarregados para esse ano.
+    if (!state.anosPorView) state.anosPorView = {};
+    const listaAnos = (state.anosLectivos || []).map(a => String(a.ano));
+    let anoPadraoEntrada = String(state.tenant?.ano_letivo_ativo || new Date().getFullYear());
+    if (role === 'ALUNO' || (listaAnos.length && !listaAnos.includes(anoPadraoEntrada))) {
+      anoPadraoEntrada = listaAnos.slice().sort((a, b) => parseInt(b) - parseInt(a))[0] || '';
+    }
+    if (anoPadraoEntrada) {
+      state.anosPorView[viewId] = anoPadraoEntrada;
+      state.anoLectivoVisualizacao = anoPadraoEntrada;
+      state.anoLectivoFiltro = anoPadraoEntrada;
+      if (viewId === 'alunos') state.filtroAlunoAno = anoPadraoEntrada;
+    } else {
+      delete state.anosPorView[viewId];
+    }
+    const anoDestaView = state.anosPorView[viewId] || null;
     if (!anoDestaView) {
       aplicarBloqueioVisualAnoNaoSelecionado(viewEl, viewId);
       const selLocal = viewEl?.querySelector('.sige-select-ano-lectivo');
