@@ -1,0 +1,72 @@
+<!-- ===================================================================== -->
+<!-- SIGE - PAINEL-SUPERADMIN | Gestor de plano SaaS                        -->
+<!-- Lógica em js/modules/painel-superadmin/gestor-planos.js                -->
+<!-- API /api/v1/saas-admin/pacotes (dados reais; sem eliminação de planos) -->
+<!-- Moeda Oficial: MZN (Metical) | Fuso Horário: Africa/Maputo             -->
+<!-- ===================================================================== -->
+<section id="view-gestor-planos" class="modulo-view" style="display: none;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold mb-0"><i class="bi bi-layers-fill text-warning me-2"></i>Gestor de Planos SaaS</h4>
+      <div class="text-muted small">Planos de pagamento do SIGE: preços, cotas por escola e funcionalidades incluídas.</div>
+    </div>
+    <button type="button" class="btn btn-warning fw-semibold" onclick="gpNovoPlano()"><i class="bi bi-plus-lg me-1"></i>Novo plano</button>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="stat-card"><div><span class="text-muted small text-uppercase fw-semibold">Total de planos definidos</span><h3 class="mb-0" id="gpTotalPlanos">0</h3></div><i class="bi bi-layers fs-2 text-warning"></i></div></div>
+    <div class="col-md-4"><div class="stat-card"><div><span class="text-muted small text-uppercase fw-semibold">Escolas (instituições) atribuídas</span><h3 class="mb-0" id="gpTotalEscolas">0</h3></div><i class="bi bi-buildings fs-2 text-primary"></i></div></div>
+    <div class="col-md-4"><div class="stat-card"><div><span class="text-muted small text-uppercase fw-semibold">Moeda oficial</span><h3 class="mb-0">Mts <small class="text-muted fs-6">(Meticais)</small></h3></div><i class="bi bi-cash-coin fs-2 text-success"></i></div></div>
+  </div>
+
+  <div class="row g-2 align-items-center mb-3">
+    <div class="col-md-6">
+      <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" id="gpPesquisa" class="form-control" placeholder="Pesquisar plano por nome ou descrição" oninput="gpRender()"></div>
+    </div>
+    <div class="col-md-6">
+      <div class="btn-group" role="group" aria-label="Estado do plano">
+        <input type="radio" class="btn-check" name="gpEstado" id="gpEstTodos" value="todos" checked onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstTodos">Todos</label>
+        <input type="radio" class="btn-check" name="gpEstado" id="gpEstAtivos" value="ativos" onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstAtivos">Ativos</label>
+        <input type="radio" class="btn-check" name="gpEstado" id="gpEstInativos" value="inativos" onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstInativos">Inativos</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body py-2">
+      <div class="fw-semibold small text-uppercase text-muted"><i class="bi bi-graph-up-arrow me-1"></i>Interesse em upgrades · últimos 30 dias</div>
+      <div class="small text-muted" id="gpInteresse">Ainda ninguém tocou num item bloqueado pelo plano.</div>
+    </div>
+  </div>
+
+  <div id="gpEstado" class="text-center text-muted py-4" style="display:none"></div>
+  <div id="gpLista" class="row g-3"></div>
+
+  <div class="modal fade" id="gpModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="gpModalTitulo">Plano</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <input type="hidden" id="gpId">
+          <div class="row g-2">
+            <div class="col-md-6"><label class="form-label small fw-semibold">Nome</label><input id="gpNome" class="form-control" maxlength="100"></div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Código (único, sem espaços)</label><input id="gpCodigo" class="form-control" maxlength="30"></div>
+            <div class="col-12"><label class="form-label small fw-semibold">Descrição</label><textarea id="gpDescricao" class="form-control" rows="2"></textarea></div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Preço mensal (Mts)</label><input id="gpPreco" type="number" min="0" step="0.01" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Máx. alunos</label><input id="gpLimAlunos" type="number" min="1" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Máx. professores</label><input id="gpLimProf" type="number" min="1" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">Desc. trimestral %</label><input id="gpDescTri" type="number" min="0" max="90" step="0.01" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">Desc. semestral %</label><input id="gpDescSem" type="number" min="0" max="90" step="0.01" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">Desc. anual %</label><input id="gpDescAnu" type="number" min="0" max="90" step="0.01" class="form-control"></div>
+            <div class="col-md-3 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="gpRecomendado"><label class="form-check-label small" for="gpRecomendado">Destacar (recomendado)</label></div></div>
+          </div>
+          <hr>
+          <div class="fw-semibold small text-uppercase text-muted mb-2">Permissões &amp; recursos inclusos</div>
+          <div class="row g-1" id="gpFuncionalidades"></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-warning fw-semibold" onclick="gpGuardar()">Guardar plano</button></div>
+      </div>
+    </div>
+  </div>
+</section>

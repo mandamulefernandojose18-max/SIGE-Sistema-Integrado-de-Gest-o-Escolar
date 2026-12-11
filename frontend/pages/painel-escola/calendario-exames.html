@@ -156,6 +156,47 @@
           <div id="calExJuriDetalhe" class="text-muted small">Forme os júris e escolha a disciplina e o júri para ver a lista.</div>
         </div>
       </div>
+
+      <!-- Folhas de resposta personalizadas dos alunos ADMITIDOS (filtro obrigatório: disciplina) -->
+      <div class="card shadow-sm border-0 mt-3 no-print">
+        <div class="card-body">
+          <h6 class="fw-bold mb-1"><i class="bi bi-ui-radios-grid text-primary me-2"></i>Folha de resposta personalizada dos alunos admitidos</h6>
+          <p class="text-muted small mb-2">Escolha a disciplina para descarregar as folhas de todos os alunos <strong>admitidos</strong> ao exame (cada folha leva o nome, o código e a turma do aluno). Pode restringir a um só júri.</p>
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1" for="calExFrDisc">Disciplina <span class="text-danger">*</span></label>
+              <select id="calExFrDisc" class="form-select form-select-sm" onchange="calExFrMudouDisciplina()">
+                <option value="">Escolha a disciplina...</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1" for="calExFrJuri">Júri <span class="text-muted fw-normal">(opcional)</span></label>
+              <select id="calExFrJuri" class="form-select form-select-sm">
+                <option value="">Todos os júris</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1" for="calExFrPerg">Nº de perguntas <span class="text-danger">*</span></label>
+              <input type="number" id="calExFrPerg" class="form-control form-control-sm" min="1" max="100" placeholder="Ex.: 40">
+            </div>
+            <div class="col-6 col-md-1">
+              <label class="form-label small fw-bold mb-1" for="calExFrAlt">Alternativas</label>
+              <select id="calExFrAlt" class="form-select form-select-sm">
+                <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3 d-flex gap-2">
+              <button type="button" class="btn btn-danger btn-sm fw-bold flex-fill" id="calExFrBtnPdf" onclick="calExFolhasResposta('pdf')">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+              </button>
+              <button type="button" class="btn btn-success btn-sm fw-bold flex-fill" id="calExFrBtnXlsx" onclick="calExFolhasResposta('xlsx')">
+                <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel
+              </button>
+            </div>
+          </div>
+          <div id="calExFrEstado" class="small text-muted mt-2"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 3. EXCLUÍDOS -->

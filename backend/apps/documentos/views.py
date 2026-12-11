@@ -34,6 +34,7 @@ from .services.excel_service import (
 )
 
 from apps.pautas.services import obter_disciplinas_pauta_turma
+from .services.regras_medias import media_final_trimestral
 
 from apps.certificados.carimbo import decidir_carimbo, carimbar_documento, nome_abreviado as _nome_abrev_carimbo
 
@@ -169,27 +170,13 @@ def _obter_pagamento_e_escola(request, pagamento_id):
             raise PermissionDenied("Acesso negado: o registo financeiro pertence a outra instituição de ensino.")
         return pagamento, (escola or pagamento.escola)
 
-    # Fallback final: se for um Aluno válido sem pagamentos registados, sintetizar comprovativo padrão
+    # Aluno válido sem pagamentos registados: nunca inventar um recibo (zero dados fictícios)
+    # nem devolver outro documento (ex.: boletim) no seu lugar.
     aluno = Aluno.objects.select_related('turma', 'escola').filter(id=pagamento_id).first()
     if aluno:
         if escola and aluno.escola_id != escola.id:
             raise PermissionDenied("Acesso negado: o estudante pertence a outra instituição de ensino.")
-        pagamento_sintetico = Pagamento(
-            id=aluno.id,
-            escola=aluno.escola or escola,
-            aluno=aluno,
-            descricao='Propina / Mensalidade Escolar',
-            valor=1500,
-            valor_pago=0,
-            mes_referencia=datetime.date.today().strftime('%m/%Y'),
-            data_vencimento=datetime.date.today(),
-            data_pagamento=None,
-            status='PENDENTE',
-            metodo_pagamento='Pendente de Liquidação',
-            recibo_numero=f"REC-{aluno.matricula or str(aluno.id)[:8].upper()}"
-        )
-        pagamento_sintetico.created_at = datetime.datetime.now()
-        return pagamento_sintetico, (aluno.escola or escola)
+        raise NotFound("Este aluno ainda não tem nenhum pagamento registado: não há recibo de propina para emitir.")
 
     raise NotFound("Registo de pagamento não encontrado.")
 
@@ -257,12 +244,8 @@ def obter_dados_boletim_aluno(aluno, escola, disciplinas_prefetched=None, notas_
         n2 = extrair_nota('2_TRIMESTRE')
         n3 = extrair_nota('3_TRIMESTRE')
 
-        vals = [v for v in [n1, n2, n3] if isinstance(v, (int, float))]
-        if vals:
-            m_val = round(sum(vals) / len(vals), 1)
-            media_freq = int(round(m_val))
-        else:
-            media_freq = None
+        # Média final da disciplina: só com as 3 notas trimestrais (1º, 2º e 3º).
+        media_freq = media_final_trimestral(n1, n2, n3)
 
         # Procurar NotaExame desta disciplina
         ne_encontrada = None
@@ -517,20 +500,9 @@ def calcular_desempenho_documento(dados_disc, grau_ano=None, tipo='BOLETIM'):
     total_disc = len(dados_disc)
     vals = [d['media_anual'] for d in dados_disc if isinstance(d.get('media_anual'), (int, float))]
 
-    if tipo in ['BOLETIM', 'DECLARACAO']:
-        media_global = round(sum(vals) / len(vals), 1) if vals else '-'
-        if vals:
-            avaliacao = avaliar_aprovacao_pauta(
-                [{'disciplina': d['nome'], 'notaFinal': d['media_anual']} for d in dados_disc if isinstance(d.get('media_anual'), (int, float))],
-                grau_ano
-            )
-        else:
-            avaliacao = {'aprovado': False, 'resultado': 'Pendente', 'siglaResultado': '-', 'mediaGeral': '-'}
-        return media_global, avaliacao
-
-    # Para CERTIFICADO (Conclusão Oficial):
-    # SÓ existe média global e resultado de aprovação se TODAS as disciplinas requeridas tiverem sido avaliadas.
-    # Se o aluno foi avaliado apenas em parte das disciplinas (ex: só Matemática), não tem média global de conclusão nem resultado falso.
+    # Boletim, Declaração e Certificado: SÓ existe média global (e resultado) quando TODAS as
+    # disciplinas do aluno têm média final. Se o aluno foi avaliado apenas em parte das
+    # disciplinas, não há média global da classe nem resultado falso.
     todas_avaliadas = len(vals) > 0 and len(vals) == total_disc
     if todas_avaliadas:
         media_global = round(sum(vals) / len(vals), 1)
@@ -939,16 +911,42 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
 
     pagamentos_por_aluno = {}
     if tipo == 'RECIBO' and alunos:
-        try:
-            for p in Pagamento.objects.filter(aluno__in=alunos).order_by('-data_pagamento', '-created_at'):
-                if p.aluno_id not in pagamentos_por_aluno:
-                    pagamentos_por_aluno[p.aluno_id] = p
-        except Exception:
-            pass
+        # Recibo de propina = só o pagamento real mais recente de cada aluno (da própria escola).
+        # Alunos sem pagamento registado ficam de fora: nunca se emite boletim nem recibo inventado.
+        for p in (Pagamento.objects.filter(aluno__in=alunos, escola_id=turma.escola_id)
+                  .order_by('-data_pagamento', '-created_at')):
+            if p.aluno_id not in pagamentos_por_aluno:
+                pagamentos_por_aluno[p.aluno_id] = p
+        alunos = [a for a in alunos if a.id in pagamentos_por_aluno]
 
     documentos = []
     for aluno in alunos:
         aluno.turma = turma
+        if tipo == 'RECIBO':
+            pag_obj = pagamentos_por_aluno[aluno.id]
+            estado = 'Pago' if pag_obj.status == 'PAGO' else 'Não pago'
+            documentos.append({
+                'id': str(aluno.id),
+                'aluno': {
+                    'id': str(aluno.id),
+                    'nome': aluno.nome,
+                    'nomeCompleto': f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip(),
+                    'matricula': aluno.matricula,
+                    'classe': getattr(turma, 'grau_ano', ''),
+                    'turma': turma.nome,
+                },
+                'tipo': 'RECIBO',
+                'reciboNumero': pag_obj.recibo_numero or f"REC-{pag_obj.id}",
+                'mesReferencia': pag_obj.mes_referencia or '-',
+                'valor': str(pag_obj.valor),
+                'estadoPagamento': estado,
+                'situacaoGlobal': estado,
+                'resultadoFinal': estado,
+                '_pagamento_obj': pag_obj,
+                '_aluno_obj': aluno,
+                '_dados_disc': [],
+            })
+            continue
         dados_disc = obter_dados_boletim_aluno(
             aluno,
             escola,
@@ -986,25 +984,6 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
                 'resultadoFinal': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
                 'avaliacao': avaliacao,
             }
-        elif tipo == 'RECIBO':
-            pag_obj = pagamentos_por_aluno.get(aluno.id)
-            doc = {
-                'id': str(aluno.id),
-                'aluno': {
-                    'id': str(aluno.id),
-                    'nome': aluno.nome,
-                    'nomeCompleto': f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip(),
-                    'matricula': aluno.matricula,
-                    'classe': getattr(turma, 'grau_ano', '10ª Classe'),
-                    'turma': turma.nome,
-                },
-                'tipo': 'RECIBO',
-                'mediaGlobal': media_global,
-                'situacaoGlobal': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
-                'resultadoFinal': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
-                'avaliacao': avaliacao,
-                '_pagamento_obj': pag_obj
-            }
         else:
             doc = montar_payload_boletim(aluno, escola, dados_disc, media_global, avaliacao)
 
@@ -1012,6 +991,13 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         doc['_dados_disc'] = dados_disc
         documentos.append(doc)
     return documentos
+
+
+def _exigir_documentos_lote(tipo, documentos, turma):
+    """Recibos em lote: sem pagamentos reais na turma não se emite nada (nunca um boletim no lugar)."""
+    from rest_framework.exceptions import NotFound
+    if tipo == 'RECIBO' and not documentos:
+        raise NotFound(f"Nenhum aluno da turma {turma.nome} tem pagamentos registados: não há recibos de propina para emitir.")
 
 class LoteImpressaoView(APIView):
     permission_classes = [IsAuthenticated]
@@ -1058,6 +1044,7 @@ class LoteXLSXView(APIView):
             _definir_content_disposition(response, fname)
             return response
         documentos = _compilar_documentos_lote(request, turma, escola, tipo)
+        _exigir_documentos_lote(tipo, documentos, turma)
 
         xlsx_bytes = gerar_lote_xlsx(turma, escola, tipo, documentos, orientacao=orientacao)
         ano_doc = turma.ano_letivo or escola.ano_letivo_ativo or str(datetime.date.today().year)
@@ -1086,6 +1073,7 @@ class LotePDFView(APIView):
             _definir_content_disposition(response, fname)
             return response
         documentos = _compilar_documentos_lote(request, turma, escola, tipo)
+        _exigir_documentos_lote(tipo, documentos, turma)
 
         pdf_bytes = gerar_lote_pdf(turma, escola, tipo, documentos, orientacao=orientacao)
         ano_doc = turma.ano_letivo or escola.ano_letivo_ativo or str(datetime.date.today().year)
@@ -1114,6 +1102,7 @@ class LoteDOCXView(APIView):
             _definir_content_disposition(response, fname)
             return response
         documentos = _compilar_documentos_lote(request, turma, escola, tipo)
+        _exigir_documentos_lote(tipo, documentos, turma)
 
         docx_bytes = gerar_lote_docx(turma, escola, tipo, documentos, orientacao=orientacao)
         ano_doc = turma.ano_letivo or escola.ano_letivo_ativo or str(datetime.date.today().year)
@@ -1122,6 +1111,46 @@ class LoteDOCXView(APIView):
         response = HttpResponse(docx_bytes, content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         _definir_content_disposition(response, fname)
         return response
+
+class ExportarTabelaXLSXView(APIView):
+    """
+    Excel das listas exportadas pelos painéis (Turmas, Alunos, Professores, Pagamentos...).
+    O ecrã envia o título e as linhas visíveis; o servidor devolve um .xlsx sempre válido, com o nome real
+    da escola, logótipo/emblema configurado e a hora de emissão com segundos.
+    """
+    permission_classes = [IsAuthenticated]
+    MAX_LINHAS = 20000
+    MAX_COLUNAS = 60
+
+    def post(self, request):
+        from rest_framework.exceptions import ValidationError
+        from common.utils.tenant import get_tenant_escola
+        from .services.excel_service import gerar_lista_tabela_xlsx
+        escola = get_tenant_escola(request)
+        if not escola:
+            raise ValidationError({'message': 'Nenhuma escola associada.'})
+        dados = request.data or {}
+        cabecalhos = dados.get('cabecalhos')
+        linhas = dados.get('linhas')
+        if not isinstance(cabecalhos, list) or not isinstance(linhas, list) or not cabecalhos:
+            raise ValidationError({'message': 'Envie os cabeçalhos e as linhas da tabela a exportar.'})
+        if len(cabecalhos) > self.MAX_COLUNAS or len(linhas) > self.MAX_LINHAS:
+            raise ValidationError({'message': 'A tabela é demasiado grande para exportar de uma só vez.'})
+        linhas_limpas = [[('' if v is None else str(v))[:2000] for v in l] for l in linhas if isinstance(l, list)]
+        orientacao = 'portrait' if str(dados.get('orientacao', 'landscape')).lower() == 'portrait' else 'landscape'
+        xlsx_bytes = gerar_lista_tabela_xlsx(
+            escola,
+            str(dados.get('titulo') or 'Lista')[:120],
+            str(dados.get('subtitulo') or '')[:120],
+            [str(h)[:120] for h in cabecalhos],
+            linhas_limpas,
+            orientacao=orientacao,
+        )
+        response = HttpResponse(xlsx_bytes, content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        fname = _sanitizar_para_nome_arquivo(str(dados.get('nomeFicheiro') or 'Lista')).removesuffix('.xlsx') + '.xlsx'
+        _definir_content_disposition(response, fname)
+        return response
+
 
 class LoteZIPView(APIView):
     permission_classes = [IsAuthenticated]
@@ -1158,6 +1187,7 @@ class LoteZIPView(APIView):
             return response
 
         documentos = _compilar_documentos_lote(request, turma, escola, tipo)
+        _exigir_documentos_lote(tipo, documentos, turma)
         tipo_lbl = "Boletins" if tipo == 'BOLETIM' else ("Declaracoes" if tipo == 'DECLARACAO' else ("Certificados" if tipo == 'CERTIFICADO' else tipo.capitalize()))
 
         zip_buffer = io.BytesIO()
@@ -1177,7 +1207,7 @@ class LoteZIPView(APIView):
                 al_info = doc_item.get('aluno') or {}
                 nome_aluno = _sanitizar_para_nome_arquivo(al_info.get('nomeCompleto') or al_info.get('nome') or f"Aluno_{idx}")
                 mat = _sanitizar_para_nome_arquivo(al_info.get('matricula') or str(idx))
-                doc_bytes = gerar_documento_individual_pdf(tipo, doc_item, turma, escola, orientacao=orientacao)
+                doc_bytes = gerar_documento_individual_pdf(tipo, doc_item, escola, ano_doc, orientacao=orientacao)
                 doc_name = f"documentos_individuais/{idx:02d}_{tipo}_{nome_aluno}_{mat}.pdf"
                 zip_file.writestr(doc_name, doc_bytes)
 

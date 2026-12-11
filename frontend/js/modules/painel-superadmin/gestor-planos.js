@@ -1,0 +1,142 @@
+/**
+ * SIGE - PAINEL-SUPERADMIN | Gestor de plano SaaS
+ * Dados reais de /api/v1/saas-admin/pacotes. Os planos nunca são eliminados (regra do sistema):
+ * em vez de apagar, o plano é desativado.
+ */
+(function () {
+  'use strict';
+  var planos = [];
+  var catalogo = [];
+  var ICONES = { exames: 'bi-journal-check', estatisticas: 'bi-bar-chart-line', rotina: 'bi-calendar-week', pedagogia: 'bi-mortarboard',
+    comunicacao: 'bi-megaphone', material_escolar: 'bi-backpack', portal_aluno: 'bi-person-badge', exportacao: 'bi-file-earmark-excel',
+    financas: 'bi-cash-stack', auditoria: 'bi-shield-check', ia_anti_ia: 'bi-robot', gateway: 'bi-chat-dots' };
+
+  function esc(s) { return (typeof escapeHtml === 'function') ? escapeHtml(String(s == null ? '' : s)) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function mts(v) { return Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' Mts'; }
+  function aviso(m, t) { if (typeof mostrarNotificacao === 'function') mostrarNotificacao(m, t || 'info'); else if (typeof mostrarToast === 'function') mostrarToast(m, t || 'info'); else alert(m); }
+
+  async function carregar() {
+    var lista = document.getElementById('gpLista'); if (!lista) return;
+    lista.innerHTML = '<div class="col-12 text-center py-4"><span class="spinner-border spinner-border-sm text-warning me-2"></span>A carregar planos...</div>';
+    try {
+      var res = await apiFetch('/api/v1/saas-admin/pacotes');
+      if (!res || !res.success) throw new Error((res && res.message) || 'Resposta inválida');
+      planos = res.data || []; catalogo = res.catalogo || [];
+      render();
+    } catch (e) {
+      lista.innerHTML = '<div class="col-12 text-center text-danger py-4"><i class="bi bi-exclamation-triangle-fill me-2"></i>Falha ao carregar planos (' + esc(e.message || 'erro') + '). <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarGestorPlanos()">Recarregar</button></div>';
+    }
+  }
+
+  function render() {
+    var q = (document.getElementById('gpPesquisa').value || '').toLowerCase().trim();
+    var est = (document.querySelector('input[name="gpEstado"]:checked') || {}).value || 'todos';
+    document.getElementById('gpTotalPlanos').textContent = planos.length;
+    document.getElementById('gpTotalEscolas').textContent = planos.reduce(function (a, p) { return a + (p.total_escolas || 0); }, 0);
+    var vis = planos.filter(function (p) {
+      if (est === 'ativos' && !p.ativo) return false;
+      if (est === 'inativos' && p.ativo) return false;
+      return !q || (p.nome + ' ' + (p.descricao || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    var vazio = document.getElementById('gpEstado');
+    document.getElementById('gpLista').innerHTML = vis.map(cartao).join('');
+    vazio.style.display = vis.length ? 'none' : '';
+    vazio.textContent = planos.length ? 'Nenhum plano corresponde à pesquisa.' : 'Ainda não há planos definidos. Use «Novo plano» para criar o primeiro.';
+  }
+
+  function cartao(p) {
+    var pr = p.precos || {};
+    var anual = pr.anual ? pr.anual.preco : null;
+    var incl = p.funcionalidades || [];
+    var perms = catalogo.map(function (c) {
+      var ok = incl.indexOf(c.chave) >= 0;
+      return '<li class="small ' + (ok ? '' : 'text-muted text-decoration-line-through') + '"><i class="bi ' + (ok ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-secondary') + ' me-1"></i>' + esc(c.rotulo) + '</li>';
+    }).join('');
+    var destaque = p.recomendado ? ' border-warning border-2 shadow' : '';
+    return '<div class="col-md-6 col-xl-4"><div class="card h-100' + destaque + '"><div class="card-body d-flex flex-column">' +
+      '<div class="d-flex justify-content-between align-items-start mb-1"><div>' +
+      (p.recomendado ? '<span class="badge bg-warning text-dark me-1">Recomendado</span>' : '') +
+      '<span class="badge ' + (p.ativo ? 'bg-success' : 'bg-secondary') + '">' + (p.ativo ? 'Ativo' : 'Inativo') + '</span></div>' +
+      '<span class="text-muted small">' + esc(p.codigo) + '</span></div>' +
+      '<h5 class="fw-bold mb-1">' + esc(p.nome) + '</h5><p class="text-muted small mb-2">' + esc(p.descricao || '') + '</p>' +
+      '<div class="mb-2"><span class="fs-4 fw-bold">' + mts(p.preco_mensal) + '</span><span class="text-muted small">/mês</span>' +
+      (anual ? '<div class="small text-muted">ou ' + mts(anual) + ' / ano</div>' : '') + '</div>' +
+      '<div class="small fw-semibold text-uppercase text-muted mb-1">Cotas operacionais de recursos</div>' +
+      '<ul class="list-unstyled small mb-2"><li><i class="bi bi-people me-1"></i>Alunos: <strong>' + Number(p.limite_alunos).toLocaleString('pt-PT') + '</strong></li>' +
+      '<li><i class="bi bi-person-workspace me-1"></i>Professores: <strong>' + Number(p.limite_professores).toLocaleString('pt-PT') + '</strong></li></ul>' +
+      '<div class="small fw-semibold text-uppercase text-muted mb-1">Permissões &amp; recursos inclusos</div>' +
+      '<ul class="list-unstyled mb-3">' + perms + '</ul>' +
+      '<div class="mt-auto d-flex justify-content-between align-items-center border-top pt-2">' +
+      '<span class="small text-muted"><i class="bi bi-buildings me-1"></i>' + (p.total_escolas || 0) + ' escola(s)</span><div class="btn-group btn-group-sm">' +
+      '<button class="btn btn-outline-' + (p.ativo ? 'danger' : 'success') + '" onclick="gpAlternar(\'' + esc(p.id) + '\')">' + (p.ativo ? 'Desativar' : 'Ativar') + '</button>' +
+      '<button class="btn btn-outline-primary" onclick="gpEditar(\'' + esc(p.id) + '\')"><i class="bi bi-pencil"></i> Editar</button></div></div>' +
+      '</div></div></div>';
+  }
+
+  function montarFuncs(sel) {
+    document.getElementById('gpFuncionalidades').innerHTML = catalogo.map(function (c) {
+      return '<div class="col-md-6"><div class="form-check"><input class="form-check-input gp-func" type="checkbox" id="gpf_' + esc(c.chave) + '" value="' + esc(c.chave) + '"' + (sel.indexOf(c.chave) >= 0 ? ' checked' : '') + '><label class="form-check-label small" for="gpf_' + esc(c.chave) + '">' + esc(c.rotulo) + '</label></div></div>';
+    }).join('');
+  }
+  function abrir() { bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModal')).show(); }
+  function v(id) { return document.getElementById(id).value; }
+
+  window.carregarGestorPlanos = carregar;
+  window.gpRender = render;
+  window.gpNovoPlano = function () {
+    document.getElementById('gpModalTitulo').textContent = 'Novo plano';
+    ['gpId', 'gpNome', 'gpCodigo', 'gpDescricao'].forEach(function (i) { document.getElementById(i).value = ''; });
+    document.getElementById('gpCodigo').disabled = false;
+    document.getElementById('gpPreco').value = 0; document.getElementById('gpLimAlunos').value = 500; document.getElementById('gpLimProf').value = 50;
+    document.getElementById('gpDescTri').value = 0; document.getElementById('gpDescSem').value = 0; document.getElementById('gpDescAnu').value = 0;
+    document.getElementById('gpRecomendado').checked = false;
+    montarFuncs([]); abrir();
+  };
+  window.gpEditar = function (id) {
+    var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var d = p.descontos || {};
+    document.getElementById('gpModalTitulo').textContent = 'Editar plano ' + p.nome;
+    document.getElementById('gpId').value = p.id; document.getElementById('gpNome').value = p.nome;
+    document.getElementById('gpCodigo').value = p.codigo; document.getElementById('gpCodigo').disabled = true;
+    document.getElementById('gpDescricao').value = p.descricao || ''; document.getElementById('gpPreco').value = p.preco_mensal;
+    document.getElementById('gpLimAlunos').value = p.limite_alunos; document.getElementById('gpLimProf').value = p.limite_professores;
+    document.getElementById('gpDescTri').value = d.trimestral || 0; document.getElementById('gpDescSem').value = d.semestral || 0; document.getElementById('gpDescAnu').value = d.anual || 0;
+    document.getElementById('gpRecomendado').checked = !!p.recomendado;
+    montarFuncs(p.funcionalidades || []); abrir();
+  };
+  window.gpGuardar = async function () {
+    var id = v('gpId');
+    var nome = v('gpNome').trim();
+    if (!nome) return aviso('Indique o nome do plano.', 'warning');
+    var corpo = {
+      nome: nome, descricao: v('gpDescricao').trim(), preco_mensal: Number(v('gpPreco') || 0),
+      limite_alunos: Number(v('gpLimAlunos') || 1), limite_professores: Number(v('gpLimProf') || 1),
+      descontos: { mensal: 0, trimestral: Number(v('gpDescTri') || 0), semestral: Number(v('gpDescSem') || 0), anual: Number(v('gpDescAnu') || 0) },
+      recomendado: document.getElementById('gpRecomendado').checked,
+      funcionalidades: Array.prototype.map.call(document.querySelectorAll('.gp-func:checked'), function (e) { return e.value; })
+    };
+    if (!id) {
+      corpo.codigo = v('gpCodigo').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+      if (!corpo.codigo) return aviso('Indique o código do plano.', 'warning');
+    }
+    try {
+      var res = await apiFetch(id ? '/api/v1/saas-admin/pacotes/' + id : '/api/v1/saas-admin/pacotes', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(corpo) });
+      if (!res || !res.success) throw new Error((res && res.message) || 'Não foi possível guardar.');
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModal')).hide();
+      aviso('Plano guardado.', 'success'); carregar();
+    } catch (e) { aviso(e.message || 'Erro ao guardar o plano.', 'danger'); }
+  };
+  window.gpAlternar = async function (id) {
+    var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var acao = p.ativo ? 'desativar' : 'ativar';
+    if (p.ativo && p.total_escolas > 0 && !confirm('O plano «' + p.nome + '» tem ' + p.total_escolas + ' escola(s). Desativar impede novas atribuições. Continuar?')) return;
+    if (!p.ativo || p.total_escolas === 0) { if (!confirm('Pretende ' + acao + ' o plano «' + p.nome + '»?')) return; }
+    try {
+      var res = await apiFetch('/api/v1/saas-admin/pacotes/' + id, { method: 'PATCH', body: JSON.stringify({ ativo: !p.ativo }) });
+      if (!res || !res.success) throw new Error((res && res.message) || 'Falhou.');
+      carregar();
+    } catch (e) { aviso(e.message || 'Erro.', 'danger'); }
+  };
+
+  if (document.getElementById('view-gestor-planos')) carregar();
+})();

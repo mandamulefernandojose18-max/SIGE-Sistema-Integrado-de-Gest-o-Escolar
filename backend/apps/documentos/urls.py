@@ -22,6 +22,7 @@ from .views import (
     CertificadoXLSXView,
     LoteImpressaoView,
     LoteXLSXView,
+    ExportarTabelaXLSXView,
     LotePDFView,
     LoteDOCXView,
     LoteZIPView,
@@ -37,6 +38,7 @@ from .views_folha_resposta import (
     FolhaRespostaContextoView,
     FolhaRespostaAlunosView,
     FolhaRespostaGerarView,
+    FolhaRespostaExameView,
     FolhaRespostaVerificarView,
     FolhaRespostaRegraView,
 )
@@ -55,6 +57,8 @@ urlpatterns = [
     path('folha-resposta/gerar', FolhaRespostaGerarView.as_view(), name='folha_resposta_gerar_no_slash'),
     path('folha-resposta/gerar/', FolhaRespostaGerarView.as_view(), name='folha_resposta_gerar'),
     path('folha-resposta/regra/', FolhaRespostaRegraView.as_view(), name='folha_resposta_regra'),
+    path('folha-resposta/exame', FolhaRespostaExameView.as_view(), name='folha_resposta_exame_no_slash'),
+    path('folha-resposta/exame/', FolhaRespostaExameView.as_view(), name='folha_resposta_exame'),
 
     # Lote de Impressão (Boletins, Declarações e Certificados da turma inteira)
     path('lote/turma/<uuid:turma_id>', LoteImpressaoView.as_view(), name='impressao_lote_no_slash'),
@@ -65,6 +69,8 @@ urlpatterns = [
     path('lote/turma/<uuid:turma_id>/pdf/', LotePDFView.as_view(), name='impressao_lote_pdf'),
     path('lote/turma/<uuid:turma_id>/docx', LoteDOCXView.as_view(), name='impressao_lote_docx_no_slash'),
     path('lote/turma/<uuid:turma_id>/docx/', LoteDOCXView.as_view(), name='impressao_lote_docx'),
+    path('exportar-tabela/xlsx', ExportarTabelaXLSXView.as_view(), name='exportar_tabela_xlsx_no_slash'),
+    path('exportar-tabela/xlsx/', ExportarTabelaXLSXView.as_view(), name='exportar_tabela_xlsx'),
     path('lote/turma/<uuid:turma_id>/zip', LoteZIPView.as_view(), name='impressao_lote_zip_no_slash'),
     path('lote/turma/<uuid:turma_id>/zip/', LoteZIPView.as_view(), name='impressao_lote_zip'),
 

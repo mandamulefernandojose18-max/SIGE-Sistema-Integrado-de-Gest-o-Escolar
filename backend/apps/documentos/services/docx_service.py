@@ -405,8 +405,8 @@ def inserir_conteudo_boletim_docx(doc, aluno, escola, ano_letivo, notas_discipli
         r = p.add_run(c)
         aplicar_fonte_times(r, pt_size=10, bold=True)
 
-    total_media = 0
-    qtd_media = 0
+    from .regras_medias import media_final_trimestral, media_global_completa
+    medias_boletim = []
 
     for disc in notas_disciplinas:
         row = t_notas.add_row()
@@ -414,20 +414,17 @@ def inserir_conteudo_boletim_docx(doc, aluno, escola, ano_letivo, notas_discipli
         t1 = disc.get('t1', disc.get('trimestre1', '-'))
         t2 = disc.get('t2', disc.get('trimestre2', '-'))
         t3 = disc.get('t3', disc.get('trimestre3', '-'))
-        med = disc.get('media_anual', disc.get('mediaFinal', disc.get('media_final', '-')))
-        sit = disc.get('situacao', disc.get('resultado', ''))
+        # Boletim: a média final só aparece com as 3 notas trimestrais (1º, 2º e 3º).
+        m_num = media_final_trimestral(t1, t2, t3)
+        medias_boletim.append(m_num)
+        if m_num is None:
+            med, sit = '-', 'Pendente'
+        else:
+            med, sit = m_num, ('Aprovado' if m_num >= 9.5 else 'Reprovado')
 
-        if med not in (None, '-', '', '---'):
-            try:
-                m_num = float(med)
-                total_media += m_num
-                qtd_media += 1
-                if not sit:
-                    sit = 'Aprovado' if m_num >= 9.5 else 'Reprovado'
-            except (ValueError, TypeError):
-                pass
-
-        valores = [str(nome_d), str(t1 or '-'), str(t2 or '-'), str(t3 or '-'), str(med or '-'), str(sit or '-')]
+        def _txt(v):
+            return '-' if v in (None, '') else str(v)
+        valores = [str(nome_d), _txt(t1), _txt(t2), _txt(t3), _txt(med), str(sit or '-')]
         for c_idx, val in enumerate(valores):
             p = row.cells[c_idx].paragraphs[0]
             if c_idx > 0:
@@ -438,7 +435,10 @@ def inserir_conteudo_boletim_docx(doc, aluno, escola, ano_letivo, notas_discipli
     doc.add_paragraph().paragraph_format.space_after = Pt(10)
 
     # Resumo do Conselho
-    media_global = round(total_media / qtd_media, 1) if qtd_media > 0 else '-'
+    # Média global só quando todas as disciplinas têm média final (3 trimestres).
+    media_global = media_global_completa(medias_boletim)
+    if media_global is None:
+        media_global = '-'
     resultado_geral = 'Transita' if (isinstance(media_global, (int, float)) and media_global >= 9.5) else ('Não Transita' if isinstance(media_global, (int, float)) else 'Em Avaliação')
 
     p_res = doc.add_paragraph()
@@ -575,6 +575,19 @@ def inserir_conteudo_declaracao_docx(doc, aluno, escola, ano_letivo, notas_disci
         p_n.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r_n = p_n.add_run(str(nota if nota is not None else '-'))
         aplicar_fonte_times(r_n, pt_size=12, bold=True)
+
+    # Média global da Classe: só quando TODAS as disciplinas têm média final.
+    from .regras_medias import media_global_completa, media_final_disciplina, nota_numerica
+    med_num = nota_numerica(media_global)
+    if notas_disciplinas and media_global_completa(media_final_disciplina(d) for d in notas_disciplinas) is None:
+        med_num = None
+    p_med = doc.add_paragraph()
+    p_med.paragraph_format.space_before = Pt(6)
+    r_med = p_med.add_run(
+        f"Média global da Classe: ( {int(round(med_num + 1e-9))} ) valores." if med_num is not None
+        else "Média global da Classe: ( --- )"
+    )
+    aplicar_fonte_times(r_med, pt_size=12, bold=True)
 
     doc.add_paragraph().paragraph_format.space_after = Pt(12)
 
@@ -1826,7 +1839,11 @@ def inserir_conteudo_mapa_lote_docx(doc, turma, escola, tipo_documento, alunos_d
     r_sub = p_sub.add_run(f"Turma: {turma.nome} | Grau: {turma.grau_ano} | Turno: {turno_val} | Ano Lectivo: {ano_val} | Total Emitido: {len(alunos_documentos)} alunos")
     aplicar_fonte_times(r_sub, pt_size=9.5, italic=True)
 
-    headers = ['Nº', 'Nome Completo do Aluno', 'Matrícula', 'Média Global', 'Situação Pedagógica']
+    e_recibo = tipo_documento.upper() == 'RECIBO'
+    if e_recibo:
+        headers = ['Nº', 'Nome Completo do Aluno', 'Matrícula', 'Nº do Recibo', 'Estado do Pagamento']
+    else:
+        headers = ['Nº', 'Nome Completo do Aluno', 'Matrícula', 'Média Global', 'Situação Pedagógica']
     t = doc.add_table(rows=1, cols=len(headers))
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.style = 'Table Grid'
@@ -1859,7 +1876,10 @@ def inserir_conteudo_mapa_lote_docx(doc, turma, escola, tipo_documento, alunos_d
         al_info = doc_item.get('aluno') or {}
         nome = al_info.get('nomeCompleto') or al_info.get('nome') or 'Aluno'
         mat = al_info.get('matricula') or '-'
-        med = _sanitizar_texto_media_docx(doc_item.get('mediaGlobal') or doc_item.get('mediaGeral'))
+        if e_recibo:
+            med = str(doc_item.get('reciboNumero') or '-')
+        else:
+            med = _sanitizar_texto_media_docx(doc_item.get('mediaGlobal') or doc_item.get('mediaGeral'))
         sit = _sanitizar_texto_situacao_docx(doc_item.get('situacaoGlobal') or doc_item.get('resultadoFinal'))
         vals = [str(idx), str(nome), str(mat), str(med), str(sit)]
         for c_i, v in enumerate(vals):
@@ -1925,25 +1945,12 @@ def inserir_documento_individual_docx(doc, tipo_documento, doc_item, turma, esco
     elif tipo == 'FICHA':
         inserir_conteudo_ficha_docx(doc, aluno_obj, escola)
     elif tipo == 'RECIBO':
+        # Recibo de propina: só o pagamento real registado (nunca dados inventados nem boletim).
         pagamento_obj = doc_item.get('_pagamento_obj')
         if not pagamento_obj:
-            from types import SimpleNamespace
-            al_info = doc_item.get('aluno') or {}
-            pagamento_obj = SimpleNamespace(
-                id=al_info.get('id', '1'),
-                aluno=aluno_obj,
-                status='PAGO',
-                valor=1500,
-                valor_pago=1500,
-                descricao='Propina Escolar / Mensalidade',
-                mes_referencia='Fevereiro / 2026',
-                metodo_pagamento='MPESA',
-                data_pagamento=datetime.date.today(),
-                data_vencimento=datetime.date.today(),
-                created_at=datetime.datetime.now(),
-                recibo_numero=f"REC-{al_info.get('matricula', '001')}"
-            )
+            return False
         inserir_conteudo_recibo_docx(doc, pagamento_obj, escola)
+    return True
 
 
 def gerar_lote_mapa_docx(turma, escola, tipo_documento, alunos_documentos, orientacao='portrait') -> bytes:
@@ -1975,6 +1982,8 @@ def gerar_lote_docx(turma, escola, tipo_documento, alunos_documentos, orientacao
 
     # 2. Páginas 2..N: Documentos Oficiais Individuais de Cada Aluno
     for doc_item in alunos_documentos:
+        if tipo_documento.upper() == 'RECIBO' and not doc_item.get('_pagamento_obj'):
+            continue  # recibo só para pagamentos reais
         doc.add_page_break()
         inserir_documento_individual_docx(doc, tipo_documento, doc_item, turma, escola)
 

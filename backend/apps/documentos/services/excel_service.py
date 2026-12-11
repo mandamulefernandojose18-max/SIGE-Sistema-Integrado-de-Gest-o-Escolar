@@ -908,8 +908,8 @@ def gerar_boletim_xlsx(aluno, escola, ano_letivo, notas_disciplinas, orientacao=
 
     # Linhas de notas
     cur_row = 10
-    total_med = 0
-    count_med = 0
+    from .regras_medias import media_final_trimestral, media_global_completa
+    medias_boletim = []
 
     for disc in notas_disciplinas:
         ws.row_dimensions[cur_row].height = 20
@@ -917,18 +917,13 @@ def gerar_boletim_xlsx(aluno, escola, ano_letivo, notas_disciplinas, orientacao=
         t1 = disc.get('t1', disc.get('trimestre1', '-'))
         t2 = disc.get('t2', disc.get('trimestre2', '-'))
         t3 = disc.get('t3', disc.get('trimestre3', '-'))
-        med = disc.get('media_anual', disc.get('mediaFinal', disc.get('media_final', '-')))
-        sit = disc.get('situacao', disc.get('resultado', ''))
-
-        if med not in (None, '-', '', '---'):
-            try:
-                m_val = float(med)
-                total_med += m_val
-                count_med += 1
-                if not sit:
-                    sit = 'Aprovado' if m_val >= 9.5 else 'Reprovado'
-            except (ValueError, TypeError):
-                pass
+        # Boletim: a média final só aparece com as 3 notas trimestrais (1º, 2º e 3º).
+        m_val = media_final_trimestral(t1, t2, t3)
+        medias_boletim.append(m_val)
+        if m_val is None:
+            med, sit = '-', 'Pendente'
+        else:
+            med, sit = m_val, ('Aprovado' if m_val >= 9.5 else 'Reprovado')
 
         c_nome = ws.cell(row=cur_row, column=1, value=str(nome_d))
         c_nome.font = FONT_REGULAR
@@ -957,8 +952,10 @@ def gerar_boletim_xlsx(aluno, escola, ano_letivo, notas_disciplinas, orientacao=
         cur_row += 1
 
     # Decisão do Conselho
-    media_global = round(total_med / count_med, 1) if count_med > 0 else '-'
-    resultado = 'Transita' if (isinstance(media_global, (int, float)) and media_global >= 9.5) else ('Não Transita' if isinstance(media_global, (int, float)) else 'Em Avaliação')
+    media_global = media_global_completa(medias_boletim)
+    if media_global is None:
+        media_global = '-'
+    resultado ='Transita' if (isinstance(media_global, (int, float)) and media_global >= 9.5) else ('Não Transita' if isinstance(media_global, (int, float)) else 'Em Avaliação')
 
     cur_row += 1
     ws.merge_cells(f'A{cur_row}:F{cur_row}')
@@ -1062,6 +1059,21 @@ def gerar_declaracao_xlsx(aluno, escola, ano_letivo, notas_disciplinas, media_gl
         c2.alignment = ALIGN_CENTER
 
         row_idx += 1
+
+    # Média global da Classe: só quando TODAS as disciplinas têm média final.
+    from .regras_medias import media_global_completa, media_final_disciplina, nota_numerica
+    med_num = nota_numerica(media_global)
+    if notas_disciplinas and media_global_completa(media_final_disciplina(d) for d in notas_disciplinas) is None:
+        med_num = None
+    c_mg1 = ws.cell(row=row_idx, column=1, value="Média global da Classe")
+    c_mg1.font = FONT_REGULAR_BOLD
+    c_mg1.border = THIN_BORDER
+    c_mg1.alignment = ALIGN_LEFT
+    c_mg2 = ws.cell(row=row_idx, column=2, value=str(int(round(med_num + 1e-9))) if med_num is not None else '---')
+    c_mg2.font = FONT_REGULAR_BOLD
+    c_mg2.border = THIN_BORDER
+    c_mg2.alignment = ALIGN_CENTER
+    row_idx += 1
 
     row_idx += 2
     dir_nome = director_nome or getattr(escola, 'director_nome', None) or 'Pero Chitofo Murrombe'
@@ -1741,8 +1753,16 @@ def _adicionar_aba_aluno_lote(wb, idx, doc_item, tipo_documento, turma, escola, 
             t1 = d.get('t1', d.get('trimestre1', '-'))
             t2 = d.get('t2', d.get('trimestre2', '-'))
             t3 = d.get('t3', d.get('trimestre3', '-'))
-            mf = d.get('media_anual', d.get('mediaFinal', d.get('media_final', d.get('nota', '-'))))
-            sit_d = 'Aprovado' if str(mf).replace(',', '.').replace('-', '0') != '-' and float(str(mf).replace(',', '.').replace('-', '0') or 0) >= 9.5 else 'Pendente'
+            from .regras_medias import media_final_trimestral, nota_numerica
+            if tipo == 'BOLETIM':
+                mf = media_final_trimestral(t1, t2, t3)  # só com os 3 trimestres
+            else:
+                mf = nota_numerica(d.get('media_anual', d.get('mediaFinal', d.get('media_final', d.get('nota')))))
+            if mf is None:
+                mf, sit_d = '-', 'Pendente'
+            else:
+                mf = int(round(mf + 1e-9))
+                sit_d = 'Aprovado' if mf >= 9.5 else 'Reprovado'
 
             ws.cell(row=cur_r, column=1, value=str(d_nome)).alignment = ALIGN_LEFT
             ws.cell(row=cur_r, column=2, value=str(t1 if t1 is not None else '-')).alignment = ALIGN_CENTER
@@ -1801,16 +1821,28 @@ def _adicionar_aba_aluno_lote(wb, idx, doc_item, tipo_documento, turma, escola, 
         ws.cell(row=ass_r, column=4, value="O Encarregado: __________________________________").font = FONT_REGULAR_BOLD
 
     elif tipo == 'RECIBO':
+        # Dados reais do pagamento registado (zero dados fictícios).
+        pag = doc_item.get('_pagamento_obj')
+
+        def _mt(v):
+            try:
+                return f"{float(v or 0):,.2f}".replace(',', ' ').replace('.', ',') + ' MT'
+            except (TypeError, ValueError):
+                return '-'
+
+        pago = getattr(pag, 'status', '') == 'PAGO'
+        data_liq = getattr(pag, 'data_pagamento', None)
         campos = [
+            ('Nº do Recibo:', str(getattr(pag, 'recibo_numero', None) or f"REC-{getattr(pag, 'id', '')}")),
             ('Nome do Aluno:', str(nome).upper()),
             ('Número de Matrícula:', str(mat)),
-            ('Descrição:', 'Propina Escolar / Mensalidade Regular'),
-            ('Mês de Referência:', 'Fevereiro / 2026'),
-            ('Valor Cobrado:', '1.500,00 MT'),
-            ('Valor Liquidado:', '1.500,00 MT'),
-            ('Estado do Pagamento:', 'PAGO / LIQUIDADO COM SUCESSO'),
-            ('Método de Pagamento:', 'MPESA / BANCÁRIO'),
-            ('Data de Liquidação:', datetime.date.today().strftime('%d/%m/%Y'))
+            ('Descrição:', str(getattr(pag, 'descricao', None) or 'Propina escolar')),
+            ('Mês de Referência:', str(getattr(pag, 'mes_referencia', None) or '-')),
+            ('Valor Cobrado:', _mt(getattr(pag, 'valor', 0))),
+            ('Valor Liquidado:', _mt(getattr(pag, 'valor_pago', 0))),
+            ('Estado do Pagamento:', 'PAGO' if pago else 'NÃO PAGO'),
+            ('Método de Pagamento:', str(getattr(pag, 'metodo_pagamento', None) or '-')),
+            ('Data de Liquidação:', data_liq.strftime('%d/%m/%Y') if pago and data_liq else '-'),
         ]
         cur_r = 9
         for lbl, v in campos:
@@ -1853,7 +1885,11 @@ def gerar_lote_xlsx(turma, escola, tipo_documento, alunos_documentos, orientacao
     ws['A2'].font = FONT_SUBTITLE
     ws['A2'].alignment = ALIGN_CENTER
 
-    headers = ['Nº', 'Nome Completo', 'Matrícula', 'Média Global', 'Resultado Pedagógico', 'Data de Emissão']
+    e_recibo = tipo_documento.upper() == 'RECIBO'
+    if e_recibo:
+        headers = ['Nº', 'Nome Completo', 'Matrícula', 'Nº do Recibo', 'Estado do Pagamento', 'Data de Emissão']
+    else:
+        headers = ['Nº', 'Nome Completo', 'Matrícula', 'Média Global', 'Resultado Pedagógico', 'Data de Emissão']
     for idx, h in enumerate(headers, start=1):
         c = ws.cell(row=4, column=idx, value=h)
         c.font = FONT_HEADER
@@ -1870,6 +1906,8 @@ def gerar_lote_xlsx(turma, escola, tipo_documento, alunos_documentos, orientacao
         res_raw = doc.get('situacaoGlobal') or doc.get('resultadoFinal') or doc.get('avaliacao') or 'Aprovado'
         med = str(med_raw.get('mediaGeral') or med_raw.get('mediaGlobal') or '-') if isinstance(med_raw, dict) else str(med_raw)
         res = str(res_raw.get('resultado') or res_raw.get('situacao') or res_raw.get('motivo') or 'Pendente') if isinstance(res_raw, dict) else str(res_raw)
+        if e_recibo:
+            med = str(doc.get('reciboNumero') or '-')
 
         ws.cell(row=cur_row, column=1, value=idx).alignment = ALIGN_CENTER
         ws.cell(row=cur_row, column=2, value=nome).alignment = ALIGN_LEFT
@@ -1894,6 +1932,8 @@ def gerar_lote_xlsx(turma, escola, tipo_documento, alunos_documentos, orientacao
 
     # 2. Abas 2..N: Documentos Individuais de Cada Aluno
     for idx, doc_item in enumerate(alunos_documentos, start=1):
+        if e_recibo and not doc_item.get('_pagamento_obj'):
+            continue  # recibo só para pagamentos reais
         _adicionar_aba_aluno_lote(wb, idx, doc_item, tipo_documento, turma, escola, orientacao=orientacao)
 
     buffer = io.BytesIO()
@@ -2569,3 +2609,100 @@ def gerar_caderneta_xlsx(caderneta_data: dict, orientacao='landscape') -> bytes:
     return buffer.getvalue()
 
 
+
+
+# ==================== LISTAS EXPORTADAS DOS PAINÉIS (Turmas, Alunos, Professores, Pagamentos...) ====================
+
+_RE_COLUNA_NOTA = re.compile(r'(nota|m[eé]dia|\bmt[123]\b|\bmfd\b|\bmec\b|\bacs\b|\bmap\b|\bmas\b|classifica)', re.I)
+
+
+def gerar_lista_tabela_xlsx(escola, titulo, subtitulo, cabecalhos, linhas, orientacao='landscape') -> bytes:
+    """
+    Excel das listas exportadas pelos painéis (Turmas, Alunos, Professores, Pagamentos...).
+    Gerado no servidor (sempre válido para o Excel): logótipo/emblema conforme a configuração da escola,
+    nome REAL da escola, sem repetir a linha «República de Moçambique | Ministério...», e rodapé com
+    «Documento processado por computador» + data/hora de emissão com segundos.
+    """
+    from .emissao import texto_documento_processado
+
+    cabecalhos = [str(h or '').strip() or '-' for h in (cabecalhos or [])]
+    n_cols = max(len(cabecalhos), 4)
+    ult = get_column_letter(n_cols)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = nome_folha(titulo or 'Lista')
+    configurar_pagina_excel(ws, orientacao=orientacao)
+    inserir_logo_cabecalho_xlsx(ws, escola, cell='A1')
+
+    prov = _obter_campo_escola(escola, 'provincia', '')
+    dist = _obter_campo_escola(escola, 'distrito', '')
+    esc_nome = _obter_campo_escola(escola, 'nome', '').upper()
+    localidade = ' | '.join(p for p in (f"PROVÍNCIA DE {prov.upper()}" if prov else '',
+                                        f"DISTRITO DE {dist.upper()}" if dist else '') if p)
+
+    topo = [
+        ("REPÚBLICA DE MOÇAMBIQUE", FONT_TITLE),
+        ("MINISTÉRIO DA EDUCAÇÃO E CULTURA", FONT_SUBTITLE),
+        (esc_nome, FONT_TITLE),
+    ]
+    if localidade:
+        topo.append((localidade, FONT_REGULAR))
+    topo.append(((titulo or 'Lista').upper() + (f" — {subtitulo}" if subtitulo else ''), FONT_TITLE))
+
+    linha = 1
+    for texto, fonte in topo:
+        if not texto:
+            continue
+        ws.merge_cells(start_row=linha, start_column=1, end_row=linha, end_column=n_cols)
+        c = ws.cell(row=linha, column=1, value=texto)
+        c.font = fonte
+        c.alignment = ALIGN_CENTER
+        ws.row_dimensions[linha].height = 22
+        linha += 1
+
+    linha += 1  # linha em branco antes da tabela
+    cab_row = linha
+    for i, h in enumerate(cabecalhos, start=1):
+        c = ws.cell(row=cab_row, column=i, value=h)
+        c.font = FONT_HEADER
+        c.fill = FILL_NAVY
+        c.alignment = ALIGN_CENTER
+        c.border = THIN_BORDER
+
+    cols_nota = {i for i, h in enumerate(cabecalhos) if _RE_COLUNA_NOTA.search(h)}
+    for r_idx, dados in enumerate(linhas or [], start=1):
+        for i in range(len(cabecalhos)):
+            bruto = dados[i] if i < len(dados) else ''
+            texto = '' if bruto is None else str(bruto)
+            valor = texto
+            if re.fullmatch(r'-?\d+([.,]\d+)?', texto.strip()):
+                valor = float(texto.strip().replace(',', '.'))
+                if valor == int(valor):
+                    valor = int(valor)
+            c = ws.cell(row=cab_row + r_idx, column=i + 1, value=valor)
+            c.font = FONT_REGULAR
+            c.border = THIN_BORDER
+            c.alignment = ALIGN_CENTER if isinstance(valor, (int, float)) or len(texto) <= 12 else ALIGN_LEFT
+            if i in cols_nota and isinstance(valor, (int, float)) and 0 <= valor < 9.5:
+                c.font = FONT_RED
+            if r_idx % 2 == 0:
+                c.fill = FILL_LIGHT
+
+    rodape = cab_row + len(linhas or []) + 2
+    ws.merge_cells(start_row=rodape, start_column=1, end_row=rodape, end_column=n_cols)
+    c = ws.cell(row=rodape, column=1, value=texto_documento_processado())
+    c.font = FONT_MUTED_ITALIC
+    c.alignment = ALIGN_CENTER
+
+    ws.freeze_panes = ws.cell(row=cab_row + 1, column=1)
+    auto_ajustar_colunas(ws, padding=3)
+    for i in range(1, n_cols + 1):  # larguras pela tabela (o título fundido não alarga as colunas)
+        letra = get_column_letter(i)
+        mx = max([len(str(ws.cell(row=r, column=i).value or '')) for r in range(cab_row, cab_row + len(linhas or []) + 1)] or [10])
+        ws.column_dimensions[letra].width = min(max(mx + 3, 10), 46)
+
+    buffer = io.BytesIO()
+    salvar_xlsx_padronizado(wb, buffer)
+    buffer.seek(0)
+    return buffer.getvalue()

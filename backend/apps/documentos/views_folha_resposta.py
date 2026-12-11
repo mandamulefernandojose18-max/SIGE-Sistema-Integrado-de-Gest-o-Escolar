@@ -300,6 +300,97 @@ class FolhaRespostaGerarView(APIView):
         return _definir_content_disposition(resp, nome)
 
 
+class FolhaRespostaExameView(APIView):
+    """
+    Folhas de resposta personalizadas dos alunos ADMITIDOS ao exame de uma disciplina
+    (Calendário & Júris dos Exames). O filtro obrigatório é a disciplina; opcionalmente um júri.
+
+    POST /api/v1/documentos/folha-resposta/exame/
+      {ano_letivo, epoca (1|2), classe, disciplina, juri_id?, formato: pdf|xlsx,
+       config: {n_perguntas, n_alternativas, ...}}
+    Só dados reais: sem alunos admitidos não há folhas.
+    """
+    permission_classes = [IsAuthenticated, PodeEmitirFolhas]
+
+    def post(self, request):
+        from apps.notas import exames_servico as ex
+        from apps.notas.models import CalendarioExame, JuriExame
+        dados = request.data if isinstance(request.data, dict) else {}
+        escola = _escola_ou_erro(request)
+        ano = str(dados.get('ano_letivo') or escola.ano_letivo_ativo)
+        classe = str(dados.get('classe') or '').strip()
+        disciplina = str(dados.get('disciplina') or '').strip()
+        formato = str(dados.get('formato') or 'pdf').lower()
+        try:
+            epoca = int(dados.get('epoca') or 1)
+        except (TypeError, ValueError):
+            epoca = 0
+        if epoca not in (1, 2):
+            return Response({'detail': 'Época inválida (1 ou 2).'}, status=400)
+        if formato not in ('pdf', 'xlsx'):
+            return Response({'detail': 'Formato inválido (pdf ou xlsx).'}, status=400)
+        if not classe or not disciplina:
+            return Response({'detail': 'Escolha a classe e a disciplina.'}, status=400)
+
+        grupo = ex.analisar_classe(escola, ano, classe).get(ex.chave_disciplina(disciplina))
+        if not grupo:
+            return Response({'detail': f'«{disciplina}» não tem exame na {classe}.'}, status=404)
+        admitidos = ex.candidatos_da_epoca(grupo, epoca)
+
+        juri = None
+        sala = ''
+        if dados.get('juri_id'):
+            juri = JuriExame.objects.filter(
+                id=dados.get('juri_id'), escola=escola, ano_letivo=ano, classe=classe, epoca=epoca,
+            ).first()
+            if not juri or ex.chave_disciplina(juri.disciplina) != ex.chave_disciplina(disciplina):
+                return Response({'detail': 'Júri não encontrado para esta disciplina.'}, status=404)
+            ordem = {ja.aluno_id: ja.ordem for ja in juri.alunos_juri.all()}
+            admitidos = sorted([a for a in admitidos if a['aluno'].id in ordem], key=lambda a: ordem[a['aluno'].id])
+            sala = juri.sala or ''
+        if not admitidos:
+            return Response({'detail': 'Não há alunos admitidos neste âmbito: não há folhas personalizadas a gerar.'}, status=404)
+
+        cal = CalendarioExame.objects.filter(
+            escola=escola, ano_letivo=ano, classe=classe, epoca=epoca, disciplina__iexact=grupo['nome']).first()
+        cfg_in = dict(dados.get('config') or {})
+        cfg_in['tipo_avaliacao'] = 'EXAME'
+        cfg_in['disciplina'] = grupo['nome']
+        if cal:
+            cfg_in.setdefault('data', cal.data.strftime('%d/%m/%Y'))
+            cfg_in.setdefault('hora_inicio', cal.hora_inicio.strftime('%H:%M'))
+            cfg_in.setdefault('duracao_min', cal.duracao_minutos)
+        if sala:
+            cfg_in.setdefault('sala', sala)
+
+        esc = fr.montar_dados_escola(escola)
+        alunos = [fr.montar_dados_aluno(a['aluno'], i) for i, a in enumerate(admitidos, start=1)]
+        etiqueta = (f'Exame {epoca}ª época · {classe}' + (f' · Júri {juri.numero}' if juri else ''))
+        try:
+            config = fr.normalizar_config(cfg_in, esc)
+            config['identificacao'] = f"{etiqueta} · {config['disciplina']} · {ano}"
+            if formato == 'pdf':
+                conteudo, total = fr.gerar_folhas_pdf(esc, alunos, config, ano)
+            else:
+                conteudo, total = fr.gerar_folhas_xlsx(esc, alunos, config, ano)
+        except fr.ConfigFolhaInvalida as e:
+            return Response({'detail': str(e)}, status=400)
+        except DocumentoSemLogoError as e:
+            return Response({'detail': str(e)}, status=409)
+        except XlsxInvalidoError as e:
+            return Response({'detail': f'Não foi possível gerar o Excel: {e}'}, status=500)
+
+        _registrar_log_impressao(
+            escola, request, 'FOLHA_RESPOSTA',
+            f"Folha de resposta de exame ({formato.upper()}) · {config['disciplina']} · {etiqueta} · {total} folha(s)",
+        )
+        nome = _safe_ascii_filename(f"Folha_{etiqueta}_{config['disciplina']}_{ano}") + f'.{formato}'
+        resp = HttpResponse(conteudo, content_type='application/pdf' if formato == 'pdf' else XLSX_MIME)
+        resp['X-Total-Folhas'] = str(total)
+        resp['Access-Control-Expose-Headers'] = 'Content-Disposition, X-Total-Folhas'
+        return _definir_content_disposition(resp, nome)
+
+
 class FolhaRespostaVerificarView(APIView):
     """
     Verificação pública (QR da folha). Confirma que a folha foi emitida pelo SIGE sem expor dados pessoais:

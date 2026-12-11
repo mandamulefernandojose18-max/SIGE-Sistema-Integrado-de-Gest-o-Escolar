@@ -156,6 +156,7 @@
   window.calExCarregarJuris = async function () {
     var c = classe();
     preencherDisciplinas('calExDisc');
+    preencherFolhasDisciplina();
     $('calExJuri').innerHTML = '<option value="">Escolha o júri...</option>';
     if (!c) { $('calExJuriDetalhe').textContent = 'Escolha a classe.'; return; }
     try {
@@ -166,6 +167,7 @@
         var comSala = ctx.juris.filter(function (j) { return j.sala; }).length;
         if (!comSala) $('calExSalas').value = '';
       }
+      window.calExFrMudouDisciplina();   // os júris carregados alimentam o filtro opcional das folhas
       $('calExJuriDetalhe').innerHTML = ctx.juris.length
         ? 'Júris formados: <strong>' + ctx.juris.length + '</strong>. Escolha a disciplina e o júri.'
         : '<i class="bi bi-people d-block fs-2 mb-1"></i>Ainda não há júris formados para esta classe e época.';
@@ -228,6 +230,68 @@
     var disc = todos ? '' : $('calExDisc').value;
     if (!todos && !disc) { toast('Escolha a disciplina ou use a opção de todos os júris.', 'warning'); return; }
     await downloadFicheiroBinario('/api/v1/notas/juris-exame/pdf/?' + q({ ano: ctx.ano, epoca: $('calExEpoca').value, classe: c, disciplina: disc, formato: formato }), 'juris_exame.' + (formato || 'pdf'));
+  };
+
+  // ------------------------------------------------- Folhas de resposta dos admitidos
+  function cabecalhosApi() {
+    var st = (typeof state !== 'undefined' && state) || window.state || {};
+    var h = { 'Content-Type': 'application/json' };
+    if (st.token) h['Authorization'] = 'Bearer ' + st.token;
+    var papel = String((st.user && st.user.role) || '').toUpperCase();
+    var tn = (papel === 'SUPERADMIN' ? localStorage.getItem('sige_selected_tenant') : null) || (st.tenant && st.tenant.id) || (st.user && st.user.escola_id);
+    if (tn) h['X-Tenant-ID'] = tn;
+    return h;
+  }
+
+  function preencherFolhasDisciplina() {
+    preencherDisciplinas('calExFrDisc');
+    window.calExFrMudouDisciplina();
+  }
+
+  window.calExFrMudouDisciplina = function () {
+    var d = ($('calExFrDisc') || {}).value;
+    var sel = $('calExFrJuri'); if (!sel) return;
+    var js = ctx.juris.filter(function (j) { return j.disciplina === d; });
+    sel.innerHTML = '<option value="">Todos os júris</option>' + js.map(function (j) {
+      return '<option value="' + j.id + '">Júri ' + j.numero + (j.sala ? ' · ' + esc(j.sala) : '') + ' (' + j.alunos.length + ')</option>';
+    }).join('');
+  };
+
+  window.calExFolhasResposta = async function (formato) {
+    var c = classe(); var d = $('calExFrDisc').value;
+    var nperg = parseInt($('calExFrPerg').value, 10);
+    if (!c) { toast('Escolha a classe.', 'warning'); return; }
+    if (!d) { toast('Escolha a disciplina para descarregar as folhas dos alunos admitidos.', 'warning'); return; }
+    if (!nperg || nperg < 1 || nperg > 100) { toast('Indique o número de perguntas da prova (1 a 100).', 'warning'); return; }
+    var btns = [$('calExFrBtnPdf'), $('calExFrBtnXlsx')];
+    btns.forEach(function (b) { b.disabled = true; });
+    $('calExFrEstado').textContent = 'A gerar as folhas…';
+    try {
+      var r = await fetch(formatarUrlApi('/api/v1/documentos/folha-resposta/exame/'), {
+        method: 'POST', headers: cabecalhosApi(),
+        body: JSON.stringify({
+          ano_letivo: ctx.ano, epoca: parseInt($('calExEpoca').value, 10), classe: c, disciplina: d,
+          juri_id: $('calExFrJuri').value || null, formato: formato,
+          config: { n_perguntas: nperg, n_alternativas: parseInt($('calExFrAlt').value, 10) || 4 }
+        })
+      });
+      if (!r.ok) {
+        var msg = 'Não foi possível gerar as folhas.';
+        try { var j = await r.json(); msg = j.detail || j.message || msg; } catch (_) { /* sem corpo */ }
+        throw new Error(msg);
+      }
+      var blob = await r.blob();
+      var cd = r.headers.get('Content-Disposition') || '';
+      var m = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(cd);
+      var nome = m ? decodeURIComponent(m[1]) : ('Folhas_Exame.' + formato);
+      var a = document.createElement('a'); var u = URL.createObjectURL(blob);
+      a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      $('calExFrEstado').textContent = (r.headers.get('X-Total-Folhas') || '?') + ' folha(s) de alunos admitidos geradas.';
+    } catch (e) {
+      $('calExFrEstado').textContent = '';
+      toast(e.message, 'danger');
+    } finally { btns.forEach(function (b) { b.disabled = false; }); }
   };
 
   // -------------------------------------------------------------- Excluídos

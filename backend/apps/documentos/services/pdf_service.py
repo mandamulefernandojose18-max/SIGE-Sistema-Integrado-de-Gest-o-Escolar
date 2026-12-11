@@ -1370,26 +1370,23 @@ def construir_elementos_boletim(aluno, escola, ano_letivo, notas_disciplinas, or
     style_td_nota = ParagraphStyle('TNota', fontName='Times-Roman', fontSize=10, leading=12.5, alignment=1)
     style_td_med = ParagraphStyle('TMed', fontName='Times-Bold', fontSize=10.5, leading=13, alignment=1)
 
-    total_media = 0
-    count_disciplinas = 0
+    from .regras_medias import media_final_trimestral, media_global_completa
+    medias_boletim = []
 
     for item in (notas_disciplinas or []):
         nome_d = item.get('nome') or item.get('disciplina') or 'Disciplina'
         t1 = item.get('t1', item.get('trimestre1', '---'))
         t2 = item.get('t2', item.get('trimestre2', '---'))
         t3 = item.get('t3', item.get('trimestre3', '---'))
-        med = item.get('media_anual', item.get('mediaFinal', item.get('media_final', '---')))
-        sit = item.get('situacao', item.get('resultado', ''))
-
-        if med not in (None, '---', '-', ''):
-            try:
-                med_val = float(med)
-                total_media += med_val
-                count_disciplinas += 1
-                if not sit:
-                    sit = 'Aprovado' if med_val >= 9.5 else 'Reprovado'
-            except (ValueError, TypeError):
-                pass
+        # Boletim: a média final só aparece com as 3 notas trimestrais (1º, 2º e 3º).
+        med_val = media_final_trimestral(t1, t2, t3)
+        medias_boletim.append(med_val)
+        if med_val is None:
+            med = '---'
+            sit = 'Pendente'
+        else:
+            med = med_val
+            sit = 'Aprovado' if med_val >= 9.5 else 'Reprovado'
 
         sit_color = colors.HexColor('#dc2626') if (sit in ('Reprovado', 'R')) else colors.HexColor('#111827')
         style_sit = ParagraphStyle('Sit', fontName='Times-Bold', fontSize=10, leading=12.5, alignment=1, textColor=sit_color)
@@ -1403,9 +1400,11 @@ def construir_elementos_boletim(aluno, escola, ano_letivo, notas_disciplinas, or
             Paragraph(str(sit if sit else '---'), style_sit)
         ])
 
-    # Rodapé da Tabela: Linha da MÉDIA GLOBAL DO PERÍODO
-    if count_disciplinas > 0:
-        media_global_num = round(total_media / count_disciplinas)
+    # Rodapé da Tabela: MÉDIA GLOBAL só quando todas as disciplinas têm média final
+    media_glob_bol = media_global_completa(medias_boletim)
+    count_disciplinas = 1 if media_glob_bol is not None else 0
+    if media_glob_bol is not None:
+        media_global_num = int(round(media_glob_bol + 1e-9))
         sit_global_txt = 'Aprovado' if media_global_num >= 9.5 else 'Reprovado'
     else:
         media_global_num = '---'
@@ -1443,7 +1442,8 @@ def construir_elementos_boletim(aluno, escola, ano_letivo, notas_disciplinas, or
     if count_disciplinas > 0:
         decisao_texto = f"<b>Decisão do Conselho:</b> Resultado pedagógico do aluno: <b>{sit_global_txt}</b> com média global de <b>{media_global_num}</b> valores."
     else:
-        decisao_texto = "<b>Decisão do Conselho:</b> O aluno ainda não possui avaliações concluídas na caderneta."
+        decisao_texto = ("<b>Decisão do Conselho:</b> A média final só é apresentada quando o aluno tiver "
+                         "as notas do 1º, 2º e 3º trimestres em todas as disciplinas.")
 
     style_dec = ParagraphStyle('Dec', fontName='Times-Roman', fontSize=9.5, leading=13)
     bottom_elements.append(Paragraph(decisao_texto, style_dec))
@@ -1621,8 +1621,12 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
     elements.append(t_grid)
     elements.append(Spacer(1, 0.25 * cm))
 
-    # Média global da Classe
-    med_val_str = f"( {round(float(media_global))} ) valores." if (media_global not in (None, '-', '---')) else "( --- )"
+    # Média global da Classe: só quando TODAS as disciplinas têm média final.
+    from .regras_medias import media_global_completa, media_final_disciplina, nota_numerica
+    if notas_disciplinas and media_global_completa(media_final_disciplina(d) for d in notas_disciplinas) is None:
+        media_global = None
+    med_num = nota_numerica(media_global)
+    med_val_str = f"( {int(round(med_num + 1e-9))} ) valores." if med_num is not None else "( --- )"
     style_med = ParagraphStyle('MedDecl', fontName='Times-Bold', fontSize=10.5, leading=13)
     elements.append(Paragraph(f"Média global da Classe: {med_val_str}", style_med))
 
@@ -1630,7 +1634,10 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
     bottom_elements = []
 
     # Parágrafo do livro do termo de exames
-    resultado_str = "Reprovado" if (media_global not in (None, '-', '---') and float(media_global) < 9.5) else "Aprovado"
+    if med_num is None:
+        resultado_str = "Pendente (avaliação incompleta)"
+    else:
+        resultado_str = "Reprovado" if med_num < 9.5 else "Aprovado"
     fecho_texto = (
         f"Consta no livro do termo de exames sob o número <b>124</b>, folha <b>32</b>, do ano lectivo de <b>{ano_letivo or 2026}</b>, "
         f"que o estudante obteve o resultado de <b>{resultado_str}</b>.<br/>"
@@ -3377,12 +3384,15 @@ def construir_elementos_mapa_lote(turma, escola, tipo_documento, alunos_document
     ))
     elements.append(Spacer(1, 0.35 * cm))
 
+    e_recibo = str(tipo_documento).upper() == 'RECIBO'
+    col4 = 'Nº do Recibo' if e_recibo else 'Média Global'
+    col5 = 'Estado do Pagamento' if e_recibo else 'Situação Pedagógica'
     headers = [
         Paragraph('<b>Nº</b>', ParagraphStyle('LH1', fontName='Times-Bold', fontSize=8.5, alignment=1, textColor=colors.white)),
         Paragraph('<b>Nome Completo do Aluno</b>', ParagraphStyle('LH2', fontName='Times-Bold', fontSize=8.5, textColor=colors.white)),
         Paragraph('<b>Matrícula</b>', ParagraphStyle('LH3', fontName='Times-Bold', fontSize=8.5, alignment=1, textColor=colors.white)),
-        Paragraph('<b>Média Global</b>', ParagraphStyle('LH4', fontName='Times-Bold', fontSize=8.5, alignment=1, textColor=colors.white)),
-        Paragraph('<b>Situação Pedagógica</b>', ParagraphStyle('LH5', fontName='Times-Bold', fontSize=8.5, alignment=1, textColor=colors.white)),
+        Paragraph(f'<b>{col4}</b>', ParagraphStyle('LH4', fontName='Times-Bold', fontSize=8.5, alignment=1, textColor=colors.white)),
+        Paragraph(f'<b>{col5}</b>', ParagraphStyle('LH5', fontName='Times-Bold', fontSize=8.5, alignment=1, textColor=colors.white)),
     ]
     data_rows = [headers]
     s_c = ParagraphStyle('LC', fontName='Times-Roman', fontSize=8.5, alignment=1)
@@ -3410,11 +3420,14 @@ def construir_elementos_mapa_lote(turma, escola, tipo_documento, alunos_document
         al_info = doc_item.get('aluno') or {}
         nome = al_info.get('nomeCompleto') or al_info.get('nome') or 'Aluno'
         mat = al_info.get('matricula') or '-'
-        med = _sanitizar_texto_media(doc_item.get('mediaGlobal') or doc_item.get('mediaGeral'))
+        if e_recibo:
+            med = str(doc_item.get('reciboNumero') or '-')
+        else:
+            med = _sanitizar_texto_media(doc_item.get('mediaGlobal') or doc_item.get('mediaGeral'))
         sit = _sanitizar_texto_situacao(doc_item.get('situacaoGlobal') or doc_item.get('resultadoFinal'))
 
         sit_lower = sit.lower()
-        if any(w in sit_lower for w in ('rep', 'não ap', 'nao ap', 'exc')):
+        if any(w in sit_lower for w in ('rep', 'não ap', 'nao ap', 'não pago', 'exc')):
             s_sit = s_sit_rep
         elif 'pend' in sit_lower:
             s_sit = s_sit_pen
@@ -3513,21 +3526,11 @@ def gerar_documento_individual_pdf(tipo, doc_item, escola, ano_doc, orientacao='
             orientacao=orientacao
         )
     elif tipo == 'RECIBO':
+        # Recibo de propina: só o recibo do pagamento real; nunca o boletim escolar.
         pag_obj = doc_item.get('_pagamento_obj')
-        if pag_obj:
-            return gerar_recibo_pdf(
-                pagamento=pag_obj,
-                escola=escola,
-                orientacao=orientacao
-            )
-        else:
-            return gerar_boletim_pdf(
-                aluno=aluno_obj,
-                escola=escola,
-                ano_letivo=ano_doc,
-                notas_disciplinas=notas_disc,
-                orientacao=orientacao
-            )
+        if not pag_obj:
+            raise ValueError('Recibo sem pagamento registado: nada a emitir.')
+        return gerar_recibo_pdf(pagamento=pag_obj, escola=escola, orientacao=orientacao)
     else: # BOLETIM
         return gerar_boletim_pdf(
             aluno=aluno_obj,
@@ -3595,21 +3598,16 @@ def gerar_lote_pdf(turma, escola, tipo_documento, alunos_documentos, orientacao=
                 orientacao=orientacao
             )
         elif tipo_documento == 'RECIBO':
+            # Recibo de propina: só recibos de pagamentos reais; nunca o boletim escolar.
             pag_obj = doc_item.get('_pagamento_obj')
-            if pag_obj:
-                elem_aluno = construir_elementos_recibo(
-                    pagamento=pag_obj,
-                    escola=escola,
-                    orientacao=orientacao
-                )
-            else:
-                elem_aluno = construir_elementos_boletim(
-                    aluno=aluno_obj,
-                    escola=escola,
-                    ano_letivo=ano_doc,
-                    notas_disciplinas=notas_disc,
-                    orientacao=orientacao
-                )
+            if not pag_obj:
+                elements.pop()  # retira a quebra de página deste aluno sem pagamento
+                continue
+            elem_aluno = construir_elementos_recibo(
+                pagamento=pag_obj,
+                escola=escola,
+                orientacao=orientacao
+            )
         else: # BOLETIM padrão
             elem_aluno = construir_elementos_boletim(
                 aluno=aluno_obj,

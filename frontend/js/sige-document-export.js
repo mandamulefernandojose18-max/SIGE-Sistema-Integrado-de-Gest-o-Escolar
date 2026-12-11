@@ -76,37 +76,78 @@
   }
 
   // Obter metadados da instituição activa
-  function obterMetadadosInstituicao() {
-    let escolaNome = 'ESCOLA SECUNDÁRIA GERAL';
-    let localidade = 'REPÚBLICA DE MOÇAMBIQUE | MINISTÉRIO DA EDUCAÇÃO E CULTURA';
-    let anoLetivo = '2026';
-
+  // Escola activa (a mesma que o resto do sistema usa): nunca um nome genérico inventado.
+  function obterEscolaActiva() {
     try {
-      if (window.state && window.state.instituicao && window.state.instituicao.nome) {
-        escolaNome = window.state.instituicao.nome.toUpperCase();
-        if (window.state.instituicao.distrito || window.state.instituicao.provincia) {
-          localidade = `PROVÍNCIA DE ${window.state.instituicao.provincia || 'MAPUTO'} | DISTRITO DE ${window.state.instituicao.distrito || 'MAPUTO'}`;
-        }
-      } else {
-        const stored = localStorage.getItem('sige_instituicao');
-        if (stored) {
-          const inst = JSON.parse(stored);
-          if (inst.nome) escolaNome = inst.nome.toUpperCase();
-          if (inst.distrito || inst.provincia) {
-            localidade = `PROVÍNCIA DE ${inst.provincia || 'MAPUTO'} | DISTRITO DE ${inst.distrito || 'MAPUTO'}`;
-          }
-        }
+      /* global state */
+      if (typeof state !== 'undefined' && state) {
+        const e = state.escolaAtual || state.tenant || state.instituicao;
+        if (e && e.nome) return e;
+      }
+      if (window.state) {
+        const e = window.state.escolaAtual || window.state.tenant || window.state.instituicao;
+        if (e && e.nome) return e;
+      }
+      const stored = localStorage.getItem('sige_instituicao');
+      if (stored) {
+        const inst = JSON.parse(stored);
+        if (inst && inst.nome) return inst;
       }
     } catch (_) {}
+    return null;
+  }
+
+  // dd/mm/aaaa hh:mm:ss (com segundos)
+  function formatarDataHoraEmissao(d = new Date()) {
+    const p = (n) => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+
+  // Obter metadados da instituição activa
+  function obterMetadadosInstituicao() {
+    const e = obterEscolaActiva() || {};
+    const prov = (e.provincia || '').toString().trim();
+    const dist = (e.distrito || '').toString().trim();
+    // Só a localização da escola; «República de Moçambique | Ministério...» já consta no topo e nunca se repete.
+    const localidade = [prov ? `PROVÍNCIA DE ${prov.toUpperCase()}` : '', dist ? `DISTRITO DE ${dist.toUpperCase()}` : '']
+      .filter(Boolean).join(' | ');
 
     return {
       pais: 'REPÚBLICA DE MOÇAMBIQUE',
       ministerio: 'MINISTÉRIO DA EDUCAÇÃO E CULTURA',
-      escola: escolaNome,
+      escola: (e.nome || '').toString().toUpperCase(),
       localidade: localidade,
-      anoLetivo: anoLetivo,
-      dataEmissao: new Date().toLocaleDateString('pt-PT')
+      anoLetivo: (e.ano_letivo_ativo || String(new Date().getFullYear())),
+      dataEmissao: formatarDataHoraEmissao()
     };
+  }
+
+  // Logótipo do cabeçalho: o Emblema Nacional ou o logótipo próprio, conforme definido nas Configurações da Escola.
+  async function obterLogoDocumento() {
+    try {
+      const e = obterEscolaActiva() || {};
+      const usarEmblema = e.usar_emblema_nacional !== false;
+      let fonte = '/img/emblema-mocambique.png';
+      if (!usarEmblema) {
+        const custom = e.logo_base64 || e.logo_url;
+        if (!custom) return null;
+        fonte = /^data:|^https?:|^\//.test(custom) ? custom : `data:image/png;base64,${custom}`;
+      }
+      const resp = await fetch(fonte);
+      if (!resp.ok) return null;
+      const blob = await resp.blob();
+      const buffer = await blob.arrayBuffer();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = reject;
+        fr.readAsDataURL(blob);
+      });
+      const tipo = /jpe?g/i.test(blob.type) ? 'jpeg' : 'png';
+      return { dataUrl, bytes: new Uint8Array(buffer), tipo };
+    } catch (_) {
+      return null;
+    }
   }
 
   // Extrair colunas e linhas de um elemento <table> do DOM
@@ -193,56 +234,68 @@
     });
 
     const meta = obterMetadadosInstituicao();
+    const logo = await obterLogoDocumento();
     const isLandscape = orientacao === 'landscape';
     const pageWidth = isLandscape ? 297 : 210;
     const pageHeight = isLandscape ? 210 : 297;
     const marginX = 14;
+    const dy = logo ? 15 : 0; // espaço do logótipo/emblema no topo
 
     // Cabeçalho institucional desenhado no topo da página
     function desenharCabecalhoOficial() {
+      if (logo) {
+        try { doc.addImage(logo.dataUrl, logo.tipo.toUpperCase(), pageWidth / 2 - 6, 5, 12, 12); } catch (_) {}
+      }
       doc.setFont('times', 'bold');
       doc.setFontSize(12);
       doc.setTextColor(20, 30, 60);
-      doc.text(meta.pais, pageWidth / 2, 12, { align: 'center' });
+      doc.text(meta.pais, pageWidth / 2, 12 + dy, { align: 'center' });
 
       doc.setFont('times', 'normal');
       doc.setFontSize(12);
       doc.setTextColor(80, 80, 80);
-      doc.text(meta.ministerio, pageWidth / 2, 16.5, { align: 'center' });
+      doc.text(meta.ministerio, pageWidth / 2, 16.5 + dy, { align: 'center' });
 
       doc.setFont('times', 'bold');
       doc.setFontSize(12);
       doc.setTextColor(30, 58, 138); // Navy blue oficial
-      doc.text(meta.escola, pageWidth / 2, 21.5, { align: 'center' });
+      doc.text(meta.escola, pageWidth / 2, 21.5 + dy, { align: 'center' });
 
-      doc.setFont('times', 'italic');
-      doc.setFontSize(12);
-      doc.setTextColor(100, 100, 100);
-      doc.text(meta.localidade, pageWidth / 2, 25.5, { align: 'center' });
+      let yLinha = 25.5 + dy;
+      if (meta.localidade) {
+        doc.setFont('times', 'italic');
+        doc.setFontSize(12);
+        doc.setTextColor(100, 100, 100);
+        doc.text(meta.localidade, pageWidth / 2, yLinha, { align: 'center' });
+        yLinha += 2;
+      } else {
+        yLinha -= 2;
+      }
 
       // Linha separadora institucional
       doc.setDrawColor(30, 58, 138);
       doc.setLineWidth(0.5);
-      doc.line(marginX, 27.5, pageWidth - marginX, 27.5);
+      doc.line(marginX, yLinha, pageWidth - marginX, yLinha);
 
       // Título do Documento
       doc.setFont('times', 'bold');
       doc.setFontSize(12);
       doc.setTextColor(15, 23, 42);
-      doc.text(titulo.toUpperCase(), pageWidth / 2, 33, { align: 'center' });
+      doc.text(titulo.toUpperCase(), pageWidth / 2, yLinha + 5.5, { align: 'center' });
 
       // Subtítulo / Metadados da turma ou período
       if (subtitulo) {
         doc.setFont('times', 'normal');
         doc.setFontSize(12);
         doc.setTextColor(70, 70, 70);
-        doc.text(subtitulo, pageWidth / 2, 37.5, { align: 'center' });
+        doc.text(subtitulo, pageWidth / 2, yLinha + 10, { align: 'center' });
       }
+      return yLinha;
     }
 
-    desenharCabecalhoOficial();
+    const yLinhaCab = desenharCabecalhoOficial();
 
-    let startY = subtitulo ? 41 : 37;
+    let startY = yLinhaCab + (subtitulo ? 13.5 : 9.5);
 
     // Se houver metadados adicionais em caixa (Turma, Disciplina, Professor, etc.)
     const metaKeys = Object.keys(metadadosExtras);
@@ -318,8 +371,8 @@
             doc.setFont('times', 'italic');
             doc.setFontSize(12);
             doc.setTextColor(140, 140, 140);
-            doc.text(strPage, marginX, pageHeight - 8);
-            doc.text(`Emitido em: ${meta.dataEmissao}`, pageWidth - marginX, pageHeight - 8, { align: 'right' });
+            doc.text(strPage, marginX, pageHeight - 13);
+            doc.text(`Documento processado por computador em ${formatarDataHoraEmissao()}`, marginX, pageHeight - 7.5);
           }
         });
       }
@@ -360,157 +413,26 @@
   }
 
   // =========================================================================
-  // 2. MOTOR EXCEL COM Excel.js (ExcelJS)
+  // 2. EXCEL — gerado no SERVIDOR (openpyxl): ficheiro sempre válido, com o nome real da escola,
+  //    logótipo/emblema configurado e hora de emissão com segundos. (O motor do navegador gravava
+  //    ~16 000 colunas e 1 000 linhas ocultas e alguns leitores de Excel diziam «ficheiro corrompido».)
   // =========================================================================
   async function exportarExcel({
     titulo = 'Relatório Oficial SIGE',
     subtitulo = '',
     cabecalhos = [],
     linhas = [],
-    nomeAba = 'Dados',
-    nomeFicheiro = 'Relatorio.xlsx',
-    metadadosExtras = {}
+    orientacao = 'landscape',
+    nomeFicheiro = 'Relatorio.xlsx'
   }) {
-    await carregarLib('excel');
-    const ExcelJS = window.ExcelJS;
-    if (!ExcelJS) {
-      console.error('[SigeExport] ExcelJS não está disponível globalmente.');
-      throw new Error('A biblioteca Excel.js não foi carregada.');
+    if (typeof window.sigeGerarExcelServidor !== 'function') {
+      throw new Error('Não foi possível gerar o ficheiro Excel neste momento. Recarregue a página e tente de novo.');
     }
-
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'SIGE — Sistema Integrado de Gestão Escolar';
-    workbook.lastModifiedBy = 'SIGE';
-    workbook.created = new Date();
-    workbook.modified = new Date();
-
-    const meta = obterMetadadosInstituicao();
-    // Nome de folha válido no Excel: sem \ / ? * [ ] : e com no máximo 31 caracteres
-    const nomeAbaSeguro = String(nomeAba || 'Dados').replace(/[\\\/?*\[\]:]/g, '-').replace(/^'+|'+$/g, '').trim().substring(0, 31) || 'Dados';
-    const worksheet = workbook.addWorksheet(nomeAbaSeguro, {
-      pageSetup: { paperSize: 9, orientation: 'landscape' },
-      views: [{ state: 'frozen', ySplit: 5 }]
-    });
-
-    const totalCols = Math.max(cabecalhos.length, 6);
-
-    // Linha 1: Faixa Principal de Título Institucional
-    const r1 = worksheet.addRow([meta.pais + ' — ' + meta.ministerio]);
-    worksheet.mergeCells(1, 1, 1, totalCols);
-    r1.height = 22;
-    r1.getCell(1).font = { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
-    r1.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-    r1.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
-
-    // Linha 2: Nome da Escola
-    const r2 = worksheet.addRow([meta.escola]);
-    worksheet.mergeCells(2, 1, 2, totalCols);
-    r2.height = 24;
-    r2.getCell(1).font = { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
-    r2.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
-    r2.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
-
-    // Linha 3: Título do Documento
-    const r3 = worksheet.addRow([titulo.toUpperCase() + (subtitulo ? ` | ${subtitulo}` : '')]);
-    worksheet.mergeCells(3, 1, 3, totalCols);
-    r3.height = 20;
-    r3.getCell(1).font = { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FF1E293B' } };
-    r3.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
-    r3.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
-
-    // Linha 4: Metadados adicionais ou linha em branco
-    const metaStr = Object.entries(metadadosExtras).map(([k, v]) => `${k}: ${v}`).join('  |  ');
-    const r4 = worksheet.addRow([metaStr ? `${metaStr}  |  Emissão: ${meta.dataEmissao}` : `Ano Lectivo: ${meta.anoLetivo}  |  Data de Emissão: ${meta.dataEmissao}`]);
-    worksheet.mergeCells(4, 1, 4, totalCols);
-    r4.height = 18;
-    r4.getCell(1).font = { name: 'Times New Roman', size: 12, italic: true, color: { argb: 'FF64748B' } };
-    r4.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-    r4.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
-
-    // Linha 5: Cabeçalho das Colunas
-    const cabecalhoRow = worksheet.addRow(cabecalhos);
-    cabecalhoRow.height = 25;
-    cabecalhoRow.eachCell((cell) => {
-      cell.font = { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2563EB' } };
-      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-      cell.border = {
-        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        bottom: { style: 'medium', color: { argb: 'FF1E3A8A' } },
-        right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
-      };
-    });
-
-    // Linhas de Dados
-    linhas.forEach((linhaDados, idx) => {
-      // Limites do Excel: 32 767 caracteres por célula e sem caracteres de controlo XML
-      const linhaSegura = linhaDados.map((v) => typeof v === 'string'
-        ? v.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').substring(0, 32767)
-        : v);
-      const row = worksheet.addRow(linhaSegura);
-      row.height = 20;
-      const isAlt = idx % 2 === 1;
-
-      row.eachCell((cell, colNum) => {
-        cell.font = { name: 'Times New Roman', size: 12 };
-        if (isAlt) {
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-        }
-        cell.border = {
-          top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
-          left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
-          bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
-          right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
-        };
-
-        // Alinhamento inteligente
-        const rawVal = cell.value;
-        const numVal = parseFloat(String(rawVal).replace(',', '.'));
-        if (!isNaN(numVal) && String(rawVal).trim().match(/^-?\d+(\.\d+)?$/)) {
-          cell.value = numVal;
-          cell.alignment = { vertical: 'middle', horizontal: 'center' };
-          if (numVal >= 0 && numVal < 9.5) {
-            cell.font = { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FFDC2626' } };
-          }
-        } else {
-          cell.alignment = { vertical: 'middle', horizontal: colNum <= 3 ? 'left' : 'center' };
-        }
-      });
-    });
-
-    // Ajuste Automático de Largura das Colunas
-    worksheet.columns.forEach((col, idx) => {
-      let maxLen = (cabecalhos[idx] || '').length;
-      col.eachCell({ includeEmpty: false }, (cell, rowNum) => {
-        if (rowNum > 4) {
-          const valLen = String(cell.value || '').length;
-          if (valLen > maxLen && valLen < 45) maxLen = valLen;
-        }
-      });
-      col.width = Math.max(maxLen + 3, 10);
-    });
-
-    // Só a área com conteúdo fica visível: colunas até XFD e as linhas seguintes escondidas
-    const ultimaCol = Math.max(totalCols, cabecalhos.length);
-    for (let c = ultimaCol + 1; c <= 16384; c++) {
-      worksheet.getColumn(c).hidden = true;
-    }
-    const ultimaLinha = worksheet.rowCount;
-    for (let r = ultimaLinha + 1; r <= ultimaLinha + 1000; r++) {
-      const linhaOculta = worksheet.getRow(r);
-      linhaOculta.getCell(1).value = '';
-      linhaOculta.hidden = true;
-    }
-    worksheet.views = [Object.assign({}, (worksheet.views && worksheet.views[0]) || {}, { showGridLines: false })];
-
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const blob = await window.sigeGerarExcelServidor({ titulo, subtitulo, cabecalhos, linhas, orientacao, nomeFicheiro });
     const safeNome = nomeFicheiro.toLowerCase().endsWith('.xlsx') ? nomeFicheiro : `${nomeFicheiro}.xlsx`;
-    descarregarBlob(blob, safeNome);
+    await descarregarBlob(blob, safeNome);
     return true;
   }
-
   // =========================================================================
   // 3. MOTOR WORD (DOCX) COM docx.js (docx)
   // =========================================================================
@@ -545,10 +467,21 @@
     } = docxLib;
 
     const meta = obterMetadadosInstituicao();
+    const logo = await obterLogoDocumento();
     const isLandscape = orientacao === 'landscape';
 
     // Montar Cabeçalho do Word
-    const elementosCorpo = [
+    const elementosCorpo = [];
+    if (logo && docxLib.ImageRun) {
+      try {
+        elementosCorpo.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 60 },
+          children: [new docxLib.ImageRun({ type: logo.tipo, data: logo.bytes, transformation: { width: 52, height: 52 } })]
+        }));
+      } catch (_) { /* sem logótipo se a imagem não for aceite */ }
+    }
+    elementosCorpo.push(
       new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: { line: 360, after: 60 },
@@ -592,7 +525,7 @@
         border: {
           bottom: { style: BorderStyle.SINGLE, size: 8, color: '1E3A8A', space: 4 }
         },
-        children: [
+        children: meta.localidade ? [
           new TextRun({
             text: meta.localidade,
             size: 24,
@@ -600,7 +533,7 @@
             italics: true,
             font: 'Times New Roman'
           })
-        ]
+        ] : []
       }),
       new Paragraph({
         alignment: AlignmentType.CENTER,
@@ -615,7 +548,7 @@
           })
         ]
       })
-    ];
+    );
 
     if (subtitulo) {
       elementosCorpo.push(
@@ -807,6 +740,14 @@
       ]
     });
     elementosCorpo.push(assinaturasTable);
+    elementosCorpo.push(new Paragraph({
+      alignment: AlignmentType.LEFT,
+      spacing: { line: 360, before: 240 },
+      children: [new TextRun({
+        text: `Documento processado por computador em ${formatarDataHoraEmissao()}`,
+        italics: true, size: 24, color: '64748B', font: 'Times New Roman'
+      })]
+    }));
 
     const doc = new Document({
       sections: [{

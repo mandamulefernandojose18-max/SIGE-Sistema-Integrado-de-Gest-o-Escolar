@@ -93,7 +93,9 @@ class TestPautasEDocumentos:
         disc_mat = next((d for d in data_bol['disciplinas'] if d['nome'] == 'Matemática'), None)
         assert disc_mat is not None
         assert disc_mat['t1'] == 16.0
-        assert disc_mat['situacao'] == 'Aprovado'
+        # Só há a nota do 1º trimestre: a média final e a situação ficam pendentes (regra: 3 trimestres).
+        assert disc_mat['situacao'] == 'Pendente'
+        assert data_bol['mediaGlobal'] in (None, '', '-', '---')
 
         # 2. Testar Declaração Escolar com notas automáticas
         res_dec = self.client.get(f'/api/v1/impressao/declaracao/{self.aluno.id}/')
@@ -101,7 +103,7 @@ class TestPautasEDocumentos:
         data_dec = res_dec.data
         assert data_dec['success'] is True
         assert len(data_dec['disciplinas']) >= 2
-        assert data_dec['resultadoOficial'] == 'Aprovado'
+        assert data_dec['resultadoOficial'] == 'Pendente'  # sem os 3 trimestres não há média final
 
         # 3. Testar Certificado de Habilitações com código de autenticidade e notas
         res_cert = self.client.get(f'/api/v1/impressao/certificado/{self.aluno.id}/')

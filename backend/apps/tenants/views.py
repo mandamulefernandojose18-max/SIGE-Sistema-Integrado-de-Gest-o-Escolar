@@ -1145,10 +1145,10 @@ class AnoLectivoViewSet(viewsets.ModelViewSet):
         ano_atual = timezone.now().year
 
         if not escola:
-            # Fallback para superadmin ou listagem inicial antes de carregar o tenant
+            # Superadmin sem escola seleccionada: só anos reais de uso do sistema (a partir de 2026), nunca anos fictícios
             anos_padrao = [
                 {'id': str(y), 'ano': str(y), 'descricao': f"Ano Lectivo de {y}", 'ativo': (y == ano_atual)}
-                for y in range(ano_atual, 2022, -1)
+                for y in range(ano_atual, 2025, -1)
             ]
             return Response({
                 'success': True,

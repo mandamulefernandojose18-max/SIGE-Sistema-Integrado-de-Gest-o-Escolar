@@ -101,6 +101,7 @@ def gerar_pdf_documento(t, url_base):
     from reportlab.lib.units import cm
     from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
     import qrcode
+    from apps.documentos.services.emissao import texto_documento_processado
 
     aluno, escola = t.aluno, t.escola
     eh_anulacao = t.tipo == 'ANULACAO_MATRICULA'
@@ -112,6 +113,11 @@ def gerar_pdf_documento(t, url_base):
     titulo = 'DECLARAÇÃO DE ANULAÇÃO DE MATRÍCULA' if eh_anulacao else 'GUIA DE TRANSFERÊNCIA'
     classe = t.classe_snapshot or aluno.classe or '-'
     turma = t.turma_snapshot or (aluno.turma.nome if aluno.turma else '-')
+    # Área / Secção de estudo do aluno (turma da secção; senão a área registada no aluno)
+    area = ((aluno.turma.area if aluno.turma and getattr(aluno.turma, 'area', None) else None)
+            or getattr(aluno, 'area', None) or '').strip()
+    nascimento = aluno.data_nascimento.strftime('%d/%m/%Y') if aluno.data_nascimento else '-'
+    secao_txt = f', Área/Secção <b>{(str(area).replace("&", "&amp;").replace("<", "&lt;"))}</b>' if area else ''
     ano = t.ano_letivo_snapshot or '-'
     director = (escola.director_nome or '').strip() or 'O Director da Escola'
     data_aprov = timezone.localtime(t.data_aprovacao).strftime('%d/%m/%Y') if t.data_aprovacao else '-'
@@ -119,17 +125,17 @@ def gerar_pdf_documento(t, url_base):
 
     if t.tipo == 'TRANSFERENCIA_SAIDA':
         corpo = (f'Para os devidos efeitos se declara que o(a) aluno(a) <b>{esc(aluno.nome_completo)}</b>, código <b>{esc(aluno.matricula)}</b>, '
-                 f'nascido(a) a {aluno.data_nascimento.strftime("%d/%m/%Y")}, frequentou a <b>{esc(classe)}</b>, turma <b>{esc(turma)}</b>, '
+                 f'nascido(a) a {nascimento}, frequentou a <b>{esc(classe)}</b>{secao_txt}, turma <b>{esc(turma)}</b>, '
                  f'no ano lectivo de <b>{esc(ano)}</b>, nesta instituição, e foi <b>transferido(a)</b> para '
                  f'<b>{esc(t.escola_origem_destino) or "outra instituição de ensino"}</b>, por aprovação da Direcção em {data_aprov}. '
                  f'Motivo: {esc(t.get_motivo_categoria_display())}{(" — " + esc(t.motivo)) if t.motivo else ""}.')
     elif t.tipo == 'TRANSFERENCIA_ENTRADA':
         corpo = (f'Para os devidos efeitos se declara que o(a) aluno(a) <b>{esc(aluno.nome_completo)}</b>, código <b>{esc(aluno.matricula)}</b>, '
                  f'proveniente de <b>{esc(t.escola_origem_destino) or "outra instituição de ensino"}</b>, foi <b>admitido(a) por transferência</b> '
-                 f'nesta instituição, na <b>{esc(classe)}</b>, ano lectivo <b>{esc(ano)}</b>, por aprovação da Direcção em {data_aprov}.')
+                 f'nesta instituição, na <b>{esc(classe)}</b>{secao_txt}, ano lectivo <b>{esc(ano)}</b>, por aprovação da Direcção em {data_aprov}.')
     else:
         corpo = (f'Para os devidos efeitos se declara que a matrícula do(a) aluno(a) <b>{esc(aluno.nome_completo)}</b>, código <b>{esc(aluno.matricula)}</b>, '
-                 f'na <b>{esc(classe)}</b>, turma <b>{esc(turma)}</b>, ano lectivo <b>{esc(ano)}</b>, foi <b>anulada</b> por aprovação da Direcção em {data_aprov}. '
+                 f'na <b>{esc(classe)}</b>{secao_txt}, turma <b>{esc(turma)}</b>, ano lectivo <b>{esc(ano)}</b>, foi <b>anulada</b> por aprovação da Direcção em {data_aprov}. '
                  f'Motivo: {esc(t.get_motivo_categoria_display())}{(" — " + esc(t.motivo)) if t.motivo else ""}.')
 
     url_verif = f'{url_base.rstrip("/")}/verificar-transferencia.html?codigo={t.codigo_verificacao}'
@@ -187,7 +193,9 @@ def gerar_pdf_documento(t, url_base):
     assin.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'BOTTOM'), ('ALIGN', (1, 0), (1, 0), 'RIGHT')]))
     el.append(assin)
     el.append(Spacer(1, 0.2 * cm))
-    el.append(Paragraph(f'Código de verificação: {t.codigo_verificacao} • Validar em {url_verif}', s_s))
+    # Sem ligação visível (o QR já valida o documento); rodapé com data/hora de processamento, com segundos.
+    el.append(Paragraph(f'Código de verificação: {t.codigo_verificacao}', s_s))
+    el.append(Paragraph(texto_documento_processado(), s_s))
     doc.build(el)
     return buf.getvalue()
 

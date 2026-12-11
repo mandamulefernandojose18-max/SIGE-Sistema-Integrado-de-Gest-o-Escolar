@@ -219,6 +219,7 @@ NAVEGACAO = {
     'aluno-calendario': ('o Calendário Académico', [' calendario academico']),
     'assistente': ('o Assistente', [' assistente']),
     'saas': ('o Painel Master', [' painel master', ' escolas', ' mrr']),
+    'gestor-planos': ('o Gestor de plano SaaS', [' gestor de planos', ' gestor de plano']),
     'pagamentos-saas': ('Assinaturas & Pagamentos SaaS', [' pagamentos saas', ' comprovativos', ' faturas']),
     'acessos': ('os Acessos', [' acessos', ' sessoes']),
     'assistente-relatorio': ('o Relatório do Assistente', [' relatorio do assistente', ' relatorio']),

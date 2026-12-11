@@ -1791,6 +1791,27 @@ async function carimbarBlobSeDesejado(blob, nome, rotulo) {
 }
 window.carimbarBlobSeDesejado = carimbarBlobSeDesejado;
 
+// Excel das listas dos painéis (Turmas, Alunos, Professores, Pagamentos...): gerado no servidor para ser sempre
+// um .xlsx válido, com o nome real da escola, o logótipo/emblema configurado e a hora de emissão com segundos.
+async function sigeGerarExcelServidor({ titulo, subtitulo, cabecalhos, linhas, orientacao, nomeFicheiro }) {
+  const papel = String(state.user?.role || '').toUpperCase();
+  const h = { 'Content-Type': 'application/json' };
+  if (state.token) h.Authorization = `Bearer ${state.token}`;
+  const tenant = (papel === 'SUPERADMIN' ? localStorage.getItem('sige_selected_tenant') : null) || state.tenant?.id || state.user?.escola_id;
+  if (tenant) h['X-Tenant-ID'] = tenant;
+  const res = await fetch(formatarUrlApi('/api/v1/impressao/exportar-tabela/xlsx/'), {
+    method: 'POST', headers: h,
+    body: JSON.stringify({ titulo, subtitulo, cabecalhos, linhas, orientacao, nomeFicheiro })
+  });
+  if (!res.ok) {
+    let msg = 'Não foi possível gerar o ficheiro Excel.';
+    try { const j = await res.json(); msg = j.message || j.detail || msg; } catch (_) {}
+    throw new Error(msg);
+  }
+  return await res.blob();
+}
+window.sigeGerarExcelServidor = sigeGerarExcelServidor;
+
 async function downloadFicheiroBinario(url, defaultFilename) {
   url = sigeComEducando(url);
   // Regra Mandatória: Nenhum documento deve ser descarregado sem o logótipo que a instituição terá escolhido para documentos
@@ -2487,6 +2508,7 @@ const MAPA_PAINEIS = {
 const MENUS_POR_PAINEL = {
   'painel-superadmin': [
     { id: 'saas', titulo: 'Gestão de Escolas & Planos', icone: 'bi-buildings-fill text-warning', categoria: 'Administração Geral SaaS' },
+    { id: 'gestor-planos', titulo: 'Gestor de plano SaaS', icone: 'bi-layers-fill text-warning', categoria: 'Administração Geral SaaS' },
     { id: 'pagamentos-saas', titulo: 'Assinaturas & Pagamentos SaaS', icone: 'bi-credit-card-2-front-fill text-warning', categoria: 'Administração Geral SaaS' },
     { id: 'prompt-gateway', titulo: 'Gateway SMS & Pagamentos', icone: 'bi-broadcast-pin text-warning', categoria: 'Ferramentas & Integrações' },
     { id: 'usuarios-senhas', titulo: 'Cofre de Credenciais Master', icone: 'bi-key-fill text-warning', categoria: 'Segurança' },
@@ -3311,7 +3333,7 @@ async function carregarPaginaModulo(painel, viewId) {
     'painel-aluno': ['aluno-notas', 'aluno-pagamentos', 'aluno-perfil', 'aluno-faltas', 'aluno-calendario', 'material-escolar'],
     'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'exames', 'material-escolar', 'pautas', 'professor-perfil', 'provas-anti-ia', 'folha-resposta', 'correcao-provas'],
     'painel-financeiro': ['dashboard', 'impressao', 'pagamentos', 'prompt-gateway'],
-    'painel-superadmin': ['acessos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
+    'painel-superadmin': ['acessos', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
   };
 
   let pastaCarregamento = 'painel-escola';
@@ -3412,7 +3434,7 @@ async function carregarScriptModulo(painel, viewId) {
     'painel-aluno': ['aluno-notas', 'aluno-pagamentos', 'aluno-perfil', 'aluno-faltas', 'aluno-calendario', 'material-escolar'],
     'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'pautas', 'professor-perfil', 'provas-anti-ia', 'correcao-provas'],
     'painel-financeiro': ['dashboard', 'pagamentos', 'prompt-gateway'], // impressao: módulo único em painel-escola
-    'painel-superadmin': ['acessos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
+    'painel-superadmin': ['acessos', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
   };
 
   let pastaScript = 'painel-escola';
@@ -3566,7 +3588,7 @@ async function navegarPara(viewId) {
 
   let painel;
   if (isSuperAdmin) {
-    if (['saas', 'pagamentos-saas'].includes(viewId)) {
+    if (['saas', 'pagamentos-saas', 'gestor-planos'].includes(viewId)) {
       painel = 'painel-superadmin';
     } else if (['prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId)) {
       painel = isSuperAdminInspecionando ? 'painel-escola' : 'painel-superadmin';
@@ -3579,7 +3601,7 @@ async function navegarPara(viewId) {
     }
   } else {
     painel = isSuperAdminInspecionando 
-      ? (['saas', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId) ? 'painel-superadmin' : 'painel-escola')
+      ? (['saas', 'pagamentos-saas', 'gestor-planos', 'prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId) ? 'painel-superadmin' : 'painel-escola')
       : (MAPA_PAINEIS[role] || 'painel-escola');
   }
 
@@ -7846,7 +7868,7 @@ function atualizarSeletorAnosAlunos() {
     state.filtroAlunoAno = anoAtivo;
   }
 
-  const anosSet = new Set([anoAtivo, '2026', '2025', '2024']);
+  const anosSet = new Set([anoAtivo, '2026']);
   (state.todosAlunos || []).forEach(a => {
     if (a.ano_ingresso) anosSet.add(String(a.ano_ingresso));
     else if (a.matricula && a.matricula.length >= 4 && a.matricula.slice(0, 4).match(/^\d{4}$/)) {
@@ -15461,10 +15483,16 @@ async function carregarVisualizacaoImpressao() {
       else throw new Error(res.message || 'Falha ao carregar ficha do aluno');
     } else if (tipo === 'RECIBO') {
       const pagRes = await apiFetch(`/api/v1/pagamentos?alunoId=${alunoId}`).catch(() => ({}));
-      if (pagRes.success && pagRes.data && pagRes.data.length > 0) {
-        carregarReciboIndividual(pagRes.data[0].id);
+      const pags = Array.isArray(pagRes?.data) ? pagRes.data : (pagRes?.data?.results || pagRes?.results || []);
+      if (pags.length > 0) {
+        carregarReciboIndividual(pags[0].id);
       } else {
-        carregarReciboIndividual(alunoId);
+        // Recibo de propina nunca é substituído por outro documento (ex.: boletim).
+        const preview = document.getElementById('printAreaPreview');
+        if (preview) {
+          preview.style.display = 'block';
+          preview.innerHTML = '<div class="alert alert-info mb-0"><i class="bi bi-info-circle me-2"></i>Este aluno ainda não tem nenhum pagamento registado, por isso não há recibo de propina para emitir.</div>';
+        }
       }
     } else if (tipo === 'PAUTA_TURMA' || tipo === 'PAUTA_EXAME' || tipo === 'ACTA_CONSELHO' || tipo === 'ESTATISTICAS') {
       if (turmaId) {
@@ -15801,7 +15829,8 @@ async function carregarReciboIndividual(pagamentoId) {
       renderizarRecibo(res.data);
     }
   } catch (err) {
-    preview.innerHTML = '<div class="alert alert-danger">Erro ao carregar recibo de pagamento.</div>';
+    const msg = escapeHtml(err?.message || 'Erro ao carregar recibo de pagamento.');
+    preview.innerHTML = `<div class="alert alert-warning">${msg}</div>`;
   }
 }
 
@@ -16082,40 +16111,25 @@ function obterHtmlBoletimOficial(d) {
       const t2 = formatarNota(item.t2);
       const t3 = formatarNota(item.t3);
 
+      // Boletim: a média final só aparece com as 3 notas trimestrais (1º, 2º e 3º).
+      const brutos = [item.t1, item.t2, item.t3].map(v => (v === undefined || v === null || v === '' || v === '-' || v === '---' || isNaN(Number(v))) ? null : Number(v));
       let medAnual = '---';
-      if (item.media_anual !== undefined && item.media_anual !== null && item.media_anual !== '-' && item.media_anual !== '---' && !isNaN(Number(item.media_anual))) {
-        medAnual = Math.round(Number(item.media_anual));
-      } else if (item.mediaFinal !== undefined && item.mediaFinal !== null && item.mediaFinal !== '-' && item.mediaFinal !== '---' && !isNaN(Number(item.mediaFinal))) {
-        medAnual = Math.round(Number(item.mediaFinal));
-      } else {
-        const notasValidas = [t1, t2, t3].filter(v => typeof v === 'number');
-        if (notasValidas.length > 0) {
-          medAnual = Math.round(notasValidas.reduce((a, b) => a + b, 0) / notasValidas.length);
-        }
+      if (brutos.every(v => v !== null)) {
+        medAnual = Math.round(brutos.reduce((a, b) => a + b, 0) / 3 + 1e-9);
       }
 
-      let situacao = '---';
-      if (typeof medAnual === 'number') {
-        situacao = medAnual >= 9.5 ? 'Aprovado' : 'Reprovado';
-      } else if (item.situacao && item.situacao !== 'Pendente') {
-        situacao = item.situacao;
-      }
+      const situacao = typeof medAnual === 'number' ? (medAnual >= 9.5 ? 'Aprovado' : 'Reprovado') : 'Pendente';
 
       return { nome, t1, t2, t3, medAnual, situacao };
     });
   }
 
   // Cálculo da Média Global
+  // Média global só quando TODAS as disciplinas têm média final (3 trimestres).
   let mediaGlobalInt = '---';
-  if (d.mediaGeral !== undefined && d.mediaGeral !== null && d.mediaGeral !== '-' && !isNaN(Number(d.mediaGeral))) {
-    mediaGlobalInt = Math.round(Number(d.mediaGeral));
-  } else if (d.mediaGlobal !== undefined && d.mediaGlobal !== null && d.mediaGlobal !== '-' && !isNaN(Number(d.mediaGlobal))) {
-    mediaGlobalInt = Math.round(Number(d.mediaGlobal));
-  } else {
-    const mediasValidas = listaDisciplinas.map(l => l.medAnual).filter(v => typeof v === 'number');
-    if (mediasValidas.length > 0) {
-      mediaGlobalInt = Math.round(mediasValidas.reduce((a, b) => a + b, 0) / mediasValidas.length);
-    }
+  const mediasDisc = listaDisciplinas.map(l => l.medAnual);
+  if (mediasDisc.length > 0 && mediasDisc.every(v => typeof v === 'number')) {
+    mediaGlobalInt = Math.round(mediasDisc.reduce((a, b) => a + b, 0) / mediasDisc.length + 1e-9);
   }
 
   const sitExtraida = (typeof d.situacaoGlobal === 'object' && d.situacaoGlobal !== null)
@@ -16146,7 +16160,7 @@ function obterHtmlBoletimOficial(d) {
 
   const decisaoConselhoHtml = typeof mediaGlobalInt === 'number'
     ? `<span style="font-weight: bold;">Decisão do Conselho:</span> Resultado pedagógico do aluno: <span style="font-weight: 500;">${situacaoGlobal}</span> com média global de <span style="font-weight: 500;">${mediaGlobalInt}</span> valores.`
-    : `<span style="font-weight: bold;">Decisão do Conselho:</span> O aluno ainda não possui avaliações concluídas na caderneta.`;
+    : `<span style="font-weight: bold;">Decisão do Conselho:</span> A média final só é apresentada quando o aluno tiver as notas do 1º, 2º e 3º trimestres em todas as disciplinas.`;
 
   return `
     <div class="documento-boletim-oficial" style="display: flex; flex-direction: column; justify-content: space-between; width: 100%; max-width: 210mm; min-height: 282mm; box-sizing: border-box; overflow: hidden; padding: 10mm 12mm 8mm 12mm; margin: 0 auto;">
