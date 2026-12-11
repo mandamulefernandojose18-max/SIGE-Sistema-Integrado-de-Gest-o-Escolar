@@ -61,12 +61,26 @@ class VerificarFuncionalidadeMiddleware(MiddlewareMixin):
     """
 
     def process_request(self, request):
-        from apps.tenants.pacotes import funcionalidade_para_caminho, funcionalidades_da_escola
-        chave = funcionalidade_para_caminho(request.path)
-        if not chave:
-            return None
+        from apps.tenants.pacotes import (
+            PERMISSAO_POR_PERFIL, ROTAS_LIVRES_PERFIL, funcionalidade_para_caminho, funcionalidades_da_escola,
+        )
         user = getattr(request, 'user', None)
         if not (user and user.is_authenticated) or getattr(user, 'role', '') == 'SUPERADMIN':
+            return None
+        chave = funcionalidade_para_caminho(request.path)
+        # Painel do perfil: sem a permissão do painel no plano, o perfil só pode iniciar/terminar sessão.
+        painel = PERMISSAO_POR_PERFIL.get(getattr(user, 'role', ''))
+        if painel and request.path.startswith('/api/') and not request.path.startswith(ROTAS_LIVRES_PERFIL):
+            escola_p = getattr(request, 'tenant', None) or getattr(user, 'escola', None)
+            incl_p = funcionalidades_da_escola(escola_p)
+            if incl_p is not None and painel not in incl_p:
+                return JsonResponse({
+                    'success': False,
+                    'codigo': 'PAINEL_NAO_INCLUIDO',
+                    'funcionalidade': painel,
+                    'message': 'O plano contratado pela sua instituição não inclui este painel. Contacte a Direcção da escola.',
+                }, status=403)
+        if not chave:
             return None
         escola = getattr(request, 'tenant', None) or getattr(user, 'escola', None)
         incluidas = funcionalidades_da_escola(escola)

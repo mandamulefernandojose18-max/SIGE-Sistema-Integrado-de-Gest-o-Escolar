@@ -142,7 +142,7 @@ class TestFuncionalidadesPorPacote:
         d = res.json()['data']
         assert d['total_escolas'] == 1 and d['escolas_facturadas_por_pacote'] == 1
         assert d['variacao_receita_mensal'] == 600.0
-        assert 'Finanças escolares' in d['funcionalidades_removidas']
+        assert 'Finanças escolares e Painel Financeiro' in d['funcionalidades_removidas']
         assert d['total_acima_do_limite'] == 1 and d['escolas_acima_do_limite'][0]['alunos'] == 3
         completo.refresh_from_db()
         assert float(completo.preco_mensal) == 2400.0  # a pré-visualização não grava

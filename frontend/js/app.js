@@ -2927,6 +2927,36 @@ function renderizarSidebarPorNivel(role) {
   aplicarFuncionalidadesPacoteNoMenu();
 }
 
+// Painel do perfil incluído no plano? (a Direcção nunca é bloqueada; sem pacote = acesso total)
+const PERMISSAO_PAINEL_POR_PERFIL = {
+  CHEFE_SECRETARIA: ['painel_secretaria', 'Painel da Secretaria'], SECRETARIA: ['painel_secretaria', 'Painel da Secretaria'],
+  DAP: ['painel_pedagogico', 'Painel Pedagógico'], PROFESSOR: ['painel_professor', 'Painel do Professor'],
+  FINANCEIRO: ['financas', 'Painel Financeiro'], ALUNO: ['portal_aluno', 'Painel do Aluno'], ENCARREGADO: ['portal_aluno', 'Painel do Aluno']
+};
+
+function painelBloqueadoPeloPlano() {
+  const par = PERMISSAO_PAINEL_POR_PERFIL[state.user?.role];
+  const lista = state.tenant?.funcionalidades;
+  if (!par || !Array.isArray(lista) || localStorage.getItem('sige_selected_tenant')) return null;
+  return lista.includes(par[0]) ? null : par[1];
+}
+
+function mostrarPainelBloqueadoPeloPlano(nomePainel) {
+  let el = document.getElementById('sigePainelBloqueado');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sigePainelBloqueado';
+    el.style.cssText = 'position:fixed;inset:0;z-index:2000;background:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = '<div class="card shadow-sm text-center" style="max-width:520px"><div class="card-body p-4">' +
+    '<i class="bi bi-shield-lock-fill text-warning" style="font-size:3rem"></i>' +
+    '<h4 class="fw-bold mt-2">' + escapeHtml(nomePainel) + ' não incluído no plano</h4>' +
+    '<p class="text-muted mb-3">O plano contratado pela sua instituição não inclui este painel. Contacte a Direcção da escola para o ativar.</p>' +
+    '<button type="button" class="btn btn-warning fw-semibold" onclick="fazerLogout()">Terminar sessão</button></div></div>';
+  el.style.display = 'flex';
+}
+
 // Funcionalidade (pacote) que protege cada entrada do menu; o núcleo MEC não aparece aqui (sempre visível).
 const FUNCIONALIDADE_POR_MENU = {
   'exames': 'exames',
@@ -3580,6 +3610,10 @@ async function navegarPara(viewId) {
   }
   // Contexto do Assistente: guarda o último módulo aberto antes de abrir o próprio assistente.
   if (viewId !== 'assistente') window._sigeUltimaPagina = viewId;
+  const nomePainelBloqueado = painelBloqueadoPeloPlano();
+  if (nomePainelBloqueado) { mostrarPainelBloqueadoPeloPlano(nomePainelBloqueado); return; }
+  const cartaoBloqueio = document.getElementById('sigePainelBloqueado');
+  if (cartaoBloqueio) cartaoBloqueio.style.display = 'none';
   fecharSidebarMobile();
 
   const role = state.user?.role || 'ADMIN_ESCOLA';

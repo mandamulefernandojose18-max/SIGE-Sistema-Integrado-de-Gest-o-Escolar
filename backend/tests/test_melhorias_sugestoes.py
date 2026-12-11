@@ -73,3 +73,29 @@ def test_novas_funcionalidades_bloqueaveis_por_plano():
     assert funcionalidade_para_caminho('/api/v1/assistente/chat/') == 'assistente'
     assert {'correcao_provas', 'folha_resposta', 'assistente'} <= set(CHAVES_FUNCIONALIDADES)
 
+
+
+@pytest.mark.django_db
+def test_painel_bloqueado_pelo_plano_so_afecta_o_perfil_sem_permissao():
+    from apps.tenants.models import Pacote
+    plano = Plano.objects.create(nome='PLANO_PAINEIS', preco=1500, duracao_dias=30)
+    pacote = Pacote.objects.create(codigo='sem-professor', nome='Sem professor', preco_mensal=900, limite_alunos=100,
+                                   limite_professores=10, funcionalidades=['painel_secretaria'])
+    escola = Escola.objects.create(nome='Escola Paineis', nif_cnpj='55443322', email='pain@escola.mz',
+                                   status='ATIVA', plano=plano, pacote=pacote)
+    Usuario.objects.create_user(email='prof@escola.mz', password='ProfPass123!', role='PROFESSOR', escola=escola)
+    Usuario.objects.create_user(email='dir@escola.mz', password='DirPass123!', role='ADMIN_ESCOLA', escola=escola)
+    Usuario.objects.create_user(email='sec@escola.mz', password='SecPass123!', role='SECRETARIA', escola=escola)
+
+    def entrar(email, senha):
+        c = APIClient()
+        r = c.post('/api/v1/auth/login/', {'email': email, 'password': senha}, format='json')
+        assert r.status_code == 200
+        c.credentials(HTTP_AUTHORIZATION=f"Bearer {r.data['token']}")
+        return c
+
+    prof = entrar('prof@escola.mz', 'ProfPass123!')
+    res = prof.get('/api/v1/turmas/')
+    assert res.status_code == 403 and res.json()['codigo'] == 'PAINEL_NAO_INCLUIDO'
+    assert entrar('dir@escola.mz', 'DirPass123!').get('/api/v1/turmas/').status_code != 403
+    assert entrar('sec@escola.mz', 'SecPass123!').get('/api/v1/turmas/').status_code != 403

@@ -78,7 +78,8 @@
   var SUGESTOES = {
     essencial: [],
     pedagogico: ['exames', 'estatisticas', 'rotina', 'pedagogia', 'comunicacao', 'material_escolar', 'portal_aluno', 'exportacao',
-      'folha_resposta', 'correcao_provas', 'mapas_estatistica', 'documentos_pdf', 'importacao', 'perfis_departamento', 'app_movel'],
+      'folha_resposta', 'correcao_provas', 'mapas_estatistica', 'documentos_pdf', 'importacao', 'perfis_departamento', 'app_movel',
+      'painel_pedagogico', 'painel_professor', 'painel_secretaria', 'portal_aluno'],
     completo: null // null = todas
   };
   function contarFuncs() {

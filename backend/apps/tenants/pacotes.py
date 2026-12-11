@@ -19,9 +19,9 @@ CATALOGO_FUNCIONALIDADES = [
     ('pedagogia', 'Direcção de turma, área pedagógica e DAP', 'Gestão pedagógica e controlo DAP.'),
     ('comunicacao', 'Calendário, transferências e comunicados', 'Comunicação e movimentos de alunos.'),
     ('material_escolar', 'Material escolar', 'Gestão de material escolar.'),
-    ('portal_aluno', 'Painel do aluno', 'Notas, faltas e calendário para o aluno.'),
+    ('portal_aluno', 'Painel do Aluno e Encarregado', 'Acesso do aluno e do encarregado: notas, faltas e calendário.'),
     ('exportacao', 'Exportação PDF e Excel', 'Documentos oficiais e mapas em .pdf e .xlsx.'),
-    ('financas', 'Finanças escolares', 'Pagamentos escolares, despesas, impressão e painel financeiro.'),
+    ('financas', 'Finanças escolares e Painel Financeiro', 'Pagamentos escolares, despesas, impressão e acesso do perfil Financeiro.'),
     ('auditoria', 'Auditoria avançada', 'Registo detalhado de operações.'),
     ('ia_anti_ia', 'Provas Anti-IA e IA do Guião', 'Escudo anti-IA e assistente de IA (com quota).'),
     ('gateway', 'Gateway SMS, WhatsApp e pagamentos móveis', 'Canais digitais com custo por consumo.'),
@@ -35,6 +35,10 @@ CATALOGO_FUNCIONALIDADES = [
     ('perfis_departamento', 'Perfis por departamento', 'Direcção, Secretaria, Pedagógico, Financeiro, Professor e Aluno com permissões próprias.'),
     ('app_movel', 'Aplicação móvel (Android/PWA)', 'Instalação no telemóvel e no computador (exclusivamente online).'),
     ('suporte_prioritario', 'Suporte prioritário', 'Atendimento prioritário do Engenheiro do Sistema.'),
+    # Painéis por perfil (a Direcção é sempre incluída; o painel Financeiro segue 'financas' e o do Aluno segue 'portal_aluno').
+    ('painel_secretaria', 'Painel da Secretaria', 'Acesso do Chefe de Secretaria e da Secretaria: matrículas, transferências e documentos.'),
+    ('painel_pedagogico', 'Painel Pedagógico (DAP)', 'Acesso do Director Adjunto Pedagógico: plano curricular, desbloqueios e estatísticas.'),
+    ('painel_professor', 'Painel do Professor', 'Acesso dos professores: caderneta, sumários, provas e correcção.'),
 ]
 CHAVES_FUNCIONALIDADES = [c[0] for c in CATALOGO_FUNCIONALIDADES]
 
@@ -150,6 +154,15 @@ def funcionalidades_da_escola(escola):
     _CACHE[chave] = (agora, valor)
     return valor
 
+
+# Perfil -> permissão do plano que dá acesso ao respectivo painel (a Direcção nunca é bloqueada).
+PERMISSAO_POR_PERFIL = {
+    'CHEFE_SECRETARIA': 'painel_secretaria', 'SECRETARIA': 'painel_secretaria',
+    'DAP': 'painel_pedagogico', 'PROFESSOR': 'painel_professor',
+    'FINANCEIRO': 'financas', 'ALUNO': 'portal_aluno', 'ENCARREGADO': 'portal_aluno',
+}
+# Rotas que continuam acessíveis a um perfil bloqueado (iniciar/terminar sessão e ler a própria sessão).
+ROTAS_LIVRES_PERFIL = ('/api/v1/auth/',)
 
 # Rotas usadas pelo núcleo MEC (ex.: caderneta) que ficam sempre acessíveis.
 EXCECOES_NUCLEO = ('/api/v1/alunos/presencas/faltas-trimestre',)
