@@ -50,8 +50,7 @@
     var incl = p.funcionalidades || [];
     var perms = catalogo.map(function (c) {
       var ok = incl.indexOf(c.chave) >= 0;
-      return '<li class="small d-flex justify-content-between align-items-center gap-1 ' + (ok ? '' : 'text-muted') + '"><span class="' + (ok ? '' : 'text-decoration-line-through') + '"><i class="bi ' + (ok ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-secondary') + ' me-1"></i>' + esc(c.rotulo) + '</span>' +
-        '<button type="button" class="btn btn-sm py-0 px-1 ' + (ok ? 'btn-outline-danger' : 'btn-outline-success') + '" title="' + (ok ? 'Bloquear esta permissão neste plano' : 'Ativar esta permissão neste plano') + '" onclick="gpPermissao(\'' + esc(p.id) + '\',\'' + esc(c.chave) + '\')">' + (ok ? 'Bloquear' : 'Ativar') + '</button></li>';
+      return '<li class="small ' + (ok ? '' : 'text-muted text-decoration-line-through') + '"><i class="bi ' + (ok ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-secondary') + ' me-1"></i>' + esc(c.rotulo) + '</li>';
     }).join('');
     var destaque = p.recomendado ? ' border-warning border-2 shadow' : '';
     return '<div class="col-md-6 col-xl-4"><div class="card h-100' + destaque + '"><div class="card-body d-flex flex-column">' +
@@ -67,9 +66,10 @@
       '<li><i class="bi bi-person-workspace me-1"></i>Professores: <strong>' + Number(p.limite_professores).toLocaleString('pt-PT') + '</strong></li></ul>' +
       '<div class="small fw-semibold text-uppercase text-muted mb-1">Permissões &amp; recursos inclusos</div>' +
       '<ul class="list-unstyled mb-3">' + perms + '</ul>' +
-      '<div class="mt-auto d-flex justify-content-between align-items-center border-top pt-2">' +
+      '<div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-2">' +
       '<span class="small text-muted"><i class="bi bi-buildings me-1"></i>' + (p.total_escolas || 0) + ' escola(s)</span><div class="btn-group btn-group-sm">' +
       '<button class="btn btn-outline-' + (p.ativo ? 'danger' : 'success') + '" onclick="gpAlternar(\'' + esc(p.id) + '\')">' + (p.ativo ? 'Desativar' : 'Ativar') + '</button>' +
+      '<button class="btn btn-outline-dark" onclick="gpPermissoes(\'' + esc(p.id) + '\')"><i class="bi bi-shield-lock"></i> Permissões</button>' +
       '<button class="btn btn-outline-primary" onclick="gpEditar(\'' + esc(p.id) + '\')"><i class="bi bi-pencil"></i> Editar</button></div></div>' +
       '</div></div></div>';
   }
@@ -150,7 +150,32 @@
       else await window.SigeExport.exportarExcel(Object.assign({ nomeFicheiro: 'Gestor_de_Planos_SaaS.xlsx' }, base));
     } catch (e) { aviso(e.message || 'Não foi possível exportar.', 'danger'); }
   };
-  window.gpAlternar =async function (id) {
+  // Janela única de permissões do plano: um interruptor por permissão (Ativa / Bloqueada), decidido pelo SuperAdmin.
+  window.gpPermissoes = function (id) {
+    var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    document.getElementById('gpPermId').value = p.id;
+    document.getElementById('gpPermTitulo').textContent = 'Permissões do plano ' + p.nome;
+    document.getElementById('gpPermAviso').textContent = p.total_escolas ? ('Afecta ' + p.total_escolas + ' escola(s) deste plano, logo após guardar.') : 'Nenhuma escola usa este plano de momento.';
+    var sel = p.funcionalidades || [];
+    document.getElementById('gpPermLista').innerHTML = catalogo.map(function (c) {
+      return '<div class="form-check form-switch py-1 border-bottom"><input class="form-check-input gp-perm" type="checkbox" role="switch" id="gpp_' + esc(c.chave) + '" value="' + esc(c.chave) + '"' + (sel.indexOf(c.chave) >= 0 ? ' checked' : '') + '>' +
+        '<label class="form-check-label" for="gpp_' + esc(c.chave) + '"><span class="fw-semibold">' + esc(c.rotulo) + '</span><span class="d-block small text-muted">' + esc(c.descricao || '') + '</span></label></div>';
+    }).join('');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModalPerm')).show();
+  };
+  window.gpPermissoesTodas = function (marcar) {
+    document.querySelectorAll('.gp-perm').forEach(function (e) { e.checked = marcar; });
+  };
+  window.gpPermissoesGuardar = async function () {
+    var id = v('gpPermId');
+    var lista = Array.prototype.map.call(document.querySelectorAll('.gp-perm:checked'), function (e) { return e.value; });
+    try {
+      var res = await apiFetch('/api/v1/saas-admin/pacotes/' + id, { method: 'PATCH', body: JSON.stringify({ funcionalidades: lista }) });
+      if (!res || !res.success) throw new Error((res && res.message) || 'Não foi possível guardar.');
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModalPerm')).hide();
+      aviso('Permissões do plano actualizadas.', 'success'); carregar();
+    } catch (e) { aviso(e.message || 'Erro ao guardar as permissões.', 'danger'); }
+  };  window.gpAlternar = async function (id) {
     var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
     var acao = p.ativo ? 'desativar' : 'ativar';
     if (p.ativo && p.total_escolas > 0 && !confirm('O plano «' + p.nome + '» tem ' + p.total_escolas + ' escola(s). Desativar impede novas atribuições. Continuar?')) return;

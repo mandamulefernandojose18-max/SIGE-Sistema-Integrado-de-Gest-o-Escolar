@@ -73,4 +73,21 @@
       </div>
     </div>
   </div>
+  <div class="modal fade" id="gpModalPerm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="gpPermTitulo">Permissões</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <input type="hidden" id="gpPermId">
+          <div class="small text-muted mb-2" id="gpPermAviso"></div>
+          <div class="d-flex gap-2 mb-2">
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="gpPermissoesTodas(true)">Ativar todas</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="gpPermissoesTodas(false)">Bloquear todas</button>
+          </div>
+          <div id="gpPermLista"></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-warning fw-semibold" onclick="gpPermissoesGuardar()">Guardar permissões</button></div>
+      </div>
+    </div>
+  </div>
 </section>

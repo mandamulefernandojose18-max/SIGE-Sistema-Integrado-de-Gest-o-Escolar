@@ -20,7 +20,7 @@ CATALOGO_FUNCIONALIDADES = [
     ('comunicacao', 'Calendário, transferências e comunicados', 'Comunicação e movimentos de alunos.'),
     ('material_escolar', 'Material escolar', 'Gestão de material escolar.'),
     ('portal_aluno', 'Painel do aluno', 'Notas, faltas e calendário para o aluno.'),
-    ('exportacao', 'Exportação Word e Excel', 'Documentos oficiais em .docx e .xlsx.'),
+    ('exportacao', 'Exportação PDF e Excel', 'Documentos oficiais e mapas em .pdf e .xlsx.'),
     ('financas', 'Finanças escolares', 'Pagamentos escolares, despesas, impressão e painel financeiro.'),
     ('auditoria', 'Auditoria avançada', 'Registo detalhado de operações.'),
     ('ia_anti_ia', 'Provas Anti-IA e IA do Guião', 'Escudo anti-IA e assistente de IA (com quota).'),
