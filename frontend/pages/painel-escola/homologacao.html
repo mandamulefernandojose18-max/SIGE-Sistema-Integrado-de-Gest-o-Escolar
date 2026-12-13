@@ -1,0 +1,48 @@
+<!-- ===================================================================== -->
+<!-- SIGE - PAINEL-ESCOLA | Homologação (Sector Pedagógico e Secretaria)            -->
+<!-- Só o Director da Escola homologa. O que fica à espera aparece sozinho e o      -->
+<!-- número surge no menu. Filtros em cascata (Sector -> Tipo); altura constante.   -->
+<!-- ===================================================================== -->
+<section id="view-homologacao" class="modulo-view" style="display: none;">
+  <div class="card p-4 bg-white">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <h5 class="fw-bold mb-1"><i class="bi bi-patch-check-fill text-success me-2"></i>Homologação — Sector Pedagógico e Secretaria</h5>
+        <p class="text-muted small mb-0">Tudo o que o Sector Pedagógico e a Secretaria submetem aparece aqui automaticamente, à espera da homologação do Director da Escola.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span id="homTotal" class="badge bg-secondary fs-6">0</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="carregarHomologacao()"><i class="bi bi-arrow-clockwise me-1"></i> Actualizar</button>
+      </div>
+    </div>
+
+    <div class="row g-2 mb-3">
+      <div class="col-md-4">
+        <label class="form-label small fw-bold mb-1">1. Sector</label>
+        <select id="homSector" class="form-select form-select-sm" onchange="homAoMudarSector()"></select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-bold mb-1">2. Tipo</label>
+        <select id="homTipo" class="form-select form-select-sm" onchange="homDesenhar()"></select>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2 no-print" id="homBarra">
+      <div class="form-check mb-0 me-2">
+        <input class="form-check-input" type="checkbox" id="homTodos" onchange="homSeleccionarTodos(this.checked)">
+        <label class="form-check-label small fw-bold" for="homTodos">Seleccionar todos <span class="text-muted fw-normal">(do filtro actual)</span></label>
+      </div>
+      <span class="small text-muted" id="homContaSel">0 seleccionado(s)</span>
+      <div class="ms-auto d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-success" onclick="homDecidirLote('HOMOLOGAR', false)" title="Homologar apenas os itens marcados"><i class="bi bi-check2 me-1"></i>Homologar seleccionados</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="homDecidirLote('REJEITAR', false)" title="Rejeitar apenas os itens marcados"><i class="bi bi-x-lg me-1"></i>Rejeitar seleccionados</button>
+        <button type="button" class="btn btn-sm btn-success" onclick="homDecidirLote('HOMOLOGAR', true)" title="Homologa tudo o que o filtro actual mostra"><i class="bi bi-check2-all me-1"></i>Homologar todos</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="homDecidirLote('REJEITAR', true)" title="Rejeita tudo o que o filtro actual mostra"><i class="bi bi-x-octagon me-1"></i>Rejeitar todos</button>
+      </div>
+    </div>
+
+    <div id="homLista" class="border rounded bg-white" style="height: 420px; overflow-y: auto;">
+      <div class="p-3 text-muted small">A carregar...</div>
+    </div>
+  </div>
+</section>

@@ -91,7 +91,10 @@ class Turma(models.Model):
             raise IntegrityRuleViolation(
                 f"O código de director de turma '{self.codigo_director_turma}' coincide com o código de outro registo no sistema."
             )
-        if self.codigo_director_classe and codigo_ja_existe_globalmente(self.codigo_director_classe, exclude_turma_id=self.id):
+        # O código do Director de Classe é da classe: todas as turmas da mesma classe/ano partilham-no legitimamente.
+        irmas = {self.id} | set(Turma.objects.filter(escola_id=self.escola_id, grau_ano=self.grau_ano, ano_letivo=self.ano_letivo,
+                                                      codigo_director_classe=self.codigo_director_classe).values_list('id', flat=True)) if self.codigo_director_classe else {self.id}
+        if self.codigo_director_classe and codigo_ja_existe_globalmente(self.codigo_director_classe, exclude_turma_id=irmas):
             raise IntegrityRuleViolation(
                 f"O código de director de classe '{self.codigo_director_classe}' coincide com o código de outro registo no sistema."
             )

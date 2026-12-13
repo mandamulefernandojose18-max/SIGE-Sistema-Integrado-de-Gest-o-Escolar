@@ -158,7 +158,7 @@ class CoordenadoresView(_Base):
             'turmas': [{'id': str(t.id), 'nome': t.nome, 'classe': t.grau_ano, 'area': t.area or 'Geral',
                         'director_turma': _dir(t, 'dt')} for t in turmas],
             'delegados': [{'id': str(d.id), 'disciplina': d.disciplina_nome, 'professor_id': str(d.professor_id),
-                           'professor': _nome(d.professor), 'nomeado_por': d.nomeado_por} for d in delegados],
+                           'professor': _nome(d.professor), 'nomeado_por': d.nomeado_por, 'estado': d.estado} for d in delegados],
             'disciplinas': sorted({n.strip() for n in Disciplina.objects.filter(escola=escola).values_list('nome', flat=True) if n}),
         }})
 
@@ -283,7 +283,8 @@ class DelegadoView(_Base):
             return _erro('Seleccione o professor.')
         obj, _ = DelegadoDisciplina.objects.update_or_create(
             escola=escola, ano_letivo=ano, disciplina_nome=nome,
-            defaults={'professor': prof, 'nomeado_por': _quem(request)})
+            defaults={'professor': prof, 'nomeado_por': _quem(request), 'estado': 'PENDENTE_HOMOLOGACAO',
+                      'homologado_por': '', 'data_homologacao': None})
         return Response({'success': True, 'message': f'{_nome(prof)} nomeado(a) Delegado(a) de {nome}.', 'id': str(obj.id)},
                         status=status.HTTP_201_CREATED)
 
@@ -408,3 +409,110 @@ class EstatisticaDelegadoView(_Base):
         return _responder_ficheiro(request, escola, titulo, f'Ano lectivo {ano} · {exp.NOME_TRIMESTRE[trimestre]}',
                                    cab, linhas, [4.5, 2.5, 2, 1.7, 1.7, 1.7, 1.7, 1.5, 1.7, 1.5, 1.5],
                                    exp.nome_ficheiro('Aproveitamento_Disciplina', disciplina, ano, f'T{trimestre}'), formato)
+
+
+# --------------------------------------------------------------------------- homologação (Director da Escola)
+DIRECTORES = frozenset({'SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'})
+
+
+def _e_director(request):
+    return getattr(request.user, 'role', '') in DIRECTORES or getattr(request.user, 'is_superuser', False)
+
+
+class _BaseHomologacao(_Base):
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if not _e_director(request):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('A homologação é competência exclusiva do Director da Escola.')
+
+
+class HomologacaoView(_BaseHomologacao):
+    """Tudo o que aguarda a homologação do Director (Sector Pedagógico e Secretaria), actualizado a cada consulta."""
+
+    def get(self, request):
+        from . import homologacao as hom
+        escola = _escola(request)
+        if not escola:
+            return _erro('Instituição de ensino não identificada.')
+        dados = hom.resumo(escola)
+        if request.query_params.get('so_total'):
+            return Response({'success': True, 'data': {'total': dados['total']}})
+        return Response({'success': True, 'data': dados})
+
+
+def _quem_homologa(request, escola):
+    return getattr(request.user, 'nome', None) or getattr(escola, 'director_nome', None) or 'Director da Escola'
+
+
+def _decisao(request):
+    d = str(request.data.get('decisao') or '').upper()
+    return d if d in ('HOMOLOGAR', 'REJEITAR') else None
+
+
+class HomologarDirectorClasseView(_BaseHomologacao):
+    def post(self, request):
+        from . import homologacao as hom
+        escola = _escola(request)
+        d = _decisao(request)
+        classe, ano = str(request.data.get('classe') or '').strip(), str(request.data.get('ano_letivo') or '').strip()
+        if not d or not classe or not ano:
+            return _erro('Indique a classe, o ano lectivo e a decisão.')
+        n = hom.decidir_director_classe(escola, classe, ano, d == 'HOMOLOGAR', _quem_homologa(request, escola))
+        if not n:
+            return _erro('Não há nomeação pendente para esta classe.', status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'message': 'Director de Classe homologado.' if d == 'HOMOLOGAR' else 'Nomeação recusada.'})
+
+
+class HomologarDirectorTurmaView(_BaseHomologacao):
+    def post(self, request):
+        from . import homologacao as hom
+        escola = _escola(request)
+        d = _decisao(request)
+        turma = Turma.objects.filter(id=request.data.get('turma_id'), escola=escola).first() if request.data.get('turma_id') else None
+        if not d or not turma:
+            return _erro('Indique a turma e a decisão.')
+        if not hom.decidir_director_turma(turma, d == 'HOMOLOGAR', _quem_homologa(request, escola)):
+            return _erro('Não há nomeação pendente para esta turma.', status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'message': 'Director de Turma homologado.' if d == 'HOMOLOGAR' else 'Nomeação recusada.'})
+
+
+class HomologarHorariosView(_BaseHomologacao):
+    def post(self, request):
+        from . import homologacao as hom
+        escola = _escola(request)
+        if _decisao(request) != 'HOMOLOGAR' or not request.data.get('turma_id'):
+            return _erro('Indique a turma e homologue o horário.')
+        n = hom.homologar_horarios(escola, request.data.get('turma_id'), request.user)
+        if not n:
+            return _erro('Não há horário em rascunho para esta turma.', status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'message': f'Horário homologado ({n} tempo(s)).'})
+
+
+class HomologarCalendarioView(_BaseHomologacao):
+    def post(self, request):
+        from apps.documentos.models import CalendarioEscolar
+        escola = _escola(request)
+        d = _decisao(request)
+        ev = CalendarioEscolar.objects.filter(id=request.data.get('id'), escola=escola, status_aprovacao='PROPOSTO_DAP').first() \
+            if request.data.get('id') else None
+        if not d or not ev:
+            return _erro('Evento proposto não encontrado.', status.HTTP_404_NOT_FOUND)
+        if d == 'HOMOLOGAR':
+            ev.status_aprovacao = 'APROVADO_DIRECTOR'
+            ev.aprovado_por = request.user
+            ev.save()
+            return Response({'success': True, 'message': 'Evento do calendário homologado.'})
+        ev.delete()
+        return Response({'success': True, 'message': 'Proposta recusada e retirada do calendário.'})
+
+class HomologarDelegadoView(_BaseHomologacao):
+    def post(self, request):
+        from . import homologacao as hom
+        escola = _escola(request)
+        d = _decisao(request)
+        if not d or not request.data.get('id'):
+            return _erro('Indique o delegado e a decisão.')
+        if not hom.decidir_delegado(escola, request.data.get('id'), d == 'HOMOLOGAR', _quem_homologa(request, escola)):
+            return _erro('Não há nomeação pendente para este delegado.', status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'message': 'Delegado de Disciplina homologado.' if d == 'HOMOLOGAR' else 'Nomeação recusada.'})

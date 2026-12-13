@@ -14,7 +14,7 @@ _DIRECCAO = {
     'folha-resposta', 'estatisticas-aproveitamento', 'material-escolar', 'sumarios', 'alunos', 'presencas', 'transferencias',
     'certificados', 'ocorrencias', 'impressao', 'pagamentos', 'despesas', 'comunicados', 'crm', 'assistente-relatorio',
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
-    'coordenadores-pedagogicos', 'regras-pedagogicas',
+    'coordenadores-pedagogicos', 'regras-pedagogicas', 'homologacao',
 }
 _PEDAGOGICO = {
     'estatisticas-aproveitamento', 'calendario', 'turmas', 'horarios', 'professores', 'atribuicoes-cargos', 'plano-curricular',

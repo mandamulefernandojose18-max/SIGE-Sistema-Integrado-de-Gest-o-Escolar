@@ -2520,6 +2520,7 @@ const MENUS_POR_PAINEL = {
     { id: 'assinatura-escola', titulo: 'Assinatura do Sistema', icone: 'bi-shield-lock-fill text-warning', categoria: 'Gestão & Governação' },
     { id: 'usuarios-senhas', titulo: 'Utilizadores & Permissões', icone: 'bi-key-fill text-warning', categoria: 'Gestão & Governação' },
     { id: 'auditoria', titulo: 'Auditoria de Operações', icone: 'bi-shield-lock-fill text-info', categoria: 'Gestão & Governação' },
+    { id: 'homologacao', titulo: 'Homologação (Sector Pedagógico e Secretaria)', icone: 'bi-patch-check-fill text-success', categoria: 'Gestão & Governação' },
     { id: 'calendario', titulo: 'Calendário Escolar', icone: 'bi-calendar3 text-primary', categoria: 'Área Pedagógica' },
     { id: 'turmas', titulo: 'Turmas & Capacidade', icone: 'bi-diagram-3-fill text-warning', categoria: 'Área Pedagógica' },
     { id: 'horarios', titulo: 'Horários Lectivos', icone: 'bi-clock-history text-info', categoria: 'Área Pedagógica' },
@@ -2642,6 +2643,7 @@ const MENUS_POR_PAINEL = {
     { id: 'assinatura-escola', titulo: 'Assinatura do Sistema', icone: 'bi-shield-lock-fill text-warning', categoria: 'Gestão & Governação' },
     { id: 'usuarios-senhas', titulo: 'Utilizadores & Permissões', icone: 'bi-key-fill text-warning', categoria: 'Gestão & Governação' },
     { id: 'auditoria', titulo: 'Auditoria de Operações', icone: 'bi-shield-lock-fill text-info', categoria: 'Gestão & Governação' },
+    { id: 'homologacao', titulo: 'Homologação (Sector Pedagógico e Secretaria)', icone: 'bi-patch-check-fill text-success', categoria: 'Gestão & Governação' },
     { id: 'calendario', titulo: 'Calendário Escolar', icone: 'bi-calendar3 text-primary', categoria: 'Área Pedagógica' },
     { id: 'turmas', titulo: 'Turmas & Capacidade', icone: 'bi-diagram-3-fill text-warning', categoria: 'Área Pedagógica' },
     { id: 'horarios', titulo: 'Horários Lectivos', icone: 'bi-clock-history text-info', categoria: 'Área Pedagógica' },
@@ -2712,6 +2714,40 @@ async function sigeAtualizarAlertas(forcar) {
   sigePintarBadgeAlertas();
   if (typeof window.assRenderAlertas === 'function') window.assRenderAlertas();
 }
+
+// Homologação (Director da Escola): o número de itens à espera aparece sozinho no menu, sem ninguém avisar.
+window._sigeHomolog = { t: 0, total: 0 };
+async function sigeAtualizarHomologacao(forcar) {
+  const H = window._sigeHomolog;
+  if (!state.user || !state.token || !['DIRECTOR_ESCOLA', 'ADMIN_ESCOLA'].includes(state.user.role)) return;
+  if (!forcar && Date.now() - H.t < 60000) return;   // no máximo de minuto a minuto
+  H.t = Date.now();
+  try {
+    const r = await apiFetch('/api/v1/pedagogico/homologacao/?so_total=1', { noCache: true });
+    H.total = (r && r.data && r.data.total) || 0;
+  } catch (_) { /* extra: nunca interrompe o sistema */ }
+  sigePintarBadgeHomologacao();
+}
+window.sigeAtualizarHomologacao = sigeAtualizarHomologacao;
+
+function sigePintarBadgeHomologacao() {
+  const link = document.getElementById('nav-homologacao');
+  if (!link) return;
+  let b = document.getElementById('sigeBadgeHomologacao');
+  const total = window._sigeHomolog.total;
+  if (!total) { if (b) b.remove(); return; }
+  if (!b || b.parentElement !== link) {
+    if (b) b.remove();
+    b = document.createElement('span');
+    b.id = 'sigeBadgeHomologacao';
+    link.appendChild(b);
+  }
+  b.className = 'badge rounded-pill ms-auto bg-danger';
+  b.textContent = total;
+  b.title = `${total} item(ns) à espera da sua homologação`;
+}
+window.sigePintarBadgeHomologacao = sigePintarBadgeHomologacao;
+setInterval(() => { if (document.visibilityState !== 'hidden') sigeAtualizarHomologacao(false); }, 90000);
 
 function sigePintarBadgeAlertas() {
   const link = document.getElementById('nav-assistente');
@@ -3709,7 +3745,8 @@ async function navegarPara(viewId) {
   const viewEl = document.getElementById(`view-${viewId}`);
   if (viewEl) viewEl.style.display = 'block';
   sigeAtualizarBarraEducando(viewId);   // encarregado com vários educandos: seletor no topo das páginas do portal
-  sigePintarBadgeAlertas(); sigeAtualizarAlertas(false);   // alertas proactivos: contador no menu do Assistente
+  sigePintarBadgeAlertas(); sigeAtualizarAlertas(false);
+  sigePintarBadgeHomologacao(); sigeAtualizarHomologacao(false);   // alertas proactivos: contador no menu do Assistente
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
 
   // Marcar link como ativo na sidebar e sincronizar submenu da Área Pedagógica
@@ -3779,7 +3816,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -3803,6 +3840,7 @@ async function navegarPara(viewId) {
   // Gatilhos de carregamento específico
   if (viewId === 'dashboard') carregarDashboardGeral(null, false);
   if (viewId === 'assistente' && typeof window.assIniciar === 'function') window.assIniciar();
+  if (viewId === 'homologacao' && typeof window.carregarHomologacao === 'function') window.carregarHomologacao();
   if (viewId === 'assistente-relatorio' && typeof window.relCarregar === 'function') window.relCarregar();
   if (viewId === 'saas') {
     if (typeof carregarPainelSaaS === 'function') carregarPainelSaaS();

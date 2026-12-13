@@ -2238,3 +2238,9 @@ Fonte: «Sugestões de melhoria 2». Backend em `backend/apps/pedagogico/` (mode
 
 ### 29.8 Assistente Virtual
 - Novos guias (`apps/assistente/guias.py`) e módulos por perfil (`modulos.py`) para as regras, os coordenadores, a estatística pedagógica e o código do encarregado. Regra permanente: **a cada módulo/ecrã novo acrescentar o guia e o módulo no Assistente** (o teste `test_assistente_modulos_vs_menus` falha se faltar).
+### 29.9 Homologação pelo Director da Escola (`#view-homologacao`)
+- Menu «Homologação (Sector Pedagógico e Secretaria)» (Gestão & Governação; só Director e Administrador). Tudo o que fica à espera aparece **sozinho** e o número de pendentes surge no menu (badge, actualizado de minuto a minuto). Só o Director homologa: o DAP e os restantes perfis recebem 403.
+- **Sector Pedagógico:** nomeações de Directores de Classe (por classe) e de Turma, de Delegados de Disciplina (novo estado `PENDENTE_HOMOLOGACAO`/`HOMOLOGADO`), horários em rascunho (por turma) e eventos propostos do calendário. **Secretaria:** transferências e anulações de matrícula pendentes (usa a aprovação/rejeição existente, com quitação, guia e motivo).
+- Decisões: **um a um** (Homologar / Rejeitar), **vários marcados** («Homologar seleccionados», «Rejeitar seleccionados») ou **todos os do filtro actual** («Homologar todos», «Rejeitar todos»), com confirmação e relatório de falhas. Filtros em cascata Sector → Tipo. Rejeitar uma nomeação retira o professor; rejeitar um evento proposto retira-o do calendário; a rejeição de transferências pede motivo.
+- API: `GET /api/v1/pedagogico/homologacao/` (`?so_total=1` devolve só o número) e `POST .../homologacao/director-classe|director-turma|delegado|horarios|calendario/` com `decisao: HOMOLOGAR|REJEITAR`.
+- Correcção: o código do Director de Classe (da classe) passa a ser aceite em todas as turmas da mesma classe; antes impedia homologar classes com 2 ou mais turmas.

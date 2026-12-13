@@ -94,7 +94,7 @@ function coordAlvoActual() {
   }
   const disc = document.getElementById('coordDisc').value;
   const d = (coordDados.delegados || []).find(x => x.disciplina.toLowerCase() === disc.toLowerCase());
-  return disc ? { chave: disc, actual: d ? { nome: d.professor, professor_id: d.professor_id, id: d.id } : null, texto: disc } : null;
+  return disc ? { chave: disc, actual: d ? { nome: d.professor, professor_id: d.professor_id, id: d.id, estado: d.estado } : null, texto: disc } : null;
 }
 
 function coordAoMudarAlvo() {
@@ -124,7 +124,7 @@ function coordDesenharLista() {
       .map(t => [`${t.classe} · ${t.area} · ${t.nome}`, t.director_turma.nome, t.director_turma.estado, '']);
   } else {
     tit.innerHTML = '<i class="bi bi-list-check me-1"></i>Delegados de Disciplina nomeados';
-    linhas = (coordDados.delegados || []).sort((a, b) => a.disciplina.localeCompare(b.disciplina)).map(d => [d.disciplina, d.professor, '', '']);
+    linhas = (coordDados.delegados || []).sort((a, b) => a.disciplina.localeCompare(b.disciplina)).map(d => [d.disciplina, d.professor, d.estado, '']);
   }
   if (!linhas.length) { el.innerHTML = '<div class="p-3 text-muted small">Ainda não há nomeações neste ano lectivo.</div>'; return; }
   el.innerHTML = '<table class="table table-sm table-striped mb-0 small align-middle"><thead><tr><th>Local</th><th>Nomeado(a)</th><th>Estado</th></tr></thead><tbody>' +

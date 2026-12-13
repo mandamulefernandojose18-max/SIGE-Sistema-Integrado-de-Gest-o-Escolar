@@ -47,6 +47,10 @@ class DelegadoDisciplina(models.Model):
     professor = models.ForeignKey('professores.Professor', on_delete=models.CASCADE, related_name='delegacoes')
     disciplina_nome = models.CharField(max_length=150)
     nomeado_por = models.CharField(max_length=255, blank=True, default='')
+    ESTADOS = [('PENDENTE_HOMOLOGACAO', 'A aguardar homologação'), ('HOMOLOGADO', 'Homologado')]
+    estado = models.CharField(max_length=25, choices=ESTADOS, default='PENDENTE_HOMOLOGACAO')
+    homologado_por = models.CharField(max_length=255, blank=True, default='')
+    data_homologacao = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

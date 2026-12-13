@@ -1,4 +1,4 @@
-﻿"""
+"""
 Constantes e Geografia Oficial da República de Moçambique (MEC)
 """
 
@@ -494,7 +494,10 @@ def codigo_ja_existe_globalmente(codigo: str, exclude_aluno_id=None, exclude_pro
             Q(codigo_director_turma__iexact=cod_clean) | Q(codigo_director_classe__iexact=cod_clean)
         )
         if exclude_turma_id:
-            qs_turma = qs_turma.exclude(id=exclude_turma_id)
+            if isinstance(exclude_turma_id, (list, tuple, set, frozenset)):
+                qs_turma = qs_turma.exclude(id__in=list(exclude_turma_id))
+            else:
+                qs_turma = qs_turma.exclude(id=exclude_turma_id)
         if qs_turma.exists():
             return True
     except Exception:

@@ -13,6 +13,7 @@ CASOS = [
     ('PROFESSOR', 'como vejo o meu aproveitamento pedagogico das minhas disciplinas', 'guia_estatistica_pedagogica_guia'),
     ('PROFESSOR', 'como descarrego o mapa do delegado', 'guia_estatistica_pedagogica_guia'),
     ('SECRETARIA', 'qual o codigo do encarregado', 'guia_encarregado_guia'),
+    ('DIRECTOR_ESCOLA', 'quem homologa as nomeacoes', 'guia_homologacao_guia'),
 ]
 
 
