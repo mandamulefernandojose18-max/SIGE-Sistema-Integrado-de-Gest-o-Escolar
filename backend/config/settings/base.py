@@ -75,6 +75,7 @@ INSTALLED_APPS = [
     'apps.ferramentas',
     'apps.escudo',
     'apps.atribuicoes',
+    'apps.pedagogico',
     'apps.crm',
     'apps.assistente',
     'apps.site_publico',

@@ -76,7 +76,9 @@ class ProfessorViewSet(viewsets.ModelViewSet):
 class AlocarProfessorView(APIView):
     permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]
 
-    def post(self, request):
+    def post(self, request, alocacao_id=None):
+        if alocacao_id is not None:  # POST em alocar/<id>/ não existe (só PUT e DELETE)
+            return Response({'success': False, 'message': 'Método não permitido neste endereço.'}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
         serializer = CriarAlocacaoSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

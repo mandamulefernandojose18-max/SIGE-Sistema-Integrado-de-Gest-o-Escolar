@@ -100,13 +100,15 @@ class TestCRM:
         assert self.sec.post(url, {'aluno': str(self.aluno.id), 'email': 'prof.vin@sige.mz'}, format='json').status_code == 400  # não é encarregado
         assert self.sec.post(url, {'aluno': str(self.aluno.id), 'email': 'enc.outra@sige.mz'}, format='json').status_code == 400  # outra escola
         assert self.sec.post(url, {'aluno': str(self.aluno_outra.id), 'email': 'enc.um@sige.mz'}, format='json').status_code == 400
-        assert [v['conta'] for v in _res(self.sec.get(url + f'?aluno_id={self.aluno.id}'))] == ['enc.um@sige.mz']
-        assert len(_res(self.sec_outra.get(url))) == 0
+        # a conta automática do encarregado (código EE, criada na matrícula) também fica ligada ao educando
+        contas = [v['conta'] for v in _res(self.sec.get(url + f'?aluno_id={self.aluno.id}'))]
+        assert [c for c in contas if not c.endswith('@sige.edu.mz')] == ['enc.um@sige.mz'] and len(contas) == 2
+        assert all(v['conta'].endswith('@sige.edu.mz') for v in _res(self.sec_outra.get(url)))  # só a conta automática do seu próprio aluno
         ficha = self.sec.get(f'/api/v1/crm/encarregado/{self.aluno.id}/')
-        assert ficha.data['contas_encarregado'][0]['email'] == 'enc.um@sige.mz'
+        assert 'enc.um@sige.mz' in [c['email'] for c in ficha.data['contas_encarregado']]
         assert self.sec_outra.delete(url + f'{r.data["id"]}/').status_code == 404     # não remove vínculos de outra escola
         assert self.sec.delete(url + f'{r.data["id"]}/').status_code == 204
-        assert VinculoEncarregado.objects.count() == 0
+        assert VinculoEncarregado.objects.filter(usuario__email='enc.um@sige.mz').count() == 0
 
     def test_vinculos_so_para_gestao(self):
         prof = self._cliente('PROFESSOR', 'prof.vin2@sige.mz', self.escola)

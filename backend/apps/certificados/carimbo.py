@@ -617,7 +617,14 @@ def aplicar_carimbo_xlsx(xlsx_bytes, escola, nivel, doc=None):
     ws.add_image(img, f"{get_column_letter(coluna)}{primeira}")
     saida = io.BytesIO()
     wb.save(saida)
-    return saida.getvalue()
+    resultado = saida.getvalue()
+    # Nunca entregar um Excel avariado: se o carimbado não reabrir, devolve o ficheiro original intacto.
+    try:
+        from apps.documentos.services.xlsx_seguro import validar_xlsx_bytes
+        validar_xlsx_bytes(resultado)
+    except Exception:
+        return xlsx_bytes
+    return resultado
 
 
 def aplicar_carimbo_zip(zip_bytes, escola, nivel, doc=None, posicao='direita'):
@@ -627,14 +634,17 @@ def aplicar_carimbo_zip(zip_bytes, escola, nivel, doc=None, posicao='direita'):
     saida = io.BytesIO()
     with zipfile.ZipFile(saida, 'w', zipfile.ZIP_DEFLATED) as z:
         for info in entrada.infolist():
-            dados = entrada.read(info.filename)
+            original = dados = entrada.read(info.filename)
             ext = info.filename.lower().rsplit('.', 1)[-1]
-            if ext == 'pdf':
-                dados = aplicar_carimbo_pdf(dados, escola, nivel, doc, posicao)
-            elif ext == 'xlsx':
-                dados = aplicar_carimbo_xlsx(dados, escola, nivel, doc)
-            elif ext == 'docx':
-                dados = aplicar_carimbo_docx(dados, escola, nivel, doc, posicao)
+            try:
+                if ext == 'pdf':
+                    dados = aplicar_carimbo_pdf(dados, escola, nivel, doc, posicao)
+                elif ext == 'xlsx':
+                    dados = aplicar_carimbo_xlsx(dados, escola, nivel, doc)
+                elif ext == 'docx':
+                    dados = aplicar_carimbo_docx(dados, escola, nivel, doc, posicao)
+            except Exception:
+                dados = original  # um ficheiro que não aceite o carimbo segue intacto, nunca avariado
             z.writestr(info.filename, dados)
     return saida.getvalue()
 

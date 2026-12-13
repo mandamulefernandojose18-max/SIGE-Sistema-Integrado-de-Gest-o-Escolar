@@ -7,6 +7,7 @@ molduras oficiais da página (dupla para certificados, simples para declaraçõe
 marca d'água semi-transparente do Emblema da República de Moçambique,
 pontilhado de preenchimento milimétrico e suporte dinâmico a Portrait/Landscape.
 """
+from .area_aluno import sufixo_area
 import io
 import os
 import datetime
@@ -1326,6 +1327,7 @@ def construir_elementos_boletim(aluno, escola, ano_letivo, notas_disciplinas, or
     turma_nome = aluno.turma.nome if (hasattr(aluno, 'turma') and aluno.turma) else '10ª Classe A'
     grau_nome = aluno.turma.grau_ano if (hasattr(aluno, 'turma') and aluno.turma and aluno.turma.grau_ano) else '10ª Classe'
     classe_turma = f"{grau_nome} - {turma_nome}" if grau_nome not in turma_nome else turma_nome
+    classe_turma += sufixo_area(aluno)  # Secção/Área de estudo consta no documento
     turno_aluno = getattr(aluno.turma, 'turno', 'Manhã') if (hasattr(aluno, 'turma') and aluno.turma) else 'Manhã'
     if str(turno_aluno).upper() == 'MANHA':
         turno_aluno = 'Manhã'
@@ -1540,6 +1542,7 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
     doc_tipo = getattr(aluno, 'tipo_documento', 'Bilhete de Identidade') or 'Bilhete de Identidade'
     doc_num = (getattr(aluno, 'numero_documento', None) or getattr(aluno, 'bi_numero', None) or '').strip() or '---'
     grau_classe = (aluno.turma.grau_ano if (hasattr(aluno, 'turma') and aluno.turma and aluno.turma.grau_ano) else getattr(aluno, 'classe', None)) or '10ª Classe'
+    grau_classe += sufixo_area(aluno)  # Secção/Área de estudo consta no documento
 
     corpo_texto = (
         f"Para os devidos efeitos se declara que <b>{aluno_nome}</b>, filho(a) de <b>{pai}</b> e de <b>{mae}</b>, "
@@ -2720,6 +2723,8 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
     turma_nome = aluno.turma.nome if aluno and aluno.turma else '---'
     grau_ano = getattr(aluno.turma, 'grau_ano', '') if aluno and aluno.turma else ''
     turma_completa = f"{turma_nome} ({grau_ano})" if grau_ano else turma_nome
+    if aluno:
+        turma_completa += sufixo_area(aluno)  # Secção/Área de estudo consta no recibo
     turno_sala = f"{getattr(aluno.turma, 'turno', '---')} &bull; Sala: {getattr(aluno.turma, 'sala', '---')}" if aluno and aluno.turma else '---'
     encarregado = getattr(aluno, 'encarregado_nome', '') or getattr(aluno, 'nome_pai', '') or getattr(aluno, 'nome_mae', '') or '---' if aluno else '---'
 

@@ -51,6 +51,11 @@
   }
   if (typeof window !== 'undefined') window.sigeCarregarLib = carregarLib;
 
+  // Remove caracteres de controlo que tornam o XML do Word inválido (ficheiro «corrompido»)
+  function limparTextoXml(v) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '');
+  }
+
   // Utilitário para descarregar Blob no navegador
   async function descarregarBlob(blob, nomeFicheiro) {
     // Carimbo da escola: pergunta sempre «Sim ou Não» antes de entregar o ficheiro (excepto painel do aluno)
@@ -603,13 +608,14 @@
 
     // Montar Tabela Principal
     if (cabecalhos.length > 0 && linhas.length > 0) {
-      const colWidthPercent = Math.floor(100 / cabecalhos.length);
+      const larguraTotal = isLandscape ? 15400 : 10400; // DXA (A4 com margens de 0,5 pol.)
+      const colWidthPercent = Math.floor(larguraTotal / cabecalhos.length);
 
       const tableRows = [
         new TableRow({
           tableHeader: true,
           children: cabecalhos.map(h => new TableCell({
-            width: { size: colWidthPercent, type: WidthType.PERCENTAGE },
+            width: { size: colWidthPercent, type: WidthType.DXA },
             shading: { fill: '1E3A8A' },
             margins: { top: 100, bottom: 100, left: 80, right: 80 },
             borders: {
@@ -641,11 +647,12 @@
         const isAlt = idx % 2 === 1;
         tableRows.push(
           new TableRow({
-            children: linhaDados.map((val, colIdx) => {
+            children: cabecalhos.map((_, colIdx) => {
+              const val = limparTextoXml(linhaDados[colIdx]);
               const numVal = parseFloat(String(val).replace(',', '.'));
               const isNeg = (!isNaN(numVal) && numVal >= 0 && numVal < 9.5);
               return new TableCell({
-                width: { size: colWidthPercent, type: WidthType.PERCENTAGE },
+                width: { size: colWidthPercent, type: WidthType.DXA },
                 shading: { fill: isAlt ? 'F8FAFC' : 'FFFFFF' },
                 margins: { top: 60, bottom: 60, left: 60, right: 60 },
                 borders: {
@@ -677,7 +684,8 @@
 
       elementosCorpo.push(
         new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
+          width: { size: larguraTotal, type: WidthType.DXA },
+          columnWidths: cabecalhos.map(() => colWidthPercent),
           rows: tableRows
         })
       );

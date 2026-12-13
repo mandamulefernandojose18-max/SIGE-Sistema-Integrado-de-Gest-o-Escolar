@@ -2197,3 +2197,41 @@ Botão `#sigeSyncIndicador` na barra superior do painel, com o ícone de sincron
 **Backend (consultas sem N+1):** as listagens passam a trazer as relações numa só consulta:
 - Turmas: `select_related(escola, director_turma, director_classe)` e o total de alunos activos anotado (`_total_ativos`) em vez de 2 contagens por turma.
 - Alunos (`turma`), Professores (alocações com director de turma, turmas dirigidas), Horários (`turma, disciplina, professor`), Sumários, Ocorrências disciplinares, Calendário, Comunicados, Transacções financeiras, Folhas de salário e Património (utilizadores que registam/aprovam).
+
+
+---
+
+## Módulo 29: Área Pedagógica — Regras, Coordenadores e Estatística do Aproveitamento (v2.9.149)
+
+Fonte: «Sugestões de melhoria 2». Backend em `backend/apps/pedagogico/` (modelos `RegraPedagogica` e `DelegadoDisciplina`, API em `/api/v1/pedagogico/`); ecrãs `regras-pedagogicas`, `coordenadores-pedagogicos` (Área Pedagógica) e `estatistica-pedagogica` (Espaço do Docente).
+
+### 29.1 Definições de Regras Pedagógicas (`#view-regras-pedagogicas`)
+- Quatro separadores: **Aprovação** (classes com exame), **Transição** (classes sem exame, com as disciplinas que influenciam a transição: disciplina, nota mínima e efeito), **Admissão ao exame** e **Formação de júri** (por ciclo: 1.º = 7.ª–10.ª; 2.º = 11.ª–12.ª).
+- Filtros em cascata (Ano lectivo → Buscar → Tipo → Classe/Ciclo); altura constante. Sem valores pré-definidos: a regra aparece como «não definida» até a Direcção Pedagógica a guardar. Validação: notas 0–20, inteiros, pesos da frequência e do exame somam 100%; Aprovação/Admissão só em classes com exame e Transição só em classes sem exame (Plano Curricular).
+- `GET/PUT /api/v1/pedagogico/regras/` — leitura para a equipa da escola; escrita só Direcção e DAP.
+
+### 29.2 Coordenadores de Classes, Turmas e Disciplinas (`#view-coordenadores-pedagogicos`)
+- Directores de Classe (Classe), Directores de Turma (Classe → Secção/Área → Turma) e Delegados de Disciplina (Disciplina), nomeados pelo Director Pedagógico.
+- A nomeação do Director de Classe grava-se em todas as turmas da classe/ano; a do Director de Turma na turma; o professor nomeado aparece sozinho nas classes, nas turmas e no seu painel (`GET /api/v1/pedagogico/meus-cargos/`). Mantém-se o fluxo existente de homologação (código DT/DC).
+- `POST .../coordenadores/director-classe|director-turma|delegado/` (retirar: `professor_id: null` ou `DELETE .../delegado/?id=`).
+
+### 29.3 Estatística do Aproveitamento Pedagógico (Espaço do Docente — `#view-estatistica-pedagogica`)
+- «As minhas disciplinas»: por disciplina leccionada, por trimestre e por turma (efectivo, avaliados, positivas/negativas e %, média). É a fonte do mapa do Delegado (preenchimento automático).
+- **Director de Classe**: mapa da classe construído a partir do aproveitamento de cada turma (o do Director de Turma, que não foi alterado), em PDF e Excel.
+- **Delegado de Disciplina**: aproveitamento de todos os professores que leccionam a disciplina (professor, classe, turma e estatística), em PDF e Excel.
+- Endpoints: `estatisticas/professor/`, `estatisticas/classe/?classe=&periodo=&formato=pdf|xlsx`, `estatisticas/delegado/?disciplina=&trimestre=&formato=pdf|xlsx`. PDF/Excel seguem `docs/REGRAS_EXCEL_E_PDF.md` e a decisão de carimbo.
+
+### 29.4 Formação de júri por Secção/Área
+- Nas classes de exame do 1.º ciclo os júris formam-se por **secção/área** (por omissão); a escola pode escolher Área, Turma ou Classe nas regras de júri. `JuriExame.area` guarda a área; a numeração dos júris continua sequencial e a área consta no ecrã, no PDF e no Excel dos júris.
+
+### 29.5 Encarregado de Educação
+- Ao cadastrar o aluno gera-se também o **código do encarregado** (`EE` + código do aluno) e a conta ENCARREGADO ligada ao educando (acesso ao Portal do aluno, como o aluno). Campo «Encarregado de Educação é»: **Pai**, **Mãe**, **Eu próprio** ou **Outro** (Pai/Mãe/Eu próprio preenchem o nome sozinhos; Outro é manual). Regista-se também a **profissão**. Campos novos em `Aluno`: `encarregado_parentesco`, `encarregado_profissao`, `codigo_encarregado`.
+
+### 29.6 Secção/Área nos documentos e no Portal do aluno
+- O Portal do aluno mostra a secção/área de estudo; o boletim, a declaração, o certificado e o recibo (PDF, Word e Excel) passam a indicar a secção/área do aluno (`documentos/services/area_aluno.py`).
+
+### 29.7 Exportação de listas (correcção de ficheiros danificados)
+- Excel: o carimbo valida o ficheiro e, se não reabrir, entrega o original intacto; células com `=` são gravadas como texto; caracteres de controlo são removidos. Word do navegador: larguras em DXA e texto sem caracteres inválidos.
+
+### 29.8 Assistente Virtual
+- Novos guias (`apps/assistente/guias.py`) e módulos por perfil (`modulos.py`) para as regras, os coordenadores, a estatística pedagógica e o código do encarregado. Regra permanente: **a cada módulo/ecrã novo acrescentar o guia e o módulo no Assistente** (o teste `test_assistente_modulos_vs_menus` falha se faltar).

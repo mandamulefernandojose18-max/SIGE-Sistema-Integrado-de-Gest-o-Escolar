@@ -1,0 +1,52 @@
+<!-- ===================================================================== -->
+<!-- SIGE - PAINEL-ESCOLA | Definições de Regras Pedagógicas (Área Pedagógica)     -->
+<!-- Aprovação (classes com exame), Transição (classes sem exame), Admissão ao     -->
+<!-- exame e Formação de Júri por ciclo. Filtros em cascata; altura constante.     -->
+<!-- ===================================================================== -->
+<section id="view-regras-pedagogicas" class="modulo-view" style="display: none;">
+  <div class="card p-3 mb-4 no-print border-0 shadow-sm bg-light">
+    <div class="d-flex align-items-center">
+      <div class="sige-seletor-ano-box d-flex align-items-center">
+        <select id="regrasPedagogicasAnoSelect" class="form-select form-select-sm sige-select-ano-lectivo">
+          <option value="" selected>-- Escolha ano Lectivo --</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-sige-buscar-ano" onclick="aoClicarBuscarAnoMestreView('regras-pedagogicas')">
+          Buscar <i class="bi bi-search ms-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="regrasPedagogicasConteudoDinamico" class="sige-conteudo-modulo-dinamico d-none">
+    <div class="card p-4 bg-white">
+      <h5 class="fw-bold mb-1"><i class="bi bi-sliders text-primary me-2"></i>Definições de Regras Pedagógicas</h5>
+      <p class="text-muted small mb-3">Defina as regras da escola. Enquanto uma regra não for definida, aparece como «não definida» (o sistema não inventa valores).</p>
+
+      <ul class="nav nav-tabs mb-3" id="regTabs" role="tablist">
+        <li class="nav-item"><button type="button" class="nav-link active small" data-tipo="APROVACAO" onclick="regMudarTipo('APROVACAO')">Aprovação <span class="text-muted">(classes com exame)</span></button></li>
+        <li class="nav-item"><button type="button" class="nav-link small" data-tipo="TRANSICAO" onclick="regMudarTipo('TRANSICAO')">Transição <span class="text-muted">(classes sem exame)</span></button></li>
+        <li class="nav-item"><button type="button" class="nav-link small" data-tipo="ADMISSAO_EXAME" onclick="regMudarTipo('ADMISSAO_EXAME')">Admissão ao exame</button></li>
+        <li class="nav-item"><button type="button" class="nav-link small" data-tipo="JURI" onclick="regMudarTipo('JURI')">Formação de júri</button></li>
+      </ul>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1" id="regRotuloAlvo">Classe</label>
+          <select id="regAlvo" class="form-select form-select-sm" onchange="regAoMudarAlvo()"></select>
+        </div>
+        <div class="col-md-8 d-flex align-items-end">
+          <div id="regEstado" class="small text-muted"></div>
+        </div>
+      </div>
+
+      <div id="regFormulario" class="border rounded p-3 bg-white" style="min-height: 220px; max-height: 460px; overflow-y: auto;">
+        <div class="text-muted small">Seleccione a classe para ver e definir a regra.</div>
+      </div>
+
+      <div class="text-end mt-3 no-print" id="regAcoes" style="display: none;">
+        <button type="button" class="btn btn-sm btn-outline-danger me-2" onclick="regLimpar()"><i class="bi bi-eraser me-1"></i> Remover regra</button>
+        <button type="button" class="btn btn-sm btn-primary" id="regBtnGuardar" onclick="regGuardar()"><i class="bi bi-check2-circle me-1"></i> Guardar regra</button>
+      </div>
+    </div>
+  </div>
+</section>

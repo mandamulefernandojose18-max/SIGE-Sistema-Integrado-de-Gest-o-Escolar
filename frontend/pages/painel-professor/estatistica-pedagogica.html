@@ -1,0 +1,55 @@
+<!-- ===================================================================== -->
+<!-- SIGE - PAINEL-PROFESSOR | Estatística do Aproveitamento Pedagógico             -->
+<!-- Por disciplina leccionada (por trimestre); mapas do Director de Classe e do    -->
+<!-- Delegado de Disciplina (quando o professor tem esses cargos), em PDF e Excel.  -->
+<!-- ===================================================================== -->
+<section id="view-estatistica-pedagogica" class="modulo-view" style="display: none;">
+  <div class="card p-3 mb-4 no-print border-0 shadow-sm bg-light">
+    <div class="d-flex align-items-center">
+      <div class="sige-seletor-ano-box d-flex align-items-center">
+        <select id="estatisticaPedagogicaAnoSelect" class="form-select form-select-sm sige-select-ano-lectivo">
+          <option value="" selected>-- Escolha ano Lectivo --</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-sige-buscar-ano" onclick="aoClicarBuscarAnoMestreView('estatistica-pedagogica')">
+          Buscar <i class="bi bi-search ms-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="estatisticaPedagogicaConteudoDinamico" class="sige-conteudo-modulo-dinamico d-none">
+    <div class="card p-4 bg-white">
+      <h5 class="fw-bold mb-1"><i class="bi bi-bar-chart-line-fill text-success me-2"></i>Estatística do Aproveitamento Pedagógico</h5>
+      <p class="text-muted small mb-3">Resultados reais das notas lançadas nas suas cadernetas. Positiva = nota igual ou superior a 9,5.</p>
+
+      <ul class="nav nav-tabs mb-3" id="epTabs">
+        <li class="nav-item"><button type="button" class="nav-link active small" data-aba="MEUS" onclick="epMudarAba('MEUS')">As minhas disciplinas</button></li>
+        <li class="nav-item d-none" id="epTabDC"><button type="button" class="nav-link small" data-aba="DC" onclick="epMudarAba('DC')">Mapa do Director de Classe</button></li>
+        <li class="nav-item d-none" id="epTabDD"><button type="button" class="nav-link small" data-aba="DD" onclick="epMudarAba('DD')">Mapa do Delegado de Disciplina</button></li>
+      </ul>
+
+      <div class="row g-2 mb-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1" id="epRotuloAlvo">Disciplina</label>
+          <select id="epAlvo" class="form-select form-select-sm" onchange="epDesenhar()"></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1">Trimestre</label>
+          <select id="epTrimestre" class="form-select form-select-sm" onchange="epDesenhar()">
+            <option value="1">1.º Trimestre</option>
+            <option value="2">2.º Trimestre</option>
+            <option value="3">3.º Trimestre</option>
+          </select>
+        </div>
+        <div class="col-md-5 text-md-end no-print" id="epExportar" style="display: none;">
+          <button type="button" class="btn btn-sm btn-outline-danger me-2" onclick="epExportar('pdf')"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</button>
+          <button type="button" class="btn btn-sm btn-outline-success" onclick="epExportar('xlsx')"><i class="bi bi-file-earmark-excel me-1"></i> Excel</button>
+        </div>
+      </div>
+
+      <div id="epResultado" class="border rounded bg-white" style="height: 380px; overflow: auto;">
+        <div class="p-3 text-muted small">Escolha a disciplina para ver o aproveitamento.</div>
+      </div>
+    </div>
+  </div>
+</section>

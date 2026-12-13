@@ -4,6 +4,7 @@ Gera documentos oficiais rigorosamente formatados em Times New Roman, tamanho 12
 com margens ajustadas, sem corte de conteúdo e controle preciso de orientação
 (Horizontal/Landscape para Pautas e Vertical/Portrait para Boletins, Declarações e Certificados).
 """
+from .area_aluno import sufixo_area
 import io
 import datetime
 import docx
@@ -363,6 +364,7 @@ def inserir_conteudo_boletim_docx(doc, aluno, escola, ano_letivo, notas_discipli
     turma_nome = turma_obj.nome if turma_obj else '10ª Classe A'
     grau_nome = getattr(turma_obj, 'grau_ano', None) or getattr(aluno, 'classe', None) or '10ª Classe'
     classe_turma = f"{grau_nome} - {turma_nome}" if grau_nome not in turma_nome else turma_nome
+    classe_turma += sufixo_area(aluno)  # Secção/Área de estudo consta no documento
     turno = getattr(turma_obj, 'turno', 'Manhã') if turma_obj else 'Manhã'
 
     aluno_nome_str = f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip().upper() if aluno else 'ALUNO'
@@ -531,6 +533,7 @@ def inserir_conteudo_declaracao_docx(doc, aluno, escola, ano_letivo, notas_disci
     doc_tipo = getattr(aluno, 'tipo_documento', 'B.I.') or 'B.I.'
     doc_num = getattr(aluno, 'numero_documento', None) or getattr(aluno, 'bi_numero', None) or aluno.matricula or '---'
     grau_classe = (aluno.turma.grau_ano if aluno.turma and aluno.turma.grau_ano else getattr(aluno, 'classe', None)) or '10ª Classe'
+    grau_classe += sufixo_area(aluno)  # Secção/Área de estudo consta no documento
 
     p_corp = doc.add_paragraph()
     p_corp.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
@@ -1422,6 +1425,8 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     turma_nome = aluno.turma.nome if aluno and aluno.turma else '---'
     grau_ano = getattr(aluno.turma, 'grau_ano', '') if aluno and aluno.turma else ''
     turma_completa = f"{turma_nome} ({grau_ano})" if grau_ano else turma_nome
+    if aluno:
+        turma_completa += sufixo_area(aluno)  # Secção/Área de estudo consta no recibo
     turno_sala = f"{getattr(aluno.turma, 'turno', '---')} / Sala: {getattr(aluno.turma, 'sala', '---')}" if aluno and aluno.turma else '---'
     encarregado = getattr(aluno, 'encarregado_nome', '') or getattr(aluno, 'nome_pai', '') or getattr(aluno, 'nome_mae', '') or '---' if aluno else '---'
 

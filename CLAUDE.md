@@ -33,7 +33,7 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
 
 ### 5. Sincronização Contínua de Documentação e Auto-Deploy
 - **SEMPRE** que qualquer atualização for realizada no sistema (código, modelo de dados, regra de negócio, endpoint, telas ou infraestrutura):
-  1. **Atualizar a documentação** correspondente na suite de manuais em `docs/` (`DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`, `README.md`, etc.).
+  1. **Atualizar a documentação** correspondente na suite de manuais em `docs/` (`DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`, `README.md`, etc.) e **enriquecer o Assistente Virtual** (`backend/apps/assistente/guias.py` e `modulos.py`) com a funcionalidade nova.
   2. **Executar git commit semântico** com mensagem descritiva.
   3. **Executar git push** para o repositório remoto.
   4. **Executar o deploy desacoplado** na VM de produção (`sigesaas.duckdns.org`), validando o funcionamento dos serviços e os atalhos locais `sige`.

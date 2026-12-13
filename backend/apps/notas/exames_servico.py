@@ -84,7 +84,7 @@ def analisar_turma(turma):
             else:
                 estado = 'ADMITIDO'
             grupo['alunos'][a.id] = {
-                'aluno': a, 'nome': obter_nome_completo_aluno(a), 'turma': turma.nome,
+                'aluno': a, 'nome': obter_nome_completo_aluno(a), 'turma': turma.nome, 'area': (turma.area or '').strip(),
                 'freq': freq, 'e1': e1, 'e2': e2, 'estado': estado,
                 'vai_2epoca': estado == 'ADMITIDO' and e1 is not None and e1 < minima,
             }
@@ -148,6 +148,39 @@ def validar_conflitos(escola, ano, classe, disciplina, epoca, data, inicio, fim)
 
 
 # --------------------------------------------------------------------- júris
+def ciclo_da_classe(classe):
+    """1_CICLO (7.ª a 10.ª) ou 2_CICLO (11.ª e 12.ª); None se não for do ensino secundário."""
+    import re
+    m = re.search(r'\d+', str(classe or ''))
+    n = int(m.group(0)) if m else 0
+    return '1_CICLO' if 7 <= n <= 10 else '2_CICLO' if n in (11, 12) else None
+
+
+def base_formacao_juri(escola, ano, classe):
+    """Base da formação dos júris: a regra da escola (Definições de Regras Pedagógicas) ou, sem regra, a área/secção
+    nas classes de exame do 1.º ciclo e a classe inteira nas restantes."""
+    ciclo = ciclo_da_classe(classe)
+    try:
+        from apps.pedagogico.models import RegraPedagogica
+        r = RegraPedagogica.objects.filter(escola=escola, ano_letivo=str(ano), tipo='JURI', classe=ciclo or '').first()
+        if r and r.config.get('base_formacao') in ('AREA', 'TURMA', 'CLASSE'):
+            return r.config['base_formacao']
+    except Exception:
+        pass
+    return 'AREA' if ciclo == '1_CICLO' else 'CLASSE'
+
+
+def _grupos_do_juri(cands, base):
+    """Reparte os candidatos pelos júris segundo a base: [(rótulo da área/turma, [alunos])]."""
+    if base == 'CLASSE':
+        return [('', cands)]
+    chave = 'area' if base == 'AREA' else 'turma'
+    grupos = OrderedDict()
+    for a in cands:
+        grupos.setdefault((a.get(chave) or 'Sem área'), []).append(a)
+    return sorted(grupos.items(), key=lambda kv: kv[0].lower())
+
+
 def _distribuir(total, maximo):
     n = math.ceil(total / maximo)
     base, extra = divmod(total, n)
@@ -172,7 +205,7 @@ def formar_juris(escola, ano, epoca, max_por_juri, num_salas=None, classe=None):
         escola=escola, ano_letivo=ano, epoca=epoca, **({'classe': classe} if classe else {})).delete()
 
     analise = {}
-    novos = []  # (entrada, numero, [alunos])
+    novos = []  # (entrada, numero, [alunos], área ou turma do júri)
     classes_no_ambito = {e.classe for e in entradas} if not classe else {classe}
     for c in sorted(classes_no_ambito):
         analise[c] = analisar_classe(escola, ano, c)
@@ -190,17 +223,20 @@ def formar_juris(escola, ano, epoca, max_por_juri, num_salas=None, classe=None):
         if not cands:
             avisos.append(f'{e.classe} · {e.disciplina}: nenhum aluno admitido para a {epoca}ª época.')
             continue
-        pos = 0
-        for numero, tamanho in enumerate(_distribuir(len(cands), max_por_juri), start=1):
-            novos.append((e, numero, cands[pos:pos + tamanho]))
-            pos += tamanho
+        numero = 0
+        for rotulo, grupo_alunos in _grupos_do_juri(cands, base_formacao_juri(escola, ano, e.classe)):
+            pos = 0
+            for tamanho in _distribuir(len(grupo_alunos), max_por_juri):
+                numero += 1
+                novos.append((e, numero, grupo_alunos[pos:pos + tamanho], rotulo))
+                pos += tamanho
 
     # Salas: primeira sala livre no intervalo [início, fim) do dia (só se a escola indicou salas).
     ocupacao = defaultdict(list)
     criados = 0
     alunos_alocados = 0
     sem_sala = 0
-    for e, numero, alunos in sorted(novos, key=lambda t: (t[0].data, t[0].hora_inicio, t[0].classe, t[0].disciplina, t[1])):
+    for e, numero, alunos, rotulo in sorted(novos, key=lambda t: (t[0].data, t[0].hora_inicio, t[0].classe, t[0].disciplina, t[1])):
         sala = ''
         if num_salas:
             for s in range(1, int(num_salas) + 1):
@@ -213,7 +249,7 @@ def formar_juris(escola, ano, epoca, max_por_juri, num_salas=None, classe=None):
                 sem_sala += 1
         juri = JuriExame.objects.create(
             escola=escola, ano_letivo=ano, classe=e.classe, disciplina=e.disciplina, epoca=epoca,
-            numero=numero, sala=sala, max_alunos=max_por_juri)
+            numero=numero, sala=sala, max_alunos=max_por_juri, area=rotulo)
         JuriExameAluno.objects.bulk_create([
             JuriExameAluno(juri=juri, aluno=a['aluno'], ordem=i) for i, a in enumerate(alunos, start=1)])
         criados += 1
@@ -254,7 +290,7 @@ def listar_juris(escola, ano, epoca, classe=None, disciplina=None):
             })
         saida.append({
             'id': str(j.id), 'classe': j.classe, 'disciplina': j.disciplina, 'epoca': j.epoca,
-            'numero': j.numero, 'sala': j.sala, 'max_alunos': j.max_alunos,
+            'numero': j.numero, 'area': j.area, 'sala': j.sala, 'max_alunos': j.max_alunos,
             'data': c.data.isoformat() if c else None,
             'periodo': c.periodo if c else None,
             'hora_inicio': c.hora_inicio.strftime('%H:%M') if c else None,

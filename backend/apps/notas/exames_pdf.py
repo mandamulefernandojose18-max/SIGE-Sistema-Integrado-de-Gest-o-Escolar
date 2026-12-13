@@ -86,6 +86,7 @@ def pdf_juris(escola, ano, epoca, juris):
             ['Disciplina', j['disciplina'], 'Classe', j['classe']],
             ['Data', _data_pt(j['data']), 'Período', PERIODOS.get(j['periodo'], '—')],
             ['Horário', horario, 'Sala', j['sala'] or 'Por atribuir'],
+            ['Secção / Área', j.get('area') or '—', 'Júri Nº', str(j['numero'])],
         ]
         st = ParagraphStyle('ExI', fontName='Times-Roman')
         sb = ParagraphStyle('ExIB', fontName='Times-Bold')

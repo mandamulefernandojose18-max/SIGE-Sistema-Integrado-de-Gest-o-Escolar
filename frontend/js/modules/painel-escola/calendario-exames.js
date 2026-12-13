@@ -178,7 +178,7 @@
     var d = $('calExDisc').value;
     var js = ctx.juris.filter(function (j) { return j.disciplina === d; });
     $('calExJuri').innerHTML = '<option value="">Escolha o júri...</option>' + js.map(function (j) {
-      return '<option value="' + j.id + '">Júri ' + j.numero + (j.sala ? ' · ' + esc(j.sala) : '') + ' (' + j.alunos.length + ' alunos)</option>';
+      return '<option value="' + j.id + '">Júri ' + j.numero + (j.area ? ' · ' + esc(j.area) : '') + (j.sala ? ' · ' + esc(j.sala) : '') + ' (' + j.alunos.length + ' alunos)</option>';
     }).join('');
     if (js.length === 1) { $('calExJuri').value = js[0].id; window.calExMostrarJuri(); }
     else $('calExJuriDetalhe').textContent = js.length ? 'Escolha o júri.' : 'Esta disciplina não tem júris nesta época.';
@@ -193,7 +193,7 @@
       '<div class="d-flex flex-wrap gap-3 mb-2 text-dark">' +
       '<span><strong>Disciplina:</strong> ' + esc(j.disciplina) + '</span><span><strong>Júri:</strong> ' + j.numero + '</span>' +
       '<span><strong>Data:</strong> ' + dataPt(j.data) + '</span><span><strong>Período:</strong> ' + (PERIODOS[j.periodo] || '—') + '</span>' +
-      '<span><strong>Horário:</strong> ' + horario + '</span><span><strong>Sala:</strong> ' + esc(j.sala || 'Por atribuir') + '</span></div>' +
+      '<span><strong>Horário:</strong> ' + horario + '</span><span><strong>Sala:</strong> ' + esc(j.sala || 'Por atribuir') + '</span>' + (j.area ? '<span><strong>Secção/Área:</strong> ' + esc(j.area) + '</span>' : '') + '</div>' +
       '<div class="table-responsive"><table class="table table-sm table-striped align-middle mb-0"><thead class="table-primary text-center"><tr>' +
       '<th>Nº</th><th class="text-start">Nome completo</th><th>Matrícula</th><th>Turma</th><th>Nota de Frequência</th></tr></thead><tbody>' +
       j.alunos.map(function (a) {
@@ -253,7 +253,7 @@
     var sel = $('calExFrJuri'); if (!sel) return;
     var js = ctx.juris.filter(function (j) { return j.disciplina === d; });
     sel.innerHTML = '<option value="">Todos os júris</option>' + js.map(function (j) {
-      return '<option value="' + j.id + '">Júri ' + j.numero + (j.sala ? ' · ' + esc(j.sala) : '') + ' (' + j.alunos.length + ')</option>';
+      return '<option value="' + j.id + '">Júri ' + j.numero + (j.area ? ' · ' + esc(j.area) : '') + (j.sala ? ' · ' + esc(j.sala) : '') + ' (' + j.alunos.length + ')</option>';
     }).join('');
   };
 

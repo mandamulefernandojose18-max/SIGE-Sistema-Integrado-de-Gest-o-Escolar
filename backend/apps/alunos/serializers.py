@@ -30,12 +30,15 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             'id', 'matricula', 'ano_ingresso', 'nome', 'apelido', 'classe', 'area', 'turma', 'turma_id', 'turma_nome', 'turma_grau',
             'data_nascimento', 'genero', 'tipo_documento', 'numero_documento', 'nuit',
             'nacionalidade', 'provincia', 'distrito', 'pai', 'mae',
-            'nome_responsavel', 'contato_responsavel', 'email_responsavel', 'status',
+            'nome_responsavel', 'contato_responsavel', 'email_responsavel',
+            'encarregado_parentesco', 'encarregado_profissao', 'codigo_encarregado', 'status',
             'orfandade', 'necessidade_especial', 'meio_transporte', 'tempo_casa_escola', 'local_residencia',
             'created_at', 'updated_at'
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at', 'codigo_encarregado']
         extra_kwargs = {
+            'encarregado_parentesco': {'required': False, 'allow_blank': True},
+            'encarregado_profissao': {'required': False, 'allow_blank': True},
             'orfandade': {'required': False},
             'necessidade_especial': {'required': False, 'allow_blank': True},
             'meio_transporte': {'required': False, 'allow_blank': True},
@@ -61,6 +64,25 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        """Encarregado: Pai/Mãe/Eu próprio preenchem o nome; «Outro» exige o nome escrito à mão."""
+        from .encarregado import aplicar_parentesco
+        parentesco = attrs.get('encarregado_parentesco')
+        if parentesco:
+            base = dict(attrs)
+            for k in ('pai', 'mae', 'nome', 'apelido'):
+                if k not in base and self.instance is not None:
+                    base[k] = getattr(self.instance, k, None)
+            aplicar_parentesco(base)
+            if base.get('nome_responsavel'):
+                attrs['nome_responsavel'] = base['nome_responsavel']
+            elif parentesco == 'OUTRO' and not (attrs.get('nome_responsavel') or getattr(self.instance, 'nome_responsavel', '')):
+                raise serializers.ValidationError({'nome_responsavel': 'Indique o nome do encarregado de educação.'})
+            elif parentesco in ('PAI', 'MAE'):
+                raise serializers.ValidationError({
+                    'encarregado_parentesco': 'Preencha primeiro o nome do ' + ('pai' if parentesco == 'PAI' else 'da mãe') + ' do aluno.'})
+        return self._validar_classe(attrs)
+
+    def _validar_classe(self, attrs):
         """Matrícula: sem turma, a classe de ingresso tem de existir no Plano Curricular da escola."""
         classe = attrs.get('classe')
         if attrs.get('turma') is not None or not classe or not str(classe).strip():

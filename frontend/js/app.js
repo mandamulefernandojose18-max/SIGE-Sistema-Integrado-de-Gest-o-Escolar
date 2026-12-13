@@ -2525,6 +2525,8 @@ const MENUS_POR_PAINEL = {
     { id: 'horarios', titulo: 'Horários Lectivos', icone: 'bi-clock-history text-info', categoria: 'Área Pedagógica' },
     { id: 'professores', titulo: 'Atribuição & Docentes', icone: 'bi-person-badge-fill', categoria: 'Área Pedagógica' },
     { id: 'atribuicoes-cargos', titulo: 'Actividades dos Cargos (DT, DC, Delegado)', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
+    { id: 'coordenadores-pedagogicos', titulo: 'Coordenadores de Classes, Turmas e Disciplinas', icone: 'bi-person-gear text-primary', categoria: 'Área Pedagógica' },
+    { id: 'regras-pedagogicas', titulo: 'Definições de Regras Pedagógicas', icone: 'bi-sliders text-primary', categoria: 'Área Pedagógica' },
     { id: 'plano-curricular', titulo: 'Plano Curricular', icone: 'bi-diagram-3-fill text-success', categoria: 'Área Pedagógica' },
     { id: 'desbloqueio', titulo: 'Desbloqueio de Trimestre', icone: 'bi-unlock-fill text-warning', categoria: 'Área Pedagógica' },
     { id: 'caderneta', titulo: 'Caderneta Pedagógica', icone: 'bi-journal-bookmark-fill text-info', categoria: 'Área Pedagógica' },
@@ -2556,6 +2558,8 @@ const MENUS_POR_PAINEL = {
     { id: 'horarios', titulo: 'Horários Lectivos', icone: 'bi-clock-history text-info', categoria: 'Área Pedagógica' },
     { id: 'professores', titulo: 'Atribuição de Disciplinas', icone: 'bi-person-badge-fill', categoria: 'Área Pedagógica' },
     { id: 'atribuicoes-cargos', titulo: 'Actividades dos Cargos (DT, DC, Delegado)', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
+    { id: 'coordenadores-pedagogicos', titulo: 'Coordenadores de Classes, Turmas e Disciplinas', icone: 'bi-person-gear text-primary', categoria: 'Área Pedagógica' },
+    { id: 'regras-pedagogicas', titulo: 'Definições de Regras Pedagógicas', icone: 'bi-sliders text-primary', categoria: 'Área Pedagógica' },
     { id: 'plano-curricular', titulo: 'Plano Curricular', icone: 'bi-diagram-3-fill text-success', categoria: 'Área Pedagógica' },
     { id: 'desbloqueio', titulo: 'Desbloqueio de Trimestre', icone: 'bi-unlock-fill text-warning', categoria: 'Área Pedagógica' },
     { id: 'caderneta', titulo: 'Caderneta Pedagógica', icone: 'bi-journal-bookmark-fill text-info', categoria: 'Área Pedagógica' },
@@ -2605,6 +2609,7 @@ const MENUS_POR_PAINEL = {
     { id: 'folha-resposta', titulo: 'Folha de Resposta Personalizada', icone: 'bi-ui-radios-grid text-primary', categoria: 'Espaço do Docente' },
     { id: 'correcao-provas', titulo: 'Correcção de Provas', icone: 'bi-pencil-square text-primary', categoria: 'Espaço do Docente' },
     { id: 'estatisticas-aproveitamento', titulo: 'Estatística das Minhas Turmas', icone: 'bi-bar-chart-line-fill text-success', categoria: 'Espaço do Docente' },
+    { id: 'estatistica-pedagogica', titulo: 'Estatística do Aproveitamento Pedagógico', icone: 'bi-graph-up-arrow text-success', categoria: 'Espaço do Docente' },
     { id: 'material-escolar', titulo: 'Material Didático & Escolar', icone: 'bi-book-half text-primary', categoria: 'Espaço do Docente' },
     { id: 'comunicados', titulo: 'Comunicados Oficiais', icone: 'bi-megaphone-fill text-primary', categoria: 'Espaço do Docente' },
     { id: 'minhas-atividades', titulo: 'As Minhas Actividades de Cargo', icone: 'bi-clipboard-check text-primary', categoria: 'Espaço do Docente' },
@@ -2642,6 +2647,8 @@ const MENUS_POR_PAINEL = {
     { id: 'horarios', titulo: 'Horários Lectivos', icone: 'bi-clock-history text-info', categoria: 'Área Pedagógica' },
     { id: 'professores', titulo: 'Atribuição & Docentes', icone: 'bi-person-badge-fill', categoria: 'Área Pedagógica' },
     { id: 'atribuicoes-cargos', titulo: 'Actividades dos Cargos (DT, DC, Delegado)', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
+    { id: 'coordenadores-pedagogicos', titulo: 'Coordenadores de Classes, Turmas e Disciplinas', icone: 'bi-person-gear text-primary', categoria: 'Área Pedagógica' },
+    { id: 'regras-pedagogicas', titulo: 'Definições de Regras Pedagógicas', icone: 'bi-sliders text-primary', categoria: 'Área Pedagógica' },
     { id: 'plano-curricular', titulo: 'Plano Curricular', icone: 'bi-diagram-3-fill text-success', categoria: 'Área Pedagógica' },
     { id: 'desbloqueio', titulo: 'Desbloqueio de Trimestre', icone: 'bi-unlock-fill text-warning', categoria: 'Área Pedagógica' },
     { id: 'caderneta', titulo: 'Caderneta Pedagógica', icone: 'bi-journal-bookmark-fill text-info', categoria: 'Área Pedagógica' },
@@ -2791,6 +2798,8 @@ function renderizarSidebarPorNivel(role) {
 
   const ITENS_SUBNAV_PEDAGOGICO = [
     'atribuicoes-cargos',
+    'coordenadores-pedagogicos',
+    'regras-pedagogicas',
     'plano-curricular',
     'desbloqueio',
     'caderneta',
@@ -2852,6 +2861,12 @@ function renderizarSidebarPorNivel(role) {
           <div id="subnav-area-pedagogica" class="ps-3 border-start ms-3 my-1" style="display: none;">
             <a class="nav-link py-1 small" href="#/atribuicoes-cargos" onclick="navegarPara('atribuicoes-cargos'); return false;" id="subnav-atribuicoes-cargos">
               <i class="bi bi-clipboard-check text-primary me-1"></i> <span>Actividades dos Cargos</span>
+            </a>
+            <a class="nav-link py-1 small" href="#/coordenadores-pedagogicos" onclick="navegarPara('coordenadores-pedagogicos'); return false;" id="subnav-coordenadores-pedagogicos">
+              <i class="bi bi-person-gear text-primary me-1"></i> <span>Coordenadores (Classes, Turmas, Disciplinas)</span>
+            </a>
+            <a class="nav-link py-1 small" href="#/regras-pedagogicas" onclick="navegarPara('regras-pedagogicas'); return false;" id="subnav-regras-pedagogicas">
+              <i class="bi bi-sliders text-primary me-1"></i> <span>Regras Pedagógicas</span>
             </a>
             <a class="nav-link py-1 small" href="#/plano-curricular" onclick="navegarPara('plano-curricular'); return false;" id="subnav-plano-curricular">
               <i class="bi bi-diagram-3-fill text-success me-1"></i> <span>Plano Curricular</span>
@@ -3323,7 +3338,7 @@ function navegarPara(viewId) {
       // Se for subitem da Área Pedagógica, manter o acordeão aberto
       const subnav = document.getElementById('subnav-area-pedagogica');
       const seta = document.getElementById('seta-area-pedagogica');
-      const ITENS_SUBNAV_PEDAGOGICO = ['atribuicoes-cargos', 'plano-curricular', 'desbloqueio', 'caderneta', 'pautas', 'exames', 'calendario-exames', 'provas-anti-ia', 'folha-resposta', 'estatisticas-aproveitamento', 'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola'];
+      const ITENS_SUBNAV_PEDAGOGICO = ['atribuicoes-cargos', 'coordenadores-pedagogicos', 'regras-pedagogicas', 'plano-curricular', 'desbloqueio', 'caderneta', 'pautas', 'exames', 'calendario-exames', 'provas-anti-ia', 'folha-resposta', 'estatisticas-aproveitamento', 'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola'];
       if (ITENS_SUBNAV_PEDAGOGICO.includes(viewId) && subnav) {
         subnav.style.display = 'block';
         if (seta) seta.style.transform = 'rotate(180deg)';
@@ -3361,7 +3376,7 @@ async function carregarPaginaModulo(painel, viewId) {
   // Resolução inteligente da pasta para evitar erros 404 no console
   const ARQUIVOS_PROPRIOS = {
     'painel-aluno': ['aluno-notas', 'aluno-pagamentos', 'aluno-perfil', 'aluno-faltas', 'aluno-calendario', 'material-escolar'],
-    'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'exames', 'material-escolar', 'pautas', 'professor-perfil', 'provas-anti-ia', 'folha-resposta', 'correcao-provas'],
+    'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'estatistica-pedagogica', 'exames', 'material-escolar', 'pautas', 'professor-perfil', 'provas-anti-ia', 'folha-resposta', 'correcao-provas'],
     'painel-financeiro': ['dashboard', 'impressao', 'pagamentos', 'prompt-gateway'],
     'painel-superadmin': ['acessos', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
   };
@@ -3462,7 +3477,7 @@ async function carregarScriptModulo(painel, viewId) {
 
   const SCRIPTS_PROPRIOS = {
     'painel-aluno': ['aluno-notas', 'aluno-pagamentos', 'aluno-perfil', 'aluno-faltas', 'aluno-calendario', 'material-escolar'],
-    'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'pautas', 'professor-perfil', 'provas-anti-ia', 'correcao-provas'],
+    'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'estatistica-pedagogica', 'pautas', 'professor-perfil', 'provas-anti-ia', 'correcao-provas'],
     'painel-financeiro': ['dashboard', 'pagamentos', 'prompt-gateway'], // impressao: módulo único em painel-escola
     'painel-superadmin': ['acessos', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
   };
@@ -3697,6 +3712,8 @@ async function navegarPara(viewId) {
   // Marcar link como ativo na sidebar e sincronizar submenu da Área Pedagógica
   const ITENS_SUBNAV_PEDAGOGICO = [
     'atribuicoes-cargos',
+    'coordenadores-pedagogicos',
+    'regras-pedagogicas',
     'plano-curricular',
     'desbloqueio',
     'caderneta',
@@ -3798,6 +3815,9 @@ async function navegarPara(viewId) {
   if (viewId === 'director-turma') carregarPainelDirectorTurma();
   if (viewId === 'atribuicoes-cargos' && typeof carregarAtribuicoesCargos === 'function') carregarAtribuicoesCargos(state.anosPorView[viewId]);
   if (viewId === 'minhas-atividades' && typeof carregarMinhasAtividades === 'function') carregarMinhasAtividades(1);
+  if (viewId === 'regras-pedagogicas' && typeof carregarRegrasPedagogicas === 'function') carregarRegrasPedagogicas(state.anosPorView[viewId]);
+  if (viewId === 'coordenadores-pedagogicos' && typeof carregarCoordenadoresPedagogicos === 'function') carregarCoordenadoresPedagogicos(state.anosPorView[viewId]);
+  if (viewId === 'estatistica-pedagogica' && typeof carregarEstatisticaPedagogica === 'function') carregarEstatisticaPedagogica(state.anosPorView[viewId]);
   if (viewId === 'estatisticas-aproveitamento') carregarEstatisticasAproveitamento(false);
   if ((window.EIA_VIEWS || []).includes(viewId) && typeof window.eiaIniciarView === 'function') window.eiaIniciarView(viewId, state.anosPorView[viewId]);
   if (viewId === 'material-escolar') carregarPainelMaterialEscolar();
@@ -8767,6 +8787,57 @@ window.obterDescricaoAmigavelArea = function(area) {
 };
 
 // Campos da ficha de matrícula que alimentam o Mapa Estatístico de Início do Ano (órfãos, necessidades especiais, transporte, tempo e local).
+// Encarregado de Educação: Pai / Mãe / Eu próprio / Outro (preenche o nome sozinho) + profissão + código do portal.
+// `p` é o prefixo dos ids: «ma» (matrícula) ou «me» (edição). Os campos do pai, da mãe, do nome e do apelido do aluno
+// já existem no formulário (ids <p>Pai, <p>Mae, <p>Nome, <p>Apelido).
+function camposEncarregado(p, a) {
+  const par = a.encarregado_parentesco || '';
+  const opt = (v, t) => `<option value="${v}" ${par === v ? 'selected' : ''}>${t}</option>`;
+  const codigo = a.codigo_encarregado
+    ? `<div class="form-text">Código do encarregado (acesso ao Portal do educando): <strong>${a.codigo_encarregado}</strong></div>`
+    : `<div class="form-text">O código do encarregado é gerado automaticamente ao guardar e dá acesso ao Portal do educando.</div>`;
+  return `
+    <div class="col-md-6">
+      <label class="form-label small fw-semibold">Encarregado de Educação é</label>
+      <select id="${p}Parentesco" class="form-select" onchange="aoMudarParentescoEncarregado('${p}')">
+        <option value="">Seleccione</option>
+        ${opt('PAI', 'Pai')}${opt('MAE', 'Mãe')}${opt('PROPRIO', 'Eu próprio')}${opt('OUTRO', 'Outro')}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small fw-semibold">Nome do Encarregado</label>
+      <input type="text" id="${p}Resp" class="form-control" value="${a.nome_responsavel || ''}" placeholder="Nome do encarregado de educação" ${par && par !== 'OUTRO' ? 'readonly' : ''}>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small fw-semibold">Profissão do Encarregado</label>
+      <input type="text" id="${p}ProfissaoEnc" class="form-control" value="${a.encarregado_profissao || ''}" placeholder="Ex: Professor, Camponês, Comerciante" maxlength="120">
+    </div>
+    <div class="col-md-6 d-flex align-items-end">${codigo}</div>`;
+}
+
+function aoMudarParentescoEncarregado(p) {
+  const v = (id) => (document.getElementById(id)?.value || '').trim();
+  const par = v(`${p}Parentesco`);
+  const resp = document.getElementById(`${p}Resp`);
+  if (!resp) return;
+  const nomes = { PAI: v(`${p}Pai`), MAE: v(`${p}Mae`), PROPRIO: `${v(`${p}Nome`)} ${v(`${p}Apelido`)}`.trim() };
+  if (par === 'OUTRO' || !par) {
+    resp.readOnly = false;
+    if (par === 'OUTRO' && Object.values(nomes).includes(resp.value)) resp.value = '';
+    return;
+  }
+  if (!nomes[par]) {
+    resp.value = '';
+    resp.readOnly = false;
+    if (typeof mostrarToast === 'function') mostrarToast(par === 'PAI' ? 'Preencha primeiro o nome do pai.' : par === 'MAE' ? 'Preencha primeiro o nome da mãe.' : 'Preencha primeiro o nome do aluno.', 'warning');
+    return;
+  }
+  resp.value = nomes[par];
+  resp.readOnly = true;
+}
+window.camposEncarregado = camposEncarregado;
+window.aoMudarParentescoEncarregado = aoMudarParentescoEncarregado;
+
 function camposMatriculaEstatistica(p, a) {
   a = a || {};
   const sel = (id, rotulo, opcoes, atual, vazio) => `
@@ -8965,10 +9036,7 @@ async function modalEditarAluno(id) {
             <label class="form-label small fw-semibold">Nome da Mãe</label>
             <input type="text" id="meMae" class="form-control" value="${a.mae || ''}">
           </div>
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold">Encarregado</label>
-            <input type="text" id="meResp" class="form-control" value="${a.nome_responsavel || ''}">
-          </div>
+          ${camposEncarregado('me', a)}
           <div class="col-md-6">
             <label class="form-label small fw-semibold">Contacto Encarregado</label>
             <input type="tel" id="meTelResp" class="form-control" value="${a.contato_responsavel || ''}" placeholder="Ex: 841234567 ou +258..." inputmode="tel">
@@ -9009,6 +9077,8 @@ async function modalEditarAluno(id) {
           pai: document.getElementById('mePai').value || null,
           mae: document.getElementById('meMae').value || null,
           nome_responsavel: document.getElementById('meResp').value || null,
+          encarregado_parentesco: document.getElementById('meParentesco')?.value || '',
+          encarregado_profissao: document.getElementById('meProfissaoEnc')?.value?.trim() || '',
           contato_responsavel: document.getElementById('meTelResp').value || null,
           orfandade: document.getElementById('meOrfandade')?.value || 'NENHUMA',
           necessidade_especial: document.getElementById('meNee')?.value || '',
@@ -9469,10 +9539,7 @@ async function modalNovoAluno() {
           <input type="text" id="maMae" class="form-control" placeholder="Nome completo da mãe">
         </div>
 
-        <div class="col-md-6">
-          <label class="form-label small fw-semibold">Encarregado de Educação / Tutor</label>
-          <input type="text" id="maResp" class="form-control" placeholder="Nome do encarregado de educação">
-        </div>
+        ${camposEncarregado('ma', {})}
         <div class="col-md-6">
           <label class="form-label small fw-semibold">Telefone de Contacto (+258 Padrão)</label>
           <input type="tel" id="maTel" class="form-control" value="" placeholder="+258 ..." inputmode="tel">
@@ -9512,6 +9579,8 @@ async function modalNovoAluno() {
         pai: document.getElementById('maPai').value || undefined,
         mae: document.getElementById('maMae').value || undefined,
         nome_responsavel: document.getElementById('maResp').value || undefined,
+        encarregado_parentesco: document.getElementById('maParentesco')?.value || undefined,
+        encarregado_profissao: document.getElementById('maProfissaoEnc')?.value?.trim() || undefined,
         contato_responsavel: document.getElementById('maTel').value || undefined,
         orfandade: document.getElementById('maOrfandade')?.value || 'NENHUMA',
         necessidade_especial: document.getElementById('maNee')?.value || undefined,
@@ -9525,7 +9594,8 @@ async function modalNovoAluno() {
       });
       if (res.success) {
         const codAluno = res.data?.matricula || '';
-        alert(`Aluno matriculado com sucesso!\n\nCódigo Oficial do Aluno: ${codAluno}`);
+        const codEnc = res.data?.codigo_encarregado || '';
+        alert(`Aluno matriculado com sucesso!\n\nCódigo Oficial do Aluno: ${codAluno}${codEnc ? `\nCódigo do Encarregado de Educação: ${codEnc}\n(dá acesso ao Portal do educando)` : ''}`);
         fecharModal();
         carregarAlunos();
       }
@@ -17364,6 +17434,7 @@ async function carregarAlunoPerfil() {
       document.getElementById('alunoPerfilApelido').textContent = a.apelido || '-';
       document.getElementById('alunoPerfilMatricula').textContent = a.matricula;
       document.getElementById('alunoPerfilTurma').textContent = a.turma ? `${a.turma.nome} (${a.turma.grau_ano})` : 'Sem Turma';
+      if (document.getElementById('alunoPerfilArea')) document.getElementById('alunoPerfilArea').textContent = a.area || (a.turma && a.turma.area) || '-';
       document.getElementById('alunoPerfilDoc').textContent = `${a.tipo_documento || 'BI'}: ${a.numero_documento || '-'}`;
       document.getElementById('alunoPerfilNUIT').textContent = a.nuit || '-';
       document.getElementById('alunoPerfilLocal').textContent = `${a.distrito || '-'}, ${a.provincia || '-'}`;
@@ -22558,6 +22629,12 @@ async function executarGatilhosCarregamentoView(viewId, ano) {
     if (typeof carregarPainelDirectorTurma === 'function') await carregarPainelDirectorTurma();
   } else if (viewId === 'atribuicoes-cargos') {
     if (typeof carregarAtribuicoesCargos === 'function') await carregarAtribuicoesCargos(ano);
+  } else if (viewId === 'regras-pedagogicas') {
+    if (typeof carregarRegrasPedagogicas === 'function') await carregarRegrasPedagogicas(ano);
+  } else if (viewId === 'coordenadores-pedagogicos') {
+    if (typeof carregarCoordenadoresPedagogicos === 'function') await carregarCoordenadoresPedagogicos(ano);
+  } else if (viewId === 'estatistica-pedagogica') {
+    if (typeof carregarEstatisticaPedagogica === 'function') await carregarEstatisticaPedagogica(ano);
   } else if (viewId === 'minhas-atividades') {
     if (typeof carregarMinhasAtividades === 'function') await carregarMinhasAtividades(1);
   } else if ((window.EIA_VIEWS || []).includes(viewId)) {

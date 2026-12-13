@@ -4,6 +4,7 @@ Gera planilhas oficiais com OpenPyXL formatadas rigorosamente em Times New Roman
 com colunas auto-ajustadas (sem corte de textos nem '###'), bordas completas,
 e controle de orientação de impressão (Landscape para Pauta e Portrait para Boletins/Declarações).
 """
+from .area_aluno import sufixo_area
 import io
 import re
 import datetime
@@ -866,6 +867,7 @@ def gerar_boletim_xlsx(aluno, escola, ano_letivo, notas_disciplinas, orientacao=
     turma_nome = turma_obj.nome if turma_obj else '10ª Classe A'
     grau_nome = getattr(turma_obj, 'grau_ano', None) or getattr(aluno, 'classe', None) or '10ª Classe'
     classe_turma = f"{grau_nome} - {turma_nome}" if grau_nome not in turma_nome else turma_nome
+    classe_turma += sufixo_area(aluno)  # Secção/Área de estudo consta no documento
 
     aluno_nome_str = obter_nome_completo_aluno(aluno).upper() if aluno else 'ALUNO'
     matricula_str = getattr(aluno, 'matricula', None) or getattr(aluno, 'codigo_matricula', '---')
@@ -1022,7 +1024,7 @@ def gerar_declaracao_xlsx(aluno, escola, ano_letivo, notas_disciplinas, media_gl
 
     ws['A7'] = "Classe / Grau:"
     ws['A7'].font = FONT_REGULAR_BOLD
-    ws['B7'] = grau_classe
+    ws['B7'] = f"{grau_classe}{sufixo_area(aluno)}"  # Secção/Área de estudo consta no documento
     ws['B7'].font = FONT_REGULAR
 
     ws['A8'] = "Ano Lectivo:"
@@ -2674,13 +2676,15 @@ def gerar_lista_tabela_xlsx(escola, titulo, subtitulo, cabecalhos, linhas, orien
     for r_idx, dados in enumerate(linhas or [], start=1):
         for i in range(len(cabecalhos)):
             bruto = dados[i] if i < len(dados) else ''
-            texto = '' if bruto is None else str(bruto)
+            texto = '' if bruto is None else re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', str(bruto))
             valor = texto
             if re.fullmatch(r'-?\d+([.,]\d+)?', texto.strip()):
                 valor = float(texto.strip().replace(',', '.'))
                 if valor == int(valor):
                     valor = int(valor)
             c = ws.cell(row=cab_row + r_idx, column=i + 1, value=valor)
+            if isinstance(valor, str) and valor.startswith('='):
+                c.data_type = 's'  # texto literal, nunca fórmula (evita ficheiro avariado)
             c.font = FONT_REGULAR
             c.border = THIN_BORDER
             c.alignment = ALIGN_CENTER if isinstance(valor, (int, float)) or len(texto) <= 12 else ALIGN_LEFT

@@ -38,6 +38,11 @@ class Aluno(models.Model):
     nome_responsavel = models.CharField(max_length=255, blank=True, null=True)
     contato_responsavel = models.CharField(max_length=50, blank=True, null=True)
     email_responsavel = models.EmailField(blank=True, null=True)
+    # Encarregado de Educação: parentesco (preenche o nome automaticamente), profissão e código de acesso ao Portal
+    PARENTESCO_CHOICES = [('PAI', 'Pai'), ('MAE', 'Mãe'), ('PROPRIO', 'Eu próprio'), ('OUTRO', 'Outro')]
+    encarregado_parentesco = models.CharField(max_length=10, choices=PARENTESCO_CHOICES, blank=True, default='')
+    encarregado_profissao = models.CharField(max_length=120, blank=True, default='')
+    codigo_encarregado = models.CharField(max_length=100, blank=True, default='', db_index=True)
     status = models.CharField(max_length=20, default='ATIVO')  # ATIVO, INATIVO, TRANSFERIDO, EVADIDO
 
     # Dados recolhidos na matrícula para o Mapa Estatístico de Início do Ano
@@ -143,7 +148,7 @@ class Aluno(models.Model):
         try:
             from apps.accounts.models import Usuario
             nome_completo = f"{self.nome} {self.apelido or ''}".strip()
-            u = Usuario.objects.filter(aluno_id=self.id).first()
+            u = Usuario.objects.filter(aluno_id=self.id, role='ALUNO').first()
             if not u:
                 email_cand = f"aluno.{str(self.id)[:8].lower()}@sige.edu.mz"
                 Usuario.objects.create_user(
@@ -169,6 +174,13 @@ class Aluno(models.Model):
                     changed = True
                 if changed:
                     u.save()
+        except Exception:
+            pass
+
+        # Código do Encarregado de Educação (dá acesso ao Portal do educando)
+        try:
+            from .encarregado import sincronizar_encarregado
+            sincronizar_encarregado(self)
         except Exception:
             pass
 

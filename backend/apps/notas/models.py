@@ -389,6 +389,7 @@ class JuriExame(models.Model):
     disciplina = models.CharField(max_length=100)
     epoca = models.PositiveSmallIntegerField(default=1)
     numero = models.PositiveIntegerField()
+    area = models.CharField(max_length=100, blank=True, default='')  # Secção/Área do júri (1.º ciclo: júris por área)
     sala = models.CharField(max_length=50, blank=True, default='')
     max_alunos = models.PositiveIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)

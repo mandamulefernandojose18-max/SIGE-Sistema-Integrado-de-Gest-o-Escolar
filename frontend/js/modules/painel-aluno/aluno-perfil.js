@@ -12,6 +12,7 @@ async function carregarAlunoPerfil() {
       if (document.getElementById('alunoPerfilApelido')) document.getElementById('alunoPerfilApelido').textContent = a.apelido || '-';
       if (document.getElementById('alunoPerfilMatricula')) document.getElementById('alunoPerfilMatricula').textContent = a.matricula;
       if (document.getElementById('alunoPerfilTurma')) document.getElementById('alunoPerfilTurma').textContent = a.turma ? `${a.turma.nome} (${a.turma.grau_ano})` : 'Sem Turma';
+      if (document.getElementById('alunoPerfilArea')) document.getElementById('alunoPerfilArea').textContent = a.area || (a.turma && a.turma.area) || '-';
       if (document.getElementById('alunoPerfilDoc')) document.getElementById('alunoPerfilDoc').textContent = `${a.tipo_documento || 'BI'}: ${a.numero_documento || '-'}`;
       if (document.getElementById('alunoPerfilNUIT')) document.getElementById('alunoPerfilNUIT').textContent = a.nuit || '-';
       if (document.getElementById('alunoPerfilLocal')) document.getElementById('alunoPerfilLocal').textContent = `${a.distrito || '-'}, ${a.provincia || '-'}`;

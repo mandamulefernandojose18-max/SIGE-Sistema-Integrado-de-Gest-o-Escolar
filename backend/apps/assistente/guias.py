@@ -129,7 +129,7 @@ GUIAS = [
               '(perguntas, alternativas, cotação, versões, chave). Use "Pré-visualizar" e exporte em PDF ou Excel.'},
     {'id': 'cargos_guia', 'destino': 'minhas-atividades', 'rotulo': 'Abrir As Minhas Actividades',
      'chaves': [' director de turma', ' director de classe', ' delegado da disciplina', ' atividades do cargo', ' actividades do cargo', ' o que faz o delegado'],
-     'texto': 'A Direcção atribui as actividades do Director de Turma, do Director de Classe e do Delegado da Disciplina em Actividades dos Cargos (com catálogo de sugestões, prazo e prioridade). '
+     'texto': 'O Director Pedagógico nomeia os Directores de Classe e de Turma e os Delegados em Coordenadores de Classes, Turmas e Disciplinas, e atribui-lhes as actividades em Actividades dos Cargos (com catálogo de sugestões, prazo e prioridade). '
               'O professor vê só as suas em "As Minhas Actividades de Cargo" e pode marcar Pendente, Em curso ou Concluída com uma nota.'},
     {'id': 'crm_guia', 'destino': 'crm', 'rotulo': 'Abrir o CRM Escolar',
      'chaves': [' crm', ' registar contacto', ' registar um contacto', ' registo um contacto', ' contacto com o encarregado', ' atendimento ao encarregado'],
@@ -139,7 +139,25 @@ GUIAS = [
      'chaves': [' criar evento', ' importar calendario', ' carregar calendario', ' adicionar evento'],
      'texto': 'No Calendário Escolar a Direcção e o DAP configuram os eventos lectivos (testes, exames, conselhos, feriados), por formulário ou importando um ficheiro Excel/CSV com o modelo oficial, e podem arquivar o documento oficial do calendário. '
               'Todos os outros perfis consultam.'},
-    # ---- Painel do Super Admin (plataforma)
+    {'id': 'regras_pedagogicas_guia', 'destino': 'regras-pedagogicas', 'rotulo': 'Abrir as Regras Pedagógicas',
+     'chaves': [' regras pedagogicas', ' regra de aprovacao', ' regras de aprovacao', ' regra de transicao', ' regras de transicao', ' admissao ao exame', ' formacao de juri',
+                ' formacao dos juris', ' formacao do juri', ' formar juri', ' formar os juris', ' juris por area', ' juri por area', ' base da formacao', ' definir regras'],
+     'texto': 'Em Definições de Regras Pedagógicas (Área Pedagógica) a Direcção Pedagógica define, por ano lectivo: Aprovação (classes com exame), Transição (classes sem exame, com as disciplinas que influenciam a transição), '
+              'Admissão ao exame e Formação de Júri por ciclo. Escolha o ano e Buscar, o tipo de regra e a classe (ou o ciclo). Enquanto uma regra não for definida aparece como "não definida". '
+              'Nas classes de exame do 1.º ciclo os júris formam-se, por omissão, com base na secção/área; a escola pode escolher outra base.'},
+    {'id': 'coordenadores_guia', 'destino': 'coordenadores-pedagogicos', 'rotulo': 'Abrir os Coordenadores',
+     'chaves': [' nomear director', ' nomear um director', ' nomear delegado', ' nomear um delegado', ' coordenadores', ' nomeacao de director', ' nomeacao do director', ' nomear o director',
+                ' nomeacao do director de turma', ' nomeacao do director de classe', ' nomear director de turma', ' nomear director de classe', ' nomear o delegado', ' nomear delegado de disciplina', ' nomear o delegado de disciplina', ' nomear um delegado de disciplina', ' quem nomeia'],
+     'texto': 'Em Coordenadores de Classes, Turmas e Disciplinas (Área Pedagógica) o Director Pedagógico nomeia os Directores de Classe, os Directores de Turma e os Delegados de Disciplina, '
+              'por filtros em cascata (Classe, Secção/Área, Turma). A nomeação aparece sozinha na classe e na turma e no painel do professor, sem preencher nada à mão.'},
+    {'id': 'estatistica_pedagogica_guia', 'destino': 'estatistica-pedagogica', 'rotulo': 'Abrir a Estatística do Aproveitamento Pedagógico',
+     'chaves': [' estatistica do aproveitamento pedagogico', ' aproveitamento pedagogico', ' mapa do director de classe', ' mapa do delegado', ' mapa da classe', ' estatistica pedagogica', ' meu aproveitamento pedagogico', ' aproveitamento pedagogico das minhas', ' mapa estatistico do delegado'],
+     'texto': 'Em Estatística do Aproveitamento Pedagógico (Espaço do Docente) escolha o ano e Buscar: vê o aproveitamento de cada disciplina que lecciona, por trimestre e turma. '
+              'Se foi nomeado Director de Classe tem o mapa da classe (feito com o aproveitamento de cada turma) e, se foi nomeado Delegado de Disciplina, o mapa de todos os professores da disciplina; ambos descarregam em PDF e Excel.'},
+    {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' codigo do encarregado', ' acesso do encarregado', ' encarregado de educacao acede', ' profissao do encarregado', ' encarregado e o pai', ' encarregado sou eu'],
+     'texto': 'Ao matricular, o sistema gera o código do aluno e também o código do encarregado de educação (começa por EE), que dá acesso ao Portal do educando. '
+              'Em "Encarregado de Educação é" escolha Pai, Mãe, Eu próprio ou Outro: Pai e Mãe preenchem o nome sozinhos, "Eu próprio" usa os dados do aluno e "Outro" preenche-se à mão. Regista-se também a profissão.'},    # ---- Painel do Super Admin (plataforma)
     {'id': 'saas_painel', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',
      'chaves': [' painel master', ' o que mostra o painel', ' metricas', ' churn', ' escolas vencidas'],
      'texto': 'O Painel Master SaaS (exclusivo do Super Admin) mostra em tempo real o MRR, o ARR, o churn, as escolas activas e vencidas e o total de alunos e professores na plataforma, '
@@ -205,6 +223,9 @@ NAVEGACAO = {
     'estatisticas-aproveitamento': ('a Estatística de Aproveitamento', [' estatistica', ' estatisticas']),
     'atribuicoes-cargos': ('Actividades dos Cargos', [' actividades dos cargos', ' atividades dos cargos']),
     'minhas-atividades': ('As Minhas Actividades de Cargo', [' minhas atividades', ' minhas actividades']),
+    'regras-pedagogicas': ('as Definições de Regras Pedagógicas', [' regras pedagogicas', ' regras de aprovacao', ' regras de transicao']),
+    'coordenadores-pedagogicos': ('os Coordenadores de Classes, Turmas e Disciplinas', [' coordenadores', ' delegados de disciplina']),
+    'estatistica-pedagogica': ('a Estatística do Aproveitamento Pedagógico', [' aproveitamento pedagogico']),
     'provas-anti-ia': ('a Blindagem Anti-IA', [' anti ia', ' provas']),
     'folha-resposta': ('a Folha de Resposta', [' folha de resposta']),
     'usuarios-senhas': ('Utilizadores & Permissões', [' utilizadores', ' senhas', ' permissoes']),

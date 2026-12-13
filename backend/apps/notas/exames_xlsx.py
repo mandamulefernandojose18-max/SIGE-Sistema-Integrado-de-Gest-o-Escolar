@@ -74,7 +74,7 @@ def xlsx_juris(escola, ano, epoca, juris):
     if not juris:
         ws.append(['Ainda não há júris formados.'])
     for j in juris:
-        ws.append([f'Júri {j["numero"]} · {j["classe"]} · {j["disciplina"]}'])
+        ws.append([f'Júri {j["numero"]} · {j["classe"]} · {j["disciplina"]}' + (f' · {j["area"]}' if j.get('area') else '')])
         ws.cell(ws.max_row, 1).font = _NEGRITO
         horario = f'{j["hora_inicio"]} – {j["hora_fim"]} ({j["duracao_minutos"]} min)' if j['hora_inicio'] else 'por definir'
         ws.append([f'Data: {_data_pt(j["data"])} | Período: {PERIODOS.get(j["periodo"], "—")} | '
