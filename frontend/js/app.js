@@ -2519,6 +2519,7 @@ const MENUS_POR_PAINEL = {
     { id: 'escola', titulo: 'Definições & Logótipo', icone: 'bi-building-gear', categoria: 'Gestão & Governação' },
     { id: 'assinatura-escola', titulo: 'Assinatura do Sistema', icone: 'bi-shield-lock-fill text-warning', categoria: 'Gestão & Governação' },
     { id: 'usuarios-senhas', titulo: 'Utilizadores & Permissões', icone: 'bi-key-fill text-warning', categoria: 'Gestão & Governação' },
+    { id: 'funcionarios-secretaria', titulo: 'Funcionários da Secretaria', icone: 'bi-person-vcard-fill text-primary', categoria: 'Gestão & Governação' },
     { id: 'auditoria', titulo: 'Auditoria de Operações', icone: 'bi-shield-lock-fill text-info', categoria: 'Gestão & Governação' },
     { id: 'homologacao', titulo: 'Homologação (Sector Pedagógico e Secretaria)', icone: 'bi-patch-check-fill text-success', categoria: 'Gestão & Governação' },
     { id: 'calendario', titulo: 'Calendário Escolar', icone: 'bi-calendar3 text-primary', categoria: 'Área Pedagógica' },
@@ -2578,7 +2579,8 @@ const MENUS_POR_PAINEL = {
     { id: 'ocorrencias', titulo: 'Ocorrências Disciplinares', icone: 'bi-exclamation-octagon-fill text-warning', categoria: 'Acompanhamento Discente' },
     { id: 'transferencias', titulo: 'Transferências & Anulações', icone: 'bi-arrow-left-right text-primary', categoria: 'Acompanhamento Discente' },
     { id: 'material-escolar', titulo: 'Material Didático & Escolar', icone: 'bi-book-half text-primary', categoria: 'Acompanhamento Discente' },
-    { id: 'comunicados', titulo: 'Comunicados Pedagógicos', icone: 'bi-megaphone-fill text-primary', categoria: 'Comunicação' }
+    { id: 'comunicados', titulo: 'Comunicados Pedagógicos', icone: 'bi-megaphone-fill text-primary', categoria: 'Comunicação' },
+    { id: 'funcionarios-secretaria', titulo: 'Funcionários da Secretaria', icone: 'bi-person-vcard-fill text-primary', categoria: 'Gestão da Secretaria' }
   ],
   'painel-secretaria': [
     { id: 'dashboard', titulo: 'Painel da Secretaria', icone: 'bi-grid-1x2-fill', categoria: 'Visão Geral' },
@@ -3866,7 +3868,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -3924,6 +3926,7 @@ async function navegarPara(viewId) {
   if (viewId === 'aluno-pagamentos') carregarAlunoPagamentos();
   if (viewId === 'professor-perfil') carregarPerfilDocenteIndividual();
   if (viewId === 'usuarios-senhas') carregarCofreUsuarios();
+  if (viewId === 'funcionarios-secretaria' && typeof window.carregarFuncionariosSecretaria === 'function') window.carregarFuncionariosSecretaria();
   if (viewId === 'acessos') carregarLogsAcesso();
   if (viewId === 'prompt-gateway') carregarPromptGateway();
 

@@ -848,6 +848,13 @@ Acessível apenas a Administradores, Director da Escola, DAP e Chefe de Secretar
 - Exibe a tabela completa com Nome, Perfil/Cargo, **Código Oficial de Acesso**, E-mail, **Senha Padrão / Inicial** e Estado (`Ativo`/`Inativo`).
 - Permite filtrar por perfil, copiar o código de acesso com um clique, **redefinir a palavra-passe** de qualquer utilizador e ativar/bloquear contas.
 
+### Módulo 17-B: Funcionários da Secretaria (`#view-funcionarios-secretaria`)
+Painel **exclusivo da Direcção da Escola** (Director da Escola, Director Pedagógico e Gabinete do Director); a Secretaria, o Financeiro, os professores e o Super Admin não o vêem e a API devolve `403`.
+- **Cadastro:** a Direcção regista os funcionários da Secretaria (um ou mais) com nome, função, telefone e e-mail opcional. Funções sugeridas: Chefe da Secretaria, Chefe Adjunto, Administrativo, Escriturário, Arquivista, Atendimento ao Público, Auxiliar Administrativo, ou outra função escrita livremente.
+- **Perfis e códigos:** a função «Chefe da Secretaria» cria o perfil `CHEFE_SECRETARIA`; todas as outras criam `SECRETARIA`. Cada funcionário recebe o código de acesso oficial com prefixo `SECR` e a senha inicial é o próprio código. Só pode existir **um Chefe da Secretaria activo** por escola; o seu nome passa para `Escola.chefe_secretaria_nome` (documentos oficiais).
+- **Gestão:** editar, desactivar e reactivar (sem apagar histórico); filtros em cascata Função → Estado e pesquisa; lista com altura fixa e rolagem.
+- **API** (`/api/v1/escola-admin/funcionarios-secretaria[/<id>]`): `GET` lista, `POST` regista, `PATCH` edita ou muda `ativo`. Campo novo `Usuario.funcao` (migração `accounts.0009`).
+
 ### Módulo 18: Auditoria e Registo de Acessos (`#view-acessos`)
 - Exibe o registo cronológico (`LogAcesso`) de todas as autenticações bem-sucedidas (`LOGIN_SUCESSO`), tentativas falhadas (`LOGIN_FALHA`) e bloqueios por expiração de assinatura (`ACESSO_BLOQUEADO_EXPIRADO`), detalhando Utilizador, Perfil, Navegador/Dispositivo (`user_agent`) e Data/Hora exata.
 

@@ -81,6 +81,11 @@ GUIAS = [
      'chaves': [' redefinir senha', ' redefino', ' redefinir', ' palavra passe', ' criar utilizador', ' bloquear utilizador', ' codigo de acesso', ' senha do professor'],
      'texto': 'Em Utilizadores & Permissões (Administrador, Director, DAP e Chefe de Secretaria) o sistema gera as contas em falta (direcção, professores, directores de turma e alunos), '
               'mostra os códigos de acesso, redefine palavras-passe esquecidas e bloqueia ou desbloqueia utilizadores. Quem esqueceu a senha deve pedir a redefinição a esses perfis.'},
+    {'id': 'funcionarios_secretaria_guia', 'destino': 'funcionarios-secretaria', 'rotulo': 'Abrir Funcionários da Secretaria',
+     'chaves': [' funcionarios da secretaria', ' funcionario da secretaria', ' cadastrar funcionario', ' chefe da secretaria', ' administrativo da secretaria', ' funcoes da secretaria'],
+     'texto': 'Em Funcionários da Secretaria (exclusivo da Direcção da Escola: Director da Escola e Director Pedagógico) cadastra os funcionários da Secretaria e a função de cada um '
+              '(Chefe da Secretaria, Administrativo, Escriturário, Arquivista, etc.); a Secretaria pode ter um ou mais funcionários. Cada funcionário recebe um código de acesso (prefixo SECR) e a senha inicial é o próprio código. '
+              'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado.'},
     {'id': 'auditoria', 'destino': 'auditoria', 'rotulo': 'Abrir a Auditoria',
      'chaves': [' auditoria', ' quem alterou', ' quem lancou', ' trilha', ' log de acesso', ' registo de acessos'],
      'texto': 'A Auditoria de Operações (Direcção da Escola) regista notas lançadas ou alteradas, pagamentos, transferências e alterações cadastrais, com filtros por data, utilizador e acção e o antes/depois. '
@@ -240,6 +245,7 @@ NAVEGACAO = {
     'provas-anti-ia': ('a Blindagem Anti-IA', [' anti ia', ' provas']),
     'folha-resposta': ('a Folha de Resposta', [' folha de resposta']),
     'usuarios-senhas': ('Utilizadores & Permissões', [' utilizadores', ' senhas', ' permissoes']),
+    'funcionarios-secretaria': ('os Funcionários da Secretaria', [' funcionarios da secretaria', ' chefe da secretaria']),
     'auditoria': ('a Auditoria', [' auditoria']),
     'assinatura-escola': ('a Assinatura do Sistema', [' assinatura', ' subscricao']),
     'prompt-gateway': ('o Gateway SMS', [' gateway', ' sms']),

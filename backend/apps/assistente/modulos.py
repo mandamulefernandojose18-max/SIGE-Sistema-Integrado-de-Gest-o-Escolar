@@ -14,14 +14,14 @@ _DIRECCAO = {
     'folha-resposta', 'estatisticas-aproveitamento', 'material-escolar', 'sumarios', 'alunos', 'presencas', 'transferencias',
     'certificados', 'ocorrencias', 'impressao', 'pagamentos', 'despesas', 'comunicados', 'crm', 'assistente-relatorio',
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
-    'coordenadores-pedagogicos', 'regras-pedagogicas', 'homologacao',
+    'coordenadores-pedagogicos', 'regras-pedagogicas', 'homologacao', 'funcionarios-secretaria',
 }
 _PEDAGOGICO = {
     'estatisticas-aproveitamento', 'calendario', 'turmas', 'horarios', 'professores', 'atribuicoes-cargos', 'plano-curricular',
     'desbloqueio', 'caderneta', 'pautas', 'exames', 'calendario-exames', 'provas-anti-ia', 'folha-resposta', 'sumarios', 'alunos',
     'presencas', 'ocorrencias', 'transferencias', 'material-escolar', 'comunicados', 'crm',
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
-    'coordenadores-pedagogicos', 'regras-pedagogicas',
+    'coordenadores-pedagogicos', 'regras-pedagogicas', 'funcionarios-secretaria',
 }
 _SECRETARIA = {
     'dashboard', 'alunos', 'transferencias', 'presencas', 'turmas', 'pautas', 'certificados', 'impressao', 'calendario', 'horarios',

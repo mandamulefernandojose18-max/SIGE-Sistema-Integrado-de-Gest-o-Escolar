@@ -16,6 +16,7 @@ from .views import (
     ClassesExamesConfigView
 )
 
+from .secretaria_views import FuncionariosSecretariaView, FuncionarioSecretariaDetalheView
 from .saas_painel_views import SaasLogsAcessoView, SaasEscolasOpcoesView
 from .saas_pagamentos_views import (
     SaasRegistarPagamentoDirectoView, SaasReconciliarSmsView, SaasComprovativoView, SaasWebhookSmsView,
@@ -73,6 +74,10 @@ escola_admin_urls = [
     path('toggle-notas/', ToggleNotasView.as_view(), name='escola_toggle_notas'),
     path('usuarios-credenciais', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais_no_slash'),
     path('usuarios-credenciais/', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais'),
+    path('funcionarios-secretaria', FuncionariosSecretariaView.as_view(), name='escola_func_secretaria_no_slash'),
+    path('funcionarios-secretaria/', FuncionariosSecretariaView.as_view(), name='escola_func_secretaria'),
+    path('funcionarios-secretaria/<uuid:pk>', FuncionarioSecretariaDetalheView.as_view(), name='escola_func_secretaria_det_no_slash'),
+    path('funcionarios-secretaria/<uuid:pk>/', FuncionarioSecretariaDetalheView.as_view(), name='escola_func_secretaria_det'),
     path('classes-exames', ClassesExamesConfigView.as_view(), name='escola_classes_exames_no_slash'),
     path('classes-exames/', ClassesExamesConfigView.as_view(), name='escola_classes_exames'),
     path('', include(escola_router.urls)),

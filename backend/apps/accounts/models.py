@@ -58,6 +58,8 @@ class Usuario(AbstractUser):
     professor_id = models.UUIDField(null=True, blank=True)
     codigo_acesso = models.CharField(max_length=100, blank=True, null=True, db_index=True)
     senha_redefinida = models.BooleanField(default=False)
+    # Função do funcionário na Secretaria (Chefe da Secretaria, Administrativo, ...); vazio nos outros perfis.
+    funcao = models.CharField(max_length=80, blank=True, default='')
 
     # Autenticação de dois factores (TOTP). O segredo nunca é serializado para a API.
     totp_secret = models.CharField(max_length=64, blank=True, default='')
