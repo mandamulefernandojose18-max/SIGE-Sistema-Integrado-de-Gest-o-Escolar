@@ -169,6 +169,21 @@ class Escola(models.Model):
         ]
     )
 
+    # Categoria e âmbito académico: definidos exclusivamente pelo Super Admin (ver categorias.py)
+    categoria_escola = models.CharField(
+        max_length=20, blank=True, default='',
+        choices=[
+            ('PRIMARIO', 'Ensino Primário'),
+            ('BASICO_1CICLO', 'Ensino Básico / 1.º Ciclo do Ensino Secundário'),
+            ('SEC_2CICLO', '2.º Ciclo do Ensino Secundário'),
+            ('SEC_1E2CICLO', '1.º e 2.º Ciclos do Ensino Secundário'),
+        ]
+    )
+    # Classes que a escola pode cadastrar (vazio = sem restrição, escolas anteriores a esta regra)
+    classes_autorizadas = models.JSONField(default=list, blank=True)
+    # [{ciclo: 1|2|null, nome, usuario_id, classes: [...]}]: até 2 Directores Pedagógicos (1.º e 2.º Ciclos)
+    directores_pedagogicos = models.JSONField(default=list, blank=True)
+
     def get_config_parametros_exames(self):
         cfg = self.config_parametros_exames or {}
         try:

@@ -47,7 +47,7 @@
 - **Quem usa:** Exclusivo para o perfil `SUPERADMIN` (Diretoria Executiva do SIGE).
 - **Métricas em Tempo Real:** Exibe MRR (*Monthly Recurring Revenue*), ARR (*Annual Recurring Revenue*), Churn Rate, Escolas Ativas vs. Vencidas e quantitativo total de alunos e professores na nuvem.
 - **Operações Principais:**
-  - **Cadastrar Nova Escola:** Formulário completo com província, distrito, plano escolhido e data de adesão. Gera imediatamente o código institucional da escola (`0808S0001`) e cria automaticamente as 4 contas diretivas (`ADMIN_ESCOLA`, `DIRECTOR_ESCOLA`, `DAP`, `CHEFE_SECRETARIA`).
+  - **Cadastrar Nova Escola:** Formulário completo com província, distrito, plano escolhido e data de adesão, **categoria da escola** (Primário; Básico/1.º Ciclo; 2.º Ciclo; 1.º e 2.º Ciclos), regime **Classes ou Níveis**, classes autorizadas (botões, só as da categoria) e, no 1.º e 2.º Ciclos, até 2 Directores Pedagógicos (um por ciclo) com as classes que coordenam. Gera imediatamente o código institucional da escola (`0808S0001`) e cria automaticamente as 4 contas diretivas (`ADMIN_ESCOLA`, `DIRECTOR_ESCOLA`, `DAP`, `CHEFE_SECRETARIA`).
   - **Entrar na Escola ("Botão Inspecionar"):** Permite ao SuperAdmin abrir o painel de qualquer escola com um clique, sem pedir a senha local.
   - **Renovar Assinatura:** Acrescenta dias de vigência ao contrato da escola selecionada e restaura o status `ATIVA`.
   - **Emitir Comprovativo de Contrato em PDF:** Download imediato da minuta contratual oficial em PDF com os termos do plano e limites de utilização.

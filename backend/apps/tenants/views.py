@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 from .models import Plano, Escola, AssinaturaEscola, AnoLectivo, Pacote
 from .pacotes import CATALOGO_FUNCIONALIDADES, PERIODOS_MESES
+from . import categorias as categorias_escola
 from .serializers import PacoteSerializer, PlanoSerializer, EscolaSerializer, EscolaListSerializer, AssinaturaEscolaSerializer, AnoLectivoSerializer
 from apps.accounts.models import Usuario
 from apps.accounts.serializers import UsuarioSerializer
@@ -147,6 +148,106 @@ def garantir_contas_institucionais_escola(escola, data=None):
     return admin_user, dp_user, secr_user
 
 
+def sincronizar_directores_pedagogicos(escola, daps):
+    """Cria/actualiza as contas DAP (1 por entrada; 2 só no 1.º e 2.º Ciclos) e guarda o âmbito de cada uma."""
+    from common.utils.codigo_utilizador import gerar_codigo_utilizador
+    if not daps:
+        return
+    slug_cod = (escola.codigo_escola or '').strip().lower() or str(escola.id)[:8].lower()
+    anteriores = [d for d in (escola.directores_pedagogicos or []) if isinstance(d, dict)]
+    por_ciclo = {d.get('ciclo'): str(d.get('usuario_id')) for d in anteriores if d.get('usuario_id')}
+    contas = list(Usuario.objects.filter(escola=escola, role='DAP').order_by('date_joined'))
+    usados, resultado = set(), []
+    for i, d in enumerate(daps):
+        user = next((u for u in contas if str(u.id) == por_ciclo.get(d['ciclo']) and u.id not in usados), None)
+        if not user:
+            user = next((u for u in contas if u.id not in usados), None)
+        rotulo = f"{d['ciclo']}.º Ciclo" if d['ciclo'] else 'Direcção Pedagógica'
+        nome = d['nome'] or (user.nome if user else f"Director Pedagógico {rotulo} ({escola.nome})")
+        if not user:
+            codigo = gerar_codigo_utilizador(escola, prefixo='DP')
+            email = f"dp{i + 1}.{slug_cod}@sige.edu.mz"
+            if Usuario.objects.filter(email__iexact=email).exists():
+                email = f"dp{i + 1}.{slug_cod}.{str(escola.id)[:4]}@sige.edu.mz"
+            user = Usuario.objects.create_user(
+                email=email, password=codigo, nome=nome, role='DAP', escola=escola,
+                telefone=escola.telefone or '', codigo_acesso=codigo, senha_redefinida=False,
+            )
+            contas.append(user)
+        elif d['nome'] and user.nome != nome:
+            user.nome = nome
+            user.save(update_fields=['nome'])
+        usados.add(user.id)
+        resultado.append({**d, 'nome': user.nome, 'usuario_id': str(user.id),
+                          'codigo_acesso': user.codigo_acesso})
+    # Conta de um Director que deixou de existir na configuração: fica sem acesso (não se apaga)
+    ids_novos = {r['usuario_id'] for r in resultado}
+    for d in anteriores:
+        uid = str(d.get('usuario_id') or '')
+        if uid and uid not in ids_novos:
+            Usuario.objects.filter(id=uid, escola=escola, role='DAP').update(is_active=False)
+    escola.directores_pedagogicos = resultado
+    escola.dap_nome = resultado[0]['nome']
+    escola.save(update_fields=['directores_pedagogicos', 'dap_nome', 'updated_at'])
+
+
+def impacto_configuracao_academica(escola, cfg):
+    """Mensagem de erro se a nova configuração retira classes já em uso (disciplinas, secções, turmas)."""
+    from apps.disciplinas import plano as plano_curricular
+    regime_mudou = cfg['regime_curricular'] != (escola.regime_curricular or 'CLASSES')
+    if regime_mudou:
+        alvo = list((escola.config_classes_exames or {}).keys())
+    elif cfg['regime_curricular'] == 'CLASSES':
+        alvo = categorias_escola.classes_a_retirar(escola, cfg['classes_autorizadas'])
+    else:
+        alvo = []
+    for nome in alvo:
+        uso = plano_curricular.uso_da_classe(escola, nome)
+        if any(uso.values()):
+            return (f"Não é possível retirar «{nome}»: tem {uso['disciplinas']} disciplina(s), "
+                    f"{uso['areas']} área(s)/secção(ões) e {uso['turmas']} turma(s). Elimine-as primeiro.")
+    return None
+
+
+def aplicar_configuracao_academica(escola, cfg):
+    """Grava categoria, regime, classes autorizadas e Directores Pedagógicos (só o Super Admin chama isto)."""
+    if cfg is None:  # pedido sem categoria (clientes antigos): deduz-se da letra do tipo
+        if not escola.categoria_escola:
+            escola.categoria_escola = categorias_escola.categoria_de_tipo(escola.tipo_escola)
+            escola.save(update_fields=['categoria_escola', 'updated_at'])
+        return
+    regime_mudou = cfg['regime_curricular'] != (escola.regime_curricular or 'CLASSES')
+    escola.categoria_escola = cfg['categoria_escola']
+    escola.regime_curricular = cfg['regime_curricular']
+    escola.classes_autorizadas = cfg['classes_autorizadas']
+    if regime_mudou:
+        escola.config_classes_exames = {}
+    escola.save(update_fields=['categoria_escola', 'regime_curricular', 'classes_autorizadas',
+                               'config_classes_exames', 'updated_at'])
+    categorias_escola.sincronizar_classes_escola(escola)
+    sincronizar_directores_pedagogicos(escola, cfg['directores_pedagogicos'])
+
+
+def configuracao_academica_do_pedido(escola, data):
+    """Lê e valida a configuração académica enviada pelo Super Admin. Devolve (cfg|None, erro|None)."""
+    cat = (data.get('categoria_escola') or '').strip().upper()
+    if not cat:
+        return None, None
+    regime = data.get('regime_curricular') or (escola.regime_curricular if escola else 'CLASSES')
+    classes = data.get('classes_autorizadas')
+    if classes is None and escola:
+        classes = escola.classes_autorizadas
+    directores = data.get('directores_pedagogicos')
+    if directores is None and escola:
+        directores = escola.directores_pedagogicos
+    cfg, erro = categorias_escola.validar_configuracao(cat, regime, classes, directores)
+    if erro:
+        return None, erro
+    if escola:
+        erro = impacto_configuracao_academica(escola, cfg)
+    return cfg, erro
+
+
 class GeografiaView(APIView):
     permission_classes = [AllowAny]
 
@@ -158,6 +259,7 @@ class GeografiaView(APIView):
                 'codigosProvincias': CODIGOS_PROVINCIAS_MOCAMBIQUE,
                 'distritos': DISTRITOS_POR_PROVINCIA,
                 'tiposEscola': TIPOS_ESCOLA,
+                'categoriasEscola': categorias_escola.catalogo(),
                 'carreiras': CARREIRAS_DOCENTES,
                 'tiposDocumento': TIPOS_DOCUMENTO,
                 'anotacoes': ANOTACOES_STATUS,
@@ -396,6 +498,13 @@ class EscolaViewSet(viewsets.ModelViewSet):
         tipo_escola_in = data.get('tipo_escola') or ''
         director_nome_in = (data.get('director_nome') or data.get('adminNome') or '').strip()
         dap_nome_in = (data.get('dap_nome') or data.get('dapNome') or '').strip()
+        cfg_acad, erro_acad = configuracao_academica_do_pedido(None, data)
+        if erro_acad:
+            return Response({'success': False, 'message': erro_acad}, status=status.HTTP_400_BAD_REQUEST)
+        if cfg_acad:
+            tipo_escola_in = cfg_acad['tipo_escola']
+            if cfg_acad['directores_pedagogicos'] and cfg_acad['directores_pedagogicos'][0]['nome']:
+                dap_nome_in = cfg_acad['directores_pedagogicos'][0]['nome']
         secr_nome_in = (data.get('chefe_secretaria_nome') or data.get('secretariaNome') or '').strip()
 
         escola = Escola.objects.create(
@@ -448,6 +557,7 @@ class EscolaViewSet(viewsets.ModelViewSet):
 
         # Garantir as 3 Contas Institucionais (GD, DP, SECR)
         admin_user, dp_user, secr_user = garantir_contas_institucionais_escola(escola, data)
+        aplicar_configuracao_academica(escola, cfg_acad)
 
         return Response({
             'success': True,
@@ -482,6 +592,14 @@ class EscolaViewSet(viewsets.ModelViewSet):
         partial = kwargs.pop('partial', True)
         escola = self.get_object()
         data = request.data.copy()
+
+        # Categoria, regime, classes e Directores Pedagógicos: só o Super Admin, validados antes de gravar
+        cfg_acad, erro_acad = configuracao_academica_do_pedido(escola, data)
+        if erro_acad:
+            return Response({'success': False, 'message': erro_acad}, status=status.HTTP_409_CONFLICT
+                            if 'Não é possível retirar' in erro_acad else status.HTTP_400_BAD_REQUEST)
+        if cfg_acad:
+            data['tipo_escola'] = cfg_acad['tipo_escola']
 
         # Se mudou província, distrito ou tipo_escola e não enviou um novo codigo_escola manual diferente,
         # recalcular o prefixo do codigo_escola se necessário
@@ -550,6 +668,8 @@ class EscolaViewSet(viewsets.ModelViewSet):
         serializer.save()
         escola.refresh_from_db()
         garantir_contas_institucionais_escola(escola, data)
+        aplicar_configuracao_academica(escola, cfg_acad)
+        escola.refresh_from_db()
 
         return Response({
             'success': True,
@@ -1266,7 +1386,9 @@ class ClassesExamesConfigView(APIView):
             'success': True,
             'regime': regime,
             'data': resultado,
-            'classes_permitidas': [c[0] for c in self.CLASSES_SNE_PADRAO],
+            'classes_permitidas': (list(escola.classes_autorizadas) if escola.classes_autorizadas and regime == 'CLASSES'
+                                   else [c[0] for c in self.CLASSES_SNE_PADRAO]),
+            'categoria_escola': escola.categoria_escola,
             'niveis_permitidos': [f'Nível {i}' for i in range(1, 11)],
             'config_raw': salvos
         })
@@ -1281,17 +1403,21 @@ class ClassesExamesConfigView(APIView):
             return Response({'success': False, 'message': 'Nenhuma escola associada.'}, status=status.HTTP_404_NOT_FOUND)
 
         data = request.data
-        novo_regime = data.get('regime')
-        if novo_regime in ['CLASSES', 'NIVEIS']:
-            escola.regime_curricular = novo_regime
-
+        # O regime (Classes/Níveis), a categoria e as classes autorizadas são definidos só pelo Super Admin:
+        # um pedido da escola para mudar o regime é ignorado e a resposta devolve o regime em vigor.
         regime_atual = getattr(escola, 'regime_curricular', 'CLASSES') or 'CLASSES'
         salvos = dict(escola.config_classes_exames or {})
+
+        autorizadas = {categorias_escola.numero_classe(a) for a in (escola.classes_autorizadas or [])}
+        restringir = regime_atual == 'CLASSES' and bool(autorizadas)
+
+        def fora_do_ambito(nome):
+            return restringir and categorias_escola.numero_classe(nome) not in autorizadas
 
         # Restaurar padrão oficial MEC / Regulamentar (apenas quando solicitado expressamente)
         if data.get('restaurar_padrao'):
             if regime_atual == 'CLASSES':
-                salvos = {c[0]: c[1] for c in self.CLASSES_SNE_PADRAO}
+                salvos = {c[0]: c[1] for c in self.CLASSES_SNE_PADRAO if not fora_do_ambito(c[0])}
             else:
                 salvos = {n[0]: n[1] for n in self.NIVEIS_PADRAO}
 
@@ -1333,6 +1459,12 @@ class ClassesExamesConfigView(APIView):
 
             if regime_atual == 'CLASSES':
                 nome_normalizado = self.normalizar_nome_classe(nome_bruto) or nome_bruto
+                if fora_do_ambito(nome_normalizado):
+                    return Response({
+                        'success': False,
+                        'message': f"A classe «{nome_normalizado}» não está autorizada para esta escola. "
+                                   f"Classes autorizadas pelo Super Administrador: {', '.join(escola.classes_autorizadas)}."
+                    }, status=status.HTTP_403_FORBIDDEN)
                 if 'tem_exame' in data:
                     tem_exame = bool(data.get('tem_exame'))
                 else:
@@ -1353,13 +1485,12 @@ class ClassesExamesConfigView(APIView):
                     nb = str(item['nome']).strip()
                     te = bool(item.get('tem_exame', False))
                     norm = self.normalizar_nome_classe(nb) if regime_atual == 'CLASSES' else self.normalizar_nome_nivel(nb)
+                    if fora_do_ambito(norm or nb):
+                        continue
                     salvos[norm or nb] = te
 
         escola.config_classes_exames = salvos
-        update_fields = ['config_classes_exames', 'updated_at']
-        if hasattr(escola, 'regime_curricular'):
-            update_fields.append('regime_curricular')
-        escola.save(update_fields=update_fields)
+        escola.save(update_fields=['config_classes_exames', 'updated_at'])
         from apps.disciplinas import plano as plano_curricular
         plano_curricular.normalizar_exames(escola)
 

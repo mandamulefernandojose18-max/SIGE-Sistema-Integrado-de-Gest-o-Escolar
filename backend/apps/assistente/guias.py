@@ -180,7 +180,15 @@ GUIAS = [
     {'id': 'saas_cadastrar', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',
      'chaves': [' cadastrar escola', ' nova escola', ' criar escola', ' adicionar escola', ' registar escola'],
      'texto': 'No Painel Master escolha "Cadastrar Nova Escola" e preencha província, distrito, plano e data de adesão. O sistema gera o código institucional da escola '
-              '(por exemplo 0808S0001) e cria automaticamente as contas directivas: Administrador, Director, DAP e Chefe da Secretaria.'},
+              '(por exemplo 0808S0001) e cria automaticamente as contas directivas: Administrador, Director, DAP e Chefe da Secretaria. '
+              'Indique também a categoria da escola (Ensino Primário; Ensino Básico / 1.º Ciclo do Ensino Secundário; 2.º Ciclo; ou 1.º e 2.º Ciclos) e se a instituição usa Classes ou Níveis: '
+              'com Classes, o Super Admin autoriza por botões as classes que a escola pode cadastrar (só as da categoria); com Níveis não há classes. '
+              'Na categoria 1.º e 2.º Ciclos podem existir até 2 Directores Pedagógicos (um por ciclo), cada um com as classes que coordena. Tudo isto só se define no painel do Super Admin.'},
+    {'id': 'saas_categoria_classes', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',
+     'chaves': [' categoria da escola', ' classes autorizadas', ' autorizar classes', ' usa niveis', ' escola de niveis', ' dois directores pedagogicos', ' director pedagogico do ciclo', ' 1o ciclo', ' 2o ciclo'],
+     'texto': 'Em Editar Escola (Painel Master, só Super Admin) escolhe-se a categoria (Primário 1.ª–6.ª; Básico/1.º Ciclo 7.ª–9.ª; 2.º Ciclo 10.ª–12.ª; 1.º e 2.º Ciclos 7.ª–12.ª), '
+              'se a instituição usa Classes ou Níveis e quais classes ficam autorizadas. A escola não consegue cadastrar classes fora da autorização nem mudar o regime. '
+              'Só não se retira uma classe que já tenha disciplinas, secções ou turmas. No 1.º e 2.º Ciclos pode haver 2 Directores Pedagógicos, cada um a coordenar as classes do seu ciclo.'},
     {'id': 'saas_inspeccionar', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',
      'chaves': [' inspecionar', ' inspeccionar', ' entrar na escola', ' abrir a escola', ' ver uma escola', ' inspecao'],
      'texto': 'Para ver uma escola por dentro, use o botão "Inspecionar" no Painel Master: abre o painel dessa escola sem pedir a senha local, e as suas acções ficam marcadas '

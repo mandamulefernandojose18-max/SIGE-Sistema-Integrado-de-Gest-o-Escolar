@@ -102,7 +102,8 @@ class EscolaListSerializer(serializers.ModelSerializer):
             'plano_id', 'plano_nome', 'plano', 'assinatura_ativa', 'assinaturas', '_count',
             'codigo_gabinete_director', 'codigo_direccao_pedagogica', 'codigo_secretaria',
             'codigos_orgaos', 'bloqueada_manualmente', 'permitir_visualizacao_notas', 'logo_url',
-            'eliminada_em', 'eliminada_por'
+            'eliminada_em', 'eliminada_por',
+            'categoria_escola', 'regime_curricular', 'classes_autorizadas', 'directores_pedagogicos'
         ]
 
     def get_plano(self, obj):
@@ -177,7 +178,10 @@ class EscolaSerializer(serializers.ModelSerializer):
         # O carimbo só se altera em /certificados/carimbo/ (exclusivo do director/administrador).
         read_only_fields = ['id', 'created_at', 'updated_at',
                             'carimbo_nivel', 'carimbo_origem', 'carimbo_imagem_base64',
-                            'eliminada_em', 'eliminada_por', 'status_antes_eliminacao']
+                            'eliminada_em', 'eliminada_por', 'status_antes_eliminacao',
+                            # Só o Super Admin define a categoria, o regime e as classes (views do Super Admin)
+                            'categoria_escola', 'classes_autorizadas', 'directores_pedagogicos',
+                            'regime_curricular']
 
     def get_funcionalidades(self, obj):
         """Funcionalidades efectivas: sem pacote = acesso total."""

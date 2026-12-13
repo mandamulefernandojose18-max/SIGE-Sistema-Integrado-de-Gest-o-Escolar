@@ -719,9 +719,169 @@ function atualizarValorContratoCadastro() {
   }
 }
 
+// ==================== 3b. CATEGORIA, CLASSES E DIRECTORES PEDAGÓGICOS (só Super Admin) ====================
+// Categorias: Primário (1.ª–6.ª), Básico/1.º Ciclo (7.ª–9.ª), 2.º Ciclo (10.ª–12.ª) e 1.º e 2.º Ciclos (7.ª–12.ª).
+// As classes escolhem-se por botões de alternar (máx. 6, altura constante) e só existem se o regime for «Classes».
+// Só a categoria «1.º e 2.º Ciclos» admite 2 Directores Pedagógicos (1 por ciclo), cada um com as suas classes.
+const acad = { cad: null, edit: null };
+
+async function garantirCategoriasEscola() {
+  if (!(state.geografia?.categoriasEscola || []).length && typeof carregarDadosGeografia === 'function') {
+    await carregarDadosGeografia();
+  }
+}
+function acadCategorias() { return state.geografia?.categoriasEscola || []; }
+function acadCategoria(cod) { return acadCategorias().find(c => c.codigo === cod); }
+function acadNum(nome) { const m = String(nome).match(/\d+/); return m ? Number(m[0]) : 0; }
+function acadOrdenar(lista) { return [...lista].sort((a, b) => acadNum(a) - acadNum(b)); }
+
+function acadIniciar(p, escola) {
+  const cat = escola?.categoria_escola || '';
+  const def = acadCategoria(cat);
+  const autorizadas = (escola?.classes_autorizadas || []).length ? escola.classes_autorizadas : (def ? def.classes : []);
+  const st = {
+    categoria: cat,
+    regime: escola?.regime_curricular || 'CLASSES',
+    classes: new Set(autorizadas),
+    unico: escola?.dap_nome || '',
+    daps: { 1: { nome: '', classes: new Set() }, 2: { nome: '', classes: new Set() } },
+  };
+  (escola?.directores_pedagogicos || []).forEach(d => {
+    const k = d.ciclo === 2 ? 2 : 1;
+    if (cat === 'SEC_1E2CICLO') st.daps[k] = { nome: d.nome || '', classes: new Set(d.classes || []) };
+    else st.unico = d.nome || st.unico;
+  });
+  acad[p] = st;
+}
+
+function acadHtml(p) {
+  const st = acad[p];
+  const opcoes = acadCategorias().map(c =>
+    `<option value="${c.codigo}" ${c.codigo === st.categoria ? 'selected' : ''}>${escapeHtml(c.rotulo)}</option>`).join('');
+  return `
+    <div class="col-12">
+      <div class="border rounded p-3 bg-light">
+        <div class="fw-bold small text-primary mb-2"><i class="bi bi-diagram-3 me-1"></i>Categoria, classes e Direcção Pedagógica <span class="text-muted fw-normal">(só o Super Administrador define)</span></div>
+        <div class="row g-2">
+          <div class="col-md-7">
+            <label class="form-label small fw-semibold" for="${p}Categoria">Categoria da escola</label>
+            <select id="${p}Categoria" class="form-select border-primary fw-semibold" required onchange="acadMudarCategoria('${p}', this.value)">
+              <option value="">Seleccione a categoria</option>${opcoes}
+            </select>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold" for="${p}Regime">A instituição usa</label>
+            <select id="${p}Regime" class="form-select" onchange="acadMudarRegime('${p}', this.value)">
+              <option value="CLASSES" ${st.regime === 'CLASSES' ? 'selected' : ''}>Classes</option>
+              <option value="NIVEIS" ${st.regime === 'NIVEIS' ? 'selected' : ''}>Níveis (e não classes)</option>
+            </select>
+          </div>
+        </div>
+        <div id="${p}AcadClasses" class="mt-2"></div>
+        <div id="${p}AcadDaps" class="mt-2"></div>
+      </div>
+    </div>`;
+}
+
+function acadBotaoClasse(p, escopo, nome, marcado) {
+  const id = `${p}-${escopo}-${acadNum(nome)}`;
+  return `<input type="checkbox" class="btn-check" id="${id}" ${marcado ? 'checked' : ''} onchange="acadAlternarClasse('${p}','${escopo}','${nome}')">` +
+         `<label class="btn btn-outline-primary btn-sm px-2" for="${id}">${acadNum(nome)}.ª</label>`;
+}
+
+function acadRender(p) {
+  const st = acad[p];
+  const cat = acadCategoria(st.categoria);
+  const boxC = document.getElementById(`${p}AcadClasses`);
+  const boxD = document.getElementById(`${p}AcadDaps`);
+  if (!boxC || !boxD) return;
+  if (!cat) {
+    boxC.innerHTML = '<div class="small text-muted">Seleccione a categoria para indicar as classes e a Direcção Pedagógica.</div>';
+    boxD.innerHTML = '';
+    return;
+  }
+  if (st.regime === 'NIVEIS') {
+    boxC.innerHTML = '<div class="alert alert-info py-2 small mb-0"><i class="bi bi-info-circle me-1"></i>Instituição que usa <strong>Níveis</strong>: não há classes a autorizar. A escola define os seus níveis no painel próprio.</div>';
+  } else {
+    boxC.innerHTML = `<div class="small fw-semibold mb-1">Classes autorizadas para cadastro <span class="text-muted fw-normal">(${escapeHtml(cat.classes[0])} a ${escapeHtml(cat.classes[cat.classes.length - 1])})</span></div>
+      <div class="d-flex flex-wrap gap-1">${cat.classes.map(c => acadBotaoClasse(p, 'aut', c, st.classes.has(c))).join('')}</div>`;
+  }
+
+  if (cat.permite_dois_directores) {
+    const bloco = (k) => {
+      const d = st.daps[k];
+      const doCiclo = (cat.ciclos[String(k)] || []).filter(c => st.classes.has(c) || st.regime === 'NIVEIS');
+      const botoes = st.regime === 'NIVEIS' ? '' : `<div class="small text-muted mt-1 mb-1">Classes que coordena:</div>
+        <div class="d-flex flex-wrap gap-1">${doCiclo.length ? doCiclo.map(c => acadBotaoClasse(p, 'c' + k, c, d.classes.has(c))).join('') : '<span class="small text-muted">Autorize primeiro classes deste ciclo.</span>'}</div>`;
+      return `<div class="col-md-6"><div class="border rounded bg-white p-2 h-100">
+        <label class="form-label small fw-semibold mb-1" for="${p}Dap${k}">Director Pedagógico do ${k}.º Ciclo</label>
+        <input type="text" id="${p}Dap${k}" class="form-control form-control-sm" placeholder="Nome (deixe vazio se não houver)" value="${escapeHtml(d.nome)}" oninput="acadNomeDap('${p}', ${k}, this.value)">
+        ${botoes}</div></div>`;
+    };
+    boxD.innerHTML = `<div class="small fw-semibold mb-1">Direcção Pedagógica <span class="text-muted fw-normal">(até 2 Directores: um por ciclo)</span></div><div class="row g-2">${bloco(1)}${bloco(2)}</div>`;
+  } else {
+    boxD.innerHTML = `<label class="form-label small fw-semibold mb-1" for="${p}DapUnico">Director Pedagógico (DP)</label>
+      <input type="text" id="${p}DapUnico" class="form-control form-control-sm" placeholder="Nome do Director Pedagógico" value="${escapeHtml(st.unico)}" oninput="acad['${p}'].unico = this.value">`;
+  }
+}
+
+function acadMudarCategoria(p, cod) {
+  const st = acad[p];
+  st.categoria = cod;
+  const cat = acadCategoria(cod);
+  st.classes = new Set(cat ? cat.classes : []);
+  st.daps = { 1: { nome: st.daps[1].nome, classes: new Set() }, 2: { nome: st.daps[2].nome, classes: new Set() } };
+  acadRender(p);
+  if (p === 'cad' && typeof atualizarPreviewModalCadastroEscola === 'function') atualizarPreviewModalCadastroEscola();
+}
+function acadMudarRegime(p, regime) { acad[p].regime = regime; acadRender(p); }
+function acadNomeDap(p, k, v) { acad[p].daps[k].nome = v; }
+function acadAlternarClasse(p, escopo, nome) {
+  const st = acad[p];
+  const alvo = escopo === 'aut' ? st.classes : st.daps[escopo.slice(1)].classes;
+  if (alvo.has(nome)) alvo.delete(nome); else alvo.add(nome);
+  if (escopo === 'aut') {
+    [1, 2].forEach(k => { if (!st.classes.has(nome)) st.daps[k].classes.delete(nome); });
+  } else {
+    const outro = escopo === 'c1' ? 2 : 1;   // uma classe não pode ter dois Directores
+    if (alvo.has(nome)) st.daps[outro].classes.delete(nome);
+  }
+  acadRender(p);
+}
+
+// Devolve a configuração a enviar ou lança Error com a mensagem a mostrar ao Super Admin.
+function acadPayload(p) {
+  const st = acad[p];
+  const cat = acadCategoria(st.categoria);
+  if (!cat) throw new Error('Seleccione a categoria da escola.');
+  const out = { categoria_escola: st.categoria, regime_curricular: st.regime, directores_pedagogicos: [] };
+  if (st.regime === 'CLASSES') {
+    out.classes_autorizadas = acadOrdenar([...st.classes]);
+    if (!out.classes_autorizadas.length) throw new Error('Autorize pelo menos uma classe para esta escola.');
+  } else {
+    out.classes_autorizadas = [];
+  }
+  if (cat.permite_dois_directores) {
+    [1, 2].forEach(k => {
+      const d = st.daps[k];
+      if (d.nome.trim()) out.directores_pedagogicos.push({ ciclo: k, nome: d.nome.trim(), classes: acadOrdenar([...d.classes]) });
+    });
+  } else if (st.unico.trim()) {
+    out.directores_pedagogicos.push({ ciclo: null, nome: st.unico.trim() });
+  }
+  return out;
+}
+window.acadMudarCategoria = acadMudarCategoria;
+window.acadMudarRegime = acadMudarRegime;
+window.acadNomeDap = acadNomeDap;
+window.acadAlternarClasse = acadAlternarClasse;
+window.acad = acad;
+
 // ==================== 4. CADASTRO DE NOVA ESCOLA ====================
 async function modalCadastrarEscolaSuperAdmin() {
   try {
+    await garantirCategoriasEscola();
+    acadIniciar('cad', null);
     const planosRes = await apiFetch('/api/v1/saas-admin/planos');
     // A periodicidade (plano) define o período; o preço vem do pacote escolhido (calculado, sem contradições)
     const optPlanos = (planosRes.data || []).map(p =>
@@ -761,17 +921,9 @@ async function modalCadastrarEscolaSuperAdmin() {
         </div>
 
         <div class="row g-3">
-          <div class="col-md-5">
+          <div class="col-md-9">
             <label class="form-label small fw-semibold">Nome da Instituição</label>
             <input type="text" id="cadEscolaNome" class="form-control" required placeholder="Ex: Escola Secundária de Massinga" oninput="atualizarPreviewModalCadastroEscola()">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-bold text-primary">Nível / Tipo de Escola</label>
-            <select id="cadEscolaTipo" class="form-select border-primary fw-semibold" onchange="atualizarPreviewModalCadastroEscola()" required>
-              <option value="S" selected>S — Escola Secundária</option>
-              <option value="B">B — Escola Básica</option>
-              <option value="P">P — Escola Primária</option>
-            </select>
           </div>
           <div class="col-md-3">
             <label class="form-label small fw-semibold">NUIT da Escola</label>
@@ -819,6 +971,8 @@ async function modalCadastrarEscolaSuperAdmin() {
             </select>
           </div>
 
+          ${acadHtml('cad')}
+
           <div class="col-md-5">
             <label class="form-label small fw-semibold">Pacote de Funcionalidades</label>
             <select id="cadEscolaPacote" class="form-select" onchange="atualizarValorContratoCadastro()">${opcoesPacotesSaaS('pedagogico', true)}</select>
@@ -833,15 +987,11 @@ async function modalCadastrarEscolaSuperAdmin() {
           </div>
           <div class="col-12 -mt-2"><small class="text-muted" id="cadEscolaValorInfo"></small></div>
 
-          <div class="col-md-4">
+          <div class="col-md-6">
             <label class="form-label small fw-semibold">Director da Escola (GD)</label>
             <input type="text" id="cadEscolaAdminNome" class="form-control" placeholder="Nome do Director">
           </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold">Director Pedagógico (DP)</label>
-            <input type="text" id="cadEscolaDapNome" class="form-control" placeholder="Nome do Director Pedagógico">
-          </div>
-          <div class="col-md-4">
+          <div class="col-md-6">
             <label class="form-label small fw-semibold">Chefe da Secretaria (SECR)</label>
             <input type="text" id="cadEscolaChefeSecNome" class="form-control" placeholder="Nome do Chefe da Secretaria">
           </div>
@@ -886,6 +1036,7 @@ async function modalCadastrarEscolaSuperAdmin() {
     `);
 
     // Event listener do formulário
+    acadRender('cad');
     document.getElementById('formModalCadastrarEscola')?.addEventListener('submit', submeterCadastroEscolaSuperAdmin);
     atualizarValorContratoCadastro();
   } catch (err) {
@@ -909,7 +1060,7 @@ function atualizarDistritosCadastroEscola(provincia) {
 function atualizarPreviewModalCadastroEscola() {
   const prov = document.getElementById('cadEscolaProvincia')?.value || '';
   const dist = document.getElementById('cadEscolaDistrito')?.value || '';
-  const tipo = document.getElementById('cadEscolaTipo')?.value || 'S';
+  const tipo = acadCategoria(acad.cad?.categoria)?.tipo || 'S';
 
   let codProv = '01';
   let codDist = '01';
@@ -957,7 +1108,9 @@ async function submeterCadastroEscolaSuperAdmin(e) {
       }
     }
     const nome = document.getElementById('cadEscolaNome')?.value?.trim();
-    const tipo = document.getElementById('cadEscolaTipo')?.value || 'S';
+    let academico;
+    try { academico = acadPayload('cad'); } catch (errAcad) { alert(errAcad.message); return; }
+    const tipo = acadCategoria(academico.categoria_escola)?.tipo || 'S';
     const nuit = document.getElementById('cadEscolaNUIT')?.value?.trim();
     const email = document.getElementById('cadEscolaEmail')?.value?.trim();
     const telefone = document.getElementById('cadEscolaTelefone')?.value?.trim();
@@ -966,7 +1119,6 @@ async function submeterCadastroEscolaSuperAdmin(e) {
     const planoId = document.getElementById('cadEscolaPlano')?.value;
     const valor = Number(document.getElementById('cadEscolaValor')?.value) || undefined;
     const adminNome = document.getElementById('cadEscolaAdminNome')?.value?.trim();
-    const dapNome = document.getElementById('cadEscolaDapNome')?.value?.trim();
     const secrNome = document.getElementById('cadEscolaChefeSecNome')?.value?.trim();
     const adminEmail = document.getElementById('cadEscolaAdminEmail')?.value?.trim();
     const adminSenha = document.getElementById('cadEscolaAdminSenha')?.value?.trim() || '123456';
@@ -991,7 +1143,7 @@ async function submeterCadastroEscolaSuperAdmin(e) {
       pacote_id: document.getElementById('cadEscolaPacote')?.value || undefined,
       valor_contrato: valor,
       director_nome: adminNome || undefined,
-      dap_nome: dapNome || undefined,
+      ...academico,
       chefe_secretaria_nome: secrNome || undefined,
       adminEmail: adminEmail || undefined,
       adminSenha: adminSenha || undefined,
@@ -1055,6 +1207,8 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
     const res = await apiFetch('/api/v1/saas-admin/escolas');
     const escola = (res.data || []).find(e => e.id === escolaId);
     if (!escola) return alert('Escola não encontrada');
+    await garantirCategoriasEscola();
+    acadIniciar('edit', escola);
     if (!state.pacotesSaaS) { try { const rp = await apiFetch('/api/v1/saas-admin/pacotes'); state.pacotesSaaS = rp.data || []; state.catalogoPacotesSaaS = rp.catalogo || []; } catch (_) {} }
 
     const ass = escola.assinaturas && escola.assinaturas[0];
@@ -1094,17 +1248,9 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
         <div class="tab-content">
           <div class="tab-pane fade show active" id="paneEdDados" role="tabpanel">
             <div class="row g-3">
-              <div class="col-md-5">
+              <div class="col-md-9">
                 <label class="form-label small fw-semibold">Nome da Instituição</label>
                 <input type="text" id="editEscolaNome" class="form-control" value="${escapeHtml(escola.nome)}" required>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small fw-bold text-primary">Nível / Tipo de Escola</label>
-                <select id="editEscolaTipo" class="form-select border-primary fw-semibold">
-                  <option value="S" ${(escola.tipo_escola || 'S') === 'S' ? 'selected' : ''}>S — Escola Secundária</option>
-                  <option value="B" ${escola.tipo_escola === 'B' ? 'selected' : ''}>B — Escola Básica</option>
-                  <option value="P" ${escola.tipo_escola === 'P' ? 'selected' : ''}>P — Escola Primária</option>
-                </select>
               </div>
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">NUIT</label>
@@ -1128,6 +1274,7 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
                 <label class="form-label small fw-semibold">Distrito</label>
                 <select id="editEscolaDistrito" class="form-select"></select>
               </div>
+              ${acadHtml('edit')}
               <div class="col-12">
                 <div class="border rounded p-2 bg-light">
                   <label class="form-label small fw-bold text-primary mb-1"><i class="bi bi-upc-scan me-1"></i> Código da Escola</label>
@@ -1218,6 +1365,7 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
     `);
 
     atualizarDistritosEdicaoEscola(escola.provincia || 'Maputo Cidade', escola.distrito);
+    acadRender('edit');
     atualizarPreviewPacoteEdicao(escola.funcionalidades);
     document.getElementById('editEscolaPacote')?.addEventListener('change', () => atualizarPreviewPacoteEdicao(escola.funcionalidades));
     if (aba === 'acesso' && typeof bootstrap !== 'undefined') bootstrap.Tab.getOrCreateInstance(document.getElementById('tabEdAcesso')).show();
@@ -1264,11 +1412,14 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
             return mostrarErro('Código da escola inválido. O código manual deve ter exactamente 8 dígitos numéricos.');
           }
         }
+        let academico;
+        try { academico = acadPayload('edit'); } catch (errAcad) { return mostrarErro(errAcad.message); }
         const body = {
+          ...academico,
           codigo_modo: modoCod,
           codigo_escola: codigoManualEd,
           nome: document.getElementById('editEscolaNome').value,
-          tipo_escola: document.getElementById('editEscolaTipo')?.value || 'S',
+          tipo_escola: acadCategoria(academico.categoria_escola)?.tipo || 'S',
           nif_cnpj: document.getElementById('editEscolaNUIT').value,
           email: document.getElementById('editEscolaEmail').value,
           telefone: document.getElementById('editEscolaTelefone').value,
