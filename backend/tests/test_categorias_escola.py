@@ -13,7 +13,7 @@ class TestValidacao:
     def test_quatro_categorias_e_classes_permitidas(self):
         cats = {c['codigo']: c['classes'] for c in categorias.catalogo()}
         assert cats['PRIMARIO'] == [f'{n}ª Classe' for n in range(1, 7)]
-        assert cats['BASICO_1CICLO'] == ['7ª Classe', '8ª Classe', '9ª Classe']
+        assert cats['BASICO_1CICLO'] == [f'{n}ª Classe' for n in range(1, 10)]
         assert cats['SEC_2CICLO'] == ['10ª Classe', '11ª Classe', '12ª Classe']
         assert len(cats['SEC_1E2CICLO']) == 6
 

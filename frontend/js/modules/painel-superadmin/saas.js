@@ -720,7 +720,7 @@ function atualizarValorContratoCadastro() {
 }
 
 // ==================== 3b. CATEGORIA, CLASSES E DIRECTORES PEDAGÓGICOS (só Super Admin) ====================
-// Categorias: Primário (1.ª–6.ª), Básico/1.º Ciclo (7.ª–9.ª), 2.º Ciclo (10.ª–12.ª) e 1.º e 2.º Ciclos (7.ª–12.ª).
+// Categorias: Primário (1.ª–6.ª), Básico/1.º Ciclo (1.ª–9.ª), 2.º Ciclo (10.ª–12.ª) e 1.º e 2.º Ciclos (7.ª–12.ª).
 // As classes escolhem-se por botões de alternar (máx. 6, altura constante) e só existem se o regime for «Classes».
 // Só a categoria «1.º e 2.º Ciclos» admite 2 Directores Pedagógicos (1 por ciclo), cada um com as suas classes.
 const acad = { cad: null, edit: null };

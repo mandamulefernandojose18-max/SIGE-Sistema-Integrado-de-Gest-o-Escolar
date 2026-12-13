@@ -191,7 +191,7 @@ GUIAS = [
               'Na categoria 1.º e 2.º Ciclos podem existir até 2 Directores Pedagógicos (um por ciclo), cada um com as classes que coordena. Tudo isto só se define no painel do Super Admin.'},
     {'id': 'saas_categoria_classes', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',
      'chaves': [' categoria da escola', ' classes autorizadas', ' autorizar classes', ' usa niveis', ' escola de niveis', ' dois directores pedagogicos', ' director pedagogico do ciclo', ' 1o ciclo', ' 2o ciclo'],
-     'texto': 'Em Editar Escola (Painel Master, só Super Admin) escolhe-se a categoria (Primário 1.ª–6.ª; Básico/1.º Ciclo 7.ª–9.ª; 2.º Ciclo 10.ª–12.ª; 1.º e 2.º Ciclos 7.ª–12.ª), '
+     'texto': 'Em Editar Escola (Painel Master, só Super Admin) escolhe-se a categoria (Primário 1.ª–6.ª; Básico/1.º Ciclo 1.ª–9.ª (há escolas básicas que começam na 1.ª classe); 2.º Ciclo 10.ª–12.ª; 1.º e 2.º Ciclos 7.ª–12.ª), '
               'se a instituição usa Classes ou Níveis e quais classes ficam autorizadas. A escola não consegue cadastrar classes fora da autorização nem mudar o regime. '
               'Só não se retira uma classe que já tenha disciplinas, secções ou turmas. No 1.º e 2.º Ciclos pode haver 2 Directores Pedagógicos, cada um a coordenar as classes do seu ciclo.'},
     {'id': 'saas_inspeccionar', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',

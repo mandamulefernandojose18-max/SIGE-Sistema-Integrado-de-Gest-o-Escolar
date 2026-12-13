@@ -2,7 +2,8 @@
 
 Quatro categorias oficiais:
   PRIMARIO        Ensino Primário                                1.ª–6.ª classe   (letra P)
-  BASICO_1CICLO   Ensino Básico / 1.º Ciclo do Ens. Secundário   7.ª–9.ª classe   (letra B)
+  BASICO_1CICLO   Ensino Básico / 1.º Ciclo do Ens. Secundário   1.ª–9.ª classe   (letra B)
+                  (há escolas básicas que começam na 1.ª classe; o Super Admin autoriza as que a escola tem)
   SEC_2CICLO      2.º Ciclo do Ensino Secundário                 10.ª–12.ª classe  (letra S)
   SEC_1E2CICLO    1.º e 2.º Ciclos do Ensino Secundário          7.ª–12.ª classe   (letra S)
 
@@ -12,7 +13,7 @@ import re
 
 CATEGORIAS = {
     'PRIMARIO': {'rotulo': 'Ensino Primário', 'tipo': 'P', 'classes': list(range(1, 7))},
-    'BASICO_1CICLO': {'rotulo': 'Ensino Básico / 1.º Ciclo do Ensino Secundário', 'tipo': 'B', 'classes': list(range(7, 10))},
+    'BASICO_1CICLO': {'rotulo': 'Ensino Básico / 1.º Ciclo do Ensino Secundário', 'tipo': 'B', 'classes': list(range(1, 10))},
     'SEC_2CICLO': {'rotulo': '2.º Ciclo do Ensino Secundário', 'tipo': 'S', 'classes': list(range(10, 13))},
     'SEC_1E2CICLO': {'rotulo': '1.º e 2.º Ciclos do Ensino Secundário', 'tipo': 'S', 'classes': list(range(7, 13))},
 }
