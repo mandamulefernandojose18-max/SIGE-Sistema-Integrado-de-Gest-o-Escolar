@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from apps.turmas.models import HorarioEscolar, Turma
 
-SECTORES = OrderedDict([('PEDAGOGICO', 'Sector Pedagógico'), ('SECRETARIA', 'Secretaria')])
+SECTORES = OrderedDict([('PEDAGOGICO', 'Sector Pedagógico'), ('SECRETARIA', 'Secretaria'), ('FINANCAS', 'Finanças')])
 BASE = '/api/v1/pedagogico/homologacao'
 
 
@@ -95,6 +95,23 @@ def pendentes(escola):
             f'Código {aluno.matricula or "—"} · guia {tr.numero_guia_oficial or "a emitir"}', '', tr.data_solicitacao,
             {'url': f'/api/v1/alunos/transferencias/{tr.id}/aprovar/', 'corpo': {}},
             {'url': f'/api/v1/alunos/transferencias/{tr.id}/rejeitar/', 'corpo': {}}, rejeitar_pede_motivo=True))
+    # --- Finanças: receitas/despesas, folha de salários e património registados pelo Financeiro
+    from apps.pagamentos.models import FolhaSalario, ItemPatrimonio, TransacaoFinanceira
+    for x in TransacaoFinanceira.objects.filter(escola=escola, status_aprovacao='PENDENTE').select_related('registado_por').order_by('data'):
+        itens.append(_item(
+            'FINANCAS', 'TRANSACAO', str(x.id), f'{x.get_tipo_display().split(" ")[0]} — {x.descricao}',
+            f'{x.valor} MT · {x.categoria} · {x.data:%d/%m/%Y}', getattr(x.registado_por, 'nome', '') or '', x.created_at,
+            {'url': f'/api/v1/pagamentos/transacoes/{x.id}/aprovar/', 'corpo': {}}))
+    for f in FolhaSalario.objects.filter(escola=escola, status='PROCESSADO_FINANCAS').select_related('processado_por').order_by('ano', 'mes'):
+        itens.append(_item(
+            'FINANCAS', 'FOLHA', str(f.id), f'Vencimento — {f.funcionario_nome} ({f.mes:02d}/{f.ano})',
+            f'{f.funcionario_cargo} · líquido {f.salario_liquido} MT', getattr(f.processado_por, 'nome', '') or '', f.created_at,
+            {'url': f'/api/v1/pagamentos/folha-salarios/{f.id}/aprovar/', 'corpo': {}}))
+    for p in ItemPatrimonio.objects.filter(escola=escola, status_validacao='REGISTADO').select_related('registado_por').order_by('created_at'):
+        itens.append(_item(
+            'FINANCAS', 'PATRIMONIO', str(p.id), f'Património — {p.nome} ({p.codigo})',
+            f'{p.quantidade} un · {p.sala_localizacao}', getattr(p.registado_por, 'nome', '') or '', p.created_at,
+            {'url': f'/api/v1/pagamentos/patrimonio/{p.id}/homologar/', 'corpo': {}}))
     return itens
 
 
@@ -103,7 +120,8 @@ def resumo(escola):
     por_sector = OrderedDict((k, {'id': k, 'nome': n, 'itens': []}) for k, n in SECTORES.items())
     for i in itens:
         por_sector[i['sector']]['itens'].append(i)
-    return {'total': len(itens), 'sectores': list(por_sector.values())}
+    return {'total': len(itens), 'por_sector': {k: len(v['itens']) for k, v in por_sector.items()},
+            'sectores': list(por_sector.values())}
 
 
 # ------------------------------------------------------------------------------------------------ decisões

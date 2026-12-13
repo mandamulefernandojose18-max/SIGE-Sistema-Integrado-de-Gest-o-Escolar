@@ -437,7 +437,7 @@ class HomologacaoView(_BaseHomologacao):
             return _erro('Instituição de ensino não identificada.')
         dados = hom.resumo(escola)
         if request.query_params.get('so_total'):
-            return Response({'success': True, 'data': {'total': dados['total']}})
+            return Response({'success': True, 'data': {'total': dados['total'], 'por_sector': dados['por_sector']}})
         return Response({'success': True, 'data': dados})
 
 

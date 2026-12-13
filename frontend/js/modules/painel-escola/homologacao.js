@@ -7,7 +7,7 @@ let homDados = { total: 0, sectores: [] };
 
 const HOM_TIPOS = {
   DIRECTOR_CLASSE: 'Directores de Classe', DIRECTOR_TURMA: 'Directores de Turma', HORARIO: 'Horários',
-  DELEGADO: 'Delegados de Disciplina', CALENDARIO: 'Calendário escolar', TRANSFERENCIA: 'Transferências e anulações'
+  TRANSACAO: 'Receitas e despesas', FOLHA: 'Folha de salários', PATRIMONIO: 'Património', DELEGADO: 'Delegados de Disciplina', CALENDARIO: 'Calendário escolar', TRANSFERENCIA: 'Transferências e anulações'
 };
 
 function homEsc(t) {
@@ -26,7 +26,7 @@ async function carregarHomologacao() {
   }
   document.getElementById('homTotal').textContent = homDados.total;
   document.getElementById('homTotal').className = 'badge fs-6 ' + (homDados.total ? 'bg-danger' : 'bg-success');
-  if (window._sigeHomolog) { window._sigeHomolog.total = homDados.total; window.sigePintarBadgeHomologacao && window.sigePintarBadgeHomologacao(); }
+  if (window._sigeHomolog) { window._sigeHomolog.total = homDados.total; window._sigeHomolog.porSector = homDados.por_sector || {}; window.sigePintarBadgeHomologacao && window.sigePintarBadgeHomologacao(); window.sigeAvisoHomologacao && window.sigeAvisoHomologacao(homDados.total); }
   const guarda = document.getElementById('homSector').value;
   const sel = document.getElementById('homSector');
   sel.innerHTML = '<option value="">Todos os sectores</option>' +
@@ -65,7 +65,7 @@ function homDesenhar() {
   el.innerHTML = `<table class="table table-sm table-striped align-middle mb-0 small"><thead class="table-light"><tr><th style="width:28px"></th><th>Item</th><th>Detalhe</th><th>Submetido por</th><th>Data</th><th class="text-end">Decisão</th></tr></thead><tbody>` +
     itens.map((i, n) => `<tr>
       <td><input class="form-check-input" type="checkbox" data-n="${n}" onchange="homContarSel()"></td>
-      <td><span class="badge bg-light text-dark border me-1">${homEsc(i.sector === 'SECRETARIA' ? 'Secretaria' : 'Pedagógico')}</span>${homEsc(i.titulo)}</td>
+      <td><span class="badge bg-light text-dark border me-1">${homEsc({ SECRETARIA: 'Secretaria', FINANCAS: 'Finanças' }[i.sector] || 'Pedagógico')}</span>${homEsc(i.titulo)}</td>
       <td>${homEsc(i.detalhe)}</td><td>${homEsc(i.proposto_por || '—')}</td><td>${dt(i.data)}</td>
       <td class="text-end text-nowrap">
         <button type="button" class="btn btn-sm btn-success" onclick="homDecidir(${n}, true)"><i class="bi bi-check2 me-1"></i>Homologar</button>

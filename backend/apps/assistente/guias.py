@@ -159,8 +159,8 @@ GUIAS = [
      'texto': 'Ao matricular, o sistema gera o código do aluno e também o código do encarregado de educação (começa por EE), que dá acesso ao Portal do educando. '
               'Em "Encarregado de Educação é" escolha Pai, Mãe, Eu próprio ou Outro: Pai e Mãe preenchem o nome sozinhos, "Eu próprio" usa os dados do aluno e "Outro" preenche-se à mão. Regista-se também a profissão.'},    {'id': 'homologacao_guia', 'destino': 'homologacao', 'rotulo': 'Abrir a Homologação',
      'chaves': [' homologacao', ' homologar', ' o que falta homologar', ' por homologar', ' quem homologa', ' pendentes de homologacao', ' aguarda homologacao'],
-     'texto': 'Só o Director da Escola homologa. Em Homologação (Sector Pedagógico e Secretaria) aparece sozinho tudo o que está à espera: nomeações de Directores de Classe e de Turma, horários, '
-              'eventos propostos do calendário e transferências/anulações de matrícula. Filtre por sector e tipo e carregue em Homologar ou Rejeitar; o número de pendentes surge no menu.'},    # ---- Painel do Super Admin (plataforma)
+     'texto': 'Só o Director da Escola homologa. Em Homologação (Sector Pedagógico, Secretaria e Finanças) aparece sozinho tudo o que está à espera: nomeações de Directores de Classe, de Turma e Delegados, horários, '
+              'eventos propostos do calendário, transferências/anulações de matrícula, receitas/despesas, vencimentos e património. Ao entrar no sistema surge uma janela de aviso, e uma faixa no topo e o número no menu mantêm-se enquanto houver pendentes. Pode decidir um a um, os marcados ou todos de uma vez.'},    # ---- Painel do Super Admin (plataforma)
     {'id': 'saas_painel', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',
      'chaves': [' painel master', ' o que mostra o painel', ' metricas', ' churn', ' escolas vencidas'],
      'texto': 'O Painel Master SaaS (exclusivo do Super Admin) mostra em tempo real o MRR, o ARR, o churn, as escolas activas e vencidas e o total de alunos e professores na plataforma, '

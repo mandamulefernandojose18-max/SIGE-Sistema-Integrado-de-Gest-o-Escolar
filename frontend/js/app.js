@@ -2716,19 +2716,70 @@ async function sigeAtualizarAlertas(forcar) {
 }
 
 // Homologação (Director da Escola): o número de itens à espera aparece sozinho no menu, sem ninguém avisar.
-window._sigeHomolog = { t: 0, total: 0 };
+window._sigeHomolog = { t: 0, total: 0, porSector: {} };
+const SIGE_NOMES_SECTOR = { PEDAGOGICO: 'Sector Pedagógico', SECRETARIA: 'Secretaria', FINANCAS: 'Finanças' };
+
+// Aviso ao Director: ao entrar no sistema (janela), em todas as páginas (faixa), no separador do navegador e no menu (número).
 async function sigeAtualizarHomologacao(forcar) {
   const H = window._sigeHomolog;
   if (!state.user || !state.token || !['DIRECTOR_ESCOLA', 'ADMIN_ESCOLA'].includes(state.user.role)) return;
   if (!forcar && Date.now() - H.t < 60000) return;   // no máximo de minuto a minuto
   H.t = Date.now();
+  const anterior = H.total;
   try {
     const r = await apiFetch('/api/v1/pedagogico/homologacao/?so_total=1', { noCache: true });
     H.total = (r && r.data && r.data.total) || 0;
-  } catch (_) { /* extra: nunca interrompe o sistema */ }
+    H.porSector = (r && r.data && r.data.por_sector) || {};
+  } catch (_) { return; /* extra: nunca interrompe o sistema */ }
   sigePintarBadgeHomologacao();
+  sigeAvisoHomologacao(anterior);
 }
 window.sigeAtualizarHomologacao = sigeAtualizarHomologacao;
+
+function sigeAvisoHomologacao(anterior) {
+  const H = window._sigeHomolog;
+  // 1) título do separador do navegador: «(3) SIGE ...»
+  const base = (document.title || 'SIGE').replace(/^\(\d+\)\s*/, '');
+  document.title = H.total ? `(${H.total}) ${base}` : base;
+  // 2) faixa fixa no topo de todas as páginas enquanto houver pendentes
+  let faixa = document.getElementById('sigeFaixaHomologacao');
+  const naPagina = state.viewActual === 'homologacao' || (document.getElementById('view-homologacao') || {}).style?.display === 'block';
+  if (!H.total || naPagina) { if (faixa) faixa.remove(); }
+  else {
+    if (!faixa) {
+      faixa = document.createElement('div');
+      faixa.id = 'sigeFaixaHomologacao';
+      faixa.className = 'alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 border-warning shadow-sm';
+      faixa.setAttribute('role', 'alert');
+      const alvo = document.getElementById('conteudo-modulo') || document.querySelector('main.content-area');
+      if (alvo && alvo.parentElement) alvo.parentElement.insertBefore(faixa, alvo); else if (alvo) alvo.prepend(faixa);
+    }
+    const partes = Object.entries(H.porSector).filter(([, n]) => n).map(([k, n]) => `${SIGE_NOMES_SECTOR[k] || k}: ${n}`).join(' · ');
+    faixa.innerHTML = `<span><i class="bi bi-bell-fill text-danger me-2"></i><strong>${H.total} item(ns) à espera da sua homologação/aprovação</strong> <span class="text-muted small">(${partes})</span></span>` +
+      `<button type="button" class="btn btn-sm btn-warning fw-bold" onclick="navegarPara('homologacao')"><i class="bi bi-patch-check me-1"></i>Ver e homologar</button>`;
+  }
+  // 3) ao entrar (e sempre que chegar algo novo): janela de aviso uma vez por quantidade
+  let visto = 0;
+  try { visto = parseInt(sessionStorage.getItem('sige_hom_visto') || '0', 10) || 0; } catch (_) {}
+  if (H.total < visto) { try { sessionStorage.setItem('sige_hom_visto', String(H.total)); } catch (_) {} }   // já foram tratados: um novo pendente volta a avisar
+  if (H.total > visto && !naPagina) {
+    try { sessionStorage.setItem('sige_hom_visto', String(H.total)); } catch (_) {}
+    if (anterior > 0 && H.total > anterior && typeof mostrarToast === 'function') {
+      mostrarToast(`Novo item à espera da sua homologação (${H.total} no total).`, 'warning');
+    } else if (typeof abrirModal === 'function' && !document.querySelector('.modal.show')) {
+      const linhas = Object.entries(H.porSector).filter(([, n]) => n).map(([k, n]) => `<li>${SIGE_NOMES_SECTOR[k] || k}: <strong>${n}</strong></li>`).join('');
+      abrirModal('Tem itens à espera da sua homologação', `
+        <div class="text-center mb-3"><i class="bi bi-bell-fill text-danger" style="font-size:2.2rem"></i></div>
+        <p class="mb-2">Há <strong>${H.total}</strong> item(ns) do Sector Pedagógico, da Secretaria e das Finanças que só ficam válidos depois de homologados ou aprovados por si:</p>
+        <ul class="mb-3">${linhas}</ul>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Mais tarde</button>
+          <button type="button" class="btn btn-success fw-bold" onclick="fecharModal(); navegarPara('homologacao')"><i class="bi bi-patch-check me-1"></i>Ver e homologar agora</button>
+        </div>`);
+    }
+  }
+}
+window.sigeAvisoHomologacao = sigeAvisoHomologacao;
 
 function sigePintarBadgeHomologacao() {
   const link = document.getElementById('nav-homologacao');
@@ -2745,9 +2796,8 @@ function sigePintarBadgeHomologacao() {
   b.className = 'badge rounded-pill ms-auto bg-danger';
   b.textContent = total;
   b.title = `${total} item(ns) à espera da sua homologação`;
-}
-window.sigePintarBadgeHomologacao = sigePintarBadgeHomologacao;
-setInterval(() => { if (document.visibilityState !== 'hidden') sigeAtualizarHomologacao(false); }, 90000);
+}window.sigePintarBadgeHomologacao = sigePintarBadgeHomologacao;
+setInterval(() => { if (document.visibilityState !== 'hidden') sigeAtualizarHomologacao(false); }, 60000);
 
 function sigePintarBadgeAlertas() {
   const link = document.getElementById('nav-assistente');
@@ -3746,7 +3796,7 @@ async function navegarPara(viewId) {
   if (viewEl) viewEl.style.display = 'block';
   sigeAtualizarBarraEducando(viewId);   // encarregado com vários educandos: seletor no topo das páginas do portal
   sigePintarBadgeAlertas(); sigeAtualizarAlertas(false);
-  sigePintarBadgeHomologacao(); sigeAtualizarHomologacao(false);   // alertas proactivos: contador no menu do Assistente
+  sigePintarBadgeHomologacao(); sigeAvisoHomologacao(window._sigeHomolog.total); sigeAtualizarHomologacao(false);   // alertas proactivos: contador no menu do Assistente
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
 
   // Marcar link como ativo na sidebar e sincronizar submenu da Área Pedagógica

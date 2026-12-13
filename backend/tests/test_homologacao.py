@@ -102,6 +102,21 @@ class TestHomologacao:
         lista = self.dap.get('/api/v1/pedagogico/coordenadores/?ano=2026').data['data']['delegados']
         assert {x['disciplina']: x['estado'] for x in lista} == {'Física': 'HOMOLOGADO', 'Matemática': 'PENDENTE_HOMOLOGACAO'}
 
+    def test_financas_aparecem_e_decidem_pelo_endpoint_proprio(self):
+        from apps.pagamentos.models import FolhaSalario, ItemPatrimonio, TransacaoFinanceira
+        TransacaoFinanceira.objects.create(escola=self.escola, tipo='DESPESA', categoria='Material', descricao='Giz', valor=500,
+                                           data=datetime.date(2026, 11, 2))
+        FolhaSalario.objects.create(escola=self.escola, funcionario_nome='Maria', funcionario_cargo='Professora', mes=11, ano=2026,
+                                    salario_base=10000, salario_liquido=9000)
+        ItemPatrimonio.objects.create(escola=self.escola, codigo='MOB-1', nome='Carteira', sala_localizacao='Sala 1', quantidade=10)
+        d = self.dir.get(API + '?so_total=1').data['data']
+        assert d['total'] == 3 and d['por_sector']['FINANCAS'] == 3
+        itens = [i for s in self.dir.get(API).data['data']['sectores'] for i in s['itens']]
+        assert {i['tipo'] for i in itens} == {'TRANSACAO', 'FOLHA', 'PATRIMONIO'}
+        for i in itens:
+            r = self.dir.post(i['homologar']['url'], i['homologar']['corpo'], format='json')
+            assert r.status_code in (200, 201), (i['tipo'], r.status_code, getattr(r, 'data', None))
+        assert self.dir.get(API + '?so_total=1').data['data']['total'] == 0
     def test_isolamento_entre_escolas(self):
         self.dap.post('/api/v1/pedagogico/coordenadores/director-turma/', {'turma_id': str(self.t1.id), 'professor_id': str(self.prof.id)}, format='json')
         outro = _cliente('dir2@sige.mz', 'Dir12345!')
