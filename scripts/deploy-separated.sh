@@ -41,7 +41,24 @@ log_success "Código atualizado para o commit ${COMMIT_HASH}: \"${COMMIT_MSG}\""
 
 # Sincronizar automaticamente frontend/version.json, meta tag sige-build e service-worker.js com o commit da VM
 if [ -f "frontend/version.json" ]; then
-    cat <<EOF > frontend/version.json
+    # Mantém a versão, o nome e as novidades escritas no repositório; só o build, o commit e a data seguem o deploy.
+    # (O build igual ao hash do commit é o que o painel compara com o carimbo sige-build das páginas.)
+    if python3 - "${COMMIT_HASH}" <<'PY'
+import datetime, json, sys
+caminho = 'frontend/version.json'
+with open(caminho, encoding='utf-8-sig') as f:
+    d = json.load(f)
+d['build'] = sys.argv[1]
+d['commit'] = sys.argv[1]
+d['data'] = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+with open(caminho, 'w', encoding='utf-8') as f:
+    json.dump(d, f, ensure_ascii=False, indent=2)
+PY
+    then
+        log_info "frontend/version.json sincronizado com o commit ${COMMIT_HASH} (versão e novidades do repositório mantidas)."
+    else
+        log_warn "python3 indisponível ou version.json ilegível: a usar o version.json genérico."
+        cat <<EOF > frontend/version.json
 {
   "version": "2.5.0",
   "build": "${COMMIT_HASH}",
@@ -51,7 +68,7 @@ if [ -f "frontend/version.json" ]; then
   "novidades": "Nova actualização do sistema disponível."
 }
 EOF
-    log_info "frontend/version.json sincronizado com o commit ${COMMIT_HASH}."
+    fi
 fi
 
 for PAGINA_HTML in index login painel; do

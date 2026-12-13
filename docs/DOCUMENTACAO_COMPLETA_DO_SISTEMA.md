@@ -1371,6 +1371,7 @@ O SIGE implementa um mecanismo de deteção de actualizações sem indicadores p
 1. **Verificação no Carregamento Inicial (2.5s):** Consulta `/version.json` 2.5 segundos após o `window.onload` para identificar se a página foi servida a partir de cache antigo (PWA/disco).
 2. **Ao Alternar ou Focar Abas (`visibilitychange`):** Dispara a checagem sempre que o utilizador regressa à aba do SIGE.
 3. **Polling Contínuo (60 segundos):** Durante a utilização activa, consulta silenciosamente o ficheiro estático `/version.json` a cada minuto.
+   - **Deploy e `version.json`:** `scripts/deploy-separated.sh` (e `deploy-vm.sh`) actualizam na VM apenas o `build` (hash do commit, igual ao carimbo `sige-build` das páginas), o `commit` e a `data`. A `version` e as `novidades` escritas no repositório são mantidas, por isso o número de versão e as notas mostradas ao utilizador são as do repositório (antes eram substituídas por «2.5.0» e por um texto genérico).
 4. **Navegação Modular:** Validação oportunista ao alternar de tela ou módulo se tiverem passado mais de 30 segundos da última checagem.
 5. **Ciclo de Vida do Service Worker (`updatefound`):** O registo (`js/pwa.js`) leva o build no endereço e o deploy actualiza a constante `SW_VERSAO`, acionando o evento nativo de novo worker instalado.
 
