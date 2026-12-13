@@ -45,7 +45,7 @@ def test_aluno_professor_e_funcionario_partilham_a_mesma_sequencia_da_escola():
     aluno = Aluno.objects.create(escola=escola, matricula='x', nome='A', data_nascimento='2009-01-01',
                                  genero='M', ano_ingresso='2025')
     prof = Professor.objects.create(escola=escola, nome='P', email='p@codu.mz', especialidade='Matemática')
-    func = Usuario.objects.create_user(email='sec@codu.mz', password='SchoolPass2026!', role='SECRETARIA', escola=escola)
+    func = Usuario.objects.create_user(email='sec@codu.mz', password='SchoolPass2026!', role='FINANCEIRO', escola=escola)
 
     codigos = [aluno.matricula, prof.codigo, func.codigo_acesso]
     assert all(codigo_valido(c, escola.codigo_escola) for c in codigos)
@@ -112,3 +112,30 @@ def test_login_com_o_novo_codigo_de_aluno_e_professor(client):
         s = LoginSerializer(data={'codigo': cod, 'password': cod})
         assert s.is_valid(), s.errors
         assert s.validated_data['user'].codigo_acesso == cod
+
+
+def test_prefixos_so_para_director_pedagogico_e_secretaria():
+    from apps.tenants.views import garantir_contas_institucionais_escola
+    escola = _escola('Escola Pref', 'NIF_PREF', 'pref@sige.mz')
+    gd, dp, sec = garantir_contas_institucionais_escola(escola)
+    assert gd.codigo_acesso.startswith('GD') and dp.codigo_acesso.startswith('DP') and sec.codigo_acesso.startswith('SECR')
+    for u, pref in ((gd, 'GD'), (dp, 'DP'), (sec, 'SECR')):
+        assert codigo_valido(u.codigo_acesso, escola.codigo_escola, pref)
+        assert not codigo_valido(u.codigo_acesso, escola.codigo_escola)       # sem o prefixo certo não vale como código comum
+    prof = Professor.objects.create(escola=escola, nome='P', email='pp@pref.mz', especialidade='Biologia')
+    assert prof.codigo[0].isdigit()
+    # sequencial partilhado por todos os perfis, com ou sem prefixo
+    seqs = [int(partes_do_codigo(c)['seq']) for c in (gd.codigo_acesso, dp.codigo_acesso, sec.codigo_acesso, prof.codigo)]
+    assert seqs == sorted(set(seqs))
+
+
+def test_director_de_turma_e_de_classe_usam_o_codigo_do_professor():
+    escola = _escola('Escola DT', 'NIF_DT', 'dt@sige.mz')
+    prof = Professor.objects.create(escola=escola, nome='P', email='pdt@dt.mz', especialidade='Física')
+    t = Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='10ª Classe', ano_letivo='2026', director_turma=prof, director_classe=prof,
+                             dt_status_homologacao='HOMOLOGADO', dc_status_homologacao='HOMOLOGADO')
+    assert t.codigo_director_turma == prof.codigo and t.codigo_director_classe == prof.codigo
+    from apps.accounts.serializers import LoginSerializer
+    s = LoginSerializer(data={'codigo': prof.codigo, 'password': prof.codigo})
+    assert s.is_valid(), s.errors
+    assert s.validated_data['user'].professor_id == prof.id

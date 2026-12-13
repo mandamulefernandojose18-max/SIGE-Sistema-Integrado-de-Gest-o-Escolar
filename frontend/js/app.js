@@ -4253,9 +4253,9 @@ window.gerarPreviewCodigoEscola = function(provincia, distrito, tipoEscola, nome
   const codigo_escola = `${codProv}${codDist}${letra}${numEscola}`;
   return {
     codigo_escola,
-    codigo_gd: `${codigo_escola}-AAAA-NNNNN-D`,
-    codigo_dp: `${codigo_escola}-AAAA-NNNNN-D`,
-    codigo_secr: `${codigo_escola}-AAAA-NNNNN-D`
+    codigo_gd: `GD${codigo_escola}-AAAA-NNNNN-D`,
+    codigo_dp: `DP${codigo_escola}-AAAA-NNNNN-D`,
+    codigo_secr: `SECR${codigo_escola}-AAAA-NNNNN-D`
   };
 };
 

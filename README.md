@@ -42,6 +42,8 @@ O **SIGE (Sistema Integrado de Gestão Escolar)** é uma plataforma corporativa 
 ### 3. Autenticação Inteligente por Código Oficial & 8 Perfis RBAC (+ DT/DC)
 - Suporta login por **E-mail**, **Username** ou **Código Oficial de Acesso** gerado automaticamente:
   - **Todos os utilizadores (alunos, professores e funcionários):** `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex.: `0808S0001-2026-00001-7`)*: código da escola, ano do primeiro registo, número sequencial por escola e dígito de controlo (Luhn)
+  - **Só 3 cargos têm prefixo:** Director da Escola `GD`, Director Pedagógico `DP` e Secretaria `SECR` *(ex.: `GD0808S0001-2026-00001-7`)*
+  - **DT, DC e DD não têm código próprio:** o professor entra com o seu código e o cargo aparece no seu painel
   - **Director de Turma Homologado (`DT`):** `DT{CodigoEscola}.{Classe}.{Turma}`
   - **Director de Classe Homologado (`DC`):** `DC{CodigoEscola}.{Classe}`
   - Além dos perfis `SUPERADMIN`, `ADMIN_ESCOLA` e `FINANCEIRO`.

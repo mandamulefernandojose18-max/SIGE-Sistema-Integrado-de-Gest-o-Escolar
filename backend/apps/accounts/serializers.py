@@ -157,28 +157,6 @@ class LoginSerializer(serializers.Serializer):
             except Exception:
                 pass
 
-        # Busca por Código de Director de Turma (DT...) ou Director de Classe (DC...) homologado
-        if not user and (login_id.upper().startswith('DT') or login_id.upper().startswith('DC')):
-            try:
-                from apps.turmas.models import Turma
-                from django.db.models import Q
-                turma_dir = Turma.objects.filter(
-                    Q(codigo_director_turma__iexact=login_id, dt_status_homologacao='HOMOLOGADO') |
-                    Q(codigo_director_classe__iexact=login_id, dc_status_homologacao='HOMOLOGADO')
-                ).first()
-                if turma_dir:
-                    prof_alvo = (
-                        turma_dir.director_turma
-                        if (turma_dir.codigo_director_turma or '').upper() == login_id.upper()
-                        else turma_dir.director_classe
-                    )
-                    if prof_alvo:
-                        u_prof = Usuario.objects.filter(professor_id=prof_alvo.id, role='PROFESSOR').first()
-                        if u_prof and _validar_senha_ou_codigo_inicial(u_prof, pwd, codigo_extra=login_id):
-                            user = u_prof
-            except Exception:
-                pass
-
         # Fallback para aliases de demonstração e variações comuns
         if not user:
             aliases = {

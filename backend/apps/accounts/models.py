@@ -95,8 +95,9 @@ class Usuario(AbstractUser):
             self.username = self.email
         # Todo o funcionário de uma escola tem código oficial: codigo_escola-ano-sequencial-Luhn
         if not self.codigo_acesso and self.escola_id and self.role in self.PERFIS_COM_CODIGO_AUTOMATICO:
-            from common.utils.codigo_utilizador import gerar_codigo_utilizador
-            self.codigo_acesso = gerar_codigo_utilizador(self.escola, exclude_usuario_id=self.id)
+            from common.utils.codigo_utilizador import gerar_codigo_utilizador, prefixo_do_perfil
+            self.codigo_acesso = gerar_codigo_utilizador(
+                self.escola, exclude_usuario_id=self.id, prefixo=prefixo_do_perfil(self.role))
         if not self.nome and self.email:
             self.nome = self.email.split('@')[0].replace('.', ' ').title()
         self.full_clean()

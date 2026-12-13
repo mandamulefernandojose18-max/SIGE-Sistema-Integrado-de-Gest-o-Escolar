@@ -45,7 +45,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
       - Chefe da Secretaria (Secretaria)
     Devolve (director, dap, chefe_secretaria).
     """
-    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador
+    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador, prefixo_do_perfil
 
     if not escola:
         return None, None, None
@@ -57,15 +57,16 @@ def garantir_contas_institucionais_escola(escola, data=None):
     cod_escola = (escola.codigo_escola or '').strip().upper()
     slug_cod = cod_escola.lower() or str(escola.id)[:8].lower()
 
-    def titular(papeis):
+    def titular(papeis, prefixo):
         # A conta do cargo que já tem código oficial é a titular; só na falta dela se usa a mais antiga.
         do_cargo = list(Usuario.objects.filter(escola=escola, role__in=papeis).order_by('date_joined'))
-        return next((u for u in do_cargo if codigo_valido(u.codigo_acesso, cod_escola)), None) or (do_cargo[0] if do_cargo else None)
+        return next((u for u in do_cargo if codigo_valido(u.codigo_acesso, cod_escola, prefixo)), None) or (do_cargo[0] if do_cargo else None)
 
     def garantir(papeis, role, prefixo_email, nome, nome_informado, email_req, senha, telefone):
-        user = titular(papeis) or (Usuario.objects.filter(email__iexact=email_req).first() if email_req else None)
+        prefixo = prefixo_do_perfil(role)       # GD (Director), DP (Pedagógico) ou SECR (Secretaria)
+        user = titular(papeis, prefixo) or (Usuario.objects.filter(email__iexact=email_req).first() if email_req else None)
         if not user:
-            codigo = gerar_codigo_utilizador(escola)
+            codigo = gerar_codigo_utilizador(escola, prefixo=prefixo)
             email_cand = email_req or f"{prefixo_email}.{slug_cod}@sige.edu.mz"
             if Usuario.objects.filter(email__iexact=email_cand).exists():
                 email_cand = f"{prefixo_email}.{slug_cod}.{str(escola.id)[:4]}@sige.edu.mz"
@@ -83,8 +84,8 @@ def garantir_contas_institucionais_escola(escola, data=None):
         if user.escola_id != escola.id:
             user.escola = escola
             changed = True
-        if not codigo_valido(user.codigo_acesso, cod_escola):
-            user.codigo_acesso = gerar_codigo_utilizador(escola, exclude_usuario_id=user.id)
+        if not codigo_valido(user.codigo_acesso, cod_escola, prefixo):
+            user.codigo_acesso = gerar_codigo_utilizador(escola, exclude_usuario_id=user.id, prefixo=prefixo)
             if not user.senha_redefinida and not senha:
                 user.set_password(user.codigo_acesso)
             changed = True

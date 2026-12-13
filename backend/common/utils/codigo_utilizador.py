@@ -5,6 +5,11 @@ Formato único para todos os utilizadores (alunos, professores e funcionários):
     <código da escola>-<ano do primeiro registo>-<nº sequencial>-<dígito de controlo>
     exemplo:  0101S0001-2026-00001-7
 
+Só três cargos levam um prefixo: Director da Escola ``GD``, Director Pedagógico ``DP`` e Secretaria ``SECR``
+(ex.: ``GD0101S0001-2026-00001-7``). O prefixo é só um rótulo: não entra no cálculo do dígito de controlo.
+Director de Turma, de Classe e Delegado de Disciplina NÃO têm código próprio: são cargos de um professor, que
+entra sempre com o seu código e vê o cargo no seu painel.
+
 * código da escola ......... o código oficial da escola (ex.: 0101S0001);
 * ano do primeiro registo .. 4 dígitos; o ano em que a pessoa foi registada pela primeira vez (nunca muda);
 * nº sequencial ............ contínuo por escola e partilhado por todos os perfis (5 dígitos, cresce se for preciso);
@@ -16,7 +21,16 @@ O código é permanente: não depende da classe, turma ou área, por isso não m
 import datetime
 import re
 
-FORMATO = re.compile(r'^(?P<escola>[0-9A-Z]+)-(?P<ano>\d{4})-(?P<seq>\d{5,})-(?P<dv>\d)$')
+PREFIXOS_POR_PERFIL = {
+    'ADMIN_ESCOLA': 'GD', 'DIRECTOR_ESCOLA': 'GD', 'DAP': 'DP', 'CHEFE_SECRETARIA': 'SECR', 'SECRETARIA': 'SECR',
+}
+
+
+def prefixo_do_perfil(role) -> str:
+    return PREFIXOS_POR_PERFIL.get(role, '')
+
+
+FORMATO = re.compile(r'^(?P<prefixo>GD|DP|SECR)?(?P<escola>\d[0-9A-Z]*)-(?P<ano>\d{4})-(?P<seq>\d{5,})-(?P<dv>\d)$')
 
 
 def _para_digitos(texto) -> str:
@@ -45,11 +59,11 @@ def digito_luhn(corpo) -> str:
     return str((10 - total % 10) % 10)
 
 
-def montar_codigo(codigo_escola, ano, sequencia) -> str:
+def montar_codigo(codigo_escola, ano, sequencia, prefixo='') -> str:
     escola = str(codigo_escola or '').strip().upper()
     ano = str(ano).strip()
     seq = f'{int(sequencia):05d}'
-    return f'{escola}-{ano}-{seq}-{digito_luhn(escola + ano + seq)}'
+    return f'{prefixo}{escola}-{ano}-{seq}-{digito_luhn(escola + ano + seq)}'
 
 
 def partes_do_codigo(codigo):
@@ -58,10 +72,13 @@ def partes_do_codigo(codigo):
     return m.groupdict() if m else None
 
 
-def codigo_valido(codigo, codigo_escola=None) -> bool:
-    """True se o código tem o formato novo, o dígito de Luhn certo e (se indicado) pertence à escola dada."""
+def codigo_valido(codigo, codigo_escola=None, prefixo='') -> bool:
+    """True se o código tem o formato novo, o dígito de Luhn certo e (se indicado) pertence à escola dada.
+    ``prefixo`` ('' = sem prefixo, 'GD'/'DP'/'SECR', ou None = qualquer um) tem de coincidir."""
     p = partes_do_codigo(codigo)
     if not p:
+        return False
+    if prefixo is not None and (p['prefixo'] or '') != prefixo:
         return False
     if codigo_escola and p['escola'] != str(codigo_escola).strip().upper():
         return False
@@ -87,7 +104,7 @@ def _codigos_da_escola(prefixo):
     from apps.alunos.models import Aluno
     from apps.professores.models import Professor
     for modelo, campo in ((Aluno, 'matricula'), (Professor, 'codigo'), (Usuario, 'codigo_acesso')):
-        yield from modelo.objects.filter(**{f'{campo}__istartswith': prefixo}).values_list(campo, flat=True)
+        yield from modelo.objects.filter(**{f'{campo}__icontains': prefixo}).values_list(campo, flat=True)
 
 
 def proxima_sequencia(codigo_escola) -> int:
@@ -100,7 +117,7 @@ def proxima_sequencia(codigo_escola) -> int:
     return maior + 1
 
 
-def gerar_codigo_utilizador(escola, ano=None, exclude_aluno_id=None, exclude_prof_id=None, exclude_usuario_id=None) -> str:
+def gerar_codigo_utilizador(escola, ano=None, exclude_aluno_id=None, exclude_prof_id=None, exclude_usuario_id=None, prefixo='') -> str:
     """Gera o próximo código livre da escola. ``ano`` = ano do primeiro registo (por omissão, o corrente)."""
     from common.utils.geografia_mocambique import codigo_ja_existe_globalmente
 
@@ -110,7 +127,7 @@ def gerar_codigo_utilizador(escola, ano=None, exclude_aluno_id=None, exclude_pro
     ano = ano_do_registo(ano)
     seq = proxima_sequencia(cod_escola)
     while True:
-        cand = montar_codigo(cod_escola, ano, seq)
+        cand = montar_codigo(cod_escola, ano, seq, prefixo)
         if not codigo_ja_existe_globalmente(
             cand, exclude_aluno_id=exclude_aluno_id, exclude_prof_id=exclude_prof_id,
             exclude_usuario_id=exclude_usuario_id,

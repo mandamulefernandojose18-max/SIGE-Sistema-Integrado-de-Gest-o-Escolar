@@ -85,19 +85,7 @@ class Turma(models.Model):
                 exclude_id=self.id
             )
 
-        from common.integrity import IntegrityRuleViolation
-        from common.utils.geografia_mocambique import codigo_ja_existe_globalmente
-        if self.codigo_director_turma and codigo_ja_existe_globalmente(self.codigo_director_turma, exclude_turma_id=self.id):
-            raise IntegrityRuleViolation(
-                f"O código de director de turma '{self.codigo_director_turma}' coincide com o código de outro registo no sistema."
-            )
-        # O código do Director de Classe é da classe: todas as turmas da mesma classe/ano partilham-no legitimamente.
-        irmas = {self.id} | set(Turma.objects.filter(escola_id=self.escola_id, grau_ano=self.grau_ano, ano_letivo=self.ano_letivo,
-                                                      codigo_director_classe=self.codigo_director_classe).values_list('id', flat=True)) if self.codigo_director_classe else {self.id}
-        if self.codigo_director_classe and codigo_ja_existe_globalmente(self.codigo_director_classe, exclude_turma_id=irmas):
-            raise IntegrityRuleViolation(
-                f"O código de director de classe '{self.codigo_director_classe}' coincide com o código de outro registo no sistema."
-            )
+        # DT/DC não têm código próprio: o professor nomeado usa o seu código (ver gerar_codigo_director_*).
 
     def save(self, *args, **kwargs):
         from django.utils import timezone

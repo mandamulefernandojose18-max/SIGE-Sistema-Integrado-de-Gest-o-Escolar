@@ -930,11 +930,11 @@ function atualizarPreviewModalCadastroEscola() {
   const elCod = document.getElementById('cadPreviewCodEscola');
   if (elCod) elCod.textContent = codFinal;
   const elGD = document.getElementById('cadPreviewCodGD');
-  if (elGD) elGD.textContent = `${codFinal}-AAAA-NNNNN-D`;
+  if (elGD) elGD.textContent = `GD${codFinal}-AAAA-NNNNN-D`;
   const elDP = document.getElementById('cadPreviewCodDP');
-  if (elDP) elDP.textContent = `${codFinal}-AAAA-NNNNN-D`;
+  if (elDP) elDP.textContent = `DP${codFinal}-AAAA-NNNNN-D`;
   const elSECR = document.getElementById('cadPreviewCodSECR');
-  if (elSECR) elSECR.textContent = `${codFinal}-AAAA-NNNNN-D`;
+  if (elSECR) elSECR.textContent = `SECR${codFinal}-AAAA-NNNNN-D`;
 }
 
 function alternarModoCodigoEscola() {

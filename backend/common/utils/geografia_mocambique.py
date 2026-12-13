@@ -250,14 +250,14 @@ def obter_codigos_orgaos_escola(escola) -> dict:
     if cache is not None:
         return cache
     from apps.accounts.models import Usuario
-    from common.utils.codigo_utilizador import codigo_valido
+    from common.utils.codigo_utilizador import codigo_valido, prefixo_do_perfil
 
     contas = list(Usuario.objects.filter(
         escola=escola, role__in=['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA'],
     ).order_by('date_joined').values_list('role', 'codigo_acesso'))
 
     def primeiro(papeis):
-        validos = [c for r, c in contas if r in papeis and codigo_valido(c, escola.codigo_escola)]
+        validos = [c for r, c in contas if r in papeis and codigo_valido(c, escola.codigo_escola, prefixo_do_perfil(r))]
         return validos[0] if validos else ''
 
     cache = {
@@ -424,51 +424,19 @@ def codigo_ja_existe_globalmente(codigo: str, exclude_aluno_id=None, exclude_pro
     except Exception:
         pass
 
-    try:
-        from apps.turmas.models import Turma
-        from django.db.models import Q
-        qs_turma = Turma.objects.filter(
-            Q(codigo_director_turma__iexact=cod_clean) | Q(codigo_director_classe__iexact=cod_clean)
-        )
-        if exclude_turma_id:
-            if isinstance(exclude_turma_id, (list, tuple, set, frozenset)):
-                qs_turma = qs_turma.exclude(id__in=list(exclude_turma_id))
-            else:
-                qs_turma = qs_turma.exclude(id=exclude_turma_id)
-        if qs_turma.exists():
-            return True
-    except Exception:
-        pass
-
     return False
 
 
 def gerar_codigo_director_turma(turma) -> str:
-    """
-    Gera o código oficial do Director de Turma (após nomeação pelo DP e homologação pelo Director da Escola).
-    Formato: DT{codigo_escola}.{classe}.{turma}.{ano}.{sigla_area}
-    Exemplo: DT0101S0001.12.01.2026.cg
-    """
-    escola = getattr(turma, 'escola', None)
-    cod_escola = (getattr(escola, 'codigo_escola', None) or '0101S0001').strip().upper()
-    cod_classe = extrair_codigo_classe_2d(getattr(turma, 'grau_ano', '10ª Classe'))
-    cod_turma = extrair_codigo_turma_2d(getattr(turma, 'nome', 'Turma 1'), getattr(turma, 'grau_ano', ''))
-    ano_str = str(getattr(turma, 'ano_letivo', None) or (getattr(escola, 'ano_letivo_ativo', None) if escola else '2026') or '2026').strip()
-    sigla_area = obter_sigla_area_estudo(getattr(turma, 'area', 'Geral'), getattr(turma, 'grau_ano', ''))
-    return f"DT{cod_escola}.{cod_classe}.{cod_turma}.{ano_str}.{sigla_area}"
+    """Director de Turma não tem código próprio: é o código do professor nomeado (que já vê o cargo no seu painel)."""
+    prof = getattr(turma, 'director_turma', None)
+    return (getattr(prof, 'codigo', None) or '') if prof else ''
 
 
 def gerar_codigo_director_classe(turma) -> str:
-    """
-    Gera o código oficial do Director de Classe (após nomeação pelo DP e homologação pelo Director da Escola).
-    Formato: DC{codigo_escola}.{classe}.{ano}
-    Exemplo: DC0101S0001.12.2026
-    """
-    escola = getattr(turma, 'escola', None)
-    cod_escola = (getattr(escola, 'codigo_escola', None) or '0101S0001').strip().upper()
-    cod_classe = extrair_codigo_classe_2d(getattr(turma, 'grau_ano', '10ª Classe'))
-    ano_str = str(getattr(turma, 'ano_letivo', None) or (getattr(escola, 'ano_letivo_ativo', None) if escola else '2026') or '2026').strip()
-    return f"DC{cod_escola}.{cod_classe}.{ano_str}"
+    """Director de Classe não tem código próprio: é o código do professor nomeado."""
+    prof = getattr(turma, 'director_classe', None)
+    return (getattr(prof, 'codigo', None) or '') if prof else ''
 
 
 def gerar_codigo_fixo_professor(escola, exclude_prof_id=None) -> str:
@@ -493,7 +461,7 @@ def sincronizar_todos_codigos_oficiais() -> dict:
     from apps.professores.models import Professor
     from apps.turmas.models import Turma
     from apps.alunos.models import Aluno
-    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador, ano_do_registo
+    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador, ano_do_registo, prefixo_do_perfil
 
     resumo = {
         'escolas': 0,
@@ -542,12 +510,13 @@ def sincronizar_todos_codigos_oficiais() -> dict:
         garantir_contas_institucionais_escola(esc)
     for u in Usuario.objects.exclude(role__in=['SUPERADMIN', 'ALUNO', 'PROFESSOR', 'ENCARREGADO']).filter(
             escola__isnull=False).select_related('escola').order_by('date_joined'):
-        if not codigo_valido(u.codigo_acesso, u.escola.codigo_escola):
+        pref = prefixo_do_perfil(u.role)
+        if not codigo_valido(u.codigo_acesso, u.escola.codigo_escola, pref):
             _atribuir_codigo_a_conta(
-                u, gerar_codigo_utilizador(u.escola, ano=ano_do_registo(u.date_joined), exclude_usuario_id=u.id))
+                u, gerar_codigo_utilizador(u.escola, ano=ano_do_registo(u.date_joined), exclude_usuario_id=u.id, prefixo=pref))
         resumo['usuarios'] += 1
 
-    # Códigos DT/DC (cargo ligado à turma) são regenerados pelo próprio cadastro da turma
+    # DT/DC não têm código próprio: a turma passa a guardar o código do professor nomeado
     from django.db.models import Q
     for t in Turma.objects.select_related('escola', 'director_turma', 'director_classe').filter(
         Q(director_turma__isnull=False) | Q(director_classe__isnull=False)

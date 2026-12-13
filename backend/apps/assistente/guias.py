@@ -159,7 +159,8 @@ GUIAS = [
     {'id': 'codigo_utilizador_guia', 'destino': 'usuarios-senhas', 'rotulo': 'Abrir Utilizadores e Senhas',
      'chaves': [' formato do codigo', ' como e o codigo', ' codigo do utilizador', ' digito de controlo', ' luhn', ' codigo do professor', ' codigo do aluno', ' codigo do director'],
      'texto': 'Todos os utilizadores (alunos, professores e funcionários) têm o mesmo formato de código: código da escola, ano do primeiro registo, número sequencial e dígito de controlo (Luhn), '
-              'por exemplo 0101S0001-2026-00001-7. O número sequencial é contínuo na escola e o código é permanente: não muda quando o aluno muda de classe ou turma. O dígito final permite detectar erros de escrita.'},
+              'por exemplo 0101S0001-2026-00001-7. Só o Director da Escola leva o prefixo GD, o Director Pedagógico DP e a Secretaria SECR (ex.: GD0101S0001-2026-00001-7). O número sequencial é contínuo na escola e o código é permanente: não muda quando o aluno muda de classe ou turma. '
+              'Director de Turma, de Classe e Delegado de Disciplina não têm outro código: o professor entra com o seu e o cargo aparece-lhe automaticamente no painel do professor.'},
     {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' codigo do encarregado', ' acesso do encarregado', ' encarregado de educacao acede', ' profissao do encarregado', ' encarregado e o pai', ' encarregado sou eu'],
      'texto': 'Ao matricular, o sistema gera o código do aluno e também o código do encarregado de educação (começa por EE), que dá acesso ao Portal do educando. '
