@@ -2859,14 +2859,11 @@ function renderizarSidebarPorNivel(role) {
             <i class="bi bi-chevron-down small" id="seta-area-pedagogica" style="transition: transform 0.2s;"></i>
           </a>
           <div id="subnav-area-pedagogica" class="ps-3 border-start ms-3 my-1" style="display: none;">
-            <a class="nav-link py-1 small d-flex align-items-center justify-content-between" href="javascript:void(0)" onclick="toggleSubmenuCoordenadores(event)" id="subnav-coordenadores-grupo">
+            <a class="nav-link py-1 small d-flex align-items-center justify-content-between" href="#/coordenadores-pedagogicos" onclick="navegarPara('coordenadores-pedagogicos'); return false;" id="subnav-coordenadores-pedagogicos">
               <span><i class="bi bi-person-gear text-primary me-1"></i> <span>Coordenadores de Classes, Turmas e Disciplinas</span></span>
-              <i class="bi bi-chevron-down small" id="seta-coordenadores" style="transition: transform 0.2s;"></i>
+              <i class="bi bi-chevron-down small ms-1" id="seta-coordenadores" style="transition: transform 0.2s;" onclick="toggleSubmenuCoordenadores(event)" title="Mostrar / ocultar sub-menu"></i>
             </a>
             <div id="subnav-grupo-coordenadores" class="ps-3 border-start ms-2" style="display: none;">
-              <a class="nav-link py-1 small" href="#/coordenadores-pedagogicos" onclick="navegarPara('coordenadores-pedagogicos'); return false;" id="subnav-coordenadores-pedagogicos">
-                <i class="bi bi-person-check text-primary me-1"></i> <span>Nomeação e Lista de Coordenadores</span>
-              </a>
               <a class="nav-link py-1 small" href="#/atribuicoes-cargos" onclick="navegarPara('atribuicoes-cargos'); return false;" id="subnav-atribuicoes-cargos">
                 <i class="bi bi-clipboard-check text-primary me-1"></i> <span>Cadastro de (DT, DC, Delegado) e suas Actividades</span>
               </a>
@@ -22794,6 +22791,7 @@ window.abrirGrupoCoordenadores = function(abrir) {
 };
 window.toggleSubmenuCoordenadores = function(e) {
   if (e && e.preventDefault) e.preventDefault();
+  if (e && e.stopPropagation) e.stopPropagation();
   const grupo = document.getElementById('subnav-grupo-coordenadores');
   window.abrirGrupoCoordenadores(!!grupo && grupo.style.display === 'none');
 };

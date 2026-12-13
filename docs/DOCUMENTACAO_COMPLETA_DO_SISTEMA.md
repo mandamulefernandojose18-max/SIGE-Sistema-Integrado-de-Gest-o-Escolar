@@ -2216,7 +2216,7 @@ Fonte: «Sugestões de melhoria 2». Backend em `backend/apps/pedagogico/` (mode
 - **Exportar a lista dos nomeados** em PDF e Excel (botões PDF/Excel do ecrã): `GET .../coordenadores/exportar/?tipo=DC|DT|DD&ano=&formato=pdf|xlsx` (só Direcção e DAP; só constam os nomeados).
 - `POST .../coordenadores/director-classe|director-turma|delegado/` (retirar: `professor_id: null` ou `DELETE .../delegado/?id=`).
 
-- **Menu:** «Actividades dos Cargos (DT, DC, Delegado)» passou a sub-menu do grupo «Coordenadores de Classes, Turmas e Disciplinas» (menu que abre e fecha, com dois itens: «Nomeação e Lista de Coordenadores» e este), com o nome «Cadastro de (DT, DC, Delegado) e suas Actividades» (mesma página `atribuicoes-cargos`).
+- **Menu:** «Actividades dos Cargos (DT, DC, Delegado)» passou a sub-menu de «Coordenadores de Classes, Turmas e Disciplinas» (clicar abre a página dos coordenadores; a seta mostra/oculta o sub-menu), com o nome «Cadastro de (DT, DC, Delegado) e suas Actividades» (mesma página `atribuicoes-cargos`).
 
 ### 29.3 Estatística do Aproveitamento Pedagógico (Espaço do Docente — `#view-estatistica-pedagogica`)
 - «As minhas disciplinas»: por disciplina leccionada, por trimestre e por turma (efectivo, avaliados, positivas/negativas e %, média). É a fonte do mapa do Delegado (preenchimento automático).
