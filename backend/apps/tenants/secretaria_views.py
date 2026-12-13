@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Usuario
+from common.utils.ficha_pessoal import ler_ficha
 from common.utils.tenant import get_tenant_escola
 
 PERFIS_SECRETARIA = ('CHEFE_SECRETARIA', 'SECRETARIA')
@@ -38,10 +39,12 @@ def _dados(u):
     return {
         'id': str(u.id), 'nome': u.nome, 'funcao': u.funcao or ('Chefe da Secretaria' if u.role == 'CHEFE_SECRETARIA' else ''),
         'role': u.role, 'codigo_acesso': u.codigo_acesso, 'email': u.email, 'telefone': u.telefone or '',
+        'genero': u.genero, 'data_nascimento': u.data_nascimento.isoformat() if u.data_nascimento else '',
+        'naturalidade': u.naturalidade, 'nome_pai': u.nome_pai, 'nome_mae': u.nome_mae, 'categoria': u.categoria,
+        'area_formacao': u.area_formacao, 'nuit': u.nuit, 'deficiencia': u.deficiencia, 'tem_foto': bool(u.foto_base64),
         'ativo': u.ativo, 'senha_redefinida': u.senha_redefinida,
         'ultimo_acesso': u.last_login.isoformat() if u.last_login else None,
     }
-
 
 def _sincronizar_chefe(escola):
     """O nome do Chefe da Secretaria nos documentos oficiais acompanha o funcionário activo com essa função."""
@@ -66,6 +69,16 @@ def _validar(request, escola, instancia=None):
         return None, 'A função pode ter no máximo 80 caracteres.'
     if telefone and re.search(r'[A-Za-zÀ-ſ]', telefone):
         return None, 'O telefone não pode ter letras.'
+    rotulos = {'genero': 'o género', 'data_nascimento': 'a data de nascimento', 'naturalidade': 'a naturalidade',
+               'nome_pai': 'o nome do pai', 'nome_mae': 'o nome da mãe', 'categoria': 'a categoria',
+               'area_formacao': 'a área de formação', 'nuit': 'o NUIT'}
+    ficha, erro = ler_ficha({k: d.get(k) for k in list(rotulos) + ['deficiencia', 'foto_base64'] if k in d})
+    if erro:
+        return None, erro
+    for k, r in rotulos.items():
+        if not ficha.get(k):
+            return None, f'Indique {r}.'
+    ficha.setdefault('deficiencia', '')
     role = 'CHEFE_SECRETARIA' if funcao.casefold() == FUNCAO_CHEFE.casefold() else 'SECRETARIA'
     if role == 'CHEFE_SECRETARIA':
         outros = Usuario.objects.filter(escola=escola, role='CHEFE_SECRETARIA', ativo=True)
@@ -79,7 +92,19 @@ def _validar(request, escola, instancia=None):
             clash = clash.exclude(id=instancia.id)
         if clash.exists():
             return None, 'Este e-mail já está em uso.'
-    return {'nome': nome, 'funcao': funcao, 'telefone': telefone, 'email': email, 'role': role}, None
+    return {'nome': nome, 'funcao': funcao, 'telefone': telefone, 'email': email, 'role': role, **ficha}, None
+
+
+_CAMPOS_FICHA = ('genero', 'data_nascimento', 'naturalidade', 'nome_pai', 'nome_mae', 'categoria', 'area_formacao', 'nuit', 'deficiencia')
+
+
+def _aplicar_ficha(u, campos):
+    for k in _CAMPOS_FICHA:
+        if k in campos:
+            setattr(u, k, campos[k])
+    # A fotografia é opcional: só muda quando o pedido a traz (vazio = remover)
+    if 'foto_base64' in campos:
+        u.foto_base64 = campos['foto_base64']
 
 
 class FuncionariosSecretariaView(APIView):
@@ -104,6 +129,7 @@ class FuncionariosSecretariaView(APIView):
         u = Usuario.objects.create_user(
             email=email, nome=campos['nome'], role=campos['role'], escola=escola,
             telefone=campos['telefone'], funcao=campos['funcao'], senha_redefinida=False,
+            **{k: campos[k] for k in _CAMPOS_FICHA + ('foto_base64',) if k in campos},
         )
         # A senha inicial é o código de acesso gerado no primeiro registo.
         u.set_password(u.codigo_acesso)
@@ -120,6 +146,13 @@ class FuncionarioSecretariaDetalheView(APIView):
         if not escola:
             return None, None
         return escola, Usuario.objects.filter(id=pk, escola=escola, role__in=PERFIS_SECRETARIA).first()
+
+    def get(self, request, pk):
+        """Ficha completa, com a fotografia (a lista só indica se existe)."""
+        _, u = self._obter(request, pk)
+        if not u:
+            return Response({'success': False, 'message': 'Funcionário não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'data': {**_dados(u), 'foto_base64': u.foto_base64}})
 
     @transaction.atomic
     def patch(self, request, pk):
@@ -138,6 +171,7 @@ class FuncionarioSecretariaDetalheView(APIView):
             if erro:
                 return Response({'success': False, 'message': erro}, status=status.HTTP_400_BAD_REQUEST)
             u.nome, u.funcao, u.telefone, u.role = campos['nome'], campos['funcao'], campos['telefone'], campos['role']
+            _aplicar_ficha(u, campos)
             if campos['email']:
                 u.email = campos['email']
                 u.username = campos['email']

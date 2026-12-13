@@ -78,6 +78,8 @@ class ProfessorSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     resumo_por_classe = serializers.SerializerMethodField()
     codigos_direccao_turma = serializers.SerializerMethodField()
     codigos_direccao_classe = serializers.SerializerMethodField()
+    tem_foto = serializers.SerializerMethodField()
+    foto_base64 = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
     class Meta:
         model = Professor
@@ -88,9 +90,24 @@ class ProfessorSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             'carga_horaria_semanal', 'carga_maxima_por_classe', 'ativo',
             'total_carga_alocada', 'horas_normais', 'horas_extras', 'resumo_por_classe',
             'codigos_direccao_turma', 'codigos_direccao_classe',
-            'alocacoes', 'created_at', 'updated_at'
+            'alocacoes', 'created_at', 'updated_at',
+            'data_nascimento', 'naturalidade', 'nome_pai', 'nome_mae', 'area_formacao', 'deficiencia', 'tem_foto', 'foto_base64',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def get_tem_foto(self, obj):
+        return bool(obj.foto_base64)
+
+    def validate(self, attrs):
+        from common.utils.ficha_pessoal import ler_ficha
+        bruto = {k: v for k, v in attrs.items() if k in ('naturalidade', 'nome_pai', 'nome_mae', 'area_formacao', 'deficiencia', 'foto_base64')}
+        if attrs.get('data_nascimento') is not None:
+            bruto['data_nascimento'] = attrs['data_nascimento'].isoformat()
+        campos, erro = ler_ficha(bruto)
+        if erro:
+            raise serializers.ValidationError(erro)
+        attrs.update(campos)
+        return attrs
 
     def validate_nuit(self, value):
         if value is None or str(value).strip() == '':

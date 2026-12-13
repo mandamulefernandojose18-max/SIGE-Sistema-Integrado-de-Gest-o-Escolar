@@ -67,11 +67,20 @@ class ProfessorViewSet(viewsets.ModelViewSet):
     def update(self, request, *args, **kwargs):
         kwargs['partial'] = True
         response = super().update(request, *args, **kwargs)
+        if 'ativo' in request.data:
+            # Desactivar o professor bloqueia também a sua conta de acesso (e reactivar volta a abri-la)
+            from apps.accounts.models import Usuario
+            Usuario.objects.filter(professor_id=self.get_object().id, role='PROFESSOR').update(ativo=bool(response.data.get('ativo')))
         return Response({'success': True, 'data': response.data})
 
     def destroy(self, request, *args, **kwargs):
         super().destroy(request, *args, **kwargs)
         return Response({'success': True, 'message': 'Professor excluído com sucesso.'})
+
+    @action(detail=True, methods=['get'], url_path='foto')
+    def foto(self, request, pk=None):
+        """Fotografia do professor (a lista só indica se existe, para ser leve)."""
+        return Response({'success': True, 'data': {'foto_base64': self.get_object().foto_base64}})
 
 class AlocarProfessorView(APIView):
     permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]

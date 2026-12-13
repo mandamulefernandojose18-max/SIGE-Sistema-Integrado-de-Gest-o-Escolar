@@ -85,7 +85,12 @@ GUIAS = [
      'chaves': [' funcionarios da secretaria', ' funcionario da secretaria', ' cadastrar funcionario', ' chefe da secretaria', ' administrativo da secretaria', ' funcoes da secretaria'],
      'texto': 'Em Funcionários da Secretaria (exclusivo da Direcção da Escola: Director da Escola e Director Pedagógico) cadastra os funcionários da Secretaria e a função de cada um '
               '(Chefe da Secretaria, Administrativo, Escriturário, Arquivista, etc.); a Secretaria pode ter um ou mais funcionários. Cada funcionário recebe um código de acesso (prefixo SECR) e a senha inicial é o próprio código. '
-              'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado.'},
+              'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado. '
+              'O formulário pede a ficha completa: nome, género, data de nascimento, naturalidade, filiação (pai e mãe), categoria, área de formação, NUIT (9 dígitos), deficiência e fotografia (opcional).'},
+    {'id': 'cadastro_professores_guia', 'destino': 'cadastro-professores', 'rotulo': 'Abrir Cadastro de Todos os Professores',
+     'chaves': [' cadastro de professores', ' cadastrar professor', ' ficha do professor', ' registar professor', ' cadastro de todos os professores'],
+     'texto': 'Em Cadastro de Todos os Professores (Secretaria) regista e edita a ficha completa de cada professor: nome, género, data de nascimento, naturalidade, filiação, categoria (carreira), área de formação, NUIT, deficiência e fotografia (opcional). '
+              'O código de acesso do professor é gerado pelo sistema e a senha inicial é o próprio código. Filtre por categoria e estado, ou pesquise por nome, código ou NUIT. A atribuição de turmas e disciplinas é da Direcção Pedagógica.'},
     {'id': 'auditoria', 'destino': 'auditoria', 'rotulo': 'Abrir a Auditoria',
      'chaves': [' auditoria', ' quem alterou', ' quem lancou', ' trilha', ' log de acesso', ' registo de acessos'],
      'texto': 'A Auditoria de Operações (Direcção da Escola) regista notas lançadas ou alteradas, pagamentos, transferências e alterações cadastrais, com filtros por data, utilizador e acção e o antes/depois. '
@@ -254,6 +259,7 @@ NAVEGACAO = {
     'folha-resposta': ('a Folha de Resposta', [' folha de resposta']),
     'usuarios-senhas': ('Utilizadores & Permissões', [' utilizadores', ' senhas', ' permissoes']),
     'funcionarios-secretaria': ('os Funcionários da Secretaria', [' funcionarios da secretaria', ' chefe da secretaria']),
+    'cadastro-professores': ('o Cadastro de Todos os Professores', [' cadastro de professores', ' ficha do professor']),
     'auditoria': ('a Auditoria', [' auditoria']),
     'assinatura-escola': ('a Assinatura do Sistema', [' assinatura', ' subscricao']),
     'prompt-gateway': ('o Gateway SMS', [' gateway', ' sms']),

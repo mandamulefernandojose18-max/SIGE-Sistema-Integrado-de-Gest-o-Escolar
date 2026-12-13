@@ -60,6 +60,17 @@ class Usuario(AbstractUser):
     senha_redefinida = models.BooleanField(default=False)
     # Função do funcionário na Secretaria (Chefe da Secretaria, Administrativo, ...); vazio nos outros perfis.
     funcao = models.CharField(max_length=80, blank=True, default='')
+    # Ficha pessoal do funcionário (ver common/utils/ficha_pessoal.py)
+    genero = models.CharField(max_length=1, blank=True, default='')
+    data_nascimento = models.DateField(null=True, blank=True)
+    naturalidade = models.CharField(max_length=120, blank=True, default='')
+    nome_pai = models.CharField(max_length=255, blank=True, default='')
+    nome_mae = models.CharField(max_length=255, blank=True, default='')
+    categoria = models.CharField(max_length=100, blank=True, default='')
+    area_formacao = models.CharField(max_length=150, blank=True, default='')
+    nuit = models.CharField(max_length=9, blank=True, default='')
+    deficiencia = models.CharField(max_length=10, blank=True, default='')
+    foto_base64 = models.TextField(blank=True, default='')
 
     # Autenticação de dois factores (TOTP). O segredo nunca é serializado para a API.
     totp_secret = models.CharField(max_length=64, blank=True, default='')

@@ -57,7 +57,8 @@ function fsDesenhar() {
     <tr class="${f.ativo ? '' : 'text-muted'}">
       <td><span class="badge bg-dark font-monospace">${fsEsc(f.codigo_acesso || '-')}</span></td>
       <td><strong>${fsEsc(f.nome)}</strong></td>
-      <td>${f.role === 'CHEFE_SECRETARIA' ? '<span class="badge bg-primary">' + fsEsc(f.funcao) + '</span>' : fsEsc(f.funcao || '-')}</td>
+      <td>${f.role === 'CHEFE_SECRETARIA' ? '<span class="badge bg-primary">' + fsEsc(f.funcao) + '</span>' : fsEsc(f.funcao || '-')}
+        ${f.categoria ? '<div class="small text-muted">' + fsEsc(f.categoria) + (f.area_formacao ? ' · ' + fsEsc(f.area_formacao) : '') + '</div>' : ''}</td>
       <td>${fsEsc(f.telefone || '-')}</td>
       <td><span class="badge ${f.ativo ? 'bg-success' : 'bg-danger'}">${f.ativo ? 'Activo' : 'Inactivo'}</span></td>
       <td class="text-end text-nowrap">
@@ -88,6 +89,7 @@ function fsAbrirFormulario(id) {
       </div>
       <div class="form-text">Só pode haver um Chefe da Secretaria activo. Os restantes funcionários entram com o perfil de Secretaria.</div>
     </div>
+    ${SigeFicha.html('fsF', f)}
     <div class="row g-2 mb-3">
       <div class="col-md-6">
         <label class="form-label fw-bold small">Telefone</label>
@@ -103,19 +105,27 @@ function fsAbrirFormulario(id) {
       <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Cancelar</button>
       <button type="button" class="btn btn-primary" id="fsGuardar" onclick="fsGuardar('${f ? fsEsc(f.id) : ''}')"><i class="bi bi-check2 me-1"></i>Guardar</button>
     </div>`);
+  if (f && f.tem_foto) SigeFicha.carregarFoto('fsF', `${FS_URL}/${f.id}`);
 }
 
 async function fsGuardar(id) {
   const sel = document.getElementById('fsFuncao').value;
   const funcao = sel === FS_OUTRA ? document.getElementById('fsFuncaoOutra').value.trim() : sel;
+  const erro = document.getElementById('fsErro');
+  const btn = document.getElementById('fsGuardar');
+  const nome = document.getElementById('fsNome').value.trim();
+  const ficha = SigeFicha.ler('fsF');
+  if (nome.length < 3) { erro.textContent = 'Indique o nome completo do funcionário.'; return; }
+  if (!funcao) { erro.textContent = 'Indique a função do funcionário na Secretaria.'; return; }
+  if (ficha.erro) { erro.textContent = ficha.erro; return; }
   const corpo = {
-    nome: document.getElementById('fsNome').value.trim(),
+    ...ficha.campos,
+    nome,
     funcao,
     telefone: document.getElementById('fsTelefone').value.trim(),
     email: document.getElementById('fsEmail').value.trim(),
   };
-  const erro = document.getElementById('fsErro');
-  const btn = document.getElementById('fsGuardar');
+  erro.textContent = '';
   btn.disabled = true;
   try {
     const r = await apiFetch(id ? `${FS_URL}/${id}` : FS_URL, { method: id ? 'PATCH' : 'POST', body: JSON.stringify(corpo) });

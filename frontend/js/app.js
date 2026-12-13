@@ -2593,6 +2593,7 @@ const MENUS_POR_PAINEL = {
     { id: 'impressao', titulo: 'Central de Impressão Oficial', icone: 'bi-printer-fill', categoria: 'Documentos & Pautas' },
     { id: 'calendario', titulo: 'Calendário Escolar', icone: 'bi-calendar3 text-primary', categoria: 'Consulta & Apoio' },
     { id: 'horarios', titulo: 'Horários das Turmas', icone: 'bi-clock-history text-info', categoria: 'Consulta & Apoio' },
+    { id: 'cadastro-professores', titulo: 'Cadastro de Todos os Professores', icone: 'bi-person-lines-fill text-primary', categoria: 'Alunos & Matrículas' },
     { id: 'professores', titulo: 'Registo de Funcionários', icone: 'bi-person-badge-fill', categoria: 'Consulta & Apoio' },
     { id: 'pagamentos', titulo: 'Consulta de Propinas & Recibos', icone: 'bi-cash-coin', categoria: 'Consulta & Apoio' },
     { id: 'ocorrencias', titulo: 'Ocorrências Disciplinares', icone: 'bi-exclamation-octagon-fill text-warning', categoria: 'Consulta & Apoio' },
@@ -3868,7 +3869,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -3927,6 +3928,7 @@ async function navegarPara(viewId) {
   if (viewId === 'professor-perfil') carregarPerfilDocenteIndividual();
   if (viewId === 'usuarios-senhas') carregarCofreUsuarios();
   if (viewId === 'funcionarios-secretaria' && typeof window.carregarFuncionariosSecretaria === 'function') window.carregarFuncionariosSecretaria();
+  if (viewId === 'cadastro-professores' && typeof window.carregarCadastroProfessores === 'function') window.carregarCadastroProfessores();
   if (viewId === 'acessos') carregarLogsAcesso();
   if (viewId === 'prompt-gateway') carregarPromptGateway();
 
