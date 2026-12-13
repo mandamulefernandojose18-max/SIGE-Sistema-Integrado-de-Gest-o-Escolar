@@ -166,6 +166,23 @@ class TestPedagogico:
                       'professor_id': str(self.prof.id)}, format='json').status_code == 400
 
 
+    def test_exportar_lista_dos_nomeados_em_pdf_e_excel(self):
+        c = self._dap()
+        c.post('/api/v1/pedagogico/coordenadores/director-classe/', {'classe': '10ª Classe', 'ano_letivo': '2026', 'professor_id': str(self.prof.id)}, format='json')
+        c.post('/api/v1/pedagogico/coordenadores/director-turma/', {'turma_id': str(self.t1.id), 'professor_id': str(self.prof2.id)}, format='json')
+        c.post('/api/v1/pedagogico/coordenadores/delegado/', {'disciplina_nome': 'Matemática', 'professor_id': str(self.prof.id), 'ano_letivo': '2026'}, format='json')
+        base = '/api/v1/pedagogico/coordenadores/exportar/?ano=2026&carimbo=nao&tipo='
+        for tipo in ('DC', 'DT', 'DD'):
+            r = c.get(base + tipo + '&formato=pdf')
+            assert r.status_code == 200 and r.content[:4] == b'%PDF', tipo
+        r = c.get(base + 'DT&formato=xlsx')
+        assert r.status_code == 200
+        ws = openpyxl.load_workbook(io.BytesIO(r.content)).worksheets[0]
+        textos = [str(x.value) for row in ws.iter_rows() for x in row if x.value is not None]
+        assert 'Prof Dois' in textos and 'Turma 2' not in textos   # só as turmas com Director de Turma nomeado
+        assert _cliente(self.u1.email, 'Prof12345!').get(base + 'DC&formato=pdf').status_code == 403
+
+
 @pytest.mark.django_db
 def test_juris_do_1_ciclo_formam_se_por_area_e_a_regra_da_escola_manda():
     from apps.notas.models import JuriExame

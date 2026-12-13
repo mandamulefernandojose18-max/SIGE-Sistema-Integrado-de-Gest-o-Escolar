@@ -173,6 +173,45 @@ def _professor_da_escola(escola, pid):
     return Professor.objects.filter(id=pid, escola=escola).first() if pid else None
 
 
+class ExportarCoordenadoresView(_Base):
+    """Lista dos coordenadores nomeados (Directores de Classe, de Turma ou Delegados) em PDF ou Excel."""
+
+    def get(self, request):
+        escola = _escola(request)
+        if not escola:
+            return _erro('Instituição de ensino não identificada.')
+        if not _e_gestao(request):
+            return _erro('Só a Direcção Pedagógica exporta a lista de coordenadores.', status.HTTP_403_FORBIDDEN)
+        ano = _ano(request, escola)
+        tipo = (request.query_params.get('tipo') or 'DC').upper()
+        formato = (request.query_params.get('formato') or 'pdf').lower()
+        if tipo not in ('DC', 'DT', 'DD') or formato not in ('pdf', 'xlsx'):
+            return _erro('Indique o tipo (DC, DT ou DD) e o formato (pdf ou xlsx).')
+        estado = {'HOMOLOGADO': 'Homologado', 'PENDENTE_HOMOLOGACAO': 'A aguardar homologação'}
+        if tipo == 'DC':
+            titulo, cab, larg = 'DIRECTORES DE CLASSE', ['Classe', 'Director de Classe', 'Turmas', 'Estado'], [4, 9, 3, 6]
+            por_classe = {}
+            for t in Turma.objects.filter(escola=escola, ano_letivo=ano).select_related('director_classe').order_by('grau_ano'):
+                c = por_classe.setdefault(t.grau_ano, {'n': 0, 'dc': None, 'est': ''})
+                c['n'] += 1
+                if t.director_classe and not c['dc']:
+                    c['dc'], c['est'] = _nome(t.director_classe), t.dc_status_homologacao
+            linhas = [[k, v['dc'] or 'Sem nomeação', v['n'], estado.get(v['est'], '—' if not v['dc'] else 'Nomeado')]
+                      for k, v in sorted(por_classe.items(), key=lambda kv: kv[0]) if v['dc']]
+        elif tipo == 'DT':
+            titulo, cab, larg = 'DIRECTORES DE TURMA', ['Classe', 'Secção / Área', 'Turma', 'Director de Turma', 'Estado'], [3.5, 5, 3, 8, 5]
+            linhas = [[t.grau_ano, t.area or 'Geral', t.nome, _nome(t.director_turma) or 'Sem nomeação',
+                       estado.get(t.dt_status_homologacao, '—' if not t.director_turma else 'Nomeado')]
+                      for t in Turma.objects.filter(escola=escola, ano_letivo=ano).select_related('director_turma').exclude(director_turma__isnull=True)
+                      .order_by('grau_ano', 'area', 'nome')]
+        else:
+            titulo, cab, larg = 'DELEGADOS DE DISCIPLINA', ['Disciplina', 'Delegado', 'Nomeado por'], [8, 9, 8]
+            linhas = [[d.disciplina_nome, _nome(d.professor), d.nomeado_por or '—']
+                      for d in DelegadoDisciplina.objects.filter(escola=escola, ano_letivo=ano)
+                      .select_related('professor').order_by('disciplina_nome')]
+        return _responder_ficheiro(request, escola, titulo, f'Ano lectivo {ano}', cab, linhas, larg,
+                                   exp.nome_ficheiro('Coordenadores', tipo, ano), formato)
+
 class NomearDirectorClasseView(_Base):
     """Nomeia (ou retira) o Director de Classe: aparece sozinho em todas as turmas da classe."""
 

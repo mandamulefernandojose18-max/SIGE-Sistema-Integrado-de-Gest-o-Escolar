@@ -173,4 +173,10 @@ function coordRetirar() {
   else coordEnviar(`/api/v1/pedagogico/coordenadores/delegado/?id=${encodeURIComponent(alvo.actual.id)}`, null, 'DELETE');
 }
 
+async function coordExportar(formato) {
+  const nomes = { DC: 'Directores_de_Classe', DT: 'Directores_de_Turma', DD: 'Delegados_de_Disciplina' };
+  await downloadFicheiroBinario(`/api/v1/pedagogico/coordenadores/exportar/?tipo=${coordCargo}&ano=${encodeURIComponent(coordAno)}&formato=${formato}`, `Coordenadores_${nomes[coordCargo]}_${coordAno}.${formato}`);
+}
+
+window.coordExportar = coordExportar;
 window.carregarCoordenadoresPedagogicos = carregarCoordenadoresPedagogicos;

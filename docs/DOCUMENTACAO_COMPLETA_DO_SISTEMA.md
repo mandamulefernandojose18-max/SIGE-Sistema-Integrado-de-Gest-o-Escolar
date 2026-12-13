@@ -2213,6 +2213,7 @@ Fonte: «Sugestões de melhoria 2». Backend em `backend/apps/pedagogico/` (mode
 ### 29.2 Coordenadores de Classes, Turmas e Disciplinas (`#view-coordenadores-pedagogicos`)
 - Directores de Classe (Classe), Directores de Turma (Classe → Secção/Área → Turma) e Delegados de Disciplina (Disciplina), nomeados pelo Director Pedagógico.
 - A nomeação do Director de Classe grava-se em todas as turmas da classe/ano; a do Director de Turma na turma; o professor nomeado aparece sozinho nas classes, nas turmas e no seu painel (`GET /api/v1/pedagogico/meus-cargos/`). Mantém-se o fluxo existente de homologação (código DT/DC).
+- **Exportar a lista dos nomeados** em PDF e Excel (botões PDF/Excel do ecrã): `GET .../coordenadores/exportar/?tipo=DC|DT|DD&ano=&formato=pdf|xlsx` (só Direcção e DAP; só constam os nomeados).
 - `POST .../coordenadores/director-classe|director-turma|delegado/` (retirar: `professor_id: null` ou `DELETE .../delegado/?id=`).
 
 ### 29.3 Estatística do Aproveitamento Pedagógico (Espaço do Docente — `#view-estatistica-pedagogica`)
