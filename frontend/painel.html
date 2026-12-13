@@ -849,12 +849,18 @@
         <i class="bi bi-chevron-down small" id="seta-area-pedagogica" style="transition: transform 0.2s;"></i>
       </a>
       <div id="subnav-area-pedagogica" class="ps-3 border-start ms-3 my-1" style="display: none;">
-        <a class="nav-link py-1 small" href="#/coordenadores-pedagogicos" onclick="navegarPara('coordenadores-pedagogicos'); return false;" id="subnav-coordenadores-pedagogicos">
-          <i class="bi bi-person-gear text-primary me-1"></i> <span>Coordenadores (Classes, Turmas, Disciplinas)</span>
+        <a class="nav-link py-1 small d-flex align-items-center justify-content-between" href="javascript:void(0)" onclick="toggleSubmenuCoordenadores(event)" id="subnav-coordenadores-grupo">
+          <span><i class="bi bi-person-gear text-primary me-1"></i> <span>Coordenadores de Classes, Turmas e Disciplinas</span></span>
+          <i class="bi bi-chevron-down small" id="seta-coordenadores" style="transition: transform 0.2s;"></i>
         </a>
-        <a class="nav-link py-1 small ps-4" href="#/atribuicoes-cargos" onclick="navegarPara('atribuicoes-cargos'); return false;" id="subnav-atribuicoes-cargos">
-          <i class="bi bi-clipboard-check text-primary me-1"></i> <span>Cadastro de (DT, DC, Delegado) e suas Actividades</span>
-        </a>
+        <div id="subnav-grupo-coordenadores" class="ps-3 border-start ms-2" style="display: none;">
+          <a class="nav-link py-1 small" href="#/coordenadores-pedagogicos" onclick="navegarPara('coordenadores-pedagogicos'); return false;" id="subnav-coordenadores-pedagogicos">
+            <i class="bi bi-person-check text-primary me-1"></i> <span>Nomeação e Lista de Coordenadores</span>
+          </a>
+          <a class="nav-link py-1 small" href="#/atribuicoes-cargos" onclick="navegarPara('atribuicoes-cargos'); return false;" id="subnav-atribuicoes-cargos">
+            <i class="bi bi-clipboard-check text-primary me-1"></i> <span>Cadastro de (DT, DC, Delegado) e suas Actividades</span>
+          </a>
+        </div>
         <a class="nav-link py-1 small" href="#/regras-pedagogicas" onclick="navegarPara('regras-pedagogicas'); return false;" id="subnav-regras-pedagogicas">
           <i class="bi bi-sliders text-primary me-1"></i> <span>Regras Pedagógicas</span>
         </a>

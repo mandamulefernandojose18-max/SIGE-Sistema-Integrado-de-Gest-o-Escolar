@@ -2859,12 +2859,18 @@ function renderizarSidebarPorNivel(role) {
             <i class="bi bi-chevron-down small" id="seta-area-pedagogica" style="transition: transform 0.2s;"></i>
           </a>
           <div id="subnav-area-pedagogica" class="ps-3 border-start ms-3 my-1" style="display: none;">
-            <a class="nav-link py-1 small" href="#/coordenadores-pedagogicos" onclick="navegarPara('coordenadores-pedagogicos'); return false;" id="subnav-coordenadores-pedagogicos">
-              <i class="bi bi-person-gear text-primary me-1"></i> <span>Coordenadores (Classes, Turmas, Disciplinas)</span>
+            <a class="nav-link py-1 small d-flex align-items-center justify-content-between" href="javascript:void(0)" onclick="toggleSubmenuCoordenadores(event)" id="subnav-coordenadores-grupo">
+              <span><i class="bi bi-person-gear text-primary me-1"></i> <span>Coordenadores de Classes, Turmas e Disciplinas</span></span>
+              <i class="bi bi-chevron-down small" id="seta-coordenadores" style="transition: transform 0.2s;"></i>
             </a>
-            <a class="nav-link py-1 small ps-4" href="#/atribuicoes-cargos" onclick="navegarPara('atribuicoes-cargos'); return false;" id="subnav-atribuicoes-cargos">
-              <i class="bi bi-clipboard-check text-primary me-1"></i> <span>Cadastro de (DT, DC, Delegado) e suas Actividades</span>
-            </a>
+            <div id="subnav-grupo-coordenadores" class="ps-3 border-start ms-2" style="display: none;">
+              <a class="nav-link py-1 small" href="#/coordenadores-pedagogicos" onclick="navegarPara('coordenadores-pedagogicos'); return false;" id="subnav-coordenadores-pedagogicos">
+                <i class="bi bi-person-check text-primary me-1"></i> <span>Nomeação e Lista de Coordenadores</span>
+              </a>
+              <a class="nav-link py-1 small" href="#/atribuicoes-cargos" onclick="navegarPara('atribuicoes-cargos'); return false;" id="subnav-atribuicoes-cargos">
+                <i class="bi bi-clipboard-check text-primary me-1"></i> <span>Cadastro de (DT, DC, Delegado) e suas Actividades</span>
+              </a>
+            </div>
             <a class="nav-link py-1 small" href="#/regras-pedagogicas" onclick="navegarPara('regras-pedagogicas'); return false;" id="subnav-regras-pedagogicas">
               <i class="bi bi-sliders text-primary me-1"></i> <span>Regras Pedagógicas</span>
             </a>
@@ -3743,6 +3749,7 @@ async function navegarPara(viewId) {
     const subLink = document.getElementById(`subnav-${viewId}`);
     if (subLink) subLink.classList.add('active');
     if (viewId.startsWith('estatistica-inicio-') && typeof window.abrirGrupoEstatisticaInicioAno === 'function') window.abrirGrupoEstatisticaInicioAno(true);
+    if ((viewId === 'coordenadores-pedagogicos' || viewId === 'atribuicoes-cargos') && typeof window.abrirGrupoCoordenadores === 'function') window.abrirGrupoCoordenadores(true);
   } else {
     document.querySelectorAll('#subnav-area-pedagogica .nav-link').forEach(el => el.classList.remove('active'));
     const link = document.getElementById(`nav-${viewId}`) || Array.from(document.querySelectorAll('#sidebar .nav-link')).find(a =>
@@ -22774,6 +22781,21 @@ window.abrirGrupoEstatisticaInicioAno = function(abrir) {
     seta.classList.toggle('bi-chevron-up', !!abrir);
     seta.classList.toggle('bi-chevron-down', !abrir);
   }
+};
+window.abrirGrupoCoordenadores = function(abrir) {
+  const grupo = document.getElementById('subnav-grupo-coordenadores');
+  const seta = document.getElementById('seta-coordenadores');
+  if (!grupo) return;
+  grupo.style.display = abrir ? 'block' : 'none';
+  if (seta) {
+    seta.classList.toggle('bi-chevron-up', !!abrir);
+    seta.classList.toggle('bi-chevron-down', !abrir);
+  }
+};
+window.toggleSubmenuCoordenadores = function(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const grupo = document.getElementById('subnav-grupo-coordenadores');
+  window.abrirGrupoCoordenadores(!!grupo && grupo.style.display === 'none');
 };
 window.toggleSubmenuEstatisticaInicioAno = function(e) {
   if (e && e.preventDefault) e.preventDefault();
