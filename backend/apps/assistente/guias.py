@@ -129,7 +129,7 @@ GUIAS = [
               '(perguntas, alternativas, cotação, versões, chave). Use "Pré-visualizar" e exporte em PDF ou Excel.'},
     {'id': 'cargos_guia', 'destino': 'minhas-atividades', 'rotulo': 'Abrir As Minhas Actividades',
      'chaves': [' director de turma', ' director de classe', ' delegado da disciplina', ' atividades do cargo', ' actividades do cargo', ' o que faz o delegado'],
-     'texto': 'O Director Pedagógico nomeia os Directores de Classe e de Turma e os Delegados em Coordenadores de Classes, Turmas e Disciplinas, e atribui-lhes as actividades em Actividades dos Cargos (com catálogo de sugestões, prazo e prioridade). '
+     'texto': 'O Director Pedagógico nomeia os Directores de Classe e de Turma e os Delegados em Coordenadores de Classes, Turmas e Disciplinas, e atribui-lhes as actividades em "Cadastro de (DT, DC, Delegado) e suas Actividades" (sub-menu dos Coordenadores, com catálogo de sugestões, prazo e prioridade). '
               'O professor vê só as suas em "As Minhas Actividades de Cargo" e pode marcar Pendente, Em curso ou Concluída com uma nota.'},
     {'id': 'crm_guia', 'destino': 'crm', 'rotulo': 'Abrir o CRM Escolar',
      'chaves': [' crm', ' registar contacto', ' registar um contacto', ' registo um contacto', ' contacto com o encarregado', ' atendimento ao encarregado'],
@@ -221,7 +221,7 @@ NAVEGACAO = {
     'sumarios': ('Planos de Aula & Sumários', [' sumarios', ' planos de aula']),
     'material-escolar': ('o Material Escolar', [' material escolar', ' manuais']),
     'estatisticas-aproveitamento': ('a Estatística de Aproveitamento', [' estatistica', ' estatisticas']),
-    'atribuicoes-cargos': ('Actividades dos Cargos', [' actividades dos cargos', ' atividades dos cargos']),
+    'atribuicoes-cargos': ('Cadastro de (DT, DC, Delegado) e suas Actividades', [' actividades dos cargos', ' atividades dos cargos', ' cadastro de dt', ' suas actividades']),
     'minhas-atividades': ('As Minhas Actividades de Cargo', [' minhas atividades', ' minhas actividades']),
     'regras-pedagogicas': ('as Definições de Regras Pedagógicas', [' regras pedagogicas', ' regras de aprovacao', ' regras de transicao']),
     'coordenadores-pedagogicos': ('os Coordenadores de Classes, Turmas e Disciplinas', [' coordenadores', ' delegados de disciplina']),

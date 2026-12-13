@@ -2524,8 +2524,8 @@ const MENUS_POR_PAINEL = {
     { id: 'turmas', titulo: 'Turmas & Capacidade', icone: 'bi-diagram-3-fill text-warning', categoria: 'Área Pedagógica' },
     { id: 'horarios', titulo: 'Horários Lectivos', icone: 'bi-clock-history text-info', categoria: 'Área Pedagógica' },
     { id: 'professores', titulo: 'Atribuição & Docentes', icone: 'bi-person-badge-fill', categoria: 'Área Pedagógica' },
-    { id: 'atribuicoes-cargos', titulo: 'Actividades dos Cargos (DT, DC, Delegado)', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
     { id: 'coordenadores-pedagogicos', titulo: 'Coordenadores de Classes, Turmas e Disciplinas', icone: 'bi-person-gear text-primary', categoria: 'Área Pedagógica' },
+    { id: 'atribuicoes-cargos', titulo: 'Cadastro de (DT, DC, Delegado) e suas Actividades', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
     { id: 'regras-pedagogicas', titulo: 'Definições de Regras Pedagógicas', icone: 'bi-sliders text-primary', categoria: 'Área Pedagógica' },
     { id: 'plano-curricular', titulo: 'Plano Curricular', icone: 'bi-diagram-3-fill text-success', categoria: 'Área Pedagógica' },
     { id: 'desbloqueio', titulo: 'Desbloqueio de Trimestre', icone: 'bi-unlock-fill text-warning', categoria: 'Área Pedagógica' },
@@ -2557,8 +2557,8 @@ const MENUS_POR_PAINEL = {
     { id: 'turmas', titulo: 'Turmas & Distribuição', icone: 'bi-diagram-3-fill text-warning', categoria: 'Área Pedagógica' },
     { id: 'horarios', titulo: 'Horários Lectivos', icone: 'bi-clock-history text-info', categoria: 'Área Pedagógica' },
     { id: 'professores', titulo: 'Atribuição de Disciplinas', icone: 'bi-person-badge-fill', categoria: 'Área Pedagógica' },
-    { id: 'atribuicoes-cargos', titulo: 'Actividades dos Cargos (DT, DC, Delegado)', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
     { id: 'coordenadores-pedagogicos', titulo: 'Coordenadores de Classes, Turmas e Disciplinas', icone: 'bi-person-gear text-primary', categoria: 'Área Pedagógica' },
+    { id: 'atribuicoes-cargos', titulo: 'Cadastro de (DT, DC, Delegado) e suas Actividades', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
     { id: 'regras-pedagogicas', titulo: 'Definições de Regras Pedagógicas', icone: 'bi-sliders text-primary', categoria: 'Área Pedagógica' },
     { id: 'plano-curricular', titulo: 'Plano Curricular', icone: 'bi-diagram-3-fill text-success', categoria: 'Área Pedagógica' },
     { id: 'desbloqueio', titulo: 'Desbloqueio de Trimestre', icone: 'bi-unlock-fill text-warning', categoria: 'Área Pedagógica' },
@@ -2646,8 +2646,8 @@ const MENUS_POR_PAINEL = {
     { id: 'turmas', titulo: 'Turmas & Capacidade', icone: 'bi-diagram-3-fill text-warning', categoria: 'Área Pedagógica' },
     { id: 'horarios', titulo: 'Horários Lectivos', icone: 'bi-clock-history text-info', categoria: 'Área Pedagógica' },
     { id: 'professores', titulo: 'Atribuição & Docentes', icone: 'bi-person-badge-fill', categoria: 'Área Pedagógica' },
-    { id: 'atribuicoes-cargos', titulo: 'Actividades dos Cargos (DT, DC, Delegado)', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
     { id: 'coordenadores-pedagogicos', titulo: 'Coordenadores de Classes, Turmas e Disciplinas', icone: 'bi-person-gear text-primary', categoria: 'Área Pedagógica' },
+    { id: 'atribuicoes-cargos', titulo: 'Cadastro de (DT, DC, Delegado) e suas Actividades', icone: 'bi-clipboard-check text-primary', categoria: 'Área Pedagógica' },
     { id: 'regras-pedagogicas', titulo: 'Definições de Regras Pedagógicas', icone: 'bi-sliders text-primary', categoria: 'Área Pedagógica' },
     { id: 'plano-curricular', titulo: 'Plano Curricular', icone: 'bi-diagram-3-fill text-success', categoria: 'Área Pedagógica' },
     { id: 'desbloqueio', titulo: 'Desbloqueio de Trimestre', icone: 'bi-unlock-fill text-warning', categoria: 'Área Pedagógica' },
@@ -2859,11 +2859,11 @@ function renderizarSidebarPorNivel(role) {
             <i class="bi bi-chevron-down small" id="seta-area-pedagogica" style="transition: transform 0.2s;"></i>
           </a>
           <div id="subnav-area-pedagogica" class="ps-3 border-start ms-3 my-1" style="display: none;">
-            <a class="nav-link py-1 small" href="#/atribuicoes-cargos" onclick="navegarPara('atribuicoes-cargos'); return false;" id="subnav-atribuicoes-cargos">
-              <i class="bi bi-clipboard-check text-primary me-1"></i> <span>Actividades dos Cargos</span>
-            </a>
             <a class="nav-link py-1 small" href="#/coordenadores-pedagogicos" onclick="navegarPara('coordenadores-pedagogicos'); return false;" id="subnav-coordenadores-pedagogicos">
               <i class="bi bi-person-gear text-primary me-1"></i> <span>Coordenadores (Classes, Turmas, Disciplinas)</span>
+            </a>
+            <a class="nav-link py-1 small ps-4" href="#/atribuicoes-cargos" onclick="navegarPara('atribuicoes-cargos'); return false;" id="subnav-atribuicoes-cargos">
+              <i class="bi bi-clipboard-check text-primary me-1"></i> <span>Cadastro de (DT, DC, Delegado) e suas Actividades</span>
             </a>
             <a class="nav-link py-1 small" href="#/regras-pedagogicas" onclick="navegarPara('regras-pedagogicas'); return false;" id="subnav-regras-pedagogicas">
               <i class="bi bi-sliders text-primary me-1"></i> <span>Regras Pedagógicas</span>
