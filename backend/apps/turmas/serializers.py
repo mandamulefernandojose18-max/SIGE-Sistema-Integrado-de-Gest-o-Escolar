@@ -55,14 +55,8 @@ class TurmaSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         return gerar_codigo_director_classe(obj)
 
     def get_codigo_aluno_padrao_turma(self, obj):
-        from common.utils.geografia_mocambique import gerar_codigo_aluno_oficial
-        return gerar_codigo_aluno_oficial(
-            escola=obj.escola,
-            classe=obj.grau_ano,
-            turma=obj,
-            ano=obj.ano_letivo,
-            area=obj.area,
-        )
+        # O código do aluno (escola-ano-sequencial-Luhn) já não depende da turma: não há «código padrão da turma».
+        return None
 
     def validate(self, attrs):
         nome = attrs.get('nome') or (self.instance.nome if self.instance else None)

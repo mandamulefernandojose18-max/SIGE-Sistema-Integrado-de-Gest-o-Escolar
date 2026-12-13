@@ -38,12 +38,15 @@ from common.utils.geografia_mocambique import (
 
 def garantir_contas_institucionais_escola(escola, data=None):
     """
-    Garante que a Escola possui o código único oficial (ex: 0101S0001) e que as
-    3 contas institucionais da direcção existem e possuem os respectivos códigos:
-      - Director da Escola (Admin Geral / Gabinete do Director): GD + codigo_escola (ex: GD0101S0001)
-      - Director Pedagógico (Sub-Admin / Direcção Pedagógica): DP + codigo_escola (ex: DP0101S0001)
-      - Chefe da Secretaria (Secretaria): SECR + codigo_escola (ex: SECR0101S0001)
+    Garante que a Escola possui o código único oficial (ex: 0101S0001) e que as 3 contas institucionais da
+    direcção existem, cada uma com o seu código de utilizador oficial (``codigo_escola-ano-sequencial-Luhn``):
+      - Director da Escola (Admin Geral / Gabinete do Director)
+      - Director Pedagógico (Sub-Admin / Direcção Pedagógica)
+      - Chefe da Secretaria (Secretaria)
+    Devolve (director, dap, chefe_secretaria).
     """
+    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador
+
     if not escola:
         return None, None, None
 
@@ -52,171 +55,94 @@ def garantir_contas_institucionais_escola(escola, data=None):
         escola.save()
 
     cod_escola = (escola.codigo_escola or '').strip().upper()
-    orgaos = obter_codigos_orgaos_escola(cod_escola)
-    cod_gd = orgaos['gabinete_director']      # ex: GD0101S0001
-    cod_dp = orgaos['direccao_pedagogica']    # ex: DP0101S0001
-    cod_secr = orgaos['secretaria']           # ex: SECR0101S0001
-
     slug_cod = cod_escola.lower() or str(escola.id)[:8].lower()
 
-    def titular(codigo, papeis):
-        # A conta do cargo que já tem o código oficial é a titular; só na falta dela se usa a mais antiga.
-        do_cargo = Usuario.objects.filter(escola=escola, role__in=papeis).order_by('date_joined')
-        return do_cargo.filter(codigo_acesso__iexact=codigo).first() or do_cargo.first()
+    def titular(papeis):
+        # A conta do cargo que já tem código oficial é a titular; só na falta dela se usa a mais antiga.
+        do_cargo = list(Usuario.objects.filter(escola=escola, role__in=papeis).order_by('date_joined'))
+        return next((u for u in do_cargo if codigo_valido(u.codigo_acesso, cod_escola)), None) or (do_cargo[0] if do_cargo else None)
 
-    def livre(codigo, user=None):
-        # Nunca atribuir um código que já pertença a outro registo (evita falhar a gravação).
-        return not codigo_ja_existe_globalmente(
-            codigo,
-            exclude_usuario_id=getattr(user, 'id', None),
-            exclude_aluno_id=getattr(user, 'aluno_id', None),
-            exclude_prof_id=getattr(user, 'professor_id', None),
-        )
+    def garantir(papeis, role, prefixo_email, nome, nome_informado, email_req, senha, telefone):
+        user = titular(papeis) or (Usuario.objects.filter(email__iexact=email_req).first() if email_req else None)
+        if not user:
+            codigo = gerar_codigo_utilizador(escola)
+            email_cand = email_req or f"{prefixo_email}.{slug_cod}@sige.edu.mz"
+            if Usuario.objects.filter(email__iexact=email_cand).exists():
+                email_cand = f"{prefixo_email}.{slug_cod}.{str(escola.id)[:4]}@sige.edu.mz"
+            return Usuario.objects.create_user(
+                email=email_cand,
+                password=senha or codigo,
+                nome=nome,
+                role=role,
+                escola=escola,
+                telefone=telefone,
+                codigo_acesso=codigo,
+                senha_redefinida=bool(senha and senha != codigo),
+            )
+        changed = False
+        if user.escola_id != escola.id:
+            user.escola = escola
+            changed = True
+        if not codigo_valido(user.codigo_acesso, cod_escola):
+            user.codigo_acesso = gerar_codigo_utilizador(escola, exclude_usuario_id=user.id)
+            if not user.senha_redefinida and not senha:
+                user.set_password(user.codigo_acesso)
+            changed = True
+        if nome_informado:
+            user.nome = nome
+            changed = True
+        if senha:
+            user.set_password(senha)
+            user.senha_redefinida = (senha != user.codigo_acesso)
+            changed = True
+        if changed:
+            user.save()
+        return user
 
-    # 1. Director da Escola (Admin Geral) - GD + codigo_escola
+    # 1. Director da Escola (Admin Geral)
     admin_nome = (
         data.get('adminNome')
         or data.get('director_nome')
         or escola.director_nome
         or f"Director da Escola ({escola.nome})"
     ).strip()
-    admin_email_req = (data.get('adminEmail') or '').strip().lower()
-    admin_senha = (data.get('adminSenha') or '').strip()
-
-    admin_user = (
-        titular(cod_gd, ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'])
-        or (Usuario.objects.filter(email__iexact=admin_email_req).first() if admin_email_req else None)
+    admin_user = garantir(
+        ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'], 'ADMIN_ESCOLA', 'gd', admin_nome,
+        bool(data.get('adminNome') or data.get('director_nome')),
+        (data.get('adminEmail') or '').strip().lower(), (data.get('adminSenha') or '').strip(),
+        data.get('telefone') or escola.telefone or '',
     )
-    if not admin_user:
-        email_cand = admin_email_req or f"gd.{slug_cod}@sige.edu.mz"
-        if Usuario.objects.filter(email__iexact=email_cand).exists():
-            email_cand = f"gd.{slug_cod}.{str(escola.id)[:4]}@sige.edu.mz"
-        admin_user = Usuario.objects.create_user(
-            email=email_cand,
-            password=admin_senha or cod_gd,
-            nome=admin_nome,
-            role='ADMIN_ESCOLA',
-            escola=escola,
-            telefone=data.get('telefone') or escola.telefone or '',
-            codigo_acesso=cod_gd if livre(cod_gd) else None,
-            senha_redefinida=bool(admin_senha and admin_senha != cod_gd),
-        )
-    else:
-        changed = False
-        if admin_user.escola_id != escola.id:
-            admin_user.escola = escola
-            changed = True
-        if admin_user.codigo_acesso != cod_gd and livre(cod_gd, admin_user):
-            admin_user.codigo_acesso = cod_gd
-            if not admin_user.senha_redefinida and not admin_senha:
-                admin_user.set_password(cod_gd)
-            changed = True
-        if data.get('adminNome') or data.get('director_nome'):
-            admin_user.nome = admin_nome
-            changed = True
-        if admin_senha:
-            admin_user.set_password(admin_senha)
-            admin_user.senha_redefinida = (admin_senha != cod_gd)
-            changed = True
-        if changed:
-            admin_user.save()
 
-    # 2. Direcção Pedagógica / Director Pedagógico (Sub-Admin) - DP + codigo_escola
+    # 2. Direcção Pedagógica / Director Pedagógico (Sub-Admin)
     dp_nome = (
         data.get('dapNome')
         or data.get('dap_nome')
         or escola.dap_nome
         or f"Direcção Pedagógica ({escola.nome})"
     ).strip()
-    dp_email_req = (data.get('dapEmail') or '').strip().lower()
-    dp_senha = (data.get('dapSenha') or '').strip()
-
-    dp_user = (
-        titular(cod_dp, ['DAP'])
-        or (Usuario.objects.filter(email__iexact=dp_email_req).first() if dp_email_req else None)
+    dp_user = garantir(
+        ['DAP'], 'DAP', 'dp', dp_nome,
+        bool(data.get('dapNome') or data.get('dap_nome')),
+        (data.get('dapEmail') or '').strip().lower(), (data.get('dapSenha') or '').strip(),
+        escola.telefone or '',
     )
-    if not dp_user:
-        email_cand = dp_email_req or f"dp.{slug_cod}@sige.edu.mz"
-        if Usuario.objects.filter(email__iexact=email_cand).exists():
-            email_cand = f"dp.{slug_cod}.{str(escola.id)[:4]}@sige.edu.mz"
-        dp_user = Usuario.objects.create_user(
-            email=email_cand,
-            password=dp_senha or cod_dp,
-            nome=dp_nome,
-            role='DAP',
-            escola=escola,
-            telefone=escola.telefone or '',
-            codigo_acesso=cod_dp if livre(cod_dp) else None,
-            senha_redefinida=bool(dp_senha and dp_senha != cod_dp),
-        )
-    else:
-        changed = False
-        if dp_user.escola_id != escola.id:
-            dp_user.escola = escola
-            changed = True
-        if dp_user.codigo_acesso != cod_dp and livre(cod_dp, dp_user):
-            dp_user.codigo_acesso = cod_dp
-            if not dp_user.senha_redefinida and not dp_senha:
-                dp_user.set_password(cod_dp)
-            changed = True
-        if data.get('dapNome') or data.get('dap_nome'):
-            dp_user.nome = dp_nome
-            changed = True
-        if dp_senha:
-            dp_user.set_password(dp_senha)
-            dp_user.senha_redefinida = (dp_senha != cod_dp)
-            changed = True
-        if changed:
-            dp_user.save()
 
-    # 3. Chefe da Secretaria (Secretaria) - SECR + codigo_escola
+    # 3. Chefe da Secretaria (Secretaria)
     secr_nome = (
         data.get('secretariaNome')
         or data.get('chefe_secretaria_nome')
         or escola.chefe_secretaria_nome
         or f"Chefe da Secretaria ({escola.nome})"
     ).strip()
-    secr_email_req = (data.get('secretariaEmail') or '').strip().lower()
-    secr_senha = (data.get('secretariaSenha') or '').strip()
-
-    secr_user = (
-        titular(cod_secr, ['CHEFE_SECRETARIA'])
-        or (Usuario.objects.filter(email__iexact=secr_email_req).first() if secr_email_req else None)
+    secr_user = garantir(
+        ['CHEFE_SECRETARIA'], 'CHEFE_SECRETARIA', 'secr', secr_nome,
+        bool(data.get('secretariaNome') or data.get('chefe_secretaria_nome')),
+        (data.get('secretariaEmail') or '').strip().lower(), (data.get('secretariaSenha') or '').strip(),
+        escola.telefone or '',
     )
-    if not secr_user:
-        email_cand = secr_email_req or f"secr.{slug_cod}@sige.edu.mz"
-        if Usuario.objects.filter(email__iexact=email_cand).exists():
-            email_cand = f"secr.{slug_cod}.{str(escola.id)[:4]}@sige.edu.mz"
-        secr_user = Usuario.objects.create_user(
-            email=email_cand,
-            password=secr_senha or cod_secr,
-            nome=secr_nome,
-            role='CHEFE_SECRETARIA',
-            escola=escola,
-            telefone=escola.telefone or '',
-            codigo_acesso=cod_secr if livre(cod_secr) else None,
-            senha_redefinida=bool(secr_senha and secr_senha != cod_secr),
-        )
-    else:
-        changed = False
-        if secr_user.escola_id != escola.id:
-            secr_user.escola = escola
-            changed = True
-        if secr_user.codigo_acesso != cod_secr and livre(cod_secr, secr_user):
-            secr_user.codigo_acesso = cod_secr
-            if not secr_user.senha_redefinida and not secr_senha:
-                secr_user.set_password(cod_secr)
-            changed = True
-        if data.get('secretariaNome') or data.get('chefe_secretaria_nome'):
-            secr_user.nome = secr_nome
-            changed = True
-        if secr_senha:
-            secr_user.set_password(secr_senha)
-            secr_user.senha_redefinida = (secr_senha != cod_secr)
-            changed = True
-        if changed:
-            secr_user.save()
 
+    if hasattr(escola, '_codigos_orgaos_cache'):
+        del escola._codigos_orgaos_cache
     return admin_user, dp_user, secr_user
 
 

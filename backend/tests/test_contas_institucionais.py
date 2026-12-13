@@ -1,4 +1,4 @@
-"""Contas oficiais da direcção (GD/DP/SECR): a sincronização nunca rebenta por código repetido.
+"""Contas oficiais da direcção (Director, DAP, Chefe da Secretaria): a sincronização nunca rebenta por código repetido.
 
 Os registos criados aqui existem apenas na base de dados temporária dos testes.
 """
@@ -7,6 +7,7 @@ import pytest
 from apps.accounts.models import Usuario
 from apps.tenants.models import Escola
 from apps.tenants.views import garantir_contas_institucionais_escola
+from common.utils.codigo_utilizador import codigo_valido
 from common.utils.geografia_mocambique import sincronizar_todos_codigos_oficiais
 
 pytestmark = pytest.mark.django_db
@@ -20,19 +21,28 @@ def _utilizador(escola, email, role, **extra):
     return Usuario.objects.create_user(email=email, password='SchoolPass2026!', role=role, escola=escola, **extra)
 
 
-def test_a_conta_que_ja_tem_o_codigo_e_a_titular_mesmo_havendo_outra_mais_antiga():
+def test_a_conta_com_codigo_oficial_e_a_titular_mesmo_havendo_outra_mais_antiga():
     escola = _escola()
     antiga = _utilizador(escola, 'antiga@contas.mz', 'DIRECTOR_ESCOLA')
-    escola.refresh_from_db()
-    cod_gd = f'GD{escola.codigo_escola}'.upper()
-    Usuario.objects.filter(escola=escola, codigo_acesso__iexact=cod_gd).update(codigo_acesso=None)
-    titular = _utilizador(escola, 'titular@contas.mz', 'ADMIN_ESCOLA', codigo_acesso=cod_gd)
+    Usuario.objects.filter(pk=antiga.pk).update(codigo_acesso='GD0101S0001')       # código no formato antigo
+    titular = _utilizador(escola, 'titular@contas.mz', 'ADMIN_ESCOLA')              # recebe código oficial ao criar
+    assert codigo_valido(titular.codigo_acesso, escola.codigo_escola)
 
     admin, _, _ = garantir_contas_institucionais_escola(escola)
 
     assert admin.pk == titular.pk
-    antiga.refresh_from_db()
-    assert antiga.codigo_acesso != cod_gd
+
+
+def test_as_tres_contas_da_direccao_recebem_codigos_oficiais_distintos():
+    escola = _escola()
+    contas = garantir_contas_institucionais_escola(escola)
+    codigos = [c.codigo_acesso for c in contas]
+    assert all(codigo_valido(c, escola.codigo_escola) for c in codigos)
+    assert len(set(codigos)) == 3
+    escola.refresh_from_db()
+    assert escola.codigo_gabinete_director == contas[0].codigo_acesso
+    assert escola.codigo_direccao_pedagogica == contas[1].codigo_acesso
+    assert escola.codigo_secretaria == contas[2].codigo_acesso
 
 
 def test_sincronizacao_com_varias_contas_do_mesmo_cargo_nao_repete_codigos():
@@ -46,6 +56,4 @@ def test_sincronizacao_com_varias_contas_do_mesmo_cargo_nao_repete_codigos():
 
     codigos = [c for c in Usuario.objects.filter(escola=escola).values_list('codigo_acesso', flat=True) if c]
     assert len(codigos) == len(set(codigos))
-    escola.refresh_from_db()
-    for prefixo in ('GD', 'DP', 'SECR'):
-        assert f'{prefixo}{escola.codigo_escola}'.upper() in [c.upper() for c in codigos]
+    assert all(codigo_valido(c, escola.codigo_escola) for c in codigos)

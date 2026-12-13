@@ -783,8 +783,8 @@ def _ler_qr(cv2, np, page, original, M, rodada):
 
 # ---------------------------------------------------------------------------
 # Identificação do aluno pelo Nº escrito à mão (folha não personalizada, sem QR)
-# O nome em letra cursiva não se lê com fiabilidade; o Nº (dígitos) coincide com o último segmento do código oficial do
-# aluno (0101S0001.12.01.2026.cg.NN): é a chave usada para identificar o aluno dentro da turma da prova.
+# O nome em letra cursiva não se lê com fiabilidade; o Nº (dígitos) é a ordem do aluno na lista da turma (a mesma que
+# a folha imprime): é a chave usada para identificar o aluno dentro da turma da prova.
 # REGRA: atribuir a folha ao aluno errado é muito pior do que não a atribuir. Lê-se SÓ a coluna «Nº» (nunca a «TURMA»),
 # em 4 versões do recorte, e na dúvida devolve-se None: a folha fica guardada para o professor escolher o aluno.
 # ---------------------------------------------------------------------------
@@ -947,12 +947,6 @@ def ler_numero_manuscrito(jpeg_alta):
     except Exception:
         return None
 
-
-def numero_do_aluno(matricula):
-    """Nº do aluno na turma = último segmento numérico do código oficial (…ano.area.NN)."""
-    import re
-    m = re.search(r'\.(\d{1,3})$', str(matricula or '').strip())
-    return int(m.group(1)) if m else None
 
 def identificar(texto_qr):
     """Dados assinados da folha ({'e','a','t','d','y','v','n'}) ou None se ilegível/falsificado."""

@@ -3,10 +3,11 @@ import pytest
 from apps.alunos.models import Aluno
 from apps.tenants.models import Escola, Plano
 from apps.turmas.models import Turma
+from common.utils.codigo_utilizador import codigo_valido, partes_do_codigo
 
 
 @pytest.mark.django_db
-def test_sufixo_do_codigo_nunca_se_repete_entre_turmas_da_mesma_classe_area():
+def test_sequencial_do_codigo_nunca_se_repete_entre_turmas_da_mesma_classe_area():
     plano = Plano.objects.create(nome='PLANO_COD', preco=1500, duracao_dias=30)
     escola = Escola.objects.create(
         nome='Escola Codigo', nif_cnpj='NIF_COD', email='cod@sige.mz', status='ATIVA', plano=plano,
@@ -24,5 +25,6 @@ def test_sufixo_do_codigo_nunca_se_repete_entre_turmas_da_mesma_classe_area():
         codigos.append(a.matricula)
 
     assert len(set(codigos)) == len(codigos)
-    sufixos = [c.split('.')[-1] for c in codigos]
-    assert len(set(sufixos)) == len(sufixos)
+    assert all(codigo_valido(c, escola.codigo_escola) for c in codigos)
+    sequenciais = [partes_do_codigo(c)['seq'] for c in codigos]
+    assert len(set(sequenciais)) == len(sequenciais)

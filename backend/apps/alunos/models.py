@@ -22,7 +22,7 @@ class Aluno(models.Model):
     classe = models.CharField(max_length=50, blank=True, null=True)  # ex: 10ª Classe
     area = models.CharField(max_length=50, default='Geral', blank=True, null=True)  # ex: Geral, Ciências, Letras
     ano_ingresso = models.CharField(max_length=10, default='2026', blank=True, null=True)
-    matricula = models.CharField(max_length=80, db_index=True)  # ex: 0101S0001.12.01.2026.cg
+    matricula = models.CharField(max_length=80, db_index=True)  # ex: 0101S0001-2026-00003-3
     nome = models.CharField(max_length=255)
     apelido = models.CharField(max_length=100, blank=True, null=True)
     data_nascimento = models.DateField()
@@ -130,14 +130,12 @@ class Aluno(models.Model):
                 else:
                     self.area = 'Ensino Geral'
 
-        # O Código do Aluno depende da Escola + Classe + Turma + Ano + Área + Número Sequencial único
+        # Código do Aluno: codigo_escola-ano_ingresso-sequencial-Luhn. É permanente (não muda com classe,
+        # turma ou área): só se gera quando falta, está fora do formato ou pertence a outra escola.
         from common.utils.geografia_mocambique import gerar_codigo_aluno_oficial
         self.matricula = gerar_codigo_aluno_oficial(
             escola=self.escola,
-            classe=self.classe,
-            turma=self.turma,
             ano=self.ano_ingresso,
-            area=self.area,
             aluno_id=self.id,
             matricula_existente=self.matricula,
         )

@@ -101,7 +101,7 @@ class LoginSerializer(serializers.Serializer):
 
         # O código PR... pertence a um Professor: o perfil/painel segue SEMPRE o cadastro
         # (Professor -> PROFESSOR), nunca a conta de outro perfil (ex.: Superadmin).
-        if not user and login_id.upper().startswith('PR'):
+        if not user and '@' not in login_id:
             try:
                 from apps.professores.models import Professor
                 prof_obj = Professor.objects.select_related('escola').filter(codigo__iexact=login_id).first()
@@ -128,7 +128,7 @@ class LoginSerializer(serializers.Serializer):
                     break
 
         # Busca direta no modelo Aluno pela matrícula/código caso a conta Usuario ainda não estivesse vinculada
-        if not user and '.' in login_id:
+        if not user and '@' not in login_id:
             try:
                 from apps.alunos.models import Aluno
                 aluno_obj = Aluno.objects.select_related('escola').filter(matricula__iexact=login_id).first()
@@ -142,8 +142,8 @@ class LoginSerializer(serializers.Serializer):
             except Exception:
                 pass
 
-        # Busca direta no modelo Professor pelo código fixo PR...
-        if not user and login_id.upper().startswith('PR'):
+        # Busca direta no modelo Professor pelo código fixo (escola-ano-sequencial-Luhn)
+        if not user and '@' not in login_id:
             try:
                 from apps.professores.models import Professor
                 prof_obj = Professor.objects.select_related('escola').filter(codigo__iexact=login_id).first()

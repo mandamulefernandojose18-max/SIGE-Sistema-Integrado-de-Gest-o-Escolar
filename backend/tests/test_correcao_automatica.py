@@ -345,8 +345,8 @@ class TestCorreccaoAutomaticaApi:
         alunos = [self.aluno] + [Aluno.objects.create(
             escola=self.escola, turma=self.turma, matricula=f'OMR_00{k}', nome=f'Aluno {k}',
             data_nascimento='2009-01-01', genero='M') for k in (2, 3)]
-        for k, a in enumerate(alunos, start=1):          # o Nº do aluno é o último segmento do código
-            Aluno.objects.filter(pk=a.pk).update(matricula=f'0001.01.2026.cg.{k:02d}')
+        # o Nº do aluno é a sua ordem alfabética na turma (a mesma que a folha imprime): Aluno 1, Aluno 2, Aluno 3
+        Aluno.objects.filter(pk=self.aluno.pk).update(nome='Aluno 1')
         c = self._como(self.professor)
         c.put(f'{BASE}{prova.id}/correcoes/{alunos[2].id}/', {'respostas': 'AAAAAAAAAA', 'versao': ''}, format='json')
         ok, jpg = cv2.imencode('.jpg', np.full((2970, 2100, 3), 255, np.uint8))
@@ -384,7 +384,6 @@ class TestCorreccaoAutomaticaApi:
         assert [p.pagina for p in pendentes] == [2, 3, 4]
         assert any('lido em 2 folhas' in a for a in pendentes[0].avisos)
         assert any('já tem outra correcção' in a for a in pendentes[2].avisos)
-        assert omr.numero_do_aluno('0001.01.2026.cg.03') == 3
 
     def test_ficheiros_com_o_mesmo_nome_nao_apagam_folhas_guardadas(self):
         from apps.notas.models import FolhaPendente, ProvaFisica

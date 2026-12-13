@@ -238,17 +238,35 @@ def gerar_codigo_unico_escola(provincia: str, distrito: str, tipo_escola: str = 
     return candidato
 
 
-def obter_codigos_orgaos_escola(codigo_escola: str) -> dict:
+def obter_codigos_orgaos_escola(escola) -> dict:
     """
-    Para os códigos do Gabinete do Director, Direcção Pedagógica e Secretaria,
-    inicia pelas letras (GD, DP, SECR) e em seguida o código da escola.
+    Códigos de acesso reais das contas titulares da direcção: Gabinete do Director, Direcção Pedagógica e
+    Secretaria. Seguem o formato oficial de utilizador (``codigo_escola-ano-sequencial-Luhn``); vazio se a
+    conta ainda não existir. Uma só consulta por escola (guardada na instância).
     """
-    cod = (codigo_escola or '0101S0001').strip().upper()
-    return {
-        'gabinete_director': f"GD{cod}",
-        'direccao_pedagogica': f"DP{cod}",
-        'secretaria': f"SECR{cod}",
+    if escola is None or isinstance(escola, str) or not getattr(escola, 'pk', None):
+        return {'gabinete_director': '', 'direccao_pedagogica': '', 'secretaria': ''}
+    cache = getattr(escola, '_codigos_orgaos_cache', None)
+    if cache is not None:
+        return cache
+    from apps.accounts.models import Usuario
+    from common.utils.codigo_utilizador import codigo_valido
+
+    contas = list(Usuario.objects.filter(
+        escola=escola, role__in=['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA'],
+    ).order_by('date_joined').values_list('role', 'codigo_acesso'))
+
+    def primeiro(papeis):
+        validos = [c for r, c in contas if r in papeis and codigo_valido(c, escola.codigo_escola)]
+        return validos[0] if validos else ''
+
+    cache = {
+        'gabinete_director': primeiro(('ADMIN_ESCOLA', 'DIRECTOR_ESCOLA')),
+        'direccao_pedagogica': primeiro(('DAP',)),
+        'secretaria': primeiro(('CHEFE_SECRETARIA',)),
     }
+    escola._codigos_orgaos_cache = cache
+    return cache
 
 
 def extrair_codigo_classe_2d(classe_str: str) -> str:
@@ -338,100 +356,19 @@ def obter_sigla_area_estudo(area: str, classe: str = '') -> str:
 
 def gerar_codigo_aluno_oficial(escola=None, classe: str = None, turma=None, ano: str = None, area: str = None, aluno_id=None, numero=None, matricula_existente: str = None) -> str:
     """
-    Gera o código oficial único do aluno associando:
-    CodigoEscola + Classe + Turma + Ano + Area/Secção de estudo + Número sequencial do aluno na turma
-    Exemplo: 0101S0001.12.01.2026.cg.01
-    Garante que nenhum aluno tenha código duplicado na mesma turma/escola.
+    Código oficial e permanente do aluno: ``codigo_escola-ano-sequencial-Luhn`` (ver ``codigo_utilizador``).
+    Exemplo: 0101S0001-2026-00003-3, onde o ano é o do primeiro registo (ingresso).
+    Já não depende da classe, turma, área nem do número na turma (os parâmetros ficam só por compatibilidade):
+    um código válido da própria escola é sempre preservado.
     """
-    import datetime
-    cod_escola = '0101S0001'
-    if escola:
-        if getattr(escola, 'codigo_escola', None):
-            cod_escola = escola.codigo_escola.strip().upper()
-        else:
-            cod_escola = gerar_codigo_unico_escola(
-                getattr(escola, 'provincia', 'Cidade de Maputo'),
-                getattr(escola, 'distrito', 'KaMpfumo'),
-                getattr(escola, 'tipo_escola', 'S'),
-                getattr(escola, 'nome', ''),
-                exclude_escola_id=getattr(escola, 'id', None)
-            )
-
-    cls_str = classe or (getattr(turma, 'grau_ano', None) if turma else None) or '10ª Classe'
-    cod_classe = extrair_codigo_classe_2d(cls_str)
-
-    if turma:
-        t_nome = getattr(turma, 'nome', '') if not isinstance(turma, str) else turma
-        t_grau = getattr(turma, 'grau_ano', cls_str) if not isinstance(turma, str) else cls_str
-        cod_turma = extrair_codigo_turma_2d(t_nome, t_grau)
-    else:
-        cod_turma = '01'
-
-    ano_str = str(
-        ano
-        or (getattr(turma, 'ano_letivo', None) if turma and not isinstance(turma, str) else None)
-        or (getattr(escola, 'ano_letivo_ativo', None) if escola else None)
-        or datetime.date.today().year
-    ).strip()
-
-    area_str = area
-    if not area_str or _normalizar_texto_sem_acentos(area_str) in ['', 'geral', 'ensino geral', 'tronco comum', 'none']:
-        if turma and not isinstance(turma, str) and getattr(turma, 'area', None):
-            area_str = turma.area
-    sigla_area = obter_sigla_area_estudo(area_str or 'Geral', cls_str)
-
-    base_prefix = f"{cod_escola}.{cod_classe}.{cod_turma}.{ano_str}.{sigla_area}"
-
-    # O número sequencial é único em toda a escola/classe/ano/área (qualquer turma),
-    # para que nenhum sufixo coincida entre alunos do mesmo grupo.
-    def _numeros_usados_no_grupo(apenas_anteriores=False):
-        usados = set()
-        try:
-            from apps.alunos.models import Aluno
-            qs = Aluno.objects.filter(
-                matricula__startswith=f"{cod_escola}.{cod_classe}.",
-            )
-            if escola is not None:
-                qs = qs.filter(escola=escola)
-            if aluno_id:
-                qs = qs.exclude(id=aluno_id)
-                if apenas_anteriores:
-                    # Em reparação de dados, o aluno mais antigo mantém o seu código
-                    ref = Aluno.objects.filter(id=aluno_id).values_list('created_at', flat=True).first()
-                    if ref:
-                        qs = qs.filter(created_at__lt=ref)
-            for mat in qs.values_list('matricula', flat=True):
-                p = (mat or '').split('.')
-                if (len(p) >= 6 and p[-1].isdigit() and p[-3] == ano_str
-                        and p[-2].lower() == sigla_area.lower()):
-                    usados.add(int(p[-1]))
-        except Exception:
-            pass
-        return usados
-
-    numeros_usados = _numeros_usados_no_grupo()
-
-    # Preserva a matrícula existente só se o sufixo não colide com outro aluno (mais antigo) do grupo
-    if matricula_existente and matricula_existente.startswith(base_prefix + '.'):
-        partes = matricula_existente.split('.')
-        if (len(partes) >= 6 and partes[-1].isdigit()
-                and int(partes[-1]) not in _numeros_usados_no_grupo(apenas_anteriores=True)):
-            if not codigo_ja_existe_globalmente(matricula_existente, exclude_aluno_id=aluno_id):
-                return matricula_existente
-
-    if numero is not None and int(numero) > 0 and int(numero) not in numeros_usados:
-        cand_num = f"{base_prefix}.{int(numero):02d}"
-        if not codigo_ja_existe_globalmente(cand_num, exclude_aluno_id=aluno_id):
-            return cand_num
-
-    prox = 1
-    # Garantir que o código não colide com NENHUM funcionário (professor, director, admin, etc.) nem outro aluno
-    while prox in numeros_usados or codigo_ja_existe_globalmente(
-        f"{base_prefix}.{prox:02d}",
-        exclude_aluno_id=aluno_id,
-    ):
-        prox += 1
-    return f"{base_prefix}.{prox:02d}"
+    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador
+    if escola is None:
+        raise ValueError('O código do aluno depende da escola.')
+    if matricula_existente and codigo_valido(matricula_existente, getattr(escola, 'codigo_escola', None)):
+        if not codigo_ja_existe_globalmente(matricula_existente, exclude_aluno_id=aluno_id):
+            return matricula_existente.strip().upper()
+    ano_str = ano or (getattr(turma, 'ano_letivo', None) if turma and not isinstance(turma, str) else None)
+    return gerar_codigo_utilizador(escola, ano=ano_str, exclude_aluno_id=aluno_id)
 
 
 def codigo_ja_existe_globalmente(codigo: str, exclude_aluno_id=None, exclude_prof_id=None, exclude_usuario_id=None, exclude_turma_id=None) -> bool:
@@ -536,46 +473,19 @@ def gerar_codigo_director_classe(turma) -> str:
 
 def gerar_codigo_fixo_professor(escola, exclude_prof_id=None) -> str:
     """
-    Gera um código fixo e permanente para o Professor na escola.
-    Formato: PR{codigo_escola}.{sequencia:03d} (Exemplo: PR0101S0001.001)
-    Não se altera quando o professor muda de turma, classe ou ano lectivo.
+    Código fixo e permanente do Professor: ``codigo_escola-ano-sequencial-Luhn`` (ver ``codigo_utilizador``).
+    Exemplo: 0101S0001-2026-00002-5. Não muda com a turma, a classe ou o ano lectivo.
     """
-    import re
-    from apps.professores.models import Professor
-
-    cod_escola = (getattr(escola, 'codigo_escola', None) or '0101S0001').strip().upper()
-    prefixo = f"PR{cod_escola}."
-
-    qs = Professor.objects.filter(escola=escola) if escola else Professor.objects.all()
-    if exclude_prof_id:
-        qs = qs.exclude(id=exclude_prof_id)
-
-    max_seq = 0
-    for p in qs.filter(codigo__istartswith=prefixo):
-        c = (p.codigo or '').strip()
-        resto = c[len(prefixo):]
-        m = re.match(r'^(\d+)$', resto)
-        if m:
-            val = int(m.group(1))
-            if val > max_seq:
-                max_seq = val
-
-    seq = max_seq + 1
-    cand = f"{prefixo}{seq:03d}"
-    # Verificar também colisão global com matrículas de alunos e codigo_acesso de outros utilizadores
-    while (
-        Professor.objects.exclude(id=exclude_prof_id).filter(codigo__iexact=cand).exists()
-        or codigo_ja_existe_globalmente(cand, exclude_prof_id=exclude_prof_id)
-    ):
-        seq += 1
-        cand = f"{prefixo}{seq:03d}"
-    return cand
+    from common.utils.codigo_utilizador import gerar_codigo_utilizador
+    return gerar_codigo_utilizador(escola, exclude_prof_id=exclude_prof_id)
 
 
 def sincronizar_todos_codigos_oficiais() -> dict:
     """
-    Sincroniza e preenche todos os códigos oficiais (Escolas, GD/DP/SECR, Professores, DT/DC e Alunos)
-    na base de dados para garantir conformidade imediata em ambientes existentes.
+    Recodifica todos os utilizadores existentes para o formato oficial
+    ``codigo_escola-ano-sequencial-Luhn`` (ver ``codigo_utilizador``). Idempotente: o que já está no formato
+    novo (e pertence à escola) não muda. Quem ainda não redefiniu a palavra-passe passa a entrar com o código
+    novo; quem já a redefiniu mantém a sua palavra-passe e só muda o código de entrada.
     """
     import re
     from apps.tenants.models import Escola
@@ -583,6 +493,7 @@ def sincronizar_todos_codigos_oficiais() -> dict:
     from apps.professores.models import Professor
     from apps.turmas.models import Turma
     from apps.alunos.models import Aluno
+    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador, ano_do_registo
 
     resumo = {
         'escolas': 0,
@@ -612,20 +523,31 @@ def sincronizar_todos_codigos_oficiais() -> dict:
             esc.save()
         resumo['escolas'] += 1
 
+    # Professores (código fixo e permanente, mantém o ano do primeiro registo = criação do cadastro)
     for prof in Professor.objects.select_related('escola').all().order_by('created_at'):
-        cod_esc = (prof.escola.codigo_escola if prof.escola else '0101S0001').strip().upper()
-        if not prof.codigo or not prof.codigo.upper().startswith(f"PR{cod_esc}."):
-            prof.codigo = gerar_codigo_fixo_professor(prof.escola, exclude_prof_id=prof.id)
-            prof.save(update_fields=['codigo', 'updated_at'])
-        Usuario.objects.filter(escola=prof.escola, email__iexact=prof.email, role='PROFESSOR').exclude(codigo_acesso=prof.codigo).update(codigo_acesso=prof.codigo)
+        if not prof.escola:
+            continue
+        if not codigo_valido(prof.codigo, prof.escola.codigo_escola):
+            novo = gerar_codigo_utilizador(
+                prof.escola, ano=ano_do_registo(prof.created_at), exclude_prof_id=prof.id)
+            Professor.objects.filter(pk=prof.pk).update(codigo=novo)
+            prof.codigo = novo
+        for u in Usuario.objects.filter(professor_id=prof.id, role='PROFESSOR').exclude(codigo_acesso=prof.codigo):
+            _atribuir_codigo_a_conta(u, prof.codigo)
         resumo['professores'] += 1
 
+    # Contas da direcção (Director, DAP, Chefe da Secretaria) e demais funcionários com escola
     from apps.tenants.views import garantir_contas_institucionais_escola
     for esc in Escola.objects.all():
-        # Cada código oficial pertence a uma só conta (a titular do cargo): não se copia para as restantes.
-        contas = garantir_contas_institucionais_escola(esc)
-        resumo['usuarios'] += sum(1 for u in contas if u and u.codigo_acesso)
+        garantir_contas_institucionais_escola(esc)
+    for u in Usuario.objects.exclude(role__in=['SUPERADMIN', 'ALUNO', 'PROFESSOR', 'ENCARREGADO']).filter(
+            escola__isnull=False).select_related('escola').order_by('date_joined'):
+        if not codigo_valido(u.codigo_acesso, u.escola.codigo_escola):
+            _atribuir_codigo_a_conta(
+                u, gerar_codigo_utilizador(u.escola, ano=ano_do_registo(u.date_joined), exclude_usuario_id=u.id))
+        resumo['usuarios'] += 1
 
+    # Códigos DT/DC (cargo ligado à turma) são regenerados pelo próprio cadastro da turma
     from django.db.models import Q
     for t in Turma.objects.select_related('escola', 'director_turma', 'director_classe').filter(
         Q(director_turma__isnull=False) | Q(director_classe__isnull=False)
@@ -633,21 +555,34 @@ def sincronizar_todos_codigos_oficiais() -> dict:
         t.save()
         resumo['turmas'] += 1
 
-    for a in Aluno.objects.select_related('escola', 'turma').all():
-        novo_cod = gerar_codigo_aluno_oficial(
-            escola=a.escola,
-            classe=a.classe,
-            turma=a.turma,
-            ano=a.ano_ingresso,
-            area=a.area,
-            aluno_id=a.id,
-            matricula_existente=a.matricula,
-        )
-        if a.matricula != novo_cod:
+    # Alunos (o ano do primeiro registo é o ano de ingresso) e respectivo encarregado
+    from apps.alunos.encarregado import sincronizar_encarregado
+    for a in Aluno.objects.select_related('escola', 'turma').all().order_by('created_at'):
+        if not codigo_valido(a.matricula, a.escola.codigo_escola):
+            novo_cod = gerar_codigo_utilizador(
+                a.escola, ano=ano_do_registo(a.ano_ingresso, a.created_at), exclude_aluno_id=a.id)
             Aluno.objects.filter(id=a.id).update(matricula=novo_cod)
-        Usuario.objects.filter(aluno_id=a.id).exclude(codigo_acesso=novo_cod).update(codigo_acesso=novo_cod)
+            a.matricula = novo_cod
+        for u in Usuario.objects.filter(aluno_id=a.id).exclude(codigo_acesso=a.matricula):
+            _atribuir_codigo_a_conta(u, a.matricula)
+        try:
+            sincronizar_encarregado(a)
+        except Exception:
+            pass
         resumo['alunos'] += 1
 
     return resumo
+
+
+def _atribuir_codigo_a_conta(usuario, codigo):
+    """Troca o código de entrada da conta. Só repõe a palavra-passe se ainda for a inicial (= o código)."""
+    from apps.accounts.models import Usuario
+    tinha_codigo = bool(usuario.codigo_acesso)
+    usuario.codigo_acesso = codigo
+    if tinha_codigo and not usuario.senha_redefinida:
+        usuario.set_password(codigo)
+        Usuario.objects.filter(pk=usuario.pk).update(codigo_acesso=codigo, password=usuario.password)
+    else:
+        Usuario.objects.filter(pk=usuario.pk).update(codigo_acesso=codigo)
 
 

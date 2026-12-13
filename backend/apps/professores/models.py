@@ -5,7 +5,7 @@ from django.core.validators import MinValueValidator
 class Professor(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='professores')
-    codigo = models.CharField(max_length=50, blank=True, null=True, db_index=True)  # Código fixo (ex: PR0101S0001.001)
+    codigo = models.CharField(max_length=50, blank=True, null=True, db_index=True)  # Código fixo (ex: 0101S0001-2026-00002-5)
     nome = models.CharField(max_length=255)
     apelido = models.CharField(max_length=100, blank=True, null=True)
     genero = models.CharField(max_length=10, default='M')
@@ -46,7 +46,8 @@ class Professor(models.Model):
 
     def save(self, *args, **kwargs):
         # O código do Professor é FIXO: só é gerado uma única vez no registo (ou se estiver vazio)
-        if not self.codigo:
+        from common.utils.codigo_utilizador import codigo_valido
+        if not codigo_valido(self.codigo, getattr(self.escola, 'codigo_escola', None)):
             from common.utils.geografia_mocambique import gerar_codigo_fixo_professor
             self.codigo = gerar_codigo_fixo_professor(self.escola, exclude_prof_id=self.id)
         self.full_clean()

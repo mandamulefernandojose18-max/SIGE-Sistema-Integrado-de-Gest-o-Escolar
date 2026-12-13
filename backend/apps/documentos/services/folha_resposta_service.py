@@ -295,7 +295,7 @@ _GENERICAS = {'', 'geral', 'ensino geral', 'tronco comum', 'eg', 'none', 'null',
 def nome_area_secao(aluno):
     """
     Nome específico da Área/Secção do aluno («Ciências com Geografia», «Letras com História»…).
-    Prioridade: área específica do aluno → da turma → sigla no código do aluno (…2026.cg.02) → valor genérico.
+    Prioridade: área específica do aluno → da turma → sigla no código do aluno (códigos antigos …2026.cg.02) → valor genérico.
     """
     candidatos = [getattr(aluno, 'area', None) or '']
     turma = getattr(aluno, 'turma', None) if getattr(aluno, 'turma_id', None) else None

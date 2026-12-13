@@ -156,6 +156,10 @@ GUIAS = [
      'chaves': [' estatistica do aproveitamento pedagogico', ' aproveitamento pedagogico', ' mapa do director de classe', ' mapa do delegado', ' mapa da classe', ' estatistica pedagogica', ' meu aproveitamento pedagogico', ' aproveitamento pedagogico das minhas', ' mapa estatistico do delegado'],
      'texto': 'Em Estatística do Aproveitamento Pedagógico (Espaço do Docente) escolha o ano e Buscar: vê o aproveitamento de cada disciplina que lecciona, por trimestre e turma. '
               'Se foi nomeado Director de Classe tem o mapa da classe (feito com o aproveitamento de cada turma) e, se foi nomeado Delegado de Disciplina, o mapa de todos os professores da disciplina; ambos descarregam em PDF e Excel.'},
+    {'id': 'codigo_utilizador_guia', 'destino': 'usuarios-senhas', 'rotulo': 'Abrir Utilizadores e Senhas',
+     'chaves': [' formato do codigo', ' como e o codigo', ' codigo do utilizador', ' digito de controlo', ' luhn', ' codigo do professor', ' codigo do aluno', ' codigo do director'],
+     'texto': 'Todos os utilizadores (alunos, professores e funcionários) têm o mesmo formato de código: código da escola, ano do primeiro registo, número sequencial e dígito de controlo (Luhn), '
+              'por exemplo 0101S0001-2026-00001-7. O número sequencial é contínuo na escola e o código é permanente: não muda quando o aluno muda de classe ou turma. O dígito final permite detectar erros de escrita.'},
     {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' codigo do encarregado', ' acesso do encarregado', ' encarregado de educacao acede', ' profissao do encarregado', ' encarregado e o pai', ' encarregado sou eu'],
      'texto': 'Ao matricular, o sistema gera o código do aluno e também o código do encarregado de educação (começa por EE), que dá acesso ao Portal do educando. '

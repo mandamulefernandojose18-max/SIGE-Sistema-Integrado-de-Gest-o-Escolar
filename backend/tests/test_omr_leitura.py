@@ -382,7 +382,4 @@ def test_probabilidade_do_numero_soma_a_forma_com_zero():
 
 
 def test_numero_do_aluno_e_ocr_so_com_memoria():
-    assert omr.numero_do_aluno('0101S0001.12.01.2026.cg.35') == 35
-    assert omr.numero_do_aluno('0101S0001.12.01.2026.cg') is None
-    assert omr.numero_do_aluno('') is None
     assert omr.ler_numero_manuscrito(b'nao e imagem') is None      # nunca rebenta: devolve None

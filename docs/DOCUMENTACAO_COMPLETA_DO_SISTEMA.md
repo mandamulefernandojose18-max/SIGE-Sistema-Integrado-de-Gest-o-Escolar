@@ -248,22 +248,38 @@ O SIGE implementa Controlo de Acesso Baseado em Papéis (`RBAC`) com 10 perfis n
 | :--- | :--- | :--- | :--- |
 | `SUPERADMIN` | Super Administrador / Engenheiro do Sistema | E-mail / Username Master | **Acesso Universal a Tudo:** Governação global de todas as escolas, planos, contratos, métricas MRR/ARR/Churn, auditoria multi-tenant e acesso total e irrestrito a qualquer módulo, turma, pauta, caderneta ou área do sistema. |
 | `ADMIN_ESCOLA` | Administrador da Instituição | E-mail Institucional | Gestão completa da escola, configurações gerais, utilizadores e todos os módulos locais. |
-| `DIRECTOR_ESCOLA` | Director da Escola | `GD{CodigoEscola}` *(ex: `GD0808S0001`)* | Órgão executivo máximo da escola; homologa cargos (`DT`/`DC`), aprova despesas financeiras, homologa pautas e relatórios, visualiza auditoria geral e supervisiona toda a instituição. |
-| `DAP` | Director Adjunto Pedagógico | `DP{CodigoEscola}` *(ex: `DP0808S0001`)* | Gestão pedagógica integral: turmas, horários semanais, matriz curricular, cadernetas, validação de notas e planos/sumários, pautas, estatísticas, desbloqueio de notas e visibilidade aos alunos. |
-| `CHEFE_SECRETARIA` | Chefe da Secretaria Escolar | `SECR{CodigoEscola}` *(ex: `SECR0808S0001`)* | Coordenação de matrículas, transferências e anulações, arquivo de alunos, emissão de certificados, declarações, boletins, recibos e cobrança de propinas. |
-| `SECRETARIA` | Assistente / Oficial de Secretaria | `SEC{CodigoEscola}.{Seq:03d}` | Execução operacional de matrículas, atualizações cadastrais, registo de transferências e emissão de declarações/certificados sob supervisão. |
+| `DIRECTOR_ESCOLA` | Director da Escola | `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `0808S0001-2026-00001-7`)* | Órgão executivo máximo da escola; homologa cargos (`DT`/`DC`), aprova despesas financeiras, homologa pautas e relatórios, visualiza auditoria geral e supervisiona toda a instituição. |
+| `DAP` | Director Adjunto Pedagógico | `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `0808S0001-2026-00001-7`)* | Gestão pedagógica integral: turmas, horários semanais, matriz curricular, cadernetas, validação de notas e planos/sumários, pautas, estatísticas, desbloqueio de notas e visibilidade aos alunos. |
+| `CHEFE_SECRETARIA` | Chefe da Secretaria Escolar | `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `0808S0001-2026-00001-7`)* | Coordenação de matrículas, transferências e anulações, arquivo de alunos, emissão de certificados, declarações, boletins, recibos e cobrança de propinas. |
+| `SECRETARIA` | Assistente / Oficial de Secretaria | `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `0808S0001-2026-00001-7`)* | Execução operacional de matrículas, atualizações cadastrais, registo de transferências e emissão de declarações/certificados sob supervisão. |
 | `FINANCEIRO` | Gestor Financeiro / Tesouraria | E-mail / Username Financeiro | Emissão de mensalidades/propinas em lote, liquidação de pagamentos multicanal, registo de despesas/receitas, folha de salário e património (**Nota:** Não aprova despesas por separação de funções). |
-| `PROFESSOR` | Docente | `PR{CodigoEscola}.{Seq:03d}` *(ex: `PR0808S0001.001`)* | Lançamento de notas (`ACS`, `MAP`, `AT`) e faltas/presenças nas suas turmas, submissão de planos de aula e sumários, registo de ocorrências disciplinares e material de estudo. |
+| `PROFESSOR` | Docente | `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `0808S0001-2026-00001-7`)* | Lançamento de notas (`ACS`, `MAP`, `AT`) e faltas/presenças nas suas turmas, submissão de planos de aula e sumários, registo de ocorrências disciplinares e material de estudo. |
 | `DT` *(Cargo Docente)* | Director de Turma Homologado | `DT{CodigoEscola}.{Classe}.{Turma}` *(ex: `DT0808S0001.10.01`)* | Atribuído a um Professor e **homologado pelo Director da Escola**: gere a sua turma específica, configura os parâmetros da Sessão do Conselho de Avaliação e emite a Pauta Geral e a Acta do Conselho da turma. |
 | `DC` *(Cargo Docente)* | Director de Classe Homologado | `DC{CodigoEscola}.{Classe}` *(ex: `DC0808S0001.10`)* | Atribuído a um Professor e **homologado pelo Director da Escola**: coordena pedagogicamente todas as turmas de uma determinada classe. |
-| `ALUNO` | Estudante Matriculado | `{CodigoEscola}.{Classe}.{Turma}.{Ano}.{Area}` | Portal Privado do Aluno: consulta perfil biográfico, boletim de notas (quando liberado pelo DAP), presenças, horários da turma, comunicados, estado de propinas/recibos e material didáctico. |
+| `ALUNO` | Estudante Matriculado | `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `0808S0001-2026-00001-7`)* | Portal Privado do Aluno: consulta perfil biográfico, boletim de notas (quando liberado pelo DAP), presenças, horários da turma, comunicados, estado de propinas/recibos e material didáctico. |
 | `ENCARREGADO` | Encarregado de Educação | Contacto / Username do Encarregado | Acompanhamento do percurso do seu educando: notas validadas, assiduidade, ocorrências disciplinares e histórico de mensalidades. |
+
+### 4.1.1 Código Oficial de Utilizador (todos os perfis)
+Formato único: `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}`, por exemplo `0808S0001-2026-00001-7`.
+
+| Parte | Significado |
+| :--- | :--- |
+| `CodigoEscola` | Código oficial da escola (ex.: `0808S0001`). |
+| `Ano` | Ano do primeiro registo da pessoa (alunos: ano de ingresso; professores e funcionários: ano do cadastro). Nunca muda. |
+| `Seq` | Número sequencial contínuo **por escola**, partilhado por alunos, professores e funcionários (5 dígitos; alarga-se se passar de 99999). |
+| `Luhn` | Dígito de controlo (algoritmo de Luhn, mod 10) calculado sobre `escola + ano + seq`; as letras do código da escola contam como na norma ISIN (A=10 … Z=35). Detecta qualquer erro de um dígito e a maioria das trocas de dígitos vizinhos. |
+
+- Implementação: `backend/common/utils/codigo_utilizador.py` (`gerar_codigo_utilizador`, `codigo_valido`, `digito_luhn`).
+- O código serve também de palavra-passe inicial (até a pessoa a redefinir). O encarregado de educação mantém `EE` + código do aluno; os cargos `DT`/`DC` continuam a ser códigos de função ligados à turma.
+- **Recodificação:** `sincronizar_todos_codigos_oficiais()` converte os códigos antigos (`GD…`, `DP…`, `SECR…`, `PR…`, `….cg.NN`) para o formato novo. Quem já redefiniu a palavra-passe mantém-na e só muda o código de entrada; quem ainda usava a palavra-passe inicial passa a usar o código novo. É idempotente.
+- As contas da direcção (Director, DAP, Chefe da Secretaria) deixam de ter códigos derivados do cargo: cada uma tem o seu código sequencial; os campos `codigo_gabinete_director`, `codigo_direccao_pedagogica` e `codigo_secretaria` da escola devolvem esses códigos reais.
+- Testes: `backend/tests/test_codigo_utilizador.py`.
 
 ### 4.2 Motor de Login Inteligente (`LoginSerializer`)
 No ecrã de login (`POST /api/v1/auth/login`), o campo de identificação aceita indistintamente:
 1. **Endereço de E-mail** (ex.: `director@massinga.edu.mz`);
 2. **Nome de Utilizador (`username`)**;
-3. **Código Oficial de Acesso Permanente** (`GD...`, `DP...`, `SECR...`, `PR...`, ou código estruturado do aluno);
+3. **Código Oficial de Acesso Permanente** (`escola-ano-sequencial-Luhn`, igual para alunos, professores e funcionários; ver 4.3);
 4. **Código de Função Homologada (`DT...` ou `DC...`)**: O sistema localiza a turma correspondente, verifica se o cargo foi formalmente **HOMOLOGADO** pelo Director da Escola (`dt_status_homologacao == 'HOMOLOGADO'` ou `dc_status_homologacao == 'HOMOLOGADO'`) e autentica o docente titular com o contexto do cargo diretivo.
 
 ### 4.3 Matriz de Tarefas, Permissões e Regras de Separação de Funções
@@ -568,7 +584,7 @@ Acessível diretamente a partir do ecrã inicial de Login, sem necessidade de au
 - **Sub-aba 1 — Pauta Geral Oficial da Turma:**
   - Consolida num único mapa todas as disciplinas oficiais da secção/área da turma, apresentando para cada aluno:
     - **Nº de Ordem:** Número sequencial do aluno na turma.
-    - **Código do aluno (`EscolaS0001.Classe.Turma.Ano.area.NN`):** o sufixo `NN` é único em toda a escola/classe/ano/área (qualquer turma) e o código nunca coincide com o de outro aluno, professor, utilizador ou turma. Códigos antigos com sufixo repetido são reatribuídos na sincronização de códigos (o aluno mais antigo mantém o seu).
+    - **Código do aluno (`codigo_escola-ano-sequencial-Luhn`):** ver secção 4.3. É permanente (não muda com a classe, turma ou área) e nunca coincide com o de outro aluno, professor, utilizador ou turma. A identificação por Nº manuscrito na correcção óptica usa agora a ordem alfabética do aluno na lista da turma (a mesma que a folha imprime).
     - **Nome Completo do Aluno:** Nome próprio e apelido completos sem qualquer omissão ou truncamento em todos os formatos (XLSX, PDF e DOCX), garantido universalmente pela função obter_nome_completo_aluno.
     - **Género (Gén):** Distinção visual padronizada (M / F).
     - **Classificações por Disciplina:** 4 sub-colunas dedicadas por disciplina curricular (1º, 2º, 3º e MFD).
@@ -1041,7 +1057,7 @@ Todas as respostas seguem o envelope JSON padronizado por `common/responses/api_
 ### 9.2 Autenticação, Geografia, Cofre de Senhas e Auditoria (`apps.accounts`)
 | Método | Endpoint | Permissão | Descrição |
 | :---: | :--- | :---: | :--- |
-| `POST` | `/api/v1/auth/login` | Pública | Autentica por e-mail, username ou código oficial (`GD`, `DP`, `SECR`, `DT`, `DC`, `PR`, Aluno). |
+| `POST` | `/api/v1/auth/login` | Pública | Autentica por e-mail, username ou código oficial (`escola-ano-sequencial-Luhn`, ou `DT`/`DC` homologado). |
 | `POST` | `/api/v1/auth/refresh` | Pública | Renova o Access Token JWT a partir do Refresh Token. |
 | `GET` | `/api/v1/auth/me` | Autenticado | Retorna os dados do utilizador logado e os dados completos da sua `Escola` (`tenant`). |
 | `GET` | `/api/v1/auth/geografia` | Pública | Retorna as 11 províncias e 161 distritos oficiais de Moçambique. |

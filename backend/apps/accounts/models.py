@@ -87,9 +87,16 @@ class Usuario(AbstractUser):
                     f"O código de acesso '{self.codigo_acesso}' já está atribuído a outro utilizador, aluno ou funcionário no sistema."
                 )
 
+    # Perfis de funcionário sem cadastro próprio (aluno/professor/encarregado têm o código no seu registo)
+    PERFIS_COM_CODIGO_AUTOMATICO = ('ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA', 'FINANCEIRO')
+
     def save(self, *args, **kwargs):
         if not self.username and self.email:
             self.username = self.email
+        # Todo o funcionário de uma escola tem código oficial: codigo_escola-ano-sequencial-Luhn
+        if not self.codigo_acesso and self.escola_id and self.role in self.PERFIS_COM_CODIGO_AUTOMATICO:
+            from common.utils.codigo_utilizador import gerar_codigo_utilizador
+            self.codigo_acesso = gerar_codigo_utilizador(self.escola, exclude_usuario_id=self.id)
         if not self.nome and self.email:
             self.nome = self.email.split('@')[0].replace('.', ' ').title()
         self.full_clean()

@@ -4123,9 +4123,9 @@ async function carregarPainelSaaS() {
             const totalProfs = e._count?.professores ?? e.total_professores ?? 0;
             const nomeEscapado = (e.nome || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             const codEscola = e.codigo_escola || '0101S0001';
-            const codGD = e.codigo_gabinete_director || `GD${codEscola}`;
-            const codDP = e.codigo_direccao_pedagogica || `DP${codEscola}`;
-            const codSECR = e.codigo_secretaria || `SECR${codEscola}`;
+            const codGD = e.codigo_gabinete_director || '—';
+            const codDP = e.codigo_direccao_pedagogica || '—';
+            const codSECR = e.codigo_secretaria || '—';
 
             let badgeClasse = 'bg-success';
             if (statusUpper === 'SUSPENSA') badgeClasse = 'bg-warning text-dark';
@@ -4253,9 +4253,9 @@ window.gerarPreviewCodigoEscola = function(provincia, distrito, tipoEscola, nome
   const codigo_escola = `${codProv}${codDist}${letra}${numEscola}`;
   return {
     codigo_escola,
-    codigo_gd: `GD${codigo_escola}`,
-    codigo_dp: `DP${codigo_escola}`,
-    codigo_secr: `SECR${codigo_escola}`
+    codigo_gd: `${codigo_escola}-AAAA-NNNNN-D`,
+    codigo_dp: `${codigo_escola}-AAAA-NNNNN-D`,
+    codigo_secr: `${codigo_escola}-AAAA-NNNNN-D`
   };
 };
 
@@ -4494,9 +4494,9 @@ async function modalCadastrarEscolaSuperAdmin() {
       if (res.success) {
         const escData = res.data?.escola || res.data || {};
         const codEscola = escData.codigo_escola || '';
-        const codGD = escData.codigo_gabinete_director || (codEscola ? `GD${codEscola}` : '');
-        const codDP = escData.codigo_direccao_pedagogica || (codEscola ? `DP${codEscola}` : '');
-        const codSECR = escData.codigo_secretaria || (codEscola ? `SECR${codEscola}` : '');
+        const codGD = escData.codigo_gabinete_director || '';
+        const codDP = escData.codigo_direccao_pedagogica || '';
+        const codSECR = escData.codigo_secretaria || '';
         const senhaPadrao = body.adminSenha || '123456';
 
         const msg = `Escola cadastrada com sucesso no SIGE!\n\n` +
@@ -4545,9 +4545,9 @@ async function modalEditarEscolaSuperAdmin(escolaId) {
             <strong>Código Único da Escola:</strong> <code class="fs-6 fw-bold text-primary ms-1">${codEscola}</code>
           </div>
           <div class="d-flex gap-2 small">
-            <span class="badge bg-primary-subtle text-primary border font-monospace">GD: ${escola.codigo_gabinete_director || 'GD' + codEscola}</span>
-            <span class="badge bg-info-subtle text-info-emphasis border font-monospace">DP: ${escola.codigo_direccao_pedagogica || 'DP' + codEscola}</span>
-            <span class="badge bg-secondary-subtle text-secondary-emphasis border font-monospace">SECR: ${escola.codigo_secretaria || 'SECR' + codEscola}</span>
+            <span class="badge bg-primary-subtle text-primary border font-monospace">GD: ${escola.codigo_gabinete_director || '—'}</span>
+            <span class="badge bg-info-subtle text-info-emphasis border font-monospace">DP: ${escola.codigo_direccao_pedagogica || '—'}</span>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis border font-monospace">SECR: ${escola.codigo_secretaria || '—'}</span>
           </div>
         </div>
         <div class="row g-3">
@@ -4864,9 +4864,9 @@ async function carregarEscolaETurmas() {
       if (selTipo) selTipo.value = e.tipo_escola || 'S';
 
       const codEscola = e.codigo_escola || '0101S0001';
-      const codGD = e.codigo_gabinete_director || `GD${codEscola}`;
-      const codDP = e.codigo_direccao_pedagogica || `DP${codEscola}`;
-      const codSECR = e.codigo_secretaria || `SECR${codEscola}`;
+      const codGD = e.codigo_gabinete_director || '—';
+      const codDP = e.codigo_direccao_pedagogica || '—';
+      const codSECR = e.codigo_secretaria || '—';
       const setTxt = (id, txt) => {
         const el = document.getElementById(id);
         if (el) el.textContent = txt;
@@ -9030,7 +9030,7 @@ async function modalEditarAluno(id) {
             <small class="fw-bold text-primary d-block"><i class="bi bi-upc-scan me-1"></i> Código Oficial do Aluno (Dinâmico):</small>
             <small class="text-muted" style="font-size: 0.72rem;">Associa: Código da Escola + Classe + Turma + Ano + Área/Secção</small>
           </div>
-          <code class="fs-6 fw-bold text-primary bg-white border border-primary px-3 py-1 rounded" id="mePreviewCodAluno">${a.matricula || '0101S0001.12.01.2026.cg'}</code>
+          <code class="fs-6 fw-bold text-primary bg-white border border-primary px-3 py-1 rounded" id="mePreviewCodAluno">${a.matricula || '0101S0001-2026-00001-7'}</code>
         </div>
         <div class="row g-3">
           ${avisoTurmasHtml}
@@ -10222,7 +10222,7 @@ async function modalNovoProfessor() {
         <div class="col-12">
           <div class="p-2 px-3 rounded bg-dark bg-opacity-10 border d-flex justify-content-between align-items-center">
             <span class="small fw-semibold"><i class="bi bi-lock-fill me-1 text-primary"></i>Código Fixo Oficial do Professor (gerado automaticamente e imutável):</span>
-            <span class="badge bg-dark text-white font-monospace px-3 py-2">PR${codEsc}.${proxSeq}</span>
+            <span class="badge bg-dark text-white font-monospace px-3 py-2">${codEsc}-${new Date().getFullYear()}-NNNNN-D</span>
           </div>
         </div>
         <div class="col-md-7">

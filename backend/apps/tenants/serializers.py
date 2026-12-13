@@ -117,7 +117,7 @@ class EscolaListSerializer(serializers.ModelSerializer):
 
     def get_codigos_orgaos(self, obj):
         from common.utils.geografia_mocambique import obter_codigos_orgaos_escola
-        return obter_codigos_orgaos_escola(obj.codigo_escola or '')
+        return obter_codigos_orgaos_escola(obj)
 
     def get_assinatura_ativa(self, obj):
         if hasattr(obj, '_prefetched_objects_cache') and 'assinaturas' in obj._prefetched_objects_cache:
@@ -187,7 +187,7 @@ class EscolaSerializer(serializers.ModelSerializer):
 
     def get_codigos_orgaos(self, obj):
         from common.utils.geografia_mocambique import obter_codigos_orgaos_escola
-        return obter_codigos_orgaos_escola(obj.codigo_escola or '')
+        return obter_codigos_orgaos_escola(obj)
 
     def to_internal_value(self, data):
         data = data.copy() if hasattr(data, 'copy') else dict(data)

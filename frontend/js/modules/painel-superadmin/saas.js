@@ -461,9 +461,9 @@ async function carregarPainelSaaS() {
             const totalProfs = e._count?.professores ?? e.total_professores ?? 0;
             const nomeEscapado = (e.nome || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             const codEscola = e.codigo_escola || '0101S0001';
-            const codGD = e.codigo_gabinete_director || `GD${codEscola}`;
-            const codDP = e.codigo_direccao_pedagogica || `DP${codEscola}`;
-            const codSECR = e.codigo_secretaria || `SECR${codEscola}`;
+            const codGD = e.codigo_gabinete_director || '—';
+            const codDP = e.codigo_direccao_pedagogica || '—';
+            const codSECR = e.codigo_secretaria || '—';
 
             let badgeClasse = 'bg-success';
             if (statusUpper === 'SUSPENSA') badgeClasse = 'bg-warning text-dark';
@@ -930,11 +930,11 @@ function atualizarPreviewModalCadastroEscola() {
   const elCod = document.getElementById('cadPreviewCodEscola');
   if (elCod) elCod.textContent = codFinal;
   const elGD = document.getElementById('cadPreviewCodGD');
-  if (elGD) elGD.textContent = `GD${codFinal}`;
+  if (elGD) elGD.textContent = `${codFinal}-AAAA-NNNNN-D`;
   const elDP = document.getElementById('cadPreviewCodDP');
-  if (elDP) elDP.textContent = `DP${codFinal}`;
+  if (elDP) elDP.textContent = `${codFinal}-AAAA-NNNNN-D`;
   const elSECR = document.getElementById('cadPreviewCodSECR');
-  if (elSECR) elSECR.textContent = `SECR${codFinal}`;
+  if (elSECR) elSECR.textContent = `${codFinal}-AAAA-NNNNN-D`;
 }
 
 function alternarModoCodigoEscola() {
@@ -1079,9 +1079,9 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
             <strong>Código Único da Escola:</strong> <code class="fs-6 fw-bold text-primary ms-1">${codEscola}</code>
           </div>
           <div class="d-flex gap-2 small">
-            <span class="badge bg-primary-subtle text-primary border font-monospace">GD: ${escola.codigo_gabinete_director || 'GD' + codEscola}</span>
-            <span class="badge bg-info-subtle text-info-emphasis border font-monospace">DP: ${escola.codigo_direccao_pedagogica || 'DP' + codEscola}</span>
-            <span class="badge bg-secondary-subtle text-secondary-emphasis border font-monospace">SECR: ${escola.codigo_secretaria || 'SECR' + codEscola}</span>
+            <span class="badge bg-primary-subtle text-primary border font-monospace">GD: ${escola.codigo_gabinete_director || '—'}</span>
+            <span class="badge bg-info-subtle text-info-emphasis border font-monospace">DP: ${escola.codigo_direccao_pedagogica || '—'}</span>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis border font-monospace">SECR: ${escola.codigo_secretaria || '—'}</span>
           </div>
         </div>
 

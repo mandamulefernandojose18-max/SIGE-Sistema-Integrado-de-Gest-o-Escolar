@@ -408,7 +408,7 @@ async function modalNovoProfessor() {
         <div class="col-12">
           <div class="p-2 px-3 rounded bg-dark bg-opacity-10 border d-flex justify-content-between align-items-center">
             <span class="small fw-semibold"><i class="bi bi-lock-fill me-1 text-primary"></i>Código Fixo Oficial do Professor (gerado automaticamente e imutável):</span>
-            <span class="badge bg-dark text-white font-monospace px-3 py-2">PR${codEsc}.${proxSeq}</span>
+            <span class="badge bg-dark text-white font-monospace px-3 py-2">${codEsc}-${new Date().getFullYear()}-NNNNN-D</span>
           </div>
         </div>
         <div class="col-md-7">

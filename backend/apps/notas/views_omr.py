@@ -597,7 +597,9 @@ class LeituraOmrView(APIView):
             return out
         if not out.get('aluno') and cpu.get('ocr_num'):      # sem QR: Nº escrito à mão → aluno com esse Nº na turma da prova (só se for único)
             numero, conf = cpu['ocr_num']
-            cand = [a for a in Aluno.objects.filter(escola=escola, turma=prova.turma, status='ATIVO') if omr.numero_do_aluno(a.matricula) == numero]
+            # Nº = ordem do aluno na lista da turma (alfabética, só activos): o mesmo que a folha imprime.
+            ordem = Aluno.objects.filter(escola=escola, turma=prova.turma, status='ATIVO').order_by('nome', 'apelido')
+            cand = [a for i, a in enumerate(ordem, start=1) if i == numero]
             if len(cand) == 1:
                 al = cand[0]
                 corr0 = CorrecaoProva.objects.filter(prova=prova, aluno=al).first()

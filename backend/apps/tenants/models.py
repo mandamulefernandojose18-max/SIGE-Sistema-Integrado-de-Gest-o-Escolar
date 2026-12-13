@@ -294,15 +294,18 @@ class Escola(models.Model):
 
     @property
     def codigo_gabinete_director(self):
-        return f"GD{self.codigo_escola}" if self.codigo_escola else ""
+        from common.utils.geografia_mocambique import obter_codigos_orgaos_escola
+        return obter_codigos_orgaos_escola(self)['gabinete_director']
 
     @property
     def codigo_direccao_pedagogica(self):
-        return f"DP{self.codigo_escola}" if self.codigo_escola else ""
+        from common.utils.geografia_mocambique import obter_codigos_orgaos_escola
+        return obter_codigos_orgaos_escola(self)['direccao_pedagogica']
 
     @property
     def codigo_secretaria(self):
-        return f"SECR{self.codigo_escola}" if self.codigo_escola else ""
+        from common.utils.geografia_mocambique import obter_codigos_orgaos_escola
+        return obter_codigos_orgaos_escola(self)['secretaria']
 
     def save(self, *args, **kwargs):
         import re
