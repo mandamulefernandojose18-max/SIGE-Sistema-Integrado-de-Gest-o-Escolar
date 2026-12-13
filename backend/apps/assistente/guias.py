@@ -12,7 +12,7 @@ GUIAS = [
               'Se a página está vazia, escolha o Ano Lectivo no topo da página e clique em Buscar.'},
     {'id': 'matricula', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' matricula', ' matricular', ' inscrever', ' inscricao', ' cadastrar aluno', ' ficha do aluno', ' registar aluno'],
-     'texto': 'Em Alunos & Matrículas faz-se o registo biográfico completo (filiação, NUIT, identificação, contactos e turma). '
+     'texto': 'Em Alunos & Matrículas faz-se o registo biográfico completo (filiação, NUIT, identificação, província, distrito e local de residência (bairro/povoado), contactos e turma). '
               'O seletor de classe só mostra as classes do Plano Curricular; ao escolher turma, o aluno herda a classe e a área dessa turma. '
               'Usam este módulo a Chefe de Secretaria, o Administrador e o DAP.'},
     {'id': 'turmas', 'destino': 'turmas', 'rotulo': 'Abrir Turmas',

@@ -529,6 +529,7 @@ Acessível diretamente a partir do ecrã inicial de Login, sem necessidade de au
 
 ### Módulo 5: Gestão de Alunos e Matrículas (`#view-alunos`)
 - **Cadastro e Ficha Biográfica Completa:** Registo demográfico completo, documento de identificação, NUIT, filiação, contactos de emergência e vinculação à classe, secção/área e turma.
+- **Local de Residência na matrícula:** o formulário «Matricular Aluno» pede o *Local de Residência (bairro / povoado)* logo a seguir à província e ao distrito (campo `local_residencia`, máx. 120 caracteres, opcional); alimenta também o mapa de Estatística de Início do Ano.
 - **Geração Automática de Matrícula:** Código sequencial anual (`2026001`, `2026002`...) e criação automática da conta de acesso do estudante.
 - **Transferência Interna de Turma (`/alunos/<id>/transferir`):**
   - Verifica se a turma de destino pertence à mesma escola e possui vagas disponíveis.
