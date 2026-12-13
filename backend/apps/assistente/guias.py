@@ -107,7 +107,7 @@ GUIAS = [
     {'id': 'transferencia', 'destino': 'transferencias', 'rotulo': 'Abrir Transferências & Anulações',
      'chaves': [' transferencia', ' transferir', ' anular matricula', ' anulacao de matricula', ' guia de transferencia'],
      'texto': 'A Secretaria abre o processo (saída, entrada ou anulação de matrícula) escolhendo o aluno, o motivo e anexando o pedido do encarregado; confirma-se a quitação (biblioteca, material, documentos e propinas em aberto) '
-              'e o Director homologa ou rejeita. A homologação emite a Guia de Transferência (GT-AAAA-NNNN) ou a Declaração de Anulação (DA-AAAA-NNNN), com QR de verificação. '
+              'e o Director homologa ou rejeita. A homologação emite a Guia de Transferência (GT-AAAA-NNNN) ou a Declaração de Anulação (DA-AAAA-NNNN), com QR de verificação e o emblema/logótipo da escola no topo (sem logótipo escolhido em Identidade Visual o documento não é emitido). '
               'Só alunos activos e sem outro processo pendente.'},
     {'id': 'comunicados', 'destino': 'comunicados', 'rotulo': 'Abrir Comunicados',
      'chaves': [' publicar comunicado', ' publicar um comunicado', ' publico um comunicado', ' criar comunicado', ' enviar circular', ' fazer um aviso'],

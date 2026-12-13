@@ -93,6 +93,19 @@ def _fmt_nota(v):
     return f'{v:.0f}' if isinstance(v, (int, float)) else '-'
 
 
+def _logo_instituicao(escola, Image, lado):
+    """Emblema ou logótipo que a instituição escolheu para documentos; sem ele não se emite nenhum documento."""
+    from apps.documentos.services.pdf_service import resolver_logo_documento_escola, DocumentoSemLogoError
+    logo_bytes, _, _, _ = resolver_logo_documento_escola(escola)
+    if not logo_bytes:
+        raise DocumentoSemLogoError(
+            'Nenhum documento pode ser descarregado sem o logótipo que a instituição escolheu para usar em documentos. '
+            'Aceda às Configurações da Escola (Identidade Visual) para definir o logótipo oficial nos documentos.')
+    img = Image(io.BytesIO(logo_bytes), width=lado, height=lado)
+    img.hAlign = 'CENTER'
+    return img
+
+
 def gerar_pdf_documento(t, url_base):
     """Guia de Transferência (saída/entrada) ou Declaração de Anulação de Matrícula, em Times New Roman."""
     from reportlab.lib import colors
@@ -149,6 +162,8 @@ def gerar_pdf_documento(t, url_base):
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.2 * cm, bottomMargin=1.2 * cm)
     el = [
+        _logo_instituicao(escola, Image, 1.5 * cm),
+        Spacer(1, 0.15 * cm),
         Paragraph('REPÚBLICA DE MOÇAMBIQUE', s_c),
         Paragraph('MINISTÉRIO DA EDUCAÇÃO E CULTURA', s_c),
         Paragraph(esc(escola.nome).upper(), s_c),
@@ -204,7 +219,7 @@ def gerar_pdf_documento(t, url_base):
     return buf.getvalue()
 
 
-def gerar_xlsx_lista(itens):
+def gerar_xlsx_lista(itens, escola=None):
     from openpyxl import Workbook
     from openpyxl.styles import Font
     wb = Workbook()
@@ -226,6 +241,12 @@ def gerar_xlsx_lista(itens):
             c.font = fonte
     for i, w in enumerate([12, 32, 22, 14, 12, 24, 30, 28, 22, 14], start=1):
         ws.column_dimensions[chr(64 + i)].width = w
+    # Linha 1: emblema/logótipo da instituição (obrigatório em qualquer documento exportado)
+    from apps.documentos.services.excel_service import inserir_logo_cabecalho_xlsx
+    ws.insert_rows(1)
+    ws.merge_cells(start_row=1, end_row=1, start_column=1, end_column=len(cab))
+    ws.row_dimensions[1].height = 40
+    inserir_logo_cabecalho_xlsx(ws, escola, cell='A1')
     return guardar_xlsx_seguro(wb)
 
 
@@ -234,12 +255,13 @@ def gerar_pdf_lista(itens, escola):
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import cm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
     s_c = ParagraphStyle('LC', fontName='Times-Bold', fontSize=12, leading=16, alignment=1)
     s_n = ParagraphStyle('LN', fontName='Times-Roman', fontSize=9, leading=11)
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.5 * cm, bottomMargin=1.5 * cm)
-    el = [Paragraph((escola.nome if escola else '').upper(), s_c),
+    el = [_logo_instituicao(escola, Image, 1.3 * cm), Spacer(1, 0.15 * cm),
+          Paragraph((escola.nome if escola else '').upper(), s_c),
           Paragraph('TRANSFERÊNCIAS E ANULAÇÕES DE MATRÍCULA', s_c), Spacer(1, 0.4 * cm)]
     if not itens:
         el.append(Paragraph('Sem processos registados para os filtros indicados.', s_n))

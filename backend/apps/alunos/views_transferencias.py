@@ -381,7 +381,11 @@ class TransferenciaAnulacaoViewSet(mixins.CreateModelMixin, mixins.ListModelMixi
         t = self.get_object()
         if t.status != 'APROVADO' or not t.numero_sequencial:
             raise ValidationError({'status': 'O documento só é emitido após a aprovação do Director.'})
-        pdf = svc.gerar_pdf_documento(t, URL_BASE_PUBLICA)
+        from apps.documentos.services.pdf_service import DocumentoSemLogoError
+        try:
+            pdf = svc.gerar_pdf_documento(t, URL_BASE_PUBLICA)
+        except DocumentoSemLogoError as e:
+            raise ValidationError({'logotipo': str(e)})
         resp = HttpResponse(pdf, content_type='application/pdf')
         resp['Content-Disposition'] = f'attachment; filename="{t.numero_guia_oficial}.pdf"'
         return resp
@@ -422,11 +426,16 @@ class TransferenciaAnulacaoViewSet(mixins.CreateModelMixin, mixins.ListModelMixi
         if formato not in ('xlsx', 'pdf'):
             raise ValidationError({'formato': 'Use xlsx ou pdf.'})
         itens = list(self.get_queryset()[:5000])
-        if formato == 'xlsx':
-            resp = HttpResponse(svc.gerar_xlsx_lista(itens),
-                                content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-        else:
-            resp = HttpResponse(svc.gerar_pdf_lista(itens, get_tenant_escola(request)), content_type='application/pdf')
+        from apps.documentos.services.pdf_service import DocumentoSemLogoError
+        escola = get_tenant_escola(request)
+        try:
+            if formato == 'xlsx':
+                resp = HttpResponse(svc.gerar_xlsx_lista(itens, escola),
+                                    content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            else:
+                resp = HttpResponse(svc.gerar_pdf_lista(itens, escola), content_type='application/pdf')
+        except DocumentoSemLogoError as e:
+            raise ValidationError({'logotipo': str(e)})
         resp['Content-Disposition'] = f'attachment; filename="transferencias.{formato}"'
         return resp
 
