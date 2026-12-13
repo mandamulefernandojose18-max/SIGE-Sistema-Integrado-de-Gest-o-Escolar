@@ -107,11 +107,11 @@ def gerar_pdf_documento(t, url_base):
     eh_anulacao = t.tipo == 'ANULACAO_MATRICULA'
     s_c = ParagraphStyle('GC', fontName='Times-Bold', fontSize=12, leading=16, alignment=1)
     s_t = ParagraphStyle('GT', fontName='Times-Bold', fontSize=14, leading=18, alignment=1)
-    s_b = ParagraphStyle('GB', fontName='Times-Roman', fontSize=12, leading=17, alignment=4)
+    s_b = ParagraphStyle('GB', fontName='Times-Roman', fontSize=12, leading=14.5, alignment=4)
     s_s = ParagraphStyle('GS', fontName='Times-Roman', fontSize=11, leading=14, alignment=1)
-    s_td = ParagraphStyle('GTD', fontName='Times-Roman', fontSize=12, leading=14.5, alignment=0)
-    s_tc = ParagraphStyle('GTC', fontName='Times-Roman', fontSize=12, leading=14.5, alignment=1)
-    s_th = ParagraphStyle('GTH', fontName='Times-Bold', fontSize=12, leading=14.5, alignment=1)
+    s_td = ParagraphStyle('GTD', fontName='Times-Roman', fontSize=12, leading=13.5, alignment=0)
+    s_tc = ParagraphStyle('GTC', fontName='Times-Roman', fontSize=12, leading=13.5, alignment=1)
+    s_th = ParagraphStyle('GTH', fontName='Times-Bold', fontSize=12, leading=13.5, alignment=1)
 
     titulo = 'DECLARAÇÃO DE ANULAÇÃO DE MATRÍCULA' if eh_anulacao else 'GUIA DE TRANSFERÊNCIA'
     classe = t.classe_snapshot or aluno.classe or '-'
@@ -147,7 +147,7 @@ def gerar_pdf_documento(t, url_base):
     qr_buf.seek(0)
 
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.8 * cm, bottomMargin=1.8 * cm)
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.2 * cm, bottomMargin=1.2 * cm)
     el = [
         Paragraph('REPÚBLICA DE MOÇAMBIQUE', s_c),
         Paragraph('MINISTÉRIO DA EDUCAÇÃO E CULTURA', s_c),
@@ -169,7 +169,7 @@ def gerar_pdf_documento(t, url_base):
             linhas = [[Paragraph(h, s_th) for h in ('Disciplina', 'MT1', 'MT2', 'MT3', 'Média Anual', 'Situação')]]
             estilos = [
                 ('FONTNAME', (0, 0), (-1, 0), 'Times-Bold'), ('FONTNAME', (0, 1), (-1, -1), 'Times-Roman'),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 1.5), ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5), ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e5e7eb')), ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
             ]
             for i, d in enumerate(disc, start=1):
@@ -188,7 +188,7 @@ def gerar_pdf_documento(t, url_base):
         el.append(Spacer(1, 0.2 * cm))
         el.append(Paragraph(f'Faltas registadas: {faltas["justificadas"]} justificadas e {faltas["injustificadas"]} injustificadas.', s_b))
 
-    el.append(Spacer(1, 1.2 * cm))
+    el.append(Spacer(1, 0.5 * cm))
     assin = Table([[
         Paragraph(f'Emitido em {timezone.localtime().strftime("%d/%m/%Y")}<br/><br/>_____________________________<br/>'
                   f'{esc(director)}<br/>O Director da Escola', s_s),

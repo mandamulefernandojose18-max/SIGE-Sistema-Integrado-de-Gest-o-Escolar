@@ -55,6 +55,24 @@ class AlunoMeAnosView(APIView):
         return Response({'success': True, 'data': dados})
 
 
+class AlunoMeExportacaoView(APIView):
+    """O que o aluno/encarregado pode exportar em PDF (decidido pela Direcção Pedagógica)."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from .exportacao_portal import DOCUMENTOS, estado_exportacao
+        escola = getattr(request.user, 'escola', None)
+        aluno = _aluno_do_pedido(request)
+        if aluno:
+            escola = aluno.escola
+        autorizado, ids = estado_exportacao(escola)
+        return Response({'success': True, 'data': {
+            'pdf_autorizado': autorizado,
+            'documentos': ids if autorizado else [],
+            'catalogo': [d for d in DOCUMENTOS if d['id'] in ids],
+        }})
+
+
 def _faltas_do_aluno(aluno, ano):
     """Resumo por disciplina + registos de falta/atraso do ano lectivo (só presenças reais). None se o ano não for do aluno."""
     turmas = {str(t.ano_letivo): t for t in _turmas_do_aluno(aluno)}
@@ -103,6 +121,8 @@ class AlunoMeFaltasXlsxView(APIView):
     def get(self, request):
         from openpyxl import Workbook
         from openpyxl.styles import Font
+        from .exportacao_portal import bloquear_formato_portal
+        bloquear_formato_portal(request, 'xlsx')  # portal: só PDF
         aluno = _aluno_do_pedido(request)
         if not aluno:
             return Response({'success': False, 'message': 'Utilizador não é um aluno cadastrado.'}, status=status.HTTP_404_NOT_FOUND)
@@ -153,6 +173,8 @@ class AlunoMeFaltasPdfView(APIView):
         aluno = _aluno_do_pedido(request)
         if not aluno:
             return Response({'success': False, 'message': 'Utilizador não é um aluno cadastrado.'}, status=status.HTTP_404_NOT_FOUND)
+        from .exportacao_portal import exigir_pdf_portal
+        exigir_pdf_portal(request, aluno.escola, 'FALTAS')
         ano = str(request.query_params.get('ano') or '').strip()
         turmas = {str(t.ano_letivo): t for t in _turmas_do_aluno(aluno)}
         if not ano or ano not in turmas:
@@ -275,6 +297,11 @@ class AlunoMeCalendarioExamesPdfView(APIView):
         from apps.documentos.services.pdf_service import DocumentoSemLogoError
         from apps.notas.exames_pdf import pdf_exames_aluno
         from apps.notas.exames_xlsx import xlsx_exames_aluno
+        from .exportacao_portal import bloquear_formato_portal, exigir_pdf_portal
+        bloquear_formato_portal(request, str(request.query_params.get('formato') or 'pdf'))
+        _al = _aluno_do_pedido(request)
+        if _al:
+            exigir_pdf_portal(request, _al.escola, 'EXAMES')
         resp = AlunoMeCalendarioExamesView().get(request)
         if resp.status_code != 200:
             return resp

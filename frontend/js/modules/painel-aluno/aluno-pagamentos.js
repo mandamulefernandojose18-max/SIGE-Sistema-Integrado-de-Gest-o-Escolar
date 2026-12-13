@@ -76,7 +76,7 @@ async function carregarAlunoPagamentos(anoFiltro) {
                     <button class="btn ${p.status === 'PAGO' ? 'btn-outline-primary' : 'btn-outline-secondary'}" onclick="imprimirReciboPagamento('${p.id}')" title="Visualizar e Imprimir Recibo ${p.status === 'PAGO' ? '(Pago)' : '(Não Pago)'}">
                       <i class="bi bi-printer me-1"></i> Imprimir
                     </button>
-                    <button class="btn ${p.status === 'PAGO' ? 'btn-primary' : 'btn-outline-danger'}" onclick="descarregarReciboPdf('${p.id}')" title="Descarregar Recibo Oficial em PDF ${p.status === 'PAGO' ? '(Pago)' : '(Não Pago)'}">
+                    <button class="btn ${p.status === 'PAGO' ? 'btn-primary' : 'btn-outline-danger'}" data-portal-pdf="RECIBOS" onclick="descarregarReciboPdf('${p.id}')" title="Descarregar Recibo Oficial em PDF ${p.status === 'PAGO' ? '(Pago)' : '(Não Pago)'}">
                       <i class="bi bi-file-earmark-pdf me-1"></i> PDF
                     </button>
                   </div>

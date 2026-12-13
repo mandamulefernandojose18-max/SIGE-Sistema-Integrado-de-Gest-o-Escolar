@@ -57,7 +57,7 @@ async function carregarAlunoCalendario(ano) {
     corpo.innerHTML = `
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div><div class="fw-bold text-dark">${titulo}</div><div class="small text-muted">Ano lectivo ${ano}</div></div>
-        <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="descarregarAlunoCalendario('${encodeURIComponent(ano)}')">
+        <button type="button" class="btn btn-danger btn-sm fw-bold" data-portal-pdf="CALENDARIO" onclick="descarregarAlunoCalendario('${encodeURIComponent(ano)}')">
           <i class="bi bi-file-earmark-pdf-fill me-1"></i> Ver / Descarregar PDF
         </button>
       </div>`;

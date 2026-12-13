@@ -912,6 +912,43 @@ class EscolaAdminInfoView(APIView):
             return Response({'success': True, 'data': EscolaSerializer(escola).data})
         return Response({'success': False, 'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
 
+class PortalExportacaoView(APIView):
+    """Direcção Pedagógica autoriza (Sim/Não) o aluno/encarregado a exportar PDF e escolhe quais documentos."""
+    permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]
+
+    @staticmethod
+    def _dados(escola):
+        from apps.alunos.exportacao_portal import DOCUMENTOS, estado_exportacao
+        autorizado, ids = estado_exportacao(escola)
+        return {'pdf_autorizado': autorizado, 'documentos': ids, 'catalogo': DOCUMENTOS}
+
+    def get(self, request):
+        from common.utils.tenant import get_tenant_escola
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Escola não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'data': self._dados(escola)})
+
+    def put(self, request):
+        from apps.alunos.exportacao_portal import IDS_DOCUMENTOS
+        from common.utils.tenant import get_tenant_escola
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Escola não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+        autorizado = request.data.get('pdf_autorizado')
+        if not isinstance(autorizado, bool):
+            return Response({'success': False, 'message': 'Indique Sim ou Não.'}, status=status.HTTP_400_BAD_REQUEST)
+        docs = request.data.get('documentos') or []
+        if not isinstance(docs, list) or any(d not in IDS_DOCUMENTOS for d in docs):
+            return Response({'success': False, 'message': 'Lista de documentos inválida.'}, status=status.HTTP_400_BAD_REQUEST)
+        escola.portal_exportacao_pdf = autorizado
+        escola.portal_exportacao_documentos = list(dict.fromkeys(docs)) if autorizado else []
+        escola.save(update_fields=['portal_exportacao_pdf', 'portal_exportacao_documentos'])
+        return Response({'success': True, 'message': 'Autorização de exportação do portal actualizada.', 'data': self._dados(escola)})
+
+    post = put
+
+
 class ToggleNotasView(APIView):
     permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]
 

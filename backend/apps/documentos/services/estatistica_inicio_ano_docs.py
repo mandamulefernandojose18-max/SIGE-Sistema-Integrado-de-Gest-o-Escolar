@@ -9,7 +9,7 @@ import io
 import re
 
 LEGENDA_NEE = (
-    'DV – Deficiência visual; DAU – Deficiência auditiva; DFM – Deficiência física/motora; '
+    'DV – Deficiência visual; DAU – Deficiência auditiva; DFM – Deficiência física/motora; DI – Deficiência intelectual (atraso mental); '
     'DAP – Dificuldades de aprendizagem; ALB – Albinismo; PC – Problemas comportamentais; OUTRA – Outras necessidades.'
 )
 SIGLAS_NEE = ['DV', 'DAU', 'DFM', 'DAP', 'ALB', 'PC', 'OUTRA']

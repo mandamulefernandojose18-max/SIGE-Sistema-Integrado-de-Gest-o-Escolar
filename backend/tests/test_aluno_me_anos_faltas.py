@@ -23,7 +23,15 @@ class TestAlunoMeAnosFaltas:
         assert res.status_code == 200
         assert [(a['ano'], a['classe']) for a in res.data['data']] == [('2026', '7ª Classe')]
 
+    def _autorizar_pdf(self, *docs):
+        self.escola.portal_exportacao_pdf = True
+        self.escola.portal_exportacao_documentos = list(docs)
+        self.escola.save()
+
     def test_faltas_pdf(self):
+        # Sem autorização da Direcção Pedagógica o aluno não exporta
+        assert self.client.get('/api/v1/alunos/me/faltas/pdf?ano=2026').status_code == 403
+        self._autorizar_pdf('FALTAS')
         res = self.client.get('/api/v1/alunos/me/faltas/pdf?ano=2026')
         assert res.status_code == 200
         assert res['Content-Type'] == 'application/pdf'
@@ -46,7 +54,7 @@ class TestAlunoMeAnosFaltas:
         assert (d['disciplina'], d['aulas'], d['presencas'], d['faltas'], d['injustificadas']) == ('Matemática', 3, 1, 2, 1)
         assert [r['status'] for r in res.data['registos']] == ['FALTA_JUSTIFICADA', 'FALTA_INJUSTIFICADA']  # só faltas, mais recentes primeiro
         xl = self.client.get('/api/v1/alunos/me/faltas/xlsx?ano=2026')
-        assert xl.status_code == 200 and xl.content[:2] == b'PK'
+        assert xl.status_code == 403  # portal: só PDF
 
     def test_faltas_visualizacao_nao_mostra_outro_aluno(self):
         from apps.disciplinas.models import Disciplina
@@ -59,7 +67,7 @@ class TestAlunoMeAnosFaltas:
 
     def test_faltas_visualizacao_ano_sem_matricula(self):
         assert self.client.get('/api/v1/alunos/me/faltas?ano=2019').status_code == 400
-        assert self.client.get('/api/v1/alunos/me/faltas/xlsx?ano=2019').status_code == 400
+        assert self.client.get('/api/v1/alunos/me/faltas/xlsx?ano=2019').status_code == 403
 
     def test_material_so_por_disciplina_da_classe_e_area(self):
         from apps.disciplinas.models import Disciplina
@@ -81,5 +89,6 @@ class TestAlunoMeAnosFaltas:
         assert [m['titulo'] for m in res.data['data']] == ['Livro Matemática']
 
     def test_faltas_pdf_ano_sem_matricula(self):
+        self._autorizar_pdf('FALTAS')
         res = self.client.get('/api/v1/alunos/me/faltas/pdf?ano=2019')
         assert res.status_code == 400

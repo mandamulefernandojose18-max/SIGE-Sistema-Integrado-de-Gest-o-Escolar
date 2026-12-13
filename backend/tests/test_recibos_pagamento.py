@@ -188,6 +188,10 @@ class TestRecibosPagamentoStatus:
         pag_pago = next(p for p in dados['data'] if p['status'] == 'PAGO')
         assert pag_pago['id'] == str(self.pagamento_pago.id)
 
+        assert self.client.get(f"/api/v1/impressao/recibo/{pag_pago['id']}/pdf").status_code == 403  # sem autorização
+        self.escola.portal_exportacao_pdf = True
+        self.escola.portal_exportacao_documentos = ['RECIBOS']
+        self.escola.save()
         res_pdf = self.client.get(f"/api/v1/impressao/recibo/{pag_pago['id']}/pdf")
         assert res_pdf.status_code == 200
         assert res_pdf['Content-Type'] == 'application/pdf'

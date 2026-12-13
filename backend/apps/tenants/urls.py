@@ -9,6 +9,7 @@ from .views import (
     VerificarExpiracoesView,
     EscolaAdminInfoView,
     ToggleNotasView,
+    PortalExportacaoView,
     UsuariosCredenciaisView,
     MinhaEscolaComprovativoView,
     AnoLectivoViewSet,
@@ -66,6 +67,8 @@ saas_admin_urls = [
 escola_admin_urls = [
     path('info', EscolaAdminInfoView.as_view(), name='escola_admin_info_no_slash'),
     path('info/', EscolaAdminInfoView.as_view(), name='escola_admin_info'),
+    path('portal-exportacao', PortalExportacaoView.as_view(), name='escola_portal_exportacao_no_slash'),
+    path('portal-exportacao/', PortalExportacaoView.as_view(), name='escola_portal_exportacao'),
     path('toggle-notas', ToggleNotasView.as_view(), name='escola_toggle_notas_no_slash'),
     path('toggle-notas/', ToggleNotasView.as_view(), name='escola_toggle_notas'),
     path('usuarios-credenciais', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais_no_slash'),

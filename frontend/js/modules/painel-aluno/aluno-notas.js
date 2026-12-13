@@ -98,12 +98,18 @@ async function carregarAlunoNotas(periodoParam) {
 
     // 4. Média e Situação
     if (elMediaGeral) {
-      elMediaGeral.textContent = d.mediaGeral !== null && d.mediaGeral !== undefined ? `${d.mediaGeral} valores` : '--';
+      // A média só aparece quando TODAS as disciplinas têm nota no período.
+      const mostrarMedia = d.mediaCompleta === true && d.mediaGeral !== null && d.mediaGeral !== undefined;
+      elMediaGeral.textContent = mostrarMedia ? `${d.mediaGeral} valores` : '--';
+      elMediaGeral.title = mostrarMedia ? '' : 'A média só é apresentada quando todas as disciplinas têm nota.';
     }
 
     const badgeSit = document.getElementById('alunoSituacaoBadge');
     if (badgeSit) {
-      if (d.situacao === 'APROVADO' || d.situacao === 'Aprovado') {
+      if (d.mediaCompleta !== true) {
+        badgeSit.textContent = 'A Ponderar';
+        badgeSit.className = 'badge bg-secondary p-2 ms-2';
+      } else if (d.situacao === 'APROVADO' || d.situacao === 'Aprovado') {
         badgeSit.textContent = 'Aprovado';
         badgeSit.className = 'badge bg-success p-2 ms-2';
       } else if (d.situacao === 'REPROVADO' || d.situacao === 'Reprovado') {

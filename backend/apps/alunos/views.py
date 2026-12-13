@@ -433,16 +433,35 @@ class AlunoMeNotasView(APIView):
                 med_geral = None
                 sit_geral = 'Pendente'
 
+        # Regra do portal: a média só é mostrada quando TODAS as disciplinas têm nota no período em exibição.
+        if periodo_solicitado == '1_TRIMESTRE':
+            n_com_nota = len(t1_valores)
+        elif periodo_solicitado == '2_TRIMESTRE':
+            n_com_nota = len(t2_valores)
+        elif periodo_solicitado == '3_TRIMESTRE':
+            n_com_nota = len(t3_valores)
+        else:
+            n_com_nota = len(mfd_valores)
+        media_completa = bool(disciplinas_data) and n_com_nota == len(disciplinas_data)
+        if not media_completa:
+            med_geral = None
+            sit_geral = 'Pendente'
+
         med_t1_geral = round(sum(t1_valores) / len(t1_valores), 1) if t1_valores else None
         med_t2_geral = round(sum(t2_valores) / len(t2_valores), 1) if t2_valores else None
         med_t3_geral = round(sum(t3_valores) / len(t3_valores), 1) if t3_valores else None
         med_anual_geral = round(sum(mfd_valores) / len(mfd_valores), 1) if mfd_valores else None
 
+        total_disc = len(disciplinas_data)
+
+        def _so_se_completa(media, qtd):
+            return media if (total_disc and qtd == total_disc) else None
+
         resumo_trimestres = {
-            '1_TRIMESTRE': {'media': med_t1_geral, 'publicado': '1_TRIMESTRE' in trimestres_publicados, 'nome': 'I Trimestre'},
-            '2_TRIMESTRE': {'media': med_t2_geral, 'publicado': '2_TRIMESTRE' in trimestres_publicados, 'nome': 'II Trimestre'},
-            '3_TRIMESTRE': {'media': med_t3_geral, 'publicado': '3_TRIMESTRE' in trimestres_publicados, 'nome': 'III Trimestre'},
-            'TODOS': {'media': med_anual_geral or med_geral, 'publicado': True, 'nome': 'Todos os Trimestres'}
+            '1_TRIMESTRE': {'media': _so_se_completa(med_t1_geral, len(t1_valores)), 'publicado': '1_TRIMESTRE' in trimestres_publicados, 'nome': 'I Trimestre'},
+            '2_TRIMESTRE': {'media': _so_se_completa(med_t2_geral, len(t2_valores)), 'publicado': '2_TRIMESTRE' in trimestres_publicados, 'nome': 'II Trimestre'},
+            '3_TRIMESTRE': {'media': _so_se_completa(med_t3_geral, len(t3_valores)), 'publicado': '3_TRIMESTRE' in trimestres_publicados, 'nome': 'III Trimestre'},
+            'TODOS': {'media': _so_se_completa(med_anual_geral, len(mfd_valores)), 'publicado': True, 'nome': 'Todos os Trimestres'}
         }
 
         retorno_payload = {
@@ -453,6 +472,7 @@ class AlunoMeNotasView(APIView):
             'trimestresPublicados': trimestres_publicados,
             'periodoVisualizacao': periodo_solicitado,
             'mediaGeral': med_geral,
+            'mediaCompleta': media_completa,
             'situacao': sit_geral,
             'disciplinas': disciplinas_data,
             'resumoTrimestres': resumo_trimestres,

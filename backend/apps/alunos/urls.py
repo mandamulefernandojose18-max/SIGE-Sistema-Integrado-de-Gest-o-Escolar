@@ -10,7 +10,7 @@ from .views import (
     AlunoMePagamentosView
 )
 
-from .views_me import AlunoMeCalendarioExamesPdfView, AlunoMeCalendarioExamesView, AlunoMeAnosView, AlunoMeFaltasPdfView, AlunoMeFaltasView, AlunoMeFaltasXlsxView
+from .views_me import AlunoMeCalendarioExamesPdfView, AlunoMeCalendarioExamesView, AlunoMeAnosView, AlunoMeExportacaoView, AlunoMeFaltasPdfView, AlunoMeFaltasView, AlunoMeFaltasXlsxView
 
 router = OptionalSlashRouter()
 router.register(r'presencas', PresencaAlunoViewSet, basename='alunos-presencas')
@@ -55,6 +55,8 @@ urlpatterns = [
     path('me/calendario-exames/', AlunoMeCalendarioExamesView.as_view(), name='alunos_me_cal_exames'),
     path('me/calendario-exames/pdf', AlunoMeCalendarioExamesPdfView.as_view(), name='alunos_me_cal_exames_pdf_no_slash'),
     path('me/calendario-exames/pdf/', AlunoMeCalendarioExamesPdfView.as_view(), name='alunos_me_cal_exames_pdf'),
+    path('me/exportacao', AlunoMeExportacaoView.as_view(), name='alunos_me_exportacao_no_slash'),
+    path('me/exportacao/', AlunoMeExportacaoView.as_view(), name='alunos_me_exportacao'),
     path('me/anos', AlunoMeAnosView.as_view(), name='alunos_me_anos_no_slash'),
     path('me/anos/', AlunoMeAnosView.as_view(), name='alunos_me_anos'),
     path('me/faltas', AlunoMeFaltasView.as_view(), name='alunos_me_faltas_no_slash'),

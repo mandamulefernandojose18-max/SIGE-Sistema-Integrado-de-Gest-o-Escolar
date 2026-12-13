@@ -46,6 +46,12 @@ def test_todos_os_perfis_consultam_e_descarregam(escola_a, papel):
     ev = _evento(escola_a, nome_documento='a.pdf', documento_base64=base64.b64encode(b'%PDF-1.4').decode())
     _documento(escola_a)
     c = _cliente(papel, escola_a)
+    if papel in ('ALUNO', 'ENCARREGADO'):
+        # Aluno/encarregado só descarregam o PDF oficial depois de a Direcção Pedagógica autorizar.
+        assert c.get(BASE + 'download_documento_oficial/').status_code == 403
+        escola_a.portal_exportacao_pdf = True
+        escola_a.portal_exportacao_documentos = ['CALENDARIO']
+        escola_a.save()
     for caminho in ['', f'{ev.id}/', f'{ev.id}/download_anexo/', 'documento_oficial/', 'download_documento_oficial/', 'modelo_csv/']:
         assert c.get(BASE + caminho).status_code == 200, caminho
 

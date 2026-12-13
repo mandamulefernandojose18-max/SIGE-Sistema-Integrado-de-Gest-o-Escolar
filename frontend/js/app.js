@@ -8943,7 +8943,7 @@ function camposMatriculaEstatistica(p, a) {
   return `
     <div class="col-12"><hr class="my-1"><div class="small fw-bold text-primary"><i class="bi bi-bar-chart-steps me-1"></i>Dados para a Estatística de Início do Ano (03/03)</div></div>
     ${sel('Orfandade', 'Orfandade', [['NENHUMA', 'Não é órfão'], ['PAI', 'Órfão de pai'], ['MAE', 'Órfão de mãe'], ['AMBOS', 'Órfão de pai e mãe']], a.orfandade || 'NENHUMA')}
-    ${sel('Nee', 'Necessidade educativa especial', [['DV', 'Deficiência visual (DV)'], ['DAU', 'Deficiência auditiva (DAU)'], ['DFM', 'Deficiência física/motora (DFM)'], ['DAP', 'Dificuldades de aprendizagem (DAP)'], ['ALB', 'Albinismo (ALB)'], ['PC', 'Problemas comportamentais (PC)'], ['OUTRA', 'Outra']], a.necessidade_especial, 'Nenhuma')}
+    ${sel('Nee', 'Necessidade educativa especial', [['DV', 'Deficiência visual (DV)'], ['DAU', 'Deficiência auditiva (DAU)'], ['DFM', 'Deficiência física/motora (DFM)'], ['DI', 'Deficiência intelectual / atraso mental (DI)'], ['DAP', 'Dificuldades de aprendizagem (DAP)'], ['ALB', 'Albinismo (ALB)'], ['PC', 'Problemas comportamentais (PC)'], ['OUTRA', 'Outra']], a.necessidade_especial, 'Nenhuma')}
     ${sel('Transporte', 'Meio de transporte para a escola', [['A_PE', 'A pé'], ['BICICLETA', 'Bicicleta'], ['MOTORIZADA', 'Motorizada'], ['TRANSPORTE_PUBLICO', 'Transporte público'], ['CARRO', 'Carro particular'], ['OUTRO', 'Outro']], a.meio_transporte, 'Não indicado')}
     ${sel('Tempo', 'Tempo gasto de casa à escola', [['ATE_30', 'Até 30 minutos'], ['DE_30_A_60', 'De 30 a 60 minutos'], ['DE_60_A_90', 'De 60 a 90 minutos'], ['MAIS_90', 'Mais de 90 minutos']], a.tempo_casa_escola, 'Não indicado')}
     <div class="col-md-12">
@@ -19544,8 +19544,108 @@ async function exportarPagamentosWord() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Portal do Aluno: exportação só em PDF e só se a Direcção Pedagógica autorizou.
+// Os botões com data-portal-pdf="<DOCUMENTO>" ficam ocultos até haver autorização (Sim + documento marcado).
+// ---------------------------------------------------------------------------
+async function carregarExportacaoPortal(forcar) {
+  if (!forcar && state.portalExportacao) return state.portalExportacao;
+  let est = { pdf_autorizado: false, documentos: [] };
+  try {
+    const res = await apiFetch('/api/v1/alunos/me/exportacao');
+    if (res && res.success && res.data) est = res.data;
+  } catch (e) { /* sem resposta = sem autorização */ }
+  state.portalExportacao = est;
+  return est;
+}
+
+async function aplicarExportacaoPortal() {
+  const est = await carregarExportacaoPortal();
+  document.querySelectorAll('[data-portal-pdf]').forEach(b => {
+    const ok = est.pdf_autorizado === true && (est.documentos || []).includes(b.dataset.portalPdf);
+    b.classList.toggle('portal-pdf-ok', ok);
+  });
+}
+
+(function iniciarExportacaoPortal() {
+  if (document.getElementById('estiloPortalPdf')) return;
+  const st = document.createElement('style');
+  st.id = 'estiloPortalPdf';
+  st.textContent = '[data-portal-pdf]{display:none !important}[data-portal-pdf].portal-pdf-ok{display:inline-block !important}';
+  document.head.appendChild(st);
+  let t = null;
+  const arrancar = () => new MutationObserver(() => {
+    if (!['ALUNO', 'ENCARREGADO'].includes(state?.user?.role)) return;
+    clearTimeout(t);
+    t = setTimeout(aplicarExportacaoPortal, 150);
+  }).observe(document.body, { childList: true, subtree: true });
+  if (document.body) arrancar(); else document.addEventListener('DOMContentLoaded', arrancar);
+})();
+
+// Direcção Pedagógica: Sim/Não e lista de documentos que o aluno/encarregado pode exportar em PDF
+async function abrirPortalExportacaoDap() {
+  try {
+    const res = await apiFetch('/api/v1/escola-admin/portal-exportacao');
+    const d = res.data || {};
+    const marcados = new Set(d.documentos || []);
+    window._sigePortalExpSim = d.pdf_autorizado === true;
+    const lista = (d.catalogo || []).map(c => `
+      <label class="list-group-item d-flex align-items-center gap-3 cursor-pointer">
+        <input class="form-check-input flex-shrink-0 chkPortalExpDoc" type="checkbox" value="${c.id}" ${marcados.has(c.id) ? 'checked' : ''}>
+        <span class="fw-semibold">${c.nome}</span>
+      </label>`).join('');
+    abrirModal('Exportação em PDF no Portal do Aluno', `
+      <div class="p-2">
+        <div class="alert alert-info py-2 small mb-3"><i class="bi bi-info-circle-fill me-1"></i> O aluno e o encarregado só exportam em <strong>PDF</strong>, e apenas com a sua autorização.</div>
+        <div class="fw-bold mb-2">Autorizar o aluno / encarregado a exportar PDF?</div>
+        <div class="btn-group w-100 mb-3" role="group">
+          <button type="button" id="btnPortalExpSim" class="btn ${d.pdf_autorizado ? 'btn-success' : 'btn-outline-success'} fw-bold" onclick="definirPortalExportacaoSim(true)"><i class="bi bi-check-circle-fill me-1"></i> Sim</button>
+          <button type="button" id="btnPortalExpNao" class="btn ${d.pdf_autorizado ? 'btn-outline-danger' : 'btn-danger'} fw-bold" onclick="definirPortalExportacaoSim(false)"><i class="bi bi-x-circle-fill me-1"></i> Não</button>
+        </div>
+        <div id="blocoPortalExpDocs" class="${d.pdf_autorizado ? '' : 'd-none'}">
+          <div class="fw-bold small mb-2">Documentos que pode exportar:</div>
+          <div class="list-group mb-3">${lista}</div>
+        </div>
+        <div class="small text-muted mb-3" id="avisoPortalExpNao" ${d.pdf_autorizado ? 'style="display:none"' : ''}>Com «Não», o botão PDF fica oculto no Portal do Aluno.</div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModal()">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm fw-bold px-3" onclick="guardarPortalExportacaoDap()"><i class="bi bi-check-circle-fill me-1"></i> Guardar</button>
+        </div>
+      </div>`);
+  } catch (err) {
+    alert(err.message || 'Erro ao carregar a autorização de exportação');
+  }
+}
+
+function definirPortalExportacaoSim(sim) {
+  window._sigePortalExpSim = !!sim;
+  document.getElementById('btnPortalExpSim')?.classList.toggle('btn-success', sim);
+  document.getElementById('btnPortalExpSim')?.classList.toggle('btn-outline-success', !sim);
+  document.getElementById('btnPortalExpNao')?.classList.toggle('btn-danger', !sim);
+  document.getElementById('btnPortalExpNao')?.classList.toggle('btn-outline-danger', sim);
+  document.getElementById('blocoPortalExpDocs')?.classList.toggle('d-none', !sim);
+  const av = document.getElementById('avisoPortalExpNao');
+  if (av) av.style.display = sim ? 'none' : '';
+}
+
+async function guardarPortalExportacaoDap() {
+  const sim = window._sigePortalExpSim === true;
+  const documentos = sim ? Array.from(document.querySelectorAll('.chkPortalExpDoc:checked')).map(c => c.value) : [];
+  try {
+    const res = await apiFetch('/api/v1/escola-admin/portal-exportacao', { method: 'PUT', body: JSON.stringify({ pdf_autorizado: sim, documentos }) });
+    if (res.success) {
+      fecharModal();
+      alert(sim && !documentos.length ? 'Autorizado, mas nenhum documento foi marcado: nada será exportável até marcar pelo menos um.' : (res.message || 'Guardado.'));
+    }
+  } catch (err) {
+    alert(err.message || 'Erro ao guardar a autorização');
+  }
+}
+
 // 5. Aluno: Boletim de Notas (painel-aluno)
 async function exportarBoletimAlunoPdf() {
+  const est = await carregarExportacaoPortal();
+  if (!est.pdf_autorizado || !(est.documentos || []).includes('BOLETIM')) return;
   const table = document.getElementById('tabelaAlunoNotasCorpo')?.closest('table');
   if (window.SigeExport && table) {
     const nomeAluno = state.user?.nome || 'Aluno';

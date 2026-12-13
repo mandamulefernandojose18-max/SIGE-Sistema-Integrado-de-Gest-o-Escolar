@@ -172,6 +172,11 @@ class TestCalendarioJurisExames:
         Usuario.objects.create_user(email='a0p@ex.mz', password=SENHA, role='ALUNO', escola=self.escola,
                                     aluno_id=self.alunos[0].id)
         ca = _login('a0p@ex.mz')
+        # O aluno só exporta com autorização da Direcção Pedagógica
+        assert ca.get('/api/v1/alunos/me/calendario-exames/pdf/?ano=2026&carimbo=nao').status_code == 403
+        self.escola.portal_exportacao_pdf = True
+        self.escola.portal_exportacao_documentos = ['EXAMES']
+        self.escola.save()
         r = ca.get('/api/v1/alunos/me/calendario-exames/pdf/?ano=2026&carimbo=nao')
         assert r.status_code == 200 and r.content[:4] == b'%PDF'
         assert ca.get('/api/v1/notas/calendario-exames/pdf/?ano=2026&carimbo=nao').status_code == 403
@@ -193,7 +198,9 @@ class TestCalendarioJurisExames:
         assert all(not t.startswith('=') for t in textos)
         Usuario.objects.create_user(email='a0x@ex.mz', password=SENHA, role='ALUNO', escola=self.escola,
                                     aluno_id=self.alunos[0].id)
+        # Portal: nunca Excel, mesmo autorizado (só PDF)
+        self.escola.portal_exportacao_pdf = True
+        self.escola.portal_exportacao_documentos = ['EXAMES']
+        self.escola.save()
         r = _login('a0x@ex.mz').get('/api/v1/alunos/me/calendario-exames/pdf/?ano=2026&formato=xlsx&carimbo=nao')
-        assert r.status_code == 200 and r.content[:2] == b'PK'
-        textos = ' '.join(str(c.value) for row in load_workbook(io.BytesIO(r.content)).active.iter_rows() for c in row if c.value)
-        assert 'Aluno01' not in textos  # nada de colegas
+        assert r.status_code == 403

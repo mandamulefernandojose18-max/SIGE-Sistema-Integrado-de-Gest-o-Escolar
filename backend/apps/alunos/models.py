@@ -49,6 +49,7 @@ class Aluno(models.Model):
     ORFANDADE_CHOICES = [('NENHUMA', 'Não é órfão'), ('PAI', 'Órfão de pai'), ('MAE', 'Órfão de mãe'), ('AMBOS', 'Órfão de pai e mãe')]
     NEE_CHOICES = [
         ('DV', 'Deficiência visual'), ('DAU', 'Deficiência auditiva'), ('DFM', 'Deficiência física/motora'),
+        ('DI', 'Deficiência intelectual (atraso mental)'),
         ('DAP', 'Dificuldades de aprendizagem'), ('ALB', 'Albinismo'), ('PC', 'Problemas comportamentais'),
         ('OUTRA', 'Outra necessidade educativa especial'),
     ]

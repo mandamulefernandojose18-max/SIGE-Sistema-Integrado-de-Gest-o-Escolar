@@ -16,6 +16,7 @@ from apps.disciplinas import plano
 ROTULO_ORFANDADE = [('PAI', 'Órfãos de pai'), ('MAE', 'Órfãos de mãe'), ('AMBOS', 'Órfãos de pai e mãe')]
 ROTULO_NEE = [
     ('DV', 'Deficiência visual'), ('DAU', 'Deficiência auditiva'), ('DFM', 'Deficiência física/motora'),
+    ('DI', 'Deficiência intelectual (atraso mental)'),
     ('DAP', 'Dificuldades de aprendizagem'), ('ALB', 'Albinismo'), ('PC', 'Problemas comportamentais'),
     ('OUTRA', 'Outras necessidades'),
 ]

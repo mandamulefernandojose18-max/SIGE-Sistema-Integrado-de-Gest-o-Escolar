@@ -227,6 +227,10 @@ class Escola(models.Model):
     todas = models.Manager()
 
     permitir_visualizacao_notas = models.BooleanField(default=True)
+    # Exportação em PDF no Portal do Aluno/Encarregado: só com autorização da Direcção Pedagógica.
+    # Sem autorização (Não) o botão PDF fica oculto; com Sim, só os documentos marcados na lista.
+    portal_exportacao_pdf = models.BooleanField(default=False)
+    portal_exportacao_documentos = models.JSONField(default=list, blank=True)
     modo_publicacao_notas = models.CharField(
         max_length=20,
         default='MANUAL',

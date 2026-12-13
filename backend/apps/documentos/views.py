@@ -132,6 +132,25 @@ def _registrar_log_impressao(escola, request, tipo_documento, descricao):
         pass
 
 
+def _guarda_exportacao_portal(request, escola):
+    """Aluno/encarregado: só PDF e só o que a Direcção Pedagógica autorizou (consultas JSON não são exportação)."""
+    from apps.alunos.exportacao_portal import e_portal, exigir_pdf_portal, bloquear_formato_portal
+    if not e_portal(request.user):
+        return
+    partes = [p for p in request.path.strip('/').split('/') if p]
+    formato = partes[-1].lower() if partes else ''
+    if formato in ('docx', 'xlsx', 'zip', 'word', 'excel'):
+        bloquear_formato_portal(request, formato)
+    if formato != 'pdf':
+        return  # consulta (JSON/HTML), não é exportação
+    caminho = request.path.lower()
+    documento = 'BOLETIM' if '/boletim/' in caminho else 'RECIBOS' if '/recibo/' in caminho else None
+    if documento is None:
+        from rest_framework.exceptions import PermissionDenied as _Negado
+        raise _Negado('Este documento não está disponível para exportação no portal do aluno.')
+    exigir_pdf_portal(request, escola, documento)
+
+
 def _obter_aluno_e_escola(request, aluno_id):
     from common.utils.tenant import get_tenant_escola
     from django.core.exceptions import PermissionDenied
@@ -141,6 +160,7 @@ def _obter_aluno_e_escola(request, aluno_id):
         aluno = get_object_or_404(Aluno, id=aluno_id)
     if escola and aluno.escola_id != escola.id:
         raise PermissionDenied("Acesso negado: o estudante pertence a outra instituição de ensino.")
+    _guarda_exportacao_portal(request, escola or aluno.escola)
     return aluno, (escola or aluno.escola)
 
 
@@ -168,6 +188,7 @@ def _obter_pagamento_e_escola(request, pagamento_id):
     if pagamento:
         if escola and pagamento.escola_id != escola.id:
             raise PermissionDenied("Acesso negado: o registo financeiro pertence a outra instituição de ensino.")
+        _guarda_exportacao_portal(request, escola or pagamento.escola)
         return pagamento, (escola or pagamento.escola)
 
     # Aluno válido sem pagamentos registados: nunca inventar um recibo (zero dados fictícios)
@@ -1652,6 +1673,8 @@ class CalendarioEscolarViewSet(viewsets.ModelViewSet):
         escola = self._obter_escola_requisicao(request)
         if not escola:
             return Response({'success': False, 'message': 'Escola não identificada.'}, status=400)
+        from apps.alunos.exportacao_portal import exigir_pdf_portal
+        exigir_pdf_portal(request, escola, 'CALENDARIO')  # aluno/encarregado: só com autorização da Direcção Pedagógica
         docs_escola = DocumentoCalendarioOficial.objects.filter(escola=escola)
         ano = request.query_params.get('ano')
         if ano:
@@ -1659,7 +1682,9 @@ class CalendarioEscolarViewSet(viewsets.ModelViewSet):
         doc = docs_escola.order_by('-created_at').first()
         if not doc or not doc.conteudo_base64:
             return Response({'success': False, 'message': 'Nenhum documento oficial registado para descarregar.'}, status=404)
-        
+        if request.user and getattr(request.user, 'role', '') in ('ALUNO', 'ENCARREGADO') and str(doc.tipo_mime or '').lower() not in ('application/pdf', ''):
+            return Response({'success': False, 'message': 'No portal do aluno só é possível exportar em PDF.'}, status=403)
+
         try:
             b64_clean = doc.conteudo_base64
             if ',' in b64_clean:

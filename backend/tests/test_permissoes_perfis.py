@@ -208,6 +208,11 @@ def test_portal_ve_apenas_o_seu(mundo, papel):
     for documento in ('boletim', 'declaracao', 'certificado', 'ficha', 'recibo'):
         assert c.get(f'/api/v1/impressao/{documento}/{mundo.outro.id}/pdf/').status_code == 403, documento
     assert c.get(f'/api/v1/impressao/recibo/{alheia.id}/pdf/').status_code == 403
+    # O próprio recibo só sai em PDF depois de a Direcção Pedagógica autorizar.
+    assert c.get(f'/api/v1/impressao/recibo/{minha.id}/pdf/').status_code == 403
+    mundo.escola.portal_exportacao_pdf = True
+    mundo.escola.portal_exportacao_documentos = ['RECIBOS']
+    mundo.escola.save()
     assert c.get(f'/api/v1/impressao/recibo/{minha.id}/pdf/').status_code != 403
 
 
@@ -418,3 +423,31 @@ def test_horarios_voltam_a_responder(mundo):
     from apps.turmas.models import HorarioEscolar
     mundo.f.criar(HorarioEscolar)
     assert _cliente(mundo.director, mundo.escola).get('/api/v1/turmas/horarios/').status_code == 200
+
+
+# ---------------------------------------------------------------- portal: exportação só PDF e autorizada
+def test_portal_exportacao_estado_visivel_ao_aluno(mundo):
+    mundo.escola.portal_exportacao_pdf = True
+    mundo.escola.portal_exportacao_documentos = ['FALTAS']
+    mundo.escola.save()
+    c = mundo.cli('ALUNO')
+    r = c.get('/api/v1/alunos/me/exportacao/')
+    assert r.status_code == 200 and r.data['data']['documentos'] == ['FALTAS']
+
+
+def test_aluno_nunca_recebe_excel(mundo):
+    mundo.escola.portal_exportacao_pdf = True
+    mundo.escola.portal_exportacao_documentos = ['BOLETIM', 'FALTAS', 'EXAMES']
+    mundo.escola.save()
+    c = mundo.cli('ALUNO')
+    assert c.get('/api/v1/alunos/me/faltas/xlsx/?ano=2026').status_code == 403
+    assert c.get(f'/api/v1/impressao/boletim/{mundo.meu.id}/xlsx/').status_code == 403
+    assert c.get(f'/api/v1/impressao/boletim/{mundo.meu.id}/docx/').status_code == 403
+    assert c.get('/api/v1/alunos/me/calendario-exames/pdf/?formato=xlsx').status_code == 403
+
+
+def test_pdf_do_boletim_exige_autorizacao(mundo):
+    c = mundo.cli('ALUNO')
+    assert c.get(f'/api/v1/impressao/boletim/{mundo.meu.id}/pdf/').status_code == 403
+    assert c.get('/api/v1/alunos/me/faltas/pdf/?ano=2026').status_code == 403
+

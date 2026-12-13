@@ -17,6 +17,9 @@ async function carregarAlunoPerfil() {
       if (document.getElementById('alunoPerfilNUIT')) document.getElementById('alunoPerfilNUIT').textContent = a.nuit || '-';
       if (document.getElementById('alunoPerfilLocal')) document.getElementById('alunoPerfilLocal').textContent = `${a.distrito || '-'}, ${a.provincia || '-'}`;
 
+      const NEE = { DV: 'Visual', DAU: 'Auditiva', DFM: 'Física / Motora', DI: 'Intelectual (atraso mental)', DAP: 'Dificuldades de aprendizagem', ALB: 'Albinismo', PC: 'Problemas comportamentais', OUTRA: 'Outra' };
+      if (document.getElementById('alunoPerfilDeficiencia')) document.getElementById('alunoPerfilDeficiencia').textContent = NEE[a.necessidade_especial] || 'Nenhuma';
+
       if (document.getElementById('alunoPerfilPai')) document.getElementById('alunoPerfilPai').textContent = a.pai || '-';
       if (document.getElementById('alunoPerfilMae')) document.getElementById('alunoPerfilMae').textContent = a.mae || '-';
       if (document.getElementById('alunoPerfilDataNasc')) {

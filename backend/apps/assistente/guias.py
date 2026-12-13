@@ -74,7 +74,9 @@ GUIAS = [
               'individualmente ou em lote por turma. Os ficheiros descarregam-se como "Documento - Nome do aluno - Ano". É obrigatório ter um logótipo escolhido nas definições da escola.'},
     {'id': 'portal_aluno', 'destino': 'aluno-perfil', 'rotulo': 'Abrir O Meu Perfil',
      'chaves': [' portal do aluno', ' o meu perfil', ' espaco do aluno', ' ver as minhas notas', ' meu boletim'],
-     'texto': 'O Espaço do Aluno tem o perfil e comprovativo de matrícula, as notas e o boletim (apenas os trimestres que a escola publicou), as faltas, o calendário, o horário, as propinas e o material escolar da classe.'},
+     'texto': 'O Espaço do Aluno tem o perfil e comprovativo de matrícula, as notas e o boletim (apenas os trimestres que a escola publicou), as faltas, o calendário, o horário, as propinas e o material escolar da classe. '
+              'A média só aparece quando todas as disciplinas têm nota. O perfil mostra a deficiência do aluno (visual, auditiva, física/motora, intelectual, etc.; «Nenhuma» se não tiver). '
+              'No portal só se exporta em PDF, e só se a Direcção Pedagógica autorizar (botão «PDF no Portal»: Sim/Não e lista dos documentos permitidos); com «Não» o botão PDF fica oculto.'},
     {'id': 'senhas', 'destino': 'usuarios-senhas', 'rotulo': 'Abrir Utilizadores & Permissões',
      'chaves': [' redefinir senha', ' redefino', ' redefinir', ' palavra passe', ' criar utilizador', ' bloquear utilizador', ' codigo de acesso', ' senha do professor'],
      'texto': 'Em Utilizadores & Permissões (Administrador, Director, DAP e Chefe de Secretaria) o sistema gera as contas em falta (direcção, professores, directores de turma e alunos), '

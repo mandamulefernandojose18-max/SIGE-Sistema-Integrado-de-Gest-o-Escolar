@@ -470,6 +470,9 @@ Acessível diretamente a partir do ecrã inicial de Login, sem necessidade de au
   - **Titulares dos Órgãos Diretivos:** Registo do nome e carreira do Director da Escola, nome do DAP e nome do Chefe da Secretaria (impressos automaticamente nas linhas de assinatura de todos os documentos oficiais).
   - **Controlo do Período de Inscrições Públicas:** Botão para abrir/fechar as inscrições online e definir as datas de início e encerramento.
   - **Controlo de Visibilidade de Notas (`permitir_visualizacao_notas`):** Permite ao DAP ou Director bloquear temporariamente a visualização de notas no Portal do Aluno durante períodos de conselho de notas ou manutenção de pautas.
+  - **Autorização de Exportação PDF no Portal (`portal_exportacao_pdf`, `portal_exportacao_documentos`):** No portal do Aluno/Encarregado só existe exportação em **PDF** (Word e Excel nunca são servidos a estes perfis, no ecrã e na API). A Direcção Pedagógica (botão «PDF no Portal», `GET/PUT /api/v1/escola-admin/portal-exportacao/`) responde **Sim/Não**: com «Não» (por omissão) o botão PDF fica oculto e a API devolve 403; com «Sim» escolhe-se na lista os documentos permitidos (Boletim, Faltas, Exames, Calendário Escolar, Recibos, Extrato de Propinas). O portal lê o estado em `GET /api/v1/alunos/me/exportacao/`.
+  - **Média no Portal:** `As Minhas Notas e Boletim` só mostra a média (e a situação) quando **todas** as disciplinas têm nota no período em exibição (`mediaCompleta` em `/alunos/me/notas`).
+  - **Deficiência no Perfil e Matrícula:** campo `necessidade_especial` (Visual, Auditiva, Física/Motora, Intelectual/atraso mental, Dificuldades de aprendizagem, Albinismo, Problemas comportamentais, Outra); sem valor mostra «Nenhuma».
 
 ### Módulo 4: Gestão de Turmas, Capacidade Máxima e Homologação de Cargos (`#view-turmas`)
 
