@@ -92,6 +92,8 @@ class ProfessorSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             'codigos_direccao_turma', 'codigos_direccao_classe',
             'alocacoes', 'created_at', 'updated_at',
             'data_nascimento', 'naturalidade', 'nome_pai', 'nome_mae', 'area_formacao', 'deficiencia', 'tem_foto', 'foto_base64',
+            'naturalidade_provincia', 'documento_validade', 'documento_local_emissao', 'estado_civil', 'habilitacoes',
+            'data_admissao', 'morada', 'numero_inss', 'contacto_emergencia',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 
@@ -99,11 +101,23 @@ class ProfessorSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         return bool(obj.foto_base64)
 
     def validate(self, attrs):
-        from common.utils.ficha_pessoal import ler_ficha
-        bruto = {k: v for k, v in attrs.items() if k in ('naturalidade', 'nome_pai', 'nome_mae', 'area_formacao', 'deficiencia', 'foto_base64')}
-        if attrs.get('data_nascimento') is not None:
-            bruto['data_nascimento'] = attrs['data_nascimento'].isoformat()
-        campos, erro = ler_ficha(bruto)
+        """Ficha pessoal: as regras completas (obrigatórios, catálogos) aplicam-se ao que for enviado; os formulários antigos,
+        que não enviam estes campos, continuam a funcionar. O que fica em branco não é validado (a página de Cadastro de
+        Professores da Secretaria exige a ficha completa)."""
+        from common.utils.ficha_pessoal import CAMPOS, ler_ficha
+        from common.utils.tenant import get_tenant_escola
+        sempre = ('deficiencia', 'foto_base64', 'documento_validade', 'data_admissao', 'estado_civil', 'habilitacoes')
+        bruto = {}
+        for k in CAMPOS + ('foto_base64',):
+            if k in ('genero', 'nuit') or k not in attrs:
+                continue  # género e NUIT têm validação própria neste serializer
+            v = attrs[k]
+            v = v.isoformat() if hasattr(v, 'isoformat') else v
+            if v or k in sempre:
+                bruto[k] = v if v is not None else ''
+        request = self.context.get('request')
+        escola = getattr(self.instance, 'escola', None) or (get_tenant_escola(request) if request else None)
+        campos, erro = ler_ficha(bruto, escola=escola, publico='PROFESSOR', validar_categoria=False)
         if erro:
             raise serializers.ValidationError(erro)
         attrs.update(campos)

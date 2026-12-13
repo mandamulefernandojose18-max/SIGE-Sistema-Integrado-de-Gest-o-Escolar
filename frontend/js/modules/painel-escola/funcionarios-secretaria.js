@@ -70,8 +70,15 @@ function fsDesenhar() {
     </tr>`).join('');
 }
 
-function fsAbrirFormulario(id) {
+async function fsAbrirFormulario(id) {
   const f = id ? fsDados.find(x => x.id === id) : null;
+  let ops;
+  try {
+    ops = await SigeFicha.opcoes(true);
+  } catch (_) {
+    if (typeof mostrarToast === 'function') mostrarToast('Não foi possível carregar as categorias e deficiências.', 'danger');
+    return;
+  }
   const sugeridas = fsFuncoes.length ? fsFuncoes : ['Chefe da Secretaria', 'Administrativo'];
   const nova = f && !sugeridas.includes(f.funcao);
   const opcoes = sugeridas.map(s => `<option value="${fsEsc(s)}"${f && f.funcao === s ? ' selected' : ''}>${fsEsc(s)}</option>`).join('')
@@ -89,7 +96,7 @@ function fsAbrirFormulario(id) {
       </div>
       <div class="form-text">Só pode haver um Chefe da Secretaria activo. Os restantes funcionários entram com o perfil de Secretaria.</div>
     </div>
-    ${SigeFicha.html('fsF', f)}
+    ${SigeFicha.html('fsF', f, { categorias: ops.categorias_secretaria, opcoes: ops })}
     <div class="row g-2 mb-3">
       <div class="col-md-6">
         <label class="form-label fw-bold small">Telefone</label>

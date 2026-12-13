@@ -14,9 +14,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Usuario
-from common.utils.ficha_pessoal import ler_ficha
+from common.utils.ficha_pessoal import CAMPOS, OBRIGATORIOS, ler_ficha
 from common.utils.tenant import get_tenant_escola
 
+_DATAS = ('data_nascimento', 'documento_validade', 'data_admissao')
 PERFIS_SECRETARIA = ('CHEFE_SECRETARIA', 'SECRETARIA')
 FUNCAO_CHEFE = 'Chefe da Secretaria'
 FUNCOES_SUGERIDAS = [
@@ -39,9 +40,8 @@ def _dados(u):
     return {
         'id': str(u.id), 'nome': u.nome, 'funcao': u.funcao or ('Chefe da Secretaria' if u.role == 'CHEFE_SECRETARIA' else ''),
         'role': u.role, 'codigo_acesso': u.codigo_acesso, 'email': u.email, 'telefone': u.telefone or '',
-        'genero': u.genero, 'data_nascimento': u.data_nascimento.isoformat() if u.data_nascimento else '',
-        'naturalidade': u.naturalidade, 'nome_pai': u.nome_pai, 'nome_mae': u.nome_mae, 'categoria': u.categoria,
-        'area_formacao': u.area_formacao, 'nuit': u.nuit, 'deficiencia': u.deficiencia, 'tem_foto': bool(u.foto_base64),
+        **{k: (getattr(u, k).isoformat() if getattr(u, k) else '') if k in _DATAS else getattr(u, k) for k in CAMPOS + ('categoria',)},
+        'tem_foto': bool(u.foto_base64),
         'ativo': u.ativo, 'senha_redefinida': u.senha_redefinida,
         'ultimo_acesso': u.last_login.isoformat() if u.last_login else None,
     }
@@ -69,13 +69,10 @@ def _validar(request, escola, instancia=None):
         return None, 'A função pode ter no máximo 80 caracteres.'
     if telefone and re.search(r'[A-Za-zÀ-ſ]', telefone):
         return None, 'O telefone não pode ter letras.'
-    rotulos = {'genero': 'o género', 'data_nascimento': 'a data de nascimento', 'naturalidade': 'a naturalidade',
-               'nome_pai': 'o nome do pai', 'nome_mae': 'o nome da mãe', 'categoria': 'a categoria',
-               'area_formacao': 'a área de formação', 'nuit': 'o NUIT'}
-    ficha, erro = ler_ficha({k: d.get(k) for k in list(rotulos) + ['deficiencia', 'foto_base64'] if k in d})
+    ficha, erro = ler_ficha({k: d.get(k) for k in CAMPOS + ('categoria', 'foto_base64') if k in d}, escola=escola, publico='SECRETARIA')
     if erro:
         return None, erro
-    for k, r in rotulos.items():
+    for k, r in OBRIGATORIOS.items():
         if not ficha.get(k):
             return None, f'Indique {r}.'
     ficha.setdefault('deficiencia', '')
@@ -95,7 +92,7 @@ def _validar(request, escola, instancia=None):
     return {'nome': nome, 'funcao': funcao, 'telefone': telefone, 'email': email, 'role': role, **ficha}, None
 
 
-_CAMPOS_FICHA = ('genero', 'data_nascimento', 'naturalidade', 'nome_pai', 'nome_mae', 'categoria', 'area_formacao', 'nuit', 'deficiencia')
+_CAMPOS_FICHA = CAMPOS + ('categoria',)
 
 
 def _aplicar_ficha(u, campos):

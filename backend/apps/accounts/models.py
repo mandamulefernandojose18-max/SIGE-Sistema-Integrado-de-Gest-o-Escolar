@@ -69,8 +69,21 @@ class Usuario(AbstractUser):
     categoria = models.CharField(max_length=100, blank=True, default='')
     area_formacao = models.CharField(max_length=150, blank=True, default='')
     nuit = models.CharField(max_length=9, blank=True, default='')
-    deficiencia = models.CharField(max_length=10, blank=True, default='')
+    deficiencia = models.CharField(max_length=100, blank=True, default='')
     foto_base64 = models.TextField(blank=True, default='')
+    # A «naturalidade» guarda o distrito; a província fica aqui
+    naturalidade_provincia = models.CharField(max_length=100, blank=True, default='')
+    tipo_documento = models.CharField(max_length=100, blank=True, default='')
+    numero_documento = models.CharField(max_length=100, blank=True, default='')
+    documento_validade = models.DateField(null=True, blank=True)
+    documento_local_emissao = models.CharField(max_length=120, blank=True, default='')
+    # Dados adicionais (opcionais)
+    estado_civil = models.CharField(max_length=30, blank=True, default='')
+    habilitacoes = models.CharField(max_length=100, blank=True, default='')
+    data_admissao = models.DateField(null=True, blank=True)
+    morada = models.CharField(max_length=255, blank=True, default='')
+    numero_inss = models.CharField(max_length=30, blank=True, default='')
+    contacto_emergencia = models.CharField(max_length=255, blank=True, default='')
 
     # Autenticação de dois factores (TOTP). O segredo nunca é serializado para a API.
     totp_secret = models.CharField(max_length=64, blank=True, default='')
@@ -137,6 +150,44 @@ class Usuario(AbstractUser):
 
     def __str__(self):
         return f"{self.nome} ({self.codigo_acesso or self.email}) - {self.role}"
+
+class CategoriaFuncional(models.Model):
+    """Categoria profissional (Auxiliar, Técnico, DN1, ...) mantida pela Direcção da escola."""
+    PUBLICOS = [('SECRETARIA', 'Funcionários da Secretaria'), ('PROFESSOR', 'Professores'), ('AMBOS', 'Ambos')]
+    # Catálogo oficial de arranque (carreiras da função pública e da docência), activado em cada escola nova
+    PADRAO = [
+        ('Auxiliar', 'SECRETARIA'), ('Técnico', 'SECRETARIA'), ('Assistente Técnico', 'SECRETARIA'),
+        ('Técnica em Administração Pública', 'SECRETARIA'), ('Gestor em Administração Pública', 'SECRETARIA'),
+        ('DN4', 'PROFESSOR'), ('DN3', 'PROFESSOR'), ('DN2', 'PROFESSOR'), ('DN1', 'PROFESSOR'), ('Especialista de Educação', 'PROFESSOR'),
+    ]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='categorias_funcionais')
+    nome = models.CharField(max_length=100)
+    aplica_a = models.CharField(max_length=12, choices=PUBLICOS, default='AMBOS')
+    ativo = models.BooleanField(default=True)
+    ordem = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = 'sige_categorias_funcionais'
+        ordering = ['ordem', 'nome']
+        constraints = [models.UniqueConstraint(fields=['escola', 'nome'], name='unique_categoria_funcional_escola')]
+
+
+class TipoDeficiencia(models.Model):
+    """Tipo de deficiência (Visual, Auditiva, ...) mantido pela Direcção da escola."""
+    PADRAO = ['Deficiência visual', 'Deficiência auditiva', 'Deficiência física/motora', 'Deficiência intelectual',
+              'Albinismo', 'Deficiência múltipla', 'Outra deficiência']
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='tipos_deficiencia')
+    nome = models.CharField(max_length=100)
+    ativo = models.BooleanField(default=True)
+    ordem = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = 'sige_tipos_deficiencia'
+        ordering = ['ordem', 'nome']
+        constraints = [models.UniqueConstraint(fields=['escola', 'nome'], name='unique_tipo_deficiencia_escola')]
+
 
 class LogAcesso(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

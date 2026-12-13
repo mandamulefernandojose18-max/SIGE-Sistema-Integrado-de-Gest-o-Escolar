@@ -5,7 +5,7 @@
  */
 let cpDados = [];
 const CP_URL = '/api/v1/professores/';
-const CP_OPCOES = { categoriaChave: 'carreira', sugestoesCategoria: ['DN1', 'DN2', 'DN3', 'DN4', 'N1', 'N2', 'N3', 'N4', 'Licenciado', 'Mestre', 'Especialista de Educação'] };
+const CP_CHAVE = { categoriaChave: 'carreira' };
 
 function cpEsc(t) { return SigeFicha.esc(t); }
 
@@ -65,8 +65,16 @@ function cpDesenhar() {
     </tr>`).join('');
 }
 
-function cpAbrirFormulario(id) {
+async function cpAbrirFormulario(id) {
   const p = id ? cpDados.find(x => x.id === id) : null;
+  let ops;
+  try {
+    ops = await SigeFicha.opcoes(true);
+  } catch (_) {
+    if (typeof mostrarToast === 'function') mostrarToast('Não foi possível carregar as categorias e deficiências.', 'danger');
+    return;
+  }
+  const CP_OPCOES = { categoriaChave: 'carreira', categorias: ops.categorias_professor, opcoes: ops };
   abrirModal(p ? 'Editar ficha do professor' : 'Novo professor', `
     <div class="row g-2 mb-2">
       <div class="col-md-7">
@@ -103,7 +111,7 @@ async function cpGuardar(id) {
   const btn = document.getElementById('cpGuardar');
   const nome = document.getElementById('cpNome').value.trim();
   const email = document.getElementById('cpEmail').value.trim();
-  const ficha = SigeFicha.ler('cpF', CP_OPCOES);
+  const ficha = SigeFicha.ler('cpF', CP_CHAVE);
   if (nome.length < 3) { erro.textContent = 'Indique o nome do professor.'; return; }
   if (ficha.erro) { erro.textContent = ficha.erro; return; }
   if (!email) { erro.textContent = 'Indique o e-mail do professor.'; return; }

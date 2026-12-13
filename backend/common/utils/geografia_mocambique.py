@@ -77,7 +77,11 @@ TIPOS_DOCUMENTO = [
     'Bilhete de Identidade',
     'Passaporte',
     'Carta de Condução',
-    'Cédula Pessoal'
+    'Certidão de Nascimento',
+    'Cédula Pessoal',
+    'Cartão de Eleitor',
+    'DIRE (Documento de Identificação de Estrangeiro)',
+    'Outro documento',
 ]
 
 ANOTACOES_STATUS = {

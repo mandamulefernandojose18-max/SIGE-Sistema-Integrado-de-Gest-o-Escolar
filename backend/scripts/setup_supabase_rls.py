@@ -15,6 +15,8 @@ conn_str = os.environ["DATABASE_URL"]  # nunca escrever a senha no código
 TENANT_TABLES = [
     'sige_alunos',
     'sige_professores',
+    'sige_categorias_funcionais',
+    'sige_tipos_deficiencia',
     'sige_turmas',
     'sige_disciplinas',
     'sige_notas',

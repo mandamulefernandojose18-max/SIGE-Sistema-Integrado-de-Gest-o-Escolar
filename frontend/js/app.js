@@ -2520,6 +2520,7 @@ const MENUS_POR_PAINEL = {
     { id: 'assinatura-escola', titulo: 'Assinatura do Sistema', icone: 'bi-shield-lock-fill text-warning', categoria: 'Gestão & Governação' },
     { id: 'usuarios-senhas', titulo: 'Utilizadores & Permissões', icone: 'bi-key-fill text-warning', categoria: 'Gestão & Governação' },
     { id: 'funcionarios-secretaria', titulo: 'Funcionários da Secretaria', icone: 'bi-person-vcard-fill text-primary', categoria: 'Gestão & Governação' },
+    { id: 'categorias-deficiencias', titulo: 'Categorias e Deficiências', icone: 'bi-diagram-2-fill text-primary', categoria: 'Gestão & Governação' },
     { id: 'auditoria', titulo: 'Auditoria de Operações', icone: 'bi-shield-lock-fill text-info', categoria: 'Gestão & Governação' },
     { id: 'homologacao', titulo: 'Homologação (Sector Pedagógico e Secretaria)', icone: 'bi-patch-check-fill text-success', categoria: 'Gestão & Governação' },
     { id: 'calendario', titulo: 'Calendário Escolar', icone: 'bi-calendar3 text-primary', categoria: 'Área Pedagógica' },
@@ -2580,7 +2581,8 @@ const MENUS_POR_PAINEL = {
     { id: 'transferencias', titulo: 'Transferências & Anulações', icone: 'bi-arrow-left-right text-primary', categoria: 'Acompanhamento Discente' },
     { id: 'material-escolar', titulo: 'Material Didático & Escolar', icone: 'bi-book-half text-primary', categoria: 'Acompanhamento Discente' },
     { id: 'comunicados', titulo: 'Comunicados Pedagógicos', icone: 'bi-megaphone-fill text-primary', categoria: 'Comunicação' },
-    { id: 'funcionarios-secretaria', titulo: 'Funcionários da Secretaria', icone: 'bi-person-vcard-fill text-primary', categoria: 'Gestão da Secretaria' }
+    { id: 'funcionarios-secretaria', titulo: 'Funcionários da Secretaria', icone: 'bi-person-vcard-fill text-primary', categoria: 'Gestão da Secretaria' },
+    { id: 'categorias-deficiencias', titulo: 'Categorias e Deficiências', icone: 'bi-diagram-2-fill text-primary', categoria: 'Gestão da Secretaria' }
   ],
   'painel-secretaria': [
     { id: 'dashboard', titulo: 'Painel da Secretaria', icone: 'bi-grid-1x2-fill', categoria: 'Visão Geral' },
@@ -3869,7 +3871,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -3928,6 +3930,7 @@ async function navegarPara(viewId) {
   if (viewId === 'professor-perfil') carregarPerfilDocenteIndividual();
   if (viewId === 'usuarios-senhas') carregarCofreUsuarios();
   if (viewId === 'funcionarios-secretaria' && typeof window.carregarFuncionariosSecretaria === 'function') window.carregarFuncionariosSecretaria();
+  if (viewId === 'categorias-deficiencias' && typeof window.carregarCategoriasDeficiencias === 'function') window.carregarCategoriasDeficiencias();
   if (viewId === 'cadastro-professores' && typeof window.carregarCadastroProfessores === 'function') window.carregarCadastroProfessores();
   if (viewId === 'acessos') carregarLogsAcesso();
   if (viewId === 'prompt-gateway') carregarPromptGateway();
@@ -8935,7 +8938,7 @@ function aoMudarParentescoEncarregado(p) {
 window.camposEncarregado = camposEncarregado;
 window.aoMudarParentescoEncarregado = aoMudarParentescoEncarregado;
 
-function camposMatriculaEstatistica(p, a) {
+function camposMatriculaEstatistica(p, a, semLocal) {
   a = a || {};
   const sel = (id, rotulo, opcoes, atual, vazio) => `
     <div class="col-md-6">
@@ -8951,10 +8954,10 @@ function camposMatriculaEstatistica(p, a) {
     ${sel('Nee', 'Necessidade educativa especial', [['DV', 'Deficiência visual (DV)'], ['DAU', 'Deficiência auditiva (DAU)'], ['DFM', 'Deficiência física/motora (DFM)'], ['DI', 'Deficiência intelectual / atraso mental (DI)'], ['DAP', 'Dificuldades de aprendizagem (DAP)'], ['ALB', 'Albinismo (ALB)'], ['PC', 'Problemas comportamentais (PC)'], ['OUTRA', 'Outra']], a.necessidade_especial, 'Nenhuma')}
     ${sel('Transporte', 'Meio de transporte para a escola', [['A_PE', 'A pé'], ['BICICLETA', 'Bicicleta'], ['MOTORIZADA', 'Motorizada'], ['TRANSPORTE_PUBLICO', 'Transporte público'], ['CARRO', 'Carro particular'], ['OUTRO', 'Outro']], a.meio_transporte, 'Não indicado')}
     ${sel('Tempo', 'Tempo gasto de casa à escola', [['ATE_30', 'Até 30 minutos'], ['DE_30_A_60', 'De 30 a 60 minutos'], ['DE_60_A_90', 'De 60 a 90 minutos'], ['MAIS_90', 'Mais de 90 minutos']], a.tempo_casa_escola, 'Não indicado')}
-    <div class="col-md-12">
+    ${semLocal ? '' : `<div class="col-md-12">
       <label class="form-label small fw-semibold">Local de residência (bairro / povoado)</label>
       <input type="text" id="${p}Local" class="form-control" maxlength="120" value="${String(a.local_residencia || '').replace(/"/g, '&quot;')}" placeholder="Ex.: nome do bairro">
-    </div>`;
+    </div>`}`;
 }
 async function modalEditarAluno(id) {
   try {
@@ -9626,6 +9629,10 @@ async function modalNovoAluno() {
             <option value="">Selecione primeiro a província</option>
           </select>
         </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Local de Residência (bairro / povoado)</label>
+          <input type="text" id="maLocal" class="form-control" maxlength="120" placeholder="Ex.: nome do bairro ou povoado">
+        </div>
 
         <div class="col-md-6">
           <label class="form-label small fw-semibold">Nome do Pai (Opcional)</label>
@@ -9641,7 +9648,7 @@ async function modalNovoAluno() {
           <label class="form-label small fw-semibold">Telefone de Contacto (+258 Padrão)</label>
           <input type="tel" id="maTel" class="form-control" value="" placeholder="+258 ..." inputmode="tel">
         </div>
-        ${camposMatriculaEstatistica('ma', {})}
+        ${camposMatriculaEstatistica('ma', {}, true)}
       </div>
       <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-person-plus-fill me-1"></i> Confirmar Matrícula Oficial</button>
     </form>

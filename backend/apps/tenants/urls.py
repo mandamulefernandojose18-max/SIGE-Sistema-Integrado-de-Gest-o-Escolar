@@ -17,6 +17,9 @@ from .views import (
 )
 
 from .secretaria_views import FuncionariosSecretariaView, FuncionarioSecretariaDetalheView
+from .catalogos_views import (
+    OpcoesFichaView, CategoriasFuncionaisView, CategoriaFuncionalDetalheView, TiposDeficienciaView, TipoDeficienciaDetalheView,
+)
 from .saas_painel_views import SaasLogsAcessoView, SaasEscolasOpcoesView
 from .saas_pagamentos_views import (
     SaasRegistarPagamentoDirectoView, SaasReconciliarSmsView, SaasComprovativoView, SaasWebhookSmsView,
@@ -78,6 +81,16 @@ escola_admin_urls = [
     path('funcionarios-secretaria/', FuncionariosSecretariaView.as_view(), name='escola_func_secretaria'),
     path('funcionarios-secretaria/<uuid:pk>', FuncionarioSecretariaDetalheView.as_view(), name='escola_func_secretaria_det_no_slash'),
     path('funcionarios-secretaria/<uuid:pk>/', FuncionarioSecretariaDetalheView.as_view(), name='escola_func_secretaria_det'),
+    path('opcoes-ficha', OpcoesFichaView.as_view(), name='escola_opcoes_ficha_no_slash'),
+    path('opcoes-ficha/', OpcoesFichaView.as_view(), name='escola_opcoes_ficha'),
+    path('categorias-funcionais', CategoriasFuncionaisView.as_view(), name='escola_categorias_no_slash'),
+    path('categorias-funcionais/', CategoriasFuncionaisView.as_view(), name='escola_categorias'),
+    path('categorias-funcionais/<uuid:pk>', CategoriaFuncionalDetalheView.as_view(), name='escola_categoria_det_no_slash'),
+    path('categorias-funcionais/<uuid:pk>/', CategoriaFuncionalDetalheView.as_view(), name='escola_categoria_det'),
+    path('tipos-deficiencia', TiposDeficienciaView.as_view(), name='escola_deficiencias_no_slash'),
+    path('tipos-deficiencia/', TiposDeficienciaView.as_view(), name='escola_deficiencias'),
+    path('tipos-deficiencia/<uuid:pk>', TipoDeficienciaDetalheView.as_view(), name='escola_deficiencia_det_no_slash'),
+    path('tipos-deficiencia/<uuid:pk>/', TipoDeficienciaDetalheView.as_view(), name='escola_deficiencia_det'),
     path('classes-exames', ClassesExamesConfigView.as_view(), name='escola_classes_exames_no_slash'),
     path('classes-exames/', ClassesExamesConfigView.as_view(), name='escola_classes_exames'),
     path('', include(escola_router.urls)),

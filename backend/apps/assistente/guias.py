@@ -87,6 +87,11 @@ GUIAS = [
               '(Chefe da Secretaria, Administrativo, Escriturário, Arquivista, etc.); a Secretaria pode ter um ou mais funcionários. Cada funcionário recebe um código de acesso (prefixo SECR) e a senha inicial é o próprio código. '
               'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado. '
               'O formulário pede a ficha completa: nome, género, data de nascimento, naturalidade, filiação (pai e mãe), categoria, área de formação, NUIT (9 dígitos), deficiência e fotografia (opcional).'},
+    {'id': 'categorias_deficiencias_guia', 'destino': 'categorias-deficiencias', 'rotulo': 'Abrir Categorias e Deficiências',
+     'chaves': [' categorias e deficiencias', ' cadastrar categoria', ' nova categoria', ' tipos de deficiencia', ' categorias dos funcionarios', ' categoria profissional'],
+     'texto': 'Em Categorias e Deficiências (exclusivo da Direcção da Escola) a Direcção gere as listas usadas nas fichas dos funcionários da Secretaria e dos professores. '
+              'As categorias arrancam com Auxiliar, Técnico, Assistente Técnico, Técnica em Administração Pública, Gestor em Administração Pública (Secretaria) e DN4, DN3, DN2, DN1, Especialista de Educação (Professores); '
+              'pode acrescentar outras e indicar se se aplicam à Secretaria, aos Professores ou a Ambos. Nas deficiências pode acrescentar tipos (ex.: Autismo). Nada se apaga: desactiva-se, e o que já foi usado nas fichas mantém-se.'},
     {'id': 'cadastro_professores_guia', 'destino': 'cadastro-professores', 'rotulo': 'Abrir Cadastro de Todos os Professores',
      'chaves': [' cadastro de professores', ' cadastrar professor', ' ficha do professor', ' registar professor', ' cadastro de todos os professores'],
      'texto': 'Em Cadastro de Todos os Professores (Secretaria) regista e edita a ficha completa de cada professor: nome, género, data de nascimento, naturalidade, filiação, categoria (carreira), área de formação, NUIT, deficiência e fotografia (opcional). '
@@ -259,6 +264,7 @@ NAVEGACAO = {
     'folha-resposta': ('a Folha de Resposta', [' folha de resposta']),
     'usuarios-senhas': ('Utilizadores & Permissões', [' utilizadores', ' senhas', ' permissoes']),
     'funcionarios-secretaria': ('os Funcionários da Secretaria', [' funcionarios da secretaria', ' chefe da secretaria']),
+    'categorias-deficiencias': ('as Categorias e Deficiências', [' categorias e deficiencias', ' tipos de deficiencia']),
     'cadastro-professores': ('o Cadastro de Todos os Professores', [' cadastro de professores', ' ficha do professor']),
     'auditoria': ('a Auditoria', [' auditoria']),
     'assinatura-escola': ('a Assinatura do Sistema', [' assinatura', ' subscricao']),

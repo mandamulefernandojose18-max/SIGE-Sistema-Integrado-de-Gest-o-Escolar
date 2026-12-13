@@ -9,7 +9,7 @@ URL = '/api/v1/professores/'
 FOTO = 'data:image/png;base64,iVBORw0KGgo='
 BASE = {
     'nome': 'Joao', 'apelido': 'Mabunda', 'genero': 'M', 'email': 'joao.mabunda.ficha@sige.mz', 'telefone': '841111111',
-    'data_nascimento': '1985-03-02', 'naturalidade': 'Gaza', 'nome_pai': 'Pai Teste', 'nome_mae': 'Mae Teste',
+    'data_nascimento': '1985-03-02', 'naturalidade_provincia': 'Gaza', 'naturalidade': 'Chibuto', 'tipo_documento': 'Certidão de Nascimento', 'numero_documento': 'CN 998877', 'nome_pai': 'Pai Teste', 'nome_mae': 'Mae Teste',
     'carreira': 'DN1', 'area_formacao': 'Matematica', 'especialidade': 'Matematica', 'nuit': '123456789', 'deficiencia': '',
 }
 
@@ -33,13 +33,13 @@ class TestProfessoresFicha:
         r = cenario['secretaria'].post(URL, {**BASE, 'foto_base64': FOTO}, format='json')
         assert r.status_code == 201, r.data
         d = r.data['data']
-        assert d['naturalidade'] == 'Gaza' and d['nome_mae'] == 'Mae Teste' and d['area_formacao'] == 'Matematica'
+        assert d['naturalidade'] == 'Chibuto' and d['naturalidade_provincia'] == 'Gaza' and d['tipo_documento'] == 'Certidão de Nascimento' and d['nome_mae'] == 'Mae Teste' and d['area_formacao'] == 'Matematica'
         assert d['tem_foto'] is True and 'foto_base64' not in d
         assert cenario['secretaria'].get(f"{URL}{d['id']}/foto/").data['data']['foto_base64'] == FOTO
 
     def test_foto_e_opcional_e_validacoes(self, cenario):
         assert cenario['secretaria'].post(URL, {**BASE, 'email': 'sem.foto@sige.mz'}, format='json').status_code == 201
-        for alteracao in ({'foto_base64': 'data:text/html;base64,AAAA'}, {'deficiencia': 'ZZ'}, {'data_nascimento': '2999-01-01'}):
+        for alteracao in ({'foto_base64': 'data:text/html;base64,AAAA'}, {'deficiencia': 'ZZ'}, {'naturalidade': 'Lichinga'}, {'tipo_documento': 'Outro Papel'}, {'data_nascimento': '2999-01-01'}):
             r = cenario['secretaria'].post(URL, {**BASE, 'email': 'inv@sige.mz', **alteracao}, format='json')
             assert r.status_code == 400, alteracao
 

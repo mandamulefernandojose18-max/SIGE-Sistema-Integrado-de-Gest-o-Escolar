@@ -6,8 +6,9 @@ from apps.accounts.models import Usuario
 from apps.tenants.models import Escola
 
 URL = '/api/v1/escola-admin/funcionarios-secretaria'
-FICHA = {'genero': 'F', 'data_nascimento': '1990-05-12', 'naturalidade': 'Maputo', 'nome_pai': 'Pai Teste', 'nome_mae': 'Mae Teste',
-         'categoria': 'Tecnico Administrativo', 'area_formacao': 'Gestao', 'nuit': '123456789', 'deficiencia': ''}
+FICHA = {'genero': 'F', 'data_nascimento': '1990-05-12', 'naturalidade_provincia': 'Gaza', 'naturalidade': 'Xai-Xai',
+         'nome_pai': 'Pai Teste', 'nome_mae': 'Mae Teste', 'tipo_documento': 'Bilhete de Identidade', 'numero_documento': 'BI1234567',
+         'categoria': 'Técnico', 'area_formacao': 'Gestao', 'nuit': '123456789', 'deficiencia': ''}
 
 
 @pytest.fixture
@@ -80,10 +81,10 @@ class TestFuncionariosSecretaria:
 
     def test_ficha_pessoal_completa_e_foto_opcional(self, cenario):
         foto = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
-        r = cenario['director'].post(URL, {'nome': 'Maria Tivane', 'funcao': 'Arquivista', **FICHA, 'deficiencia': 'DV', 'foto_base64': foto}, format='json')
+        r = cenario['director'].post(URL, {'nome': 'Maria Tivane', 'funcao': 'Arquivista', **FICHA, 'deficiencia': 'Deficiência visual', 'foto_base64': foto}, format='json')
         assert r.status_code == 201
         d = r.data['data']
-        assert d['genero'] == 'F' and d['data_nascimento'] == '1990-05-12' and d['nome_mae'] == 'Mae Teste' and d['deficiencia'] == 'DV' and d['tem_foto'] is True
+        assert d['genero'] == 'F' and d['data_nascimento'] == '1990-05-12' and d['nome_mae'] == 'Mae Teste' and d['deficiencia'] == 'Deficiência visual' and d['tem_foto'] is True
         assert 'foto_base64' not in d
         assert cenario['director'].get(f"{URL}/{d['id']}").data['data']['foto_base64'] == foto
         # sem fotografia continua válido; editar sem enviar a foto não a apaga
@@ -95,6 +96,37 @@ class TestFuncionariosSecretaria:
     def test_ficha_validacoes(self, cenario):
         base = {'nome': 'Pessoa Valida', 'funcao': 'Arquivista', **FICHA}
         for alteracao in ({'genero': 'X'}, {'data_nascimento': '2999-01-01'}, {'data_nascimento': 'abc'}, {'nuit': '12345'},
-                          {'nuit': '12345678a'}, {'deficiencia': 'ZZ'}, {'foto_base64': 'data:text/html;base64,AAAA'},
+                          {'nuit': '12345678a'}, {'deficiencia': 'ZZ'}, {'categoria': 'Inventada'}, {'naturalidade': 'Maputo-Distrito-Falso'}, {'naturalidade_provincia': 'Gaza', 'naturalidade': 'Lichinga'}, {'tipo_documento': 'Cartao Qualquer'}, {'numero_documento': ''}, {'numero_documento': '!!'}, {'foto_base64': 'data:text/html;base64,AAAA'},
                           {'naturalidade': ''}, {'categoria': ''}, {'nome_mae': ''}):
             assert cenario['director'].post(URL, {**base, **alteracao}, format='json').status_code == 400, alteracao
+    def test_catalogos_geridos_pela_direccao(self, cenario):
+        d, sec = cenario['director'], cenario['secretaria']
+        cats = d.get('/api/v1/escola-admin/categorias-funcionais').data['data']
+        assert {'Auxiliar', 'Assistente Técnico', 'DN1', 'Especialista de Educação'} <= {c['nome'] for c in cats}
+        defs = d.get('/api/v1/escola-admin/tipos-deficiencia').data['data']
+        assert 'Deficiência visual' in {x['nome'] for x in defs}
+        # a Secretaria não gere catálogos, mas lê as opções
+        assert sec.get('/api/v1/escola-admin/categorias-funcionais').status_code == 403
+        assert sec.post('/api/v1/escola-admin/categorias-funcionais', {'nome': 'X Teste'}, format='json').status_code == 403
+        op = sec.get('/api/v1/escola-admin/opcoes-ficha').data['data']
+        assert 'Técnico' in op['categorias_secretaria'] and 'DN1' not in op['categorias_secretaria'] and 'DN1' in op['categorias_professor']
+        assert 'Certidão de Nascimento' in op['tipos_documento']
+        # nova categoria: usável; desactivada: recusada
+        nova = d.post('/api/v1/escola-admin/categorias-funcionais', {'nome': 'Arquivista Principal', 'aplica_a': 'SECRETARIA'}, format='json')
+        assert nova.status_code == 201
+        assert d.post('/api/v1/escola-admin/categorias-funcionais', {'nome': 'arquivista principal'}, format='json').status_code == 400
+        ok = d.post(URL, {'nome': 'Pessoa Categoria', 'funcao': 'Arquivista', **FICHA, 'categoria': 'Arquivista Principal'}, format='json')
+        assert ok.status_code == 201
+        cid = nova.data['data']['id']
+        assert d.patch(f'/api/v1/escola-admin/categorias-funcionais/{cid}', {'ativo': False}, format='json').data['data']['ativo'] is False
+        assert d.post(URL, {'nome': 'Outra Pessoa', 'funcao': 'Arquivista', **FICHA, 'categoria': 'Arquivista Principal'}, format='json').status_code == 400
+        # nova deficiência
+        assert d.post('/api/v1/escola-admin/tipos-deficiencia', {'nome': 'Autismo'}, format='json').status_code == 201
+        assert d.post(URL, {'nome': 'Pessoa Defic', 'funcao': 'Arquivista', **FICHA, 'deficiencia': 'Autismo'}, format='json').status_code == 201
+
+    def test_dados_adicionais_opcionais(self, cenario):
+        extra = {'documento_validade': '2030-01-01', 'documento_local_emissao': 'Maputo', 'estado_civil': 'Casado(a)', 'habilitacoes': 'Licenciatura',
+                 'data_admissao': '2015-02-01', 'morada': 'Bairro Central', 'numero_inss': '123', 'contacto_emergencia': 'Mae 840000000'}
+        r = cenario['director'].post(URL, {'nome': 'Com Extras', 'funcao': 'Arquivista', **FICHA, **extra}, format='json')
+        assert r.status_code == 201 and r.data['data']['habilitacoes'] == 'Licenciatura' and r.data['data']['documento_validade'] == '2030-01-01'
+        assert cenario['director'].post(URL, {'nome': 'Extras Mal', 'funcao': 'Arquivista', **FICHA, 'estado_civil': 'xx'}, format='json').status_code == 400

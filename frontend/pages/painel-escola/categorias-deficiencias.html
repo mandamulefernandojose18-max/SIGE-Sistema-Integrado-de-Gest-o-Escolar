@@ -1,0 +1,83 @@
+<!-- ===================================================================== -->
+<!-- SIGE - PAINEL-ESCOLA | Categorias e Deficiências (Direcção da Escola)  -->
+<!-- Catálogos usados nas fichas dos funcionários e dos professores.        -->
+<!-- Nada se apaga: desactiva-se (o que já foi usado continua nas fichas).  -->
+<!-- ===================================================================== -->
+<section id="view-categorias-deficiencias" class="modulo-view" style="display: none;">
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card p-4 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+          <div>
+            <h5 class="fw-bold mb-1"><i class="bi bi-diagram-2-fill text-primary me-2"></i>Categorias</h5>
+            <p class="text-muted small mb-0">Categorias profissionais das fichas. Indique a quem se aplica: Funcionários da Secretaria, Professores ou Ambos.</p>
+          </div>
+          <span id="catTotal" class="badge bg-secondary fs-6">0</span>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-5">
+            <input type="text" id="catNome" class="form-control form-control-sm" maxlength="100" placeholder="Nova categoria (ex.: Técnico Superior)">
+          </div>
+          <div class="col-md-4">
+            <select id="catAplica" class="form-select form-select-sm">
+              <option value="SECRETARIA">Funcionários da Secretaria</option>
+              <option value="PROFESSOR">Professores</option>
+              <option value="AMBOS">Ambos</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <button type="button" class="btn btn-primary btn-sm w-100" onclick="cdAdicionarCategoria()"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <select id="catFiltroPublico" class="form-select form-select-sm" onchange="cdDesenharCategorias()">
+              <option value="">Todas (Secretaria e Professores)</option>
+              <option value="SECRETARIA">Só Funcionários da Secretaria</option>
+              <option value="PROFESSOR">Só Professores</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <input type="text" id="catPesquisa" class="form-control form-control-sm" placeholder="Pesquisar..." oninput="cdDesenharCategorias()">
+          </div>
+        </div>
+        <div class="border rounded bg-white" style="height: 340px; overflow-y: auto;">
+          <table class="table table-hover table-sm align-middle mb-0">
+            <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+              <tr><th>Categoria</th><th>Aplica-se a</th><th class="text-center">Em uso</th><th>Estado</th><th class="text-end">Acções</th></tr>
+            </thead>
+            <tbody id="catCorpo"><tr><td colspan="5" class="text-center py-4 text-muted">A carregar...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card p-4 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+          <div>
+            <h5 class="fw-bold mb-1"><i class="bi bi-universal-access text-primary me-2"></i>Deficiências</h5>
+            <p class="text-muted small mb-0">Tipos de deficiência disponíveis nas fichas (a escolha é sempre opcional; «Nenhuma» é o padrão).</p>
+          </div>
+          <span id="defTotal" class="badge bg-secondary fs-6">0</span>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-8">
+            <input type="text" id="defNome" class="form-control form-control-sm" maxlength="100" placeholder="Novo tipo (ex.: Autismo)">
+          </div>
+          <div class="col-md-4">
+            <button type="button" class="btn btn-primary btn-sm w-100" onclick="cdAdicionarDeficiencia()"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
+          </div>
+        </div>
+        <div class="border rounded bg-white" style="height: 390px; overflow-y: auto;">
+          <table class="table table-hover table-sm align-middle mb-0">
+            <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+              <tr><th>Tipo de deficiência</th><th class="text-center">Em uso</th><th>Estado</th><th class="text-end">Acções</th></tr>
+            </thead>
+            <tbody id="defCorpo"><tr><td colspan="4" class="text-center py-4 text-muted">A carregar...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
