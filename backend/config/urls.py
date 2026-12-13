@@ -8,12 +8,29 @@ from apps.ferramentas.views import pagina_ia_prova
 from apps.escudo.urls import publico as escudo_publico
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
+def _versao_do_sistema():
+    """Versão e build reais. Na VM o deploy copia frontend/version.json para backend/versao_build.json (o contentor só
+    monta a pasta backend); em desenvolvimento lê directamente frontend/version.json."""
+    import json
+    from pathlib import Path
+    backend = Path(__file__).resolve().parents[1]
+    for caminho in (backend / 'versao_build.json', backend.parent / 'frontend' / 'version.json'):
+        try:
+            with open(caminho, encoding='utf-8-sig') as f:
+                d = json.load(f)
+            return str(d.get('version') or 'desconhecida'), str(d.get('build') or 'desconhecido')
+        except (OSError, ValueError):
+            continue
+    return 'desconhecida', 'desconhecido'
+
+
 def health_check(request):
+    versao, build = _versao_do_sistema()
     return JsonResponse({
         'status': 'ok',
         'service': 'SIGE — Sistema Integrado de Gestão Escolar (Django REST Framework SaaS)',
-        'version': '2.5.0',
-        'build': '20261017_1200'
+        'version': versao,
+        'build': build
     })
 
 api_v1_patterns = [

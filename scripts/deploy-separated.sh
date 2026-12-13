@@ -69,6 +69,8 @@ PY
 }
 EOF
     fi
+    # O contentor do backend só monta a pasta backend: a verificação de saúde (/api/v1/health) lê esta cópia.
+    cp frontend/version.json backend/versao_build.json || log_warn "Não foi possível copiar version.json para backend/versao_build.json."
 fi
 
 for PAGINA_HTML in index login painel; do

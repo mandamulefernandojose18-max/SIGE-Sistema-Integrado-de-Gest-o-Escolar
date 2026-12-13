@@ -61,3 +61,6 @@ certs/
 IMG-*.jpg
 
 backend/media/
+
+# Cópia do version.json feita pelo deploy para o /health do backend
+backend/versao_build.json
