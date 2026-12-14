@@ -86,7 +86,10 @@ class RegrasView(_Base):
         classes = sorted(set(Turma.objects.filter(escola=escola, ano_letivo=ano).values_list('grau_ano', flat=True)))
         disciplinas = sorted({n.strip() for n in Disciplina.objects.filter(escola=escola).values_list('nome', flat=True) if n})
         return Response({'success': True, 'data': {
-            'ano_letivo': ano, 'esquema': reg.esquema(), 'ciclos': reg.CICLOS, 'efeitos': reg.EFEITOS,
+            'ano_letivo': ano, 'esquema': reg.esquema(),
+            # só os ciclos a que pertencem as classes (com turmas) da escola, deduzidos automaticamente
+            'ciclos': {k: v for k, v in reg.CICLOS.items() if any(reg.ciclo_da_classe(c) == k for c in classes)},
+            'efeitos': reg.EFEITOS,
             'classes': classes, 'disciplinas': disciplinas, 'pode_editar': _e_gestao(request),
             'classes_com_exame': [c for c in classes if _classe_com_exame(escola, c)],
             'classes_sem_exame': [c for c in classes if not _classe_com_exame(escola, c)],

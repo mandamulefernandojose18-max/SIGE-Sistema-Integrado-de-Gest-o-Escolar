@@ -1504,6 +1504,7 @@ umero_extenso.py e Sincronização API/Frontend:** A conversão gramatical para 
 ---
 
 ### 15.2 Calendário dos Exames, Júris e Excluídos (submenu de Exames)
+> **Ciclos (fonte única, `apps/pedagogico/regras.py`):** 1.º Ciclo = 7.ª–9.ª classe; 2.º Ciclo = 10.ª–12.ª. As regras de júri só oferecem os ciclos das classes que a escola tem. Ao formar júris escolhe-se a **base** (Área/Secção, Turma ou Disciplina com a classe junta); em branco segue a regra da escola (`base_formacao` no POST de `juris-exame/formar/`).
 > Só as **classes com exame** (Plano Curricular) aparecem no filtro de classe, na formação automática de júris e no PDF/Excel do calendário. Nas Definições de Regras Pedagógicas, as **disciplinas decisivas** (e as obrigatórias na admissão) escolhem-se com o botão «Seleccionar disciplinas»; ao guardar ficam separadas por vírgula.
 Página calendario-exames (Área Pedagógica › Exames › Calendário dos Exames), com filtros em cascata **Classe → Disciplina → Júri** (altura constante, sem listas abertas) e três separadores:
 - **Calendário:** disciplinas com exame (vindas do Plano Curricular) com data, **período opcional** (Manhã, Tarde ou Noturno), hora inicial, duração e **hora final automática**, para a 1ª e a 2ª chamada/época. Bloqueia choques de horário na mesma classe e exige a 2ª época depois da 1ª.

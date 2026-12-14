@@ -158,11 +158,9 @@ def validar_conflitos(escola, ano, classe, disciplina, epoca, data, inicio, fim)
 
 # --------------------------------------------------------------------- júris
 def ciclo_da_classe(classe):
-    """1_CICLO (7.ª a 10.ª) ou 2_CICLO (11.ª e 12.ª); None se não for do ensino secundário."""
-    import re
-    m = re.search(r'\d+', str(classe or ''))
-    n = int(m.group(0)) if m else 0
-    return '1_CICLO' if 7 <= n <= 10 else '2_CICLO' if n in (11, 12) else None
+    """1_CICLO (7.ª a 9.ª) ou 2_CICLO (10.ª a 12.ª); None se não for do ensino secundário."""
+    from apps.pedagogico.regras import ciclo_da_classe as _ciclo
+    return _ciclo(classe)
 
 
 def base_formacao_juri(escola, ano, classe):
@@ -197,7 +195,7 @@ def _distribuir(total, maximo):
 
 
 @transaction.atomic
-def formar_juris(escola, ano, epoca, max_por_juri, num_salas=None, classe=None):
+def formar_juris(escola, ano, epoca, max_por_juri, num_salas=None, classe=None, base=None):
     """Recria os júris do âmbito (ano, época e, opcionalmente, classe) a partir do calendário de exames."""
     from apps.notas.models import CalendarioExame, JuriExame, JuriExameAluno
     ano = str(ano)
@@ -233,7 +231,7 @@ def formar_juris(escola, ano, epoca, max_por_juri, num_salas=None, classe=None):
             avisos.append(f'{e.classe} · {e.disciplina}: nenhum aluno admitido para a {epoca}ª época.')
             continue
         numero = 0
-        for rotulo, grupo_alunos in _grupos_do_juri(cands, base_formacao_juri(escola, ano, e.classe)):
+        for rotulo, grupo_alunos in _grupos_do_juri(cands, base if base in ('AREA', 'TURMA', 'CLASSE') else base_formacao_juri(escola, ano, e.classe)):
             pos = 0
             for tamanho in _distribuir(len(grupo_alunos), max_por_juri):
                 numero += 1

@@ -165,7 +165,8 @@ GUIAS = [
                 ' formacao dos juris', ' formacao do juri', ' formar juri', ' formar os juris', ' juris por area', ' juri por area', ' base da formacao', ' definir regras'],
      'texto': 'Em Definições de Regras Pedagógicas (Área Pedagógica) a Direcção Pedagógica define, por ano lectivo: Aprovação (classes com exame), Transição (classes sem exame, com as disciplinas que influenciam a transição), '
               'Admissão ao exame e Formação de Júri por ciclo. Escolha o ano e Buscar, o tipo de regra e a classe (ou o ciclo). Enquanto uma regra não for definida aparece como "não definida". '
-              'Nas classes de exame do 1.º ciclo os júris formam-se, por omissão, com base na secção/área; a escola pode escolher outra base. '
+              'Os ciclos seguem o ESG: 1.º Ciclo = 7.ª a 9.ª classe e 2.º Ciclo = 10.ª a 12.ª; o sistema só mostra os ciclos das classes que a escola tem. '
+              'A base de formação dos júris escolhe-se (Área/Secção, Turma ou Disciplina com todos os alunos da classe juntos), tanto na regra como ao formar os júris; no 1.º ciclo a base por omissão é a secção/área. '
               'As disciplinas decisivas escolhem-se com o botão "Seleccionar disciplinas" (janela com pesquisa); ao confirmar, ficam separadas por vírgula e guardam-se com a regra. '
               'A formação automática de júris (Calendário e Júris dos Exames) mostra apenas as classes com exame.'},
     {'id': 'coordenadores_guia', 'destino': 'coordenadores-pedagogicos', 'rotulo': 'Abrir os Coordenadores',

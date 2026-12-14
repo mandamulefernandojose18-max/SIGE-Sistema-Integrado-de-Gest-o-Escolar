@@ -184,7 +184,7 @@ class TestPedagogico:
 
 
 @pytest.mark.django_db
-def test_juris_do_1_ciclo_formam_se_por_area_e_a_regra_da_escola_manda():
+def test_juris_base_de_formacao_por_regra_e_por_escolha_explicita():
     from apps.notas.models import JuriExame
     plano = Plano.objects.create(nome='PLANO_JURI', preco=2000, duracao_dias=30)
     escola = Escola.objects.create(nome='Escola J', nif_cnpj='NIF_JURI', email='j@sige.mz', status='ATIVA', plano=plano,
@@ -206,10 +206,18 @@ def test_juris_do_1_ciclo_formam_se_por_area_e_a_regra_da_escola_manda():
     formar = {'ano_letivo': '2026', 'epoca': 1, 'max_alunos': 50}
     assert c.post('/api/v1/notas/juris-exame/formar/', formar, format='json').status_code == 200
     juris = list(JuriExame.objects.filter(escola=escola).order_by('numero'))
-    assert [(j.numero, j.area, j.alunos_juri.count()) for j in juris] == [(1, 'Secção A', 3), (2, 'Secção B', 2)]
-    # a escola define que o júri se forma pela classe inteira
-    assert c.put('/api/v1/pedagogico/regras/', {'tipo': 'JURI', 'classe': '1_CICLO', 'ano_letivo': '2026',
-                 'config': {'base_formacao': 'CLASSE'}}, format='json').status_code == 200
-    assert c.post('/api/v1/notas/juris-exame/formar/', formar, format='json').status_code == 200
-    juris = list(JuriExame.objects.filter(escola=escola))
+    # a 10.ª classe é do 2.º ciclo: por omissão os júris formam-se por disciplina (classe inteira)
     assert len(juris) == 1 and juris[0].area == '' and juris[0].alunos_juri.count() == 5
+    # escolha explícita da base na formação: Área/Secção
+    assert c.post('/api/v1/notas/juris-exame/formar/', {**formar, 'base_formacao': 'AREA'}, format='json').status_code == 200
+    juris = list(JuriExame.objects.filter(escola=escola).order_by('numero'))
+    assert [(j.numero, j.area, j.alunos_juri.count()) for j in juris] == [(1, 'Secção A', 3), (2, 'Secção B', 2)]
+    # a escola define a base do 2.º ciclo (regra) e a formação sem escolha segue a regra
+    assert c.put('/api/v1/pedagogico/regras/', {'tipo': 'JURI', 'classe': '2_CICLO', 'ano_letivo': '2026',
+                 'config': {'base_formacao': 'TURMA'}}, format='json').status_code == 200
+    assert c.post('/api/v1/notas/juris-exame/formar/', formar, format='json').status_code == 200
+    juris = list(JuriExame.objects.filter(escola=escola).order_by('numero'))
+    assert [(j.numero, j.area, j.alunos_juri.count()) for j in juris] == [(1, 'Turma 1', 3), (2, 'Turma 2', 2)]
+    # só os ciclos das classes da escola são oferecidos
+    dados = c.get('/api/v1/pedagogico/regras/?ano=2026').json()['data']
+    assert list(dados['ciclos']) == ['2_CICLO']

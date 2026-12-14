@@ -199,7 +199,8 @@ class FormarJurisView(APIView):
             return _erro('O número de salas deve ficar entre 1 e 500.')
         ano = str(corpo.get('ano_letivo') or escola.ano_letivo_ativo)
         try:
-            res = svc.formar_juris(escola, ano, epoca, maximo, salas, (corpo.get('classe') or None))
+            res = svc.formar_juris(escola, ano, epoca, maximo, salas, (corpo.get('classe') or None),
+                                  (corpo.get('base_formacao') or None))
         except svc.ErroCalendario as e:
             return _erro(str(e))
         registrar_auditoria(request.user, escola, 'EXAME', 'JURIS', '', f'Júris formados ({epoca}ª época, {ano}): {res["juris_formados"]} júri(s), {res["alunos_alocados"]} aluno(s)')

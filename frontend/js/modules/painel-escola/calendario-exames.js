@@ -213,7 +213,8 @@
     try {
       var r = await apiFetch(API_JURIS + 'formar/', { method: 'POST', body: JSON.stringify({
         ano_letivo: ctx.ano, epoca: parseInt($('calExEpoca').value, 10), max_alunos: max,
-        num_salas: salas > 0 ? salas : null, classe: todas ? null : classe() }) });
+        num_salas: salas > 0 ? salas : null, classe: todas ? null : classe(),
+        base_formacao: ($('calExBase') || {}).value || null }) });
       var d = r.data || {};
       var av = (d.avisos || []).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('');
       $('calExAvisos').innerHTML = '<div class="alert alert-success py-2 mb-1"><i class="bi bi-check-circle-fill me-1"></i>' +

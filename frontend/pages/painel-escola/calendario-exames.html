@@ -108,6 +108,15 @@
               <label class="form-label small fw-bold mb-1" for="calExSalas">Nº de salas da escola <span class="text-muted fw-normal">(opcional)</span></label>
               <input type="number" id="calExSalas" class="form-control form-control-sm" min="0" max="500" placeholder="Sem salas">
             </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-bold mb-1" for="calExBase">Formar os júris com base em</label>
+              <select id="calExBase" class="form-select form-select-sm">
+                <option value="">Segundo a regra da escola</option>
+                <option value="AREA">Área / Secção</option>
+                <option value="TURMA">Turma</option>
+                <option value="CLASSE">Disciplina (todos os alunos da classe juntos)</option>
+              </select>
+            </div>
             <div class="col-6 col-md-3">
               <button type="button" class="btn btn-success btn-sm fw-bold w-100" id="calExBtnFormar" onclick="calExFormarJuris()">
                 <i class="bi bi-diagram-3-fill me-1"></i> Formar júris

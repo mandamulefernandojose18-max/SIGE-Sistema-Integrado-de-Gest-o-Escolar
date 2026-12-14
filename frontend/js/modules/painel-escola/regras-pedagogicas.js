@@ -90,7 +90,7 @@ function regCampoHtml(c, valor, pode) {
   if (c.tipo === 'texto') return `<div class="col-12">${rotulo}<textarea id="${id}" class="form-control form-control-sm" rows="2" maxlength="1000" ${dis}>${regEsc(v)}</textarea></div>`;
   if (c.tipo === 'bool') return `<div class="col-md-6"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" id="${id}" ${valor ? 'checked' : ''} ${dis}><label class="form-check-label small fw-bold" for="${id}">${regEsc(c.rotulo)}</label></div>${ajuda}</div>`;
   if (c.tipo.startsWith('opcao:')) {
-    const nomes = { AREA: 'Área / Secção', TURMA: 'Turma', CLASSE: 'Classe' };
+    const nomes = { AREA: 'Área / Secção', TURMA: 'Turma', CLASSE: 'Disciplina (todos os alunos da classe juntos)' };
     const ops = c.tipo.slice(6).split('|').map(o => `<option value="${o}" ${valor === o ? 'selected' : ''}>${regEsc(nomes[o] || o)}</option>`).join('');
     return `<div class="col-md-6">${rotulo}<select id="${id}" class="form-select form-select-sm" ${dis}><option value="">-- Escolha --</option>${ops}</select>${ajuda}</div>`;
   }

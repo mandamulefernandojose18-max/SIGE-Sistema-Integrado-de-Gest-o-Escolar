@@ -4,7 +4,20 @@ Não há valores pré-definidos nem dados fictícios: a escola define as suas re
 a regra aparece como «não definida».
 """
 
-CICLOS = {'1_CICLO': '1.º Ciclo (8.ª a 10.ª classe)', '2_CICLO': '2.º Ciclo (11.ª e 12.ª classe)'}
+# Fonte única dos ciclos do ESG (a mesma da Estatística de Início do Ano e das pautas de exame por área).
+CICLO_CLASSES = {'1_CICLO': (7, 9), '2_CICLO': (10, 12)}
+CICLOS = {'1_CICLO': '1.º Ciclo (7.ª a 9.ª classe)', '2_CICLO': '2.º Ciclo (10.ª a 12.ª classe)'}
+
+
+def ciclo_da_classe(classe):
+    """'1_CICLO' (7.ª–9.ª), '2_CICLO' (10.ª–12.ª) ou None se a classe não for do ensino secundário."""
+    import re
+    m = re.search(r'\d+', str(classe or ''))
+    n = int(m.group(0)) if m else 0
+    for chave, (a, b) in CICLO_CLASSES.items():
+        if a <= n <= b:
+            return chave
+    return None
 
 # campo -> (tipo, rótulo, ajuda). Tipos: nota (0–20), inteiro, lista (nomes), texto, opcao:<A|B|C>, bool
 CAMPOS = {
@@ -32,7 +45,7 @@ CAMPOS = {
         'observacoes': ('texto', 'Observações', ''),
     },
     'JURI': {
-        'base_formacao': ('opcao:AREA|TURMA|CLASSE', 'Formar os júris com base em', 'No 1.º ciclo a base é a área/secção.'),
+        'base_formacao': ('opcao:AREA|TURMA|CLASSE', 'Formar os júris com base em', 'Área/Secção, Turma ou Disciplina (todos os alunos da classe juntos). No 1.º ciclo a base por omissão é a área/secção.'),
         'alunos_por_juri': ('inteiro', 'Alunos por júri (máximo)', ''),
         'vogais_por_juri': ('inteiro', 'Vogais por júri', ''),
         'excluir_professor_da_turma': ('bool', 'Excluir da vigilância o professor que lecciona a turma', ''),
