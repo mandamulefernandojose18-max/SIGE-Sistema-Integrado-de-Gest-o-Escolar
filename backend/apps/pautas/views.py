@@ -726,7 +726,12 @@ class PautaExportJSONView(APIView):
         response['Content-Disposition'] = f'attachment; filename="{fname}"'
         return response
 
-def compilar_estatisticas_gerais_escola(escola, ano_letivo='2026', periodo='GLOBAL'):
+ROTULOS_CICLO = {'1': '1.º Ciclo', '2': '2.º Ciclo'}
+
+
+def compilar_estatisticas_gerais_escola(escola, ano_letivo='2026', periodo='GLOBAL', ciclo=None):
+    """Mapa consolidado do aproveitamento. ``ciclo``: '1' ou '2' devolve só as classes desse ciclo
+    (1.º: até à 9.ª; 2.º: 10.ª–12.ª); omitido/'GERAL' devolve a escola toda (engloba os 2 Ciclos)."""
     per_upper = str(periodo or 'GLOBAL').strip().upper()
     if per_upper in ('T1', '1_TRIMESTRE', '1'):
         periodo_norm = '1_TRIMESTRE'
@@ -742,6 +747,18 @@ def compilar_estatisticas_gerais_escola(escola, ano_letivo='2026', periodo='GLOB
     else:
         turmas_qs = Turma.objects.none()
     turmas = list(turmas_qs.select_related('director_turma', 'escola').order_by('grau_ano', 'nome'))
+
+    from apps.alunos.estatistica_inicio_ano import ciclo_da_classe
+    ciclos_disponiveis = sorted({ciclo_da_classe(t.grau_ano) for t in turmas})
+    ciclo_n = str(ciclo or '').strip().upper().replace('CICLO', '').replace('º', '').replace('.', '')
+    if ciclo_n in ('1', '2'):
+        turmas = [t for t in turmas if ciclo_da_classe(t.grau_ano) == int(ciclo_n)]
+    else:
+        ciclo_n = 'GERAL'
+    if ciclo_n in ROTULOS_CICLO:
+        ciclo_rotulo = ROTULOS_CICLO[ciclo_n]
+    else:
+        ciclo_rotulo = 'Geral (1.º + 2.º Ciclos)' if len(ciclos_disponiveis) == 2 else ''
 
     todos_alunos = list(Aluno.objects.filter(turma__in=turmas, status='ATIVO').order_by('nome', 'apelido'))
     alunos_por_turma = {}
@@ -969,6 +986,9 @@ def compilar_estatisticas_gerais_escola(escola, ano_letivo='2026', periodo='GLOB
         'escola': {'nome': nome_escola},
         'anoLetivo': ano_letivo,
         'periodo': periodo_norm,
+        'ciclo': ciclo_n,
+        'cicloRotulo': ciclo_rotulo,
+        'ciclosDisponiveis': ciclos_disponiveis,
         'geralEscola': geral_escola,
         'porClasse': por_classe,
         'porTurma': por_turma,
@@ -976,6 +996,13 @@ def compilar_estatisticas_gerais_escola(escola, ano_letivo='2026', periodo='GLOB
         'totalAlunos': geral_insc_total,
         'totalTurmas': len(por_turma),
     }
+
+def _sufixo_ciclo(dados):
+    """Prefixo do nome do ficheiro quando o mapa é de um ciclo ou geral de uma escola com 2 Ciclos."""
+    if dados.get('ciclo') in ('1', '2'):
+        return f"Ciclo{dados['ciclo']}_"
+    return 'Geral_' if dados.get('cicloRotulo') else ''
+
 
 class PautasEstatisticasGeraisView(APIView):
     permission_classes = [IsAuthenticated]
@@ -989,7 +1016,8 @@ class PautasEstatisticasGeraisView(APIView):
         ano_letivo = request.query_params.get('anoLetivo', '2026')
         periodo = request.query_params.get('periodo', 'GLOBAL')
 
-        dados = compilar_estatisticas_gerais_escola(escola, ano_letivo=ano_letivo, periodo=periodo)
+        dados = compilar_estatisticas_gerais_escola(escola, ano_letivo=ano_letivo, periodo=periodo,
+                                                    ciclo=request.query_params.get('ciclo'))
         return Response({
             'success': True,
             'data': dados
@@ -1009,10 +1037,11 @@ class PautasEstatisticasGeraisPDFView(APIView):
         periodo = request.query_params.get('periodo', 'GLOBAL')
         orientacao = request.query_params.get('orientacao', 'landscape')
 
-        dados = compilar_estatisticas_gerais_escola(escola, ano_letivo=ano_letivo, periodo=periodo)
+        dados = compilar_estatisticas_gerais_escola(escola, ano_letivo=ano_letivo, periodo=periodo,
+                                                    ciclo=request.query_params.get('ciclo'))
         pdf_bytes = gerar_estatisticas_gerais_pdf(escola, ano_letivo, periodo, dados, orientacao=orientacao)
 
-        fname = _safe_ascii_filename(f"Estatisticas_Aproveitamento_{ano_letivo}.pdf")
+        fname = _safe_ascii_filename(f"Estatisticas_Aproveitamento_{_sufixo_ciclo(dados)}{ano_letivo}.pdf")
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="{fname}"'
         return response
@@ -1030,10 +1059,11 @@ class PautasEstatisticasGeraisXLSXView(APIView):
         ano_letivo = request.query_params.get('anoLetivo', '2026')
         periodo = request.query_params.get('periodo', 'GLOBAL')
 
-        dados = compilar_estatisticas_gerais_escola(escola, ano_letivo=ano_letivo, periodo=periodo)
+        dados = compilar_estatisticas_gerais_escola(escola, ano_letivo=ano_letivo, periodo=periodo,
+                                                    ciclo=request.query_params.get('ciclo'))
         xlsx_bytes = gerar_estatisticas_gerais_xlsx(escola, ano_letivo, periodo, dados)
 
-        fname = _safe_ascii_filename(f"Estatisticas_Aproveitamento_{ano_letivo}.xlsx")
+        fname = _safe_ascii_filename(f"Estatisticas_Aproveitamento_{_sufixo_ciclo(dados)}{ano_letivo}.xlsx")
         response = HttpResponse(xlsx_bytes, content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         response['Content-Disposition'] = f'attachment; filename="{fname}"'
         return response

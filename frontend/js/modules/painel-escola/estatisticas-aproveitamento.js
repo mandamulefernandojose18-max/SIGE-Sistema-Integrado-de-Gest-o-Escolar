@@ -16,6 +16,8 @@ async function carregarEstatisticasAproveitamento(forcarBusca = false) {
   const ano = (selAno && selAno.value) ? selAno.value : (state.anoLectivoVisualizacao || state.tenant?.ano_letivo_ativo || '2026');
   if (selAno && ano && selAno.value !== ano) selAno.value = ano;
   const periodo = document.getElementById('statPeriodoFiltro')?.value || 'GLOBAL';
+  // Escola com os 2 Ciclos: mapa de cada ciclo e mapa geral que os engloba (GERAL = escola toda)
+  const ciclo = document.getElementById('statCicloFiltro')?.value || 'GERAL';
 
   container.innerHTML = `
     <div class="text-center py-5">
@@ -25,13 +27,17 @@ async function carregarEstatisticasAproveitamento(forcarBusca = false) {
   `;
 
   try {
-    const res = await apiFetch(`/api/v1/pautas/estatisticas-gerais?anoLetivo=${ano}&periodo=${periodo}`);
+    const res = await apiFetch(`/api/v1/pautas/estatisticas-gerais?anoLetivo=${ano}&periodo=${periodo}&ciclo=${ciclo}`);
     if (!res.success || !res.data) {
       container.innerHTML = `<div class="alert alert-warning text-center">Nenhum registo de notas ou turmas disponível para o ano lectivo ${ano}.</div>`;
       return;
     }
 
     const d = res.data || {};
+    // O selector de ciclo só aparece quando a escola tem classes dos 2 Ciclos
+    const wrapCiclo = document.getElementById('statCicloWrap');
+    if (wrapCiclo) wrapCiclo.classList.toggle('d-none', (d.ciclosDisponiveis || []).length < 2);
+    const rotuloCiclo = d.cicloRotulo ? ` — ${d.cicloRotulo.toUpperCase()}` : '';
     const ge = d.geralEscola || {
       inscritos: { total: 0, h: 0, m: 0 },
       avaliados: { total: 0, h: 0, m: 0 },
@@ -52,7 +58,7 @@ async function carregarEstatisticasAproveitamento(forcarBusca = false) {
       document.getElementById('statKpiAvaliados').textContent = `${ge.avaliados?.total ?? 0}`;
       document.getElementById('statKpiAvaliadosSub').textContent = `${ge.avaliados?.h ?? 0} H / ${ge.avaliados?.m ?? 0} M (Inscritos: ${ge.inscritos?.total ?? 0})`;
       document.getElementById('statKpiTurmas').textContent = `${porTurma.length}`;
-      document.getElementById('statKpiTurmasSub').textContent = `${porClasse.length} Níveis de Ensino Secundário`;
+      document.getElementById('statKpiTurmasSub').textContent = `${porClasse.length} Classes${d.cicloRotulo ? ' (' + d.cicloRotulo + ')' : ''}`;
     }
 
     // Renderizar Tabelas Estatísticas
@@ -64,7 +70,7 @@ async function carregarEstatisticasAproveitamento(forcarBusca = false) {
         <div class="text-muted small fw-semibold">MINISTÉRIO DA EDUCAÇÃO E CULTURA</div>
         <h5 class="fw-bold text-primary mt-2 mb-0">${escolaNome.toUpperCase()}</h5>
         <div class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-2 mt-2 fs-6">
-          MAPA CONSOLIDADO DO RENDIMENTO E APROVEITAMENTO PEDAGÓGICO — ${ano} (${periodo === 'GLOBAL' ? 'MÉDIA ANUAL / MFD' : periodo})
+          MAPA CONSOLIDADO DO RENDIMENTO E APROVEITAMENTO PEDAGÓGICO${rotuloCiclo} — ${ano} (${periodo === 'GLOBAL' ? 'MÉDIA ANUAL / MFD' : periodo})
         </div>
       </div>
 
@@ -106,10 +112,10 @@ async function carregarEstatisticasAproveitamento(forcarBusca = false) {
         </div>
       </div>
 
-      <!-- SECÇÃO 2: RESUMO GERAL POR CLASSE (7ª A 12ª CLASSE) -->
+      <!-- SECÇÃO 2: RESUMO POR CLASSE (só as classes do mapa escolhido) -->
       <div class="mb-4">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-layers-fill me-1 text-primary"></i> 2. Rendimento por Classe (7ª, 8ª, 9ª, 10ª, 11ª, 12ª)</h6>
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-layers-fill me-1 text-primary"></i> 2. Rendimento por Classe</h6>
           <span class="badge bg-primary">${porClasse.length} Classes Registadas</span>
         </div>
         <div class="table-responsive">
@@ -261,7 +267,8 @@ async function descarregarEstatisticasPdf() {
   if (!container) return alert('Carregue as estatísticas primeiro');
   const ano = document.getElementById('statAnoFiltro')?.value || '2026';
   const periodoPdf = document.getElementById('statPeriodoFiltro')?.value || 'GLOBAL';
-  const okPdf = await downloadFicheiroBinario(`/api/v1/pautas/estatisticas-gerais/pdf?anoLetivo=${ano}&periodo=${periodoPdf}`, `Estatisticas_Aproveitamento_${ano}.pdf`);
+  const cicloPdf = document.getElementById('statCicloFiltro')?.value || 'GERAL';
+  const okPdf = await downloadFicheiroBinario(`/api/v1/pautas/estatisticas-gerais/pdf?anoLetivo=${ano}&periodo=${periodoPdf}&ciclo=${cicloPdf}`, `Estatisticas_Aproveitamento_${ano}.pdf`);
   if (okPdf) return;
   await exportarElementoParaPdf(container, `Estatisticas_Aproveitamento_Pedagogico_${ano}.pdf`, 'landscape');
 }
@@ -269,6 +276,7 @@ async function descarregarEstatisticasPdf() {
 function exportarEstatisticasExcel() {
   const ano = document.getElementById('statAnoFiltro')?.value || '2026';
   const periodo = document.getElementById('statPeriodoFiltro')?.value || 'GLOBAL';
-  downloadFicheiroBinario(`/api/v1/pautas/estatisticas-gerais/xlsx?anoLetivo=${ano}&periodo=${periodo}`, `Estatisticas_Aproveitamento_${ano}.xlsx`);
+  const ciclo = document.getElementById('statCicloFiltro')?.value || 'GERAL';
+  downloadFicheiroBinario(`/api/v1/pautas/estatisticas-gerais/xlsx?anoLetivo=${ano}&periodo=${periodo}&ciclo=${ciclo}`, `Estatisticas_Aproveitamento_${ano}.xlsx`);
 }
 

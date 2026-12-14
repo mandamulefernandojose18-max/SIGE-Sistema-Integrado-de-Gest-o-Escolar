@@ -217,8 +217,9 @@ class EstatisticaInicioAnoEscolaView(APIView):
         if not _e_gestao(request.user):
             raise PermissionDenied('O mapa geral da escola é reservado à gestão pedagógica.')
         ano = _ano(request)
-        dados = est.compilar_escola(escola, ano)
-        return _resposta(formato, escola, dados, f'Estatistica_Inicio_Ano_Escola_{ano}')
+        dados = est.compilar_escola(escola, ano, request.query_params.get('ciclo'))
+        sufixo = {'CICLO1': '_1_Ciclo', 'CICLO2': '_2_Ciclo', 'GERAL': '_Geral'}.get(dados['ciclo'], '')
+        return _resposta(formato, escola, dados, f'Estatistica_Inicio_Ano_Escola{sufixo}_{ano}')
 
 
 class EstatisticaInicioAnoMinhasView(APIView):

@@ -2892,7 +2892,9 @@ def gerar_estatisticas_gerais_pdf(escola, ano_letivo, periodo, stats_data, orien
     s_c = _estilo_denso('EstC', fontName='Times-Roman', fontSize=10.5, leading=12.5, alignment=1)
     s_l = _estilo_denso('EstL', fontName='Times-Roman', fontSize=10.5, leading=12.5, alignment=0)
     s_h = _estilo_denso('EstH', fontName='Times-Bold', fontSize=10, leading=12, alignment=1, textColor=colors.white)
-    elements.append(Paragraph('MAPA CONSOLIDADO DO RENDIMENTO E APROVEITAMENTO PEDAGÓGICO', s_tit))
+    ciclo_rotulo = (stats_data or {}).get('cicloRotulo') or ''
+    elements.append(Paragraph('MAPA CONSOLIDADO DO RENDIMENTO E APROVEITAMENTO PEDAGÓGICO'
+                              + (f' — {ciclo_rotulo.upper()}' if ciclo_rotulo else ''), s_tit))
     elements.append(Paragraph(
         f"Ano Lectivo: {ano_letivo} | Período: {periodo_rotulo} | Data de Emissão: {datetime.date.today().strftime('%d/%m/%Y')}", s_sub))
     elements.append(Spacer(1, 0.2 * cm))

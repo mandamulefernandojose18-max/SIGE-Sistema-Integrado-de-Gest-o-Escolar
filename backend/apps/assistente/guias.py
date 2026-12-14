@@ -167,6 +167,12 @@ GUIAS = [
                 ' nomeacao do director de turma', ' nomeacao do director de classe', ' nomear director de turma', ' nomear director de classe', ' nomear o delegado', ' nomear delegado de disciplina', ' nomear o delegado de disciplina', ' nomear um delegado de disciplina', ' quem nomeia'],
      'texto': 'Em Coordenadores de Classes, Turmas e Disciplinas (Área Pedagógica) o Director Pedagógico nomeia os Directores de Classe, os Directores de Turma e os Delegados de Disciplina, '
               'por filtros em cascata (Classe, Secção/Área, Turma). A nomeação aparece sozinha na classe e na turma e no painel do professor, sem preencher nada à mão.'},
+    {'id': 'estatistica_por_ciclo_guia', 'destino': 'estatisticas-aproveitamento', 'rotulo': 'Abrir a Estatística do Aproveitamento',
+     'chaves': [' mapa por ciclo', ' mapas por ciclo', ' mapa do 1o ciclo', ' mapa do 2o ciclo', ' mapa geral dos ciclos', ' estatistica por ciclo', ' mapa estatistico do ciclo', ' 03/03 por ciclo', ' ciclo 1 e 2'],
+     'texto': 'Numa escola com os 2 Ciclos (1.º e 2.º Ciclos do Ensino Secundário) os mapas estatísticos têm um mapa para cada ciclo e o mapa geral que engloba os dois. '
+              'Na Estatística do Aproveitamento Pedagógico (Direcção) aparece o selector «Mapa»: Geral (1.º + 2.º Ciclos), 1.º Ciclo ou 2.º Ciclo; o PDF e o Excel seguem o mapa escolhido e o título indica o ciclo. '
+              'Na Estatística de Início do Ano (03/03) — Geral da Escola, escolha Todos (1.º Ciclo, 2.º Ciclo e Geral), só um ciclo ou o Geral; os mapas da turma e da classe pertencem sempre a um só ciclo. '
+              'Escolas de um só ciclo não têm este selector.'},
     {'id': 'estatistica_pedagogica_guia', 'destino': 'estatistica-pedagogica', 'rotulo': 'Abrir a Estatística do Aproveitamento Pedagógico',
      'chaves': [' estatistica do aproveitamento pedagogico', ' aproveitamento pedagogico', ' mapa do director de classe', ' mapa do delegado', ' mapa da classe', ' estatistica pedagogica', ' meu aproveitamento pedagogico', ' aproveitamento pedagogico das minhas', ' mapa estatistico do delegado'],
      'texto': 'Em Estatística do Aproveitamento Pedagógico (Espaço do Docente) escolha o ano e Buscar: vê o aproveitamento de cada disciplina que lecciona, por trimestre e turma. '

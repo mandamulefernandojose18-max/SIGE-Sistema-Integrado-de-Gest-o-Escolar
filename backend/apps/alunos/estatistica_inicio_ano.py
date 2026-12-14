@@ -292,7 +292,9 @@ def compilar_classe(escola, classe, ano):
     }
 
 
-def compilar_escola(escola, ano):
+def compilar_escola(escola, ano, ciclo_pedido=None):
+    """Mapa geral da escola. ``ciclo_pedido``: 'CICLO1' | 'CICLO2' | 'GERAL' devolve só esse mapa; omitido devolve os três
+    (1º Ciclo, 2º Ciclo e o geral que engloba os dois)."""
     turmas = _turmas_do_ano(escola, ano)
     brutos = _brutos_turmas(escola, turmas, ano)
     alocs = _alocacoes(escola, [t for t in turmas if ciclo_da_classe(t.grau_ano) == 2])
@@ -321,11 +323,18 @@ def compilar_escola(escola, ano):
             for t in ts:
                 alvo['linhas_disc'] += _linhas_disciplinas(escola, t, brutos[t.id]['mat'], alocs)
 
+    pedido = str(ciclo_pedido or '').strip().upper().replace('º', '').replace('.', '')
+    pedido = {'1': 'CICLO1', '2': 'CICLO2'}.get(pedido, pedido)
+    chaves = (pedido,) if pedido in ('CICLO1', 'CICLO2', 'GERAL') else ('CICLO1', 'CICLO2', 'GERAL')
     saida = []
-    for k in ('CICLO1', 'CICLO2', 'GERAL'):
+    for k in chaves:
         g = grupos[k]
         saida.append({
             'chave': k, 'titulo': g['titulo'], 'classes': g['classes'], 'mapa': _finalizar(g['bruto']),
             'disciplinas': _agrupar_disciplinas(g['linhas_disc'], por_area=False) if k == 'CICLO2' else [],
         })
-    return {'tipo': 'escola', 'ano': str(ano), 'escola': _escola_info(escola), 'grupos': saida}
+    return {
+        'tipo': 'escola', 'ano': str(ano), 'escola': _escola_info(escola), 'grupos': saida,
+        'ciclosDisponiveis': [n for n, k in ((1, 'CICLO1'), (2, 'CICLO2')) if grupos[k]['classes']],
+        'ciclo': pedido if pedido in ('CICLO1', 'CICLO2', 'GERAL') else 'TODOS',
+    }

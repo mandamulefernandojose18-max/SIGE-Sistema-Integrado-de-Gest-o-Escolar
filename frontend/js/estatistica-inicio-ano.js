@@ -16,7 +16,18 @@
     const f = formato ? `/${formato}` : '';
     if (ctx.tipo === 'turma') return `${API}/turma/${encodeURIComponent(ctx.turmaId)}${f}`;
     if (ctx.tipo === 'classe') return `${API}/classe${f}?classe=${encodeURIComponent(ctx.classe)}&ano=${encodeURIComponent(ctx.ano)}`;
-    return `${API}/escola${f}?ano=${encodeURIComponent(ctx.ano)}`;
+    return `${API}/escola${f}?ano=${encodeURIComponent(ctx.ano)}${ctx.ciclo ? `&ciclo=${encodeURIComponent(ctx.ciclo)}` : ''}`;
+  }
+
+  const ROTULO_MAPA_CICLO = { '': 'Todos: 1.º Ciclo, 2.º Ciclo e Geral', CICLO1: '1.º Ciclo', CICLO2: '2.º Ciclo', GERAL: 'Geral (1.º + 2.º Ciclos)' };
+
+  /** Escola com os 2 Ciclos: escolhe-se o mapa de cada ciclo ou o geral que engloba os dois (um só selector, altura constante). */
+  function seletorCiclo(id) {
+    const ctx = CTX[id] || {};
+    if (ctx.tipo !== 'escola' || (ctx.ciclosDisponiveis || []).length < 2) return '';
+    const ops = Object.entries(ROTULO_MAPA_CICLO).map(([v, r]) =>
+      `<option value="${v}" ${(ctx.ciclo || '') === v ? 'selected' : ''}>${esc(r)}</option>`).join('');
+    return `<select class="form-select form-select-sm w-auto" aria-label="Mapa por ciclo" onchange="eiaCiclo('${id}', this.value)">${ops}</select>`;
   }
 
   function tabelaHtml(tb) {
@@ -65,6 +76,7 @@
       : '';
     return `
       <div class="d-flex gap-2 flex-wrap no-print mb-3">
+        ${seletorCiclo(id)}
         ${editar}
         <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> Imprimir</button>
         <button class="btn btn-outline-danger btn-sm" onclick="eiaBaixar('${id}','pdf')"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</button>
@@ -155,6 +167,7 @@
       const res = await apiFetch(urlDe(ctx));
       if (!res || !res.success || !res.data) throw new Error((res && (res.message || res.detail)) || 'Sem dados.');
       const d = res.data;
+      ctx.ciclosDisponiveis = d.ciclosDisponiveis || [];
       container.innerHTML = barraAcoes(container.id) + (d.paginas || []).map((pg, i) => paginaHtml(pg, d, i === 0)).join('');
     } catch (err) {
       container.innerHTML = `<div class="alert alert-warning text-center">${esc(err.message || 'Não foi possível carregar o mapa estatístico.')}</div>`;
@@ -164,8 +177,15 @@
   window.eiaBaixar = function (containerId, formato) {
     const ctx = CTX[containerId];
     if (!ctx) return;
-    const nome = `Estatistica_Inicio_Ano_${ctx.tipo}_${ctx.ano || ''}.${formato}`;
+    const nome = `Estatistica_Inicio_Ano_${ctx.tipo}${ctx.ciclo ? '_' + ctx.ciclo : ''}_${ctx.ano || ''}.${formato}`;
     return downloadFicheiroBinario(urlDe(ctx, formato), nome);
+  };
+
+  window.eiaCiclo = function (containerId, valor) {
+    const ctx = CTX[containerId];
+    const container = document.getElementById(containerId);
+    if (!ctx || !container) return;
+    return window.eiaMostrar(container, Object.assign({}, ctx, { ciclo: valor }));
   };
 
   window.eiaVazio = function (container, texto, icone) {

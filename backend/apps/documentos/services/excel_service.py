@@ -1966,7 +1966,9 @@ def gerar_estatisticas_gerais_xlsx(escola, ano_letivo, periodo, stats_data, orie
     ws.row_dimensions[1].height = 22
 
     ws.merge_cells('A2:J2')
-    ws['A2'] = f"{nome_escola.upper()} — MAPA CONSOLIDADO DO RENDIMENTO E APROVEITAMENTO PEDAGÓGICO"
+    ciclo_rotulo = (stats_data or {}).get('cicloRotulo') or ''
+    ws['A2'] = (f"{nome_escola.upper()} — MAPA CONSOLIDADO DO RENDIMENTO E APROVEITAMENTO PEDAGÓGICO"
+                + (f" — {ciclo_rotulo.upper()}" if ciclo_rotulo else ''))
     ws['A2'].font = FONT_TITLE
     ws['A2'].alignment = ALIGN_CENTER
     ws.row_dimensions[2].height = 25

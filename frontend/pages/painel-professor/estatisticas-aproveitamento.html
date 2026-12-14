@@ -1,4 +1,4 @@
-﻿<!-- ===================================================================== -->
+<!-- ===================================================================== -->
 <!-- SIGE - PAINEL-PROFESSOR | Estatística das Minhas Turmas -->
 <!-- Página independente do módulo: estatisticas-aproveitamento.html -->
 <!-- Isolamento estrito de nível: Acesso restrito a este painel -->
@@ -25,7 +25,7 @@
           <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div>
               <h5 class="fw-bold mb-1"><i class="bi bi-bar-chart-line-fill text-success me-2"></i>Estatística do Aproveitamento Pedagógico Escolar</h5>
-              <p class="text-muted small mb-0">Monitoramento oficial do rendimento escolar por Turma, por Classe (7ª a 12ª), Geral da Escola e por Disciplina.</p>
+              <p class="text-muted small mb-0">Monitoramento oficial do rendimento escolar por Turma, por Classe, por Ciclo (1.º e 2.º), Geral da Escola e por Disciplina.</p>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
               
@@ -36,6 +36,14 @@
                   <option value="T1">1º Trimestre</option>
                   <option value="T2">2º Trimestre</option>
                   <option value="T3">3º Trimestre</option>
+                </select>
+              </div>
+              <div id="statCicloWrap" class="d-none">
+                <label class="form-label very-small text-muted mb-0" for="statCicloFiltro">Mapa</label>
+                <select id="statCicloFiltro" class="form-select form-select-sm" onchange="carregarEstatisticasAproveitamento(true)">
+                  <option value="GERAL" selected>Geral (1.º + 2.º Ciclos)</option>
+                  <option value="1">1.º Ciclo</option>
+                  <option value="2">2.º Ciclo</option>
                 </select>
               </div>
               <div class="d-flex gap-1 align-self-end">
