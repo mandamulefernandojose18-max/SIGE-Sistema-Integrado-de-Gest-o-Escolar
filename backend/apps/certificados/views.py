@@ -44,13 +44,14 @@ class CertificadoViewSet(viewsets.ModelViewSet):
             if not classe_permite_certificado(escola, classe):
                 raise drf_serializers.ValidationError({'aluno': 'O certificado só está disponível para classes com exame.'})
             from apps.documentos.views import (
-                aluno_reprovado, calcular_desempenho_documento, obter_dados_boletim_aluno,
+                motivo_sem_certificado, calcular_desempenho_documento, obter_dados_boletim_aluno,
             )
             dados_disc = obter_dados_boletim_aluno(aluno, escola)
             _, avaliacao = calcular_desempenho_documento(dados_disc, classe, tipo='CERTIFICADO')
-            if aluno_reprovado(dados_disc, classe, avaliacao):
+            motivo = motivo_sem_certificado(dados_disc, classe, avaliacao)
+            if motivo:
                 raise drf_serializers.ValidationError(
-                    {'aluno': 'O aluno foi reprovado e não concluiu a classe: não tem direito a certificado.'}
+                    {'aluno': f'Sem direito a certificado: {motivo}.'}
                 )
 
         codigo = f"CERT-{uuid.uuid4().hex[:10].upper()}"

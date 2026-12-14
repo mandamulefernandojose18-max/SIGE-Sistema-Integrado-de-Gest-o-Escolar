@@ -42,9 +42,11 @@ class TestCertificadoSoClassesComExame:
             r = self.client.get(f'/api/v1/impressao/certificado/{self.aluno_sem.id}{sufixo}?carimbo=nao')
             assert r.status_code == 403, sufixo
 
-    def test_certificado_individual_permitido_com_exame(self):
+    def test_certificado_individual_com_exame_sem_notas_fica_pendente(self):
+        # Passa o filtro «classe com exame», mas sem avaliações o resultado é Pendente: sem certificado.
         r = self.client.get(f'/api/v1/impressao/certificado/{self.aluno_com.id}/pdf?carimbo=nao')
-        assert r.status_code == 200
+        assert r.status_code == 403
+        assert 'pendentes' in str(r.data['detail'])
 
     def test_certificado_lote_bloqueado_sem_exame(self):
         r = self.client.get(f'/api/v1/impressao/lote/turma/{self.turma_sem.id}/pdf?tipo=CERTIFICADO')
@@ -71,6 +73,15 @@ class TestCertificadoSoClassesComExame:
 
 @pytest.mark.django_db
 class TestCertificadoNaoParaReprovados:
+    @pytest.fixture(autouse=True)
+    def _plano_curricular_da_turma(self, monkeypatch):
+        # O plano curricular real depende da área/secção; o teste fixa as duas disciplinas lançadas.
+        monkeypatch.setattr(
+            'apps.documentos.views.obter_disciplinas_plano_curricular',
+            lambda aluno, escola: [{'nome': 'Matemática', 'codigo': 'MAT-10R'},
+                                   {'nome': 'Português', 'codigo': 'POR-10R'}],
+        )
+
     def setup_method(self):
         from apps.disciplinas.models import Disciplina
         from apps.notas.models import Nota
@@ -97,9 +108,30 @@ class TestCertificadoNaoParaReprovados:
             for per in ('1_TRIMESTRE', '2_TRIMESTRE', '3_TRIMESTRE'):
                 Nota.objects.create(escola=self.escola, aluno=al, turma=self.turma, disciplina=d1,
                                     periodo=per, media_final=nota, resultado='x')
+        # Pendente: tem nota só numa das duas disciplinas (a outra sem avaliação)
+        d2 = Disciplina.objects.create(escola=self.escola, nome='Português', codigo='POR-10R', ano_letivo='2026')
+        self.pendente = Aluno.objects.create(
+            escola=self.escola, turma=self.turma, matricula='2026203',
+            nome='Pendente', apelido='Teste', data_nascimento='2009-05-22', genero='M')
+        for per in ('1_TRIMESTRE', '2_TRIMESTRE', '3_TRIMESTRE'):
+            Nota.objects.create(escola=self.escola, aluno=self.pendente, turma=self.turma, disciplina=d1,
+                                periodo=per, media_final=14, resultado='x')
+            for al in (self.aprovado, self.reprovado):
+                Nota.objects.create(escola=self.escola, aluno=al, turma=self.turma, disciplina=d2,
+                                    periodo=per, media_final=14 if al is self.aprovado else 6, resultado='x')
         res = self.client.post('/api/v1/auth/login/',
                                {'email': 'admin.certrepr@sige.mz', 'password': 'TestPassword123!'}, format='json')
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['token']}")
+
+    def test_pendente_sem_certificado_em_todos_os_caminhos(self):
+        for sufixo in ('', '/pdf', '/docx', '/xlsx'):
+            r = self.client.get(f'/api/v1/impressao/certificado/{self.pendente.id}{sufixo}?carimbo=nao')
+            assert r.status_code == 403, sufixo
+        r = self.client.get(f'/api/v1/impressao/lote/turma/{self.turma.id}?tipo=CERTIFICADO')
+        ids = [str(d['aluno']['id']) for d in r.data['documentos']]
+        assert str(self.aprovado.id) in ids and str(self.pendente.id) not in ids
+        r = self.client.post('/api/v1/certificados/', {'aluno': str(self.pendente.id), 'tipo': 'CONCLUSAO'}, format='json')
+        assert r.status_code in (400, 403)
 
     def test_individual_bloqueado_para_reprovado(self):
         for sufixo in ('', '/pdf', '/docx', '/xlsx'):

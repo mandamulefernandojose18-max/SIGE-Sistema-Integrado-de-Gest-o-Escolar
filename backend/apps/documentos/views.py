@@ -782,14 +782,26 @@ def aluno_reprovado(dados_disc, grau_ano, avaliacao=None):
     return parcial.get('resultado') == 'Reprovado' and not parcial.get('is12aClasse')
 
 
+def motivo_sem_certificado(dados_disc, grau_ano, avaliacao=None):
+    """Devolve o motivo pelo qual o aluno NAO tem direito a Certificado, ou None se tem.
+
+    Só o aluno com resultado final «Aprovado» (todas as disciplinas avaliadas) tem certificado:
+    reprovado e pendente (avaliações em falta) ficam sem ele.
+    """
+    if aluno_reprovado(dados_disc, grau_ano, avaliacao):
+        return 'o aluno foi reprovado e não concluiu a classe'
+    resultado = avaliacao.get('resultado') if isinstance(avaliacao, dict) else avaliacao
+    if resultado != 'Aprovado':
+        return 'o aluno ainda não tem resultado final de aprovação (avaliações pendentes)'
+    return None
+
+
 def _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao):
     from rest_framework.exceptions import PermissionDenied
     grau = aluno.turma.grau_ano if aluno.turma else None
-    if aluno_reprovado(dados_disc, grau, avaliacao):
-        raise PermissionDenied(
-            f"O certificado não está disponível para {aluno.nome}: o aluno foi reprovado "
-            "e não concluiu a classe."
-        )
+    motivo = motivo_sem_certificado(dados_disc, grau, avaliacao)
+    if motivo:
+        raise PermissionDenied(f"O certificado não está disponível para {aluno.nome}: {motivo}.")
 
 class ClassesImpressaoView(APIView):
     """Classes da escola (das turmas reais) com a marca de exame: base do filtro Classe/Geral da Central de Impressão."""
@@ -1006,8 +1018,8 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         media_global, avaliacao = calcular_desempenho_documento(
             dados_disc, turma.grau_ano, tipo=tipo
         )
-        if tipo == 'CERTIFICADO' and aluno_reprovado(dados_disc, turma.grau_ano, avaliacao):
-            continue  # reprovado: nao concluiu a classe, sem certificado
+        if tipo == 'CERTIFICADO' and motivo_sem_certificado(dados_disc, turma.grau_ano, avaliacao):
+            continue  # reprovado ou pendente: sem certificado
         if tipo == 'DECLARACAO':
             doc = montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao)
         elif tipo == 'CERTIFICADO':

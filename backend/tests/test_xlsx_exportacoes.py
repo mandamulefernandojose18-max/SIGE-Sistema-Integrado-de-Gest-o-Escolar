@@ -164,7 +164,9 @@ class TestVarreduraExcel:
             f'/api/v1/impressao/lote/turma/{t}/xlsx?tipo=BOLETIM&anoLetivo=2026&carimbo=nao',
         ]
 
-    def test_todas_as_exportacoes_xlsx_abrem(self):
+    def test_todas_as_exportacoes_xlsx_abrem(self, monkeypatch):
+        # Testa-se o ficheiro, não a elegibilidade ao certificado (testes próprios noutro ficheiro).
+        monkeypatch.setattr('apps.documentos.views.motivo_sem_certificado', lambda *a, **k: None)
         vistos = 0
         for url in self._urls():
             res = self.client.get(url)

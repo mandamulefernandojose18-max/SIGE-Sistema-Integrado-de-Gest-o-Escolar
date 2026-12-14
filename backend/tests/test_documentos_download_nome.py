@@ -152,8 +152,9 @@ class TestDocumentosDownloadNome:
         disposition_xlsx = res_xlsx['Content-Disposition']
         assert 'filename="Declaracao - Joao Manuel Silva - 2026.xlsx"' in disposition_xlsx
 
-    def test_download_certificado_nome_padronizado(self):
-        """Testa endpoint de download do Certificado"""
+    def test_download_certificado_nome_padronizado(self, monkeypatch):
+        """Testa endpoint de download do Certificado (elegibilidade tem testes próprios)"""
+        monkeypatch.setattr('apps.documentos.views.motivo_sem_certificado', lambda *a, **k: None)
         res_pdf = self.client.get(f'/api/v1/impressao/certificado/{self.aluno.id}/pdf?carimbo=nao')
         assert res_pdf.status_code == 200
         disposition_pdf = res_pdf['Content-Disposition']

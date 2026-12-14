@@ -29,6 +29,13 @@ def _cliente(email, senha):
     return c
 
 
+@pytest.fixture(autouse=True)
+def _certificado_elegivel(monkeypatch):
+    # Estes testes verificam o carimbo, não a elegibilidade (só aprovados têm certificado;
+    # essa regra tem testes próprios em test_certificado_so_classes_com_exame.py).
+    monkeypatch.setattr('apps.documentos.views.motivo_sem_certificado', lambda *a, **k: None)
+
+
 @pytest.mark.django_db
 class TestCarimbo:
     def setup_method(self):

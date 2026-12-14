@@ -82,7 +82,10 @@ class TestPautasEDocumentos:
         assert res_down.status_code == 200
         assert b"sample content" in res_down.content
 
-    def test_conexao_automatica_caderneta_boletim_declaracao_certificado(self):
+    def test_conexao_automatica_caderneta_boletim_declaracao_certificado(self, monkeypatch):
+        # Aqui testa-se a ligação caderneta -> documentos, não a elegibilidade ao certificado
+        # (essa regra tem testes próprios em test_certificado_so_classes_com_exame.py).
+        monkeypatch.setattr('apps.documentos.views.motivo_sem_certificado', lambda *a, **k: None)
         # 1. Testar Boletim Escolar com notas vindas da Caderneta
         res_bol = self.client.get(f'/api/v1/impressao/boletim/{self.aluno.id}/')
         assert res_bol.status_code == 200
@@ -187,14 +190,10 @@ class TestPautasEDocumentos:
         assert bol_data['mediaGlobal'] == '-'
         assert bol_data['situacaoGlobal'] == 'Pendente'
 
-        # 3. Certificado: disciplinas não avaliadas devem ter '-' (sem 14 fictício)
+        # 3. Certificado: aluno pendente (sem notas) NÃO tem certificado, nem um com notas fictícias
         res_cert = self.client.get(f'/api/v1/impressao/certificado/{aluno_sem_notas.id}/')
-        assert res_cert.status_code == 200
-        cert_data = res_cert.data
-        for d in cert_data['disciplinas']:
-            assert d['notaFinal'] == '-'
-            assert d['mediaFinal'] == '-'
-        assert cert_data['mediaGlobal'] == '-'
+        assert res_cert.status_code == 403
+        assert 'pendentes' in str(res_cert.data['detail'])
 
     def test_pauta_so_e_so_tem_disciplinas_daquela_area_ou_seccao(self):
         # 1. Criar turma de Ciências com Biologia (11ª Classe)
