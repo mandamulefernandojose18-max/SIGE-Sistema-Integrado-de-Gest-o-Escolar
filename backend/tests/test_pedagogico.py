@@ -221,3 +221,31 @@ def test_juris_base_de_formacao_por_regra_e_por_escolha_explicita():
     # só os ciclos das classes da escola são oferecidos
     dados = c.get('/api/v1/pedagogico/regras/?ano=2026').json()['data']
     assert list(dados['ciclos']) == ['2_CICLO']
+
+@pytest.mark.django_db
+def test_juris_so_com_alunos_admitidos_segundo_a_regra_de_admissao():
+    from apps.notas.models import JuriExame
+    plano = Plano.objects.create(nome='PLANO_ADM', preco=2000, duracao_dias=30)
+    escola = Escola.objects.create(nome='Escola A', nif_cnpj='NIF_ADM', email='a@sige.mz', status='ATIVA', plano=plano,
+                                   ano_letivo_ativo='2026')
+    Usuario.objects.create_user(email='dira@sige.mz', password='Dir12345!', role='ADMIN_ESCOLA', escola=escola)
+    t = Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='10ª Classe', ano_letivo='2026', area='Secção A')
+    mat = Disciplina.objects.create(escola=escola, nome='Matemática', codigo='MAT-10', ano_letivo='2026', tem_exame=True)
+    for nome, media in (('Admitido', 14), ('Fraco', 12)):
+        a = Aluno.objects.create(escola=escola, turma=t, matricula='x', nome=nome, data_nascimento='2009-01-01',
+                                 genero='M', ano_ingresso='2026')
+        Nota.objects.create(escola=escola, aluno=a, disciplina=mat, turma=t, periodo='1_TRIMESTRE', media_final=media,
+                            resultado='Aprovado')
+    c = _cliente('dira@sige.mz', 'Dir12345!')
+    assert c.post('/api/v1/notas/calendario-exames/', {'ano_letivo': '2026', 'classe': '10ª Classe', 'itens': [
+        {'disciplina': 'Matemática', 'epoca': 1, 'data': '2026-11-20', 'periodo': 'MANHA', 'hora_inicio': '08:00',
+         'duracao_minutos': 120}]}, format='json').status_code == 200
+    formar = {'ano_letivo': '2026', 'epoca': 1, 'max_alunos': 50}
+    assert c.post('/api/v1/notas/juris-exame/formar/', formar, format='json').status_code == 200
+    assert JuriExame.objects.get(escola=escola).alunos_juri.count() == 2
+    # a escola exige média de frequência mínima de 13: só o aluno com 14 é admitido
+    assert c.put('/api/v1/pedagogico/regras/', {'tipo': 'ADMISSAO_EXAME', 'classe': '10ª Classe', 'ano_letivo': '2026',
+                 'config': {'nota_minima_frequencia': 13}}, format='json').status_code == 200
+    assert c.post('/api/v1/notas/juris-exame/formar/', formar, format='json').status_code == 200
+    juri = JuriExame.objects.get(escola=escola)
+    assert [x.aluno.nome for x in juri.alunos_juri.all()] == ['Admitido']

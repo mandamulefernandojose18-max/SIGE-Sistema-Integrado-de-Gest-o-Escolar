@@ -88,7 +88,52 @@ def analisar_turma(turma):
                 'freq': freq, 'e1': e1, 'e2': e2, 'estado': estado,
                 'vai_2epoca': estado == 'ADMITIDO' and e1 is not None and e1 < minima,
             }
+    _aplicar_regra_admissao(turma, resultado, minima)
     return resultado
+
+
+def _aplicar_regra_admissao(turma, resultado, minima):
+    """Aplica a regra «Admissão ao exame» definida pela escola para a classe (se existir). Só os admitidos vão a júri.
+    Média mínima de frequência, máximo de disciplinas negativas, disciplinas obrigatórias e faltas injustificadas."""
+    try:
+        from apps.pedagogico.models import RegraPedagogica
+        regra = RegraPedagogica.objects.filter(escola=turma.escola, ano_letivo=str(turma.ano_letivo),
+                                               tipo='ADMISSAO_EXAME', classe=turma.grau_ano).first()
+    except Exception:
+        regra = None
+    cfg = (regra.config if regra else None) or {}
+    if not cfg:
+        return
+    freq_min = cfg.get('nota_minima_frequencia')
+    max_neg = cfg.get('max_disciplinas_negativas')
+    max_faltas = cfg.get('max_faltas_injustificadas')
+    obrig = {chave_disciplina(n) for n in (cfg.get('disciplinas_obrigatorias') or [])}
+
+    def positiva(f):
+        if f is None:
+            return False
+        return f >= float(freq_min) if freq_min is not None else f > LIMITE_EXCLUSAO
+
+    faltas = {}
+    if max_faltas is not None:
+        from apps.alunos.models import PresencaAluno
+        for p in PresencaAluno.objects.filter(turma=turma, status='FALTA_INJUSTIFICADA'):
+            faltas[p.aluno_id] = faltas.get(p.aluno_id, 0) + p.faltas_efectivas
+
+    alunos_ids = {aid for g in resultado.values() for aid in g['alunos']}
+    for aid in alunos_ids:
+        negativas = sum(1 for g in resultado.values()
+                        if g['alunos'][aid]['freq'] is not None and not positiva(g['alunos'][aid]['freq']))
+        reprovado_obrig = any(not positiva(resultado[k]['alunos'][aid]['freq']) for k in obrig
+                              if k in resultado and resultado[k]['alunos'][aid]['freq'] is not None)
+        fora = (max_neg is not None and negativas > int(max_neg)) or reprovado_obrig \
+            or (max_faltas is not None and faltas.get(aid, 0) > int(max_faltas))
+        for g in resultado.values():
+            d = g['alunos'][aid]
+            if d['freq'] is None:
+                continue
+            d['estado'] = 'EXCLUIDO' if fora or not positiva(d['freq']) else 'ADMITIDO'
+            d['vai_2epoca'] = d['estado'] == 'ADMITIDO' and d['e1'] is not None and d['e1'] < minima
 
 
 def analisar_classe(escola, ano, classe):
@@ -203,7 +248,8 @@ def formar_juris(escola, ano, epoca, max_por_juri, num_salas=None, classe=None, 
     entradas = CalendarioExame.objects.filter(escola=escola, ano_letivo=ano, epoca=epoca)
     if classe:
         entradas = entradas.filter(classe=classe)
-    entradas = list(entradas.order_by('data', 'hora_inicio', 'classe', 'disciplina'))
+    com_exame = set(classes_com_exame_da_escola(escola, ano))
+    entradas = [e for e in entradas.order_by('data', 'hora_inicio', 'classe', 'disciplina') if e.classe in com_exame]
     avisos = []
     if not entradas:
         raise ErroCalendario('Defina primeiro as datas no calendário de exames desta época.')
