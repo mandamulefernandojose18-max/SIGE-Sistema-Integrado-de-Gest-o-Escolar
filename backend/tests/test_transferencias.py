@@ -261,7 +261,9 @@ class TestTransferencias:
         r = self.sec.post(f'{BASE}{t}/anexos/', {'ficheiro': ok}, format='multipart')
         assert r.status_code == 201
         aid = r.data['data'][0]['id']
-        assert self.dir.get(f'{BASE}{t}/anexos/{aid}/').status_code == 200
+        descarga = self.dir.get(f'{BASE}{t}/anexos/{aid}/')
+        assert descarga.status_code == 200
+        descarga.close()  # a resposta mantém o ficheiro aberto; no Windows isso impediria o DELETE seguinte (WinError 32)
         assert self.dir_outra.get(f'{BASE}{t}/anexos/{aid}/').status_code == 404
         assert self.fin.delete(f'{BASE}{t}/anexos/{aid}/').status_code == 403
         assert self.sec.delete(f'{BASE}{t}/anexos/{aid}/').status_code == 200
