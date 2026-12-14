@@ -82,7 +82,7 @@ function regAoMudarAlvo() {
 function regCampoHtml(c, valor, pode) {
   const dis = pode ? '' : 'disabled';
   const id = `regC_${c.campo}`;
-  const ajuda = c.ajuda ? `<div class="form-text">${regEsc(c.ajuda)}</div>` : '';
+  const ajuda = '';  // sem textos explicativos nos formulários: as explicações dá-as o Assistente Virtual
   const rotulo = `<label class="form-label small fw-bold mb-1" for="${id}">${regEsc(c.rotulo)}</label>`;
   const v = valor == null ? '' : valor;
   if (c.tipo === 'nota') return `<div class="col-md-6">${rotulo}<input type="number" min="0" max="20" step="0.1" id="${id}" class="form-control form-control-sm" value="${regEsc(v)}" ${dis}>${ajuda}</div>`;
