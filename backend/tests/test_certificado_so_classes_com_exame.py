@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from rest_framework.test import APIClient
 from apps.accounts.models import Usuario
 from apps.tenants.models import Escola, Plano
@@ -67,3 +67,57 @@ class TestCertificadoSoClassesComExame:
         por_classe = {c['classe']: c['tem_exame'] for c in r.data['data']}
         assert por_classe == {'8ª Classe': False, '10ª Classe': True}
 
+
+
+@pytest.mark.django_db
+class TestCertificadoNaoParaReprovados:
+    def setup_method(self):
+        from apps.disciplinas.models import Disciplina
+        from apps.notas.models import Nota
+        self.client = APIClient()
+        plano = Plano.objects.create(nome='PLANO_CERT_REPR', preco=1500, duracao_dias=30)
+        self.escola = Escola.objects.create(
+            nome='Escola Cert Repr', nif_cnpj='55443399', email='certrepr@sige.mz',
+            status='ATIVA', plano=plano, ano_letivo_ativo='2026',
+            config_classes_exames={'10ª Classe': True},
+        )
+        Usuario.objects.create_user(
+            email='admin.certrepr@sige.mz', password='TestPassword123!',
+            role='ADMIN_ESCOLA', escola=self.escola,
+        )
+        self.turma = Turma.objects.create(escola=self.escola, nome='10ª A', grau_ano='10ª Classe', ano_letivo='2026')
+        d1 = Disciplina.objects.create(escola=self.escola, nome='Matemática', codigo='MAT-10R', ano_letivo='2026')
+        self.aprovado = Aluno.objects.create(
+            escola=self.escola, turma=self.turma, matricula='2026201',
+            nome='Aprovado', apelido='Teste', data_nascimento='2009-05-20', genero='M')
+        self.reprovado = Aluno.objects.create(
+            escola=self.escola, turma=self.turma, matricula='2026202',
+            nome='Reprovado', apelido='Teste', data_nascimento='2009-05-21', genero='F')
+        for al, nota in ((self.aprovado, 14), (self.reprovado, 6)):
+            for per in ('1_TRIMESTRE', '2_TRIMESTRE', '3_TRIMESTRE'):
+                Nota.objects.create(escola=self.escola, aluno=al, turma=self.turma, disciplina=d1,
+                                    periodo=per, media_final=nota, resultado='x')
+        res = self.client.post('/api/v1/auth/login/',
+                               {'email': 'admin.certrepr@sige.mz', 'password': 'TestPassword123!'}, format='json')
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['token']}")
+
+    def test_individual_bloqueado_para_reprovado(self):
+        for sufixo in ('', '/pdf', '/docx', '/xlsx'):
+            r = self.client.get(f'/api/v1/impressao/certificado/{self.reprovado.id}{sufixo}?carimbo=nao')
+            assert r.status_code == 403, sufixo
+
+    def test_individual_permitido_para_aprovado(self):
+        r = self.client.get(f'/api/v1/impressao/certificado/{self.aprovado.id}/pdf?carimbo=nao')
+        assert r.status_code == 200
+
+    def test_lote_exclui_reprovado(self):
+        r = self.client.get(f'/api/v1/impressao/lote/turma/{self.turma.id}?tipo=CERTIFICADO')
+        assert r.status_code == 200
+        ids = [str(d['aluno']['id']) for d in r.data['documentos']]
+        assert str(self.aprovado.id) in ids and str(self.reprovado.id) not in ids
+
+    def test_emissao_registo_bloqueada_para_reprovado(self):
+        r = self.client.post('/api/v1/certificados/', {'aluno': str(self.reprovado.id), 'tipo': 'CONCLUSAO'}, format='json')
+        assert r.status_code in (400, 403)
+        r = self.client.post('/api/v1/certificados/', {'aluno': str(self.aprovado.id), 'tipo': 'CONCLUSAO'}, format='json')
+        assert r.status_code == 201

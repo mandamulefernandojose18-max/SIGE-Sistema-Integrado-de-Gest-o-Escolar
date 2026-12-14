@@ -43,6 +43,15 @@ class CertificadoViewSet(viewsets.ModelViewSet):
             classe = aluno.turma.grau_ano if aluno.turma else None
             if not classe_permite_certificado(escola, classe):
                 raise drf_serializers.ValidationError({'aluno': 'O certificado só está disponível para classes com exame.'})
+            from apps.documentos.views import (
+                aluno_reprovado, calcular_desempenho_documento, obter_dados_boletim_aluno,
+            )
+            dados_disc = obter_dados_boletim_aluno(aluno, escola)
+            _, avaliacao = calcular_desempenho_documento(dados_disc, classe, tipo='CERTIFICADO')
+            if aluno_reprovado(dados_disc, classe, avaliacao):
+                raise drf_serializers.ValidationError(
+                    {'aluno': 'O aluno foi reprovado e não concluiu a classe: não tem direito a certificado.'}
+                )
 
         codigo = f"CERT-{uuid.uuid4().hex[:10].upper()}"
         domain_base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org').rstrip('/')

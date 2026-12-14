@@ -766,6 +766,31 @@ def _exigir_certificado_aluno(aluno, escola):
     _exigir_classe_com_exame(escola, aluno.turma.grau_ano if aluno.turma else None)
 
 
+def aluno_reprovado(dados_disc, grau_ano, avaliacao=None):
+    """Reprovado na classe (nao concluiu): nao tem direito a Certificado de Habilitacoes.
+
+    Alem do resultado final, uma negativa ja lancada reprova de forma definitiva em qualquer
+    classe excepto a 12ª (onde a decisao depende da media e do numero de negativas).
+    """
+    if isinstance(avaliacao, dict) and avaliacao.get('resultado') == 'Reprovado':
+        return True
+    parcial = avaliar_aprovacao_pauta(
+        [{'disciplina': d['nome'], 'notaFinal': d['media_anual']}
+         for d in dados_disc if isinstance(d.get('media_anual'), (int, float))],
+        grau_ano,
+    )
+    return parcial.get('resultado') == 'Reprovado' and not parcial.get('is12aClasse')
+
+
+def _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao):
+    from rest_framework.exceptions import PermissionDenied
+    grau = aluno.turma.grau_ano if aluno.turma else None
+    if aluno_reprovado(dados_disc, grau, avaliacao):
+        raise PermissionDenied(
+            f"O certificado não está disponível para {aluno.nome}: o aluno foi reprovado "
+            "e não concluiu a classe."
+        )
+
 class ClassesImpressaoView(APIView):
     """Classes da escola (das turmas reais) com a marca de exame: base do filtro Classe/Geral da Central de Impressão."""
     permission_classes = [IsAuthenticated]
@@ -801,6 +826,7 @@ class CertificadoImpressaoView(APIView):
         media_global, avaliacao = calcular_desempenho_documento(
             dados_disc, aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO'
         )
+        _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao)
 
         dados_cert = montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliacao, getattr(request, 'user', None))
 
@@ -821,9 +847,10 @@ class CertificadoPDFView(APIView):
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
         _exigir_certificado_aluno(aluno, escola)
         dados_disc = obter_dados_boletim_aluno(aluno, escola)
-        media_global, _ = calcular_desempenho_documento(
+        media_global, avaliacao = calcular_desempenho_documento(
             dados_disc, aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO'
         )
+        _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao)
         media_pdf = media_global if media_global != '-' else None
         orientacao = request.query_params.get('orientacao', 'portrait')
 
@@ -857,9 +884,10 @@ class CertificadoDOCXView(APIView):
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
         _exigir_certificado_aluno(aluno, escola)
         dados_disc = obter_dados_boletim_aluno(aluno, escola)
-        media_global, _ = calcular_desempenho_documento(
+        media_global, avaliacao = calcular_desempenho_documento(
             dados_disc, aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO'
         )
+        _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao)
         media_val = media_global if media_global != '-' else None
         orientacao = request.query_params.get('orientacao', 'portrait')
 
@@ -890,9 +918,10 @@ class CertificadoXLSXView(APIView):
         aluno, escola = _obter_aluno_e_escola(request, aluno_id)
         _exigir_certificado_aluno(aluno, escola)
         dados_disc = obter_dados_boletim_aluno(aluno, escola)
-        media_global, _ = calcular_desempenho_documento(
+        media_global, avaliacao = calcular_desempenho_documento(
             dados_disc, aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO'
         )
+        _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao)
         media_val = media_global if media_global != '-' else None
         orientacao = request.query_params.get('orientacao', 'portrait')
 
@@ -977,6 +1006,8 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         media_global, avaliacao = calcular_desempenho_documento(
             dados_disc, turma.grau_ano, tipo=tipo
         )
+        if tipo == 'CERTIFICADO' and aluno_reprovado(dados_disc, turma.grau_ano, avaliacao):
+            continue  # reprovado: nao concluiu a classe, sem certificado
         if tipo == 'DECLARACAO':
             doc = montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao)
         elif tipo == 'CERTIFICADO':
