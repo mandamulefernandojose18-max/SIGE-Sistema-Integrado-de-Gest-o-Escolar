@@ -123,6 +123,15 @@ def classes_da_escola(escola, ano):
     )
 
 
+def classes_com_exame_da_escola(escola, ano):
+    """Classes com turmas neste ano que têm exame (Plano Curricular); sem plano configurado mantém todas."""
+    from apps.disciplinas import plano
+    classes = classes_da_escola(escola, ano)
+    if not plano.classes_configuradas(escola):
+        return classes
+    return [c for c in classes if plano.classe_tem_exame(escola, c)]
+
+
 # ---------------------------------------------------------------- calendário
 class ErroCalendario(ValueError):
     pass

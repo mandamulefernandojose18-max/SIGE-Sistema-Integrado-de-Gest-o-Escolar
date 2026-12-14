@@ -1504,6 +1504,7 @@ umero_extenso.py e Sincronização API/Frontend:** A conversão gramatical para 
 ---
 
 ### 15.2 Calendário dos Exames, Júris e Excluídos (submenu de Exames)
+> Só as **classes com exame** (Plano Curricular) aparecem no filtro de classe, na formação automática de júris e no PDF/Excel do calendário. Nas Definições de Regras Pedagógicas, as **disciplinas decisivas** (e as obrigatórias na admissão) escolhem-se com o botão «Seleccionar disciplinas»; ao guardar ficam separadas por vírgula.
 Página calendario-exames (Área Pedagógica › Exames › Calendário dos Exames), com filtros em cascata **Classe → Disciplina → Júri** (altura constante, sem listas abertas) e três separadores:
 - **Calendário:** disciplinas com exame (vindas do Plano Curricular) com data, **período opcional** (Manhã, Tarde ou Noturno), hora inicial, duração e **hora final automática**, para a 1ª e a 2ª chamada/época. Bloqueia choques de horário na mesma classe e exige a 2ª época depois da 1ª.
 - **Júris de Exames:** formação automática por disciplina para os alunos **admitidos** (frequência > 9,4). A escola define o **máximo de alunos por júri** (obrigatório) e, opcionalmente, o **número de salas**; os júris saem equilibrados (sem júri quase vazio), por ordem alfabética, com a sala atribuída sem choques de data/hora. As listas mostram a **nota de frequência da disciplina**. PDF e Excel por disciplina ou de todos os júris. Na 2ª época entram os admitidos com nota de 1ª época abaixo da nota mínima.

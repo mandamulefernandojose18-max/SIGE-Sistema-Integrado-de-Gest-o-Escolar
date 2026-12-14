@@ -165,7 +165,9 @@ GUIAS = [
                 ' formacao dos juris', ' formacao do juri', ' formar juri', ' formar os juris', ' juris por area', ' juri por area', ' base da formacao', ' definir regras'],
      'texto': 'Em Definições de Regras Pedagógicas (Área Pedagógica) a Direcção Pedagógica define, por ano lectivo: Aprovação (classes com exame), Transição (classes sem exame, com as disciplinas que influenciam a transição), '
               'Admissão ao exame e Formação de Júri por ciclo. Escolha o ano e Buscar, o tipo de regra e a classe (ou o ciclo). Enquanto uma regra não for definida aparece como "não definida". '
-              'Nas classes de exame do 1.º ciclo os júris formam-se, por omissão, com base na secção/área; a escola pode escolher outra base.'},
+              'Nas classes de exame do 1.º ciclo os júris formam-se, por omissão, com base na secção/área; a escola pode escolher outra base. '
+              'As disciplinas decisivas escolhem-se com o botão "Seleccionar disciplinas" (janela com pesquisa); ao confirmar, ficam separadas por vírgula e guardam-se com a regra. '
+              'A formação automática de júris (Calendário e Júris dos Exames) mostra apenas as classes com exame.'},
     {'id': 'coordenadores_guia', 'destino': 'coordenadores-pedagogicos', 'rotulo': 'Abrir os Coordenadores',
      'chaves': [' nomear director', ' nomear um director', ' nomear delegado', ' nomear um delegado', ' coordenadores', ' nomeacao de director', ' nomeacao do director', ' nomear o director',
                 ' nomeacao do director de turma', ' nomeacao do director de classe', ' nomear director de turma', ' nomear director de classe', ' nomear o delegado', ' nomear delegado de disciplina', ' nomear o delegado de disciplina', ' nomear um delegado de disciplina', ' quem nomeia'],

@@ -95,11 +95,39 @@ function regCampoHtml(c, valor, pode) {
     return `<div class="col-md-6">${rotulo}<select id="${id}" class="form-select form-select-sm" ${dis}><option value="">-- Escolha --</option>${ops}</select>${ajuda}</div>`;
   }
   if (c.tipo === 'lista') {
-    const opts = (regDados.disciplinas || []).map(d => `<option value="${regEsc(d)}">`).join('');
-    return `<div class="col-12">${rotulo}<input type="text" id="${id}" list="regDiscs" class="form-control form-control-sm" value="${regEsc((valor || []).join(', '))}" placeholder="Nomes das disciplinas, separados por vírgula" ${dis}><datalist id="regDiscs">${opts}</datalist>${ajuda}</div>`;
+    // Botão abre o selector de disciplinas; ao confirmar o campo fica já separado por vírgulas (é o que se guarda).
+    const botao = pode ? `<button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="regAbrirSeletorDisciplinas('${c.campo}')"><i class="bi bi-list-check me-1"></i>Seleccionar disciplinas</button>` : '';
+    return `<div class="col-12">${rotulo}<div class="input-group input-group-sm"><input type="text" id="${id}" class="form-control form-control-sm" readonly value="${regEsc((valor || []).join(', '))}" placeholder="Nenhuma disciplina seleccionada">${botao}</div>${ajuda}</div>`;
   }
   if (c.tipo === 'influentes') return `<div class="col-12">${rotulo}${ajuda}<div id="regInfluentes" class="border rounded p-2 mt-1" style="max-height: 200px; overflow-y: auto;"></div>${pode ? '<button type="button" class="btn btn-sm btn-outline-success mt-2" onclick="regAddInfluente()"><i class="bi bi-plus-lg me-1"></i>Juntar disciplina</button>' : ''}</div>`;
   return '';
+}
+
+// Selector de disciplinas (janela com pesquisa e caixas de marcação; altura fixa com deslocamento interno).
+let regSeletorCampo = null;
+function regAbrirSeletorDisciplinas(campo) {
+  const el = document.getElementById(`regC_${campo}`);
+  if (!el) return;
+  regSeletorCampo = campo;
+  const marcadas = new Set(el.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+  const discs = regDados.disciplinas || [];
+  const corpo = discs.length ? `
+    <input type="search" id="regSelBusca" class="form-control form-control-sm mb-2" placeholder="Pesquisar disciplina..." oninput="regFiltrarSeletor(this.value)">
+    <div id="regSelLista" class="border rounded p-2" style="height: 300px; overflow-y: auto;">
+      ${discs.map(d => `<div class="form-check regSelItem" data-nome="${regEsc(d.toLowerCase())}"><input class="form-check-input regSelChk" type="checkbox" value="${regEsc(d)}" id="regSel_${regEsc(d)}" ${marcadas.has(d.toLowerCase()) ? 'checked' : ''}><label class="form-check-label small" for="regSel_${regEsc(d)}">${regEsc(d)}</label></div>`).join('')}
+    </div>
+    <div class="text-end mt-3"><button type="button" class="btn btn-sm btn-secondary me-2" onclick="fecharModal()">Cancelar</button><button type="button" class="btn btn-sm btn-success fw-bold" onclick="regConfirmarSeletor()"><i class="bi bi-check-lg me-1"></i>Confirmar</button></div>`
+    : '<div class="text-muted small">Ainda não há disciplinas registadas. Defina-as primeiro no Plano Curricular.</div>';
+  abrirModal('Seleccionar disciplinas', corpo);
+}
+function regFiltrarSeletor(txt) {
+  const t = (txt || '').trim().toLowerCase();
+  document.querySelectorAll('#regSelLista .regSelItem').forEach(i => { i.style.display = !t || i.dataset.nome.includes(t) ? '' : 'none'; });
+}
+function regConfirmarSeletor() {
+  const el = document.getElementById(`regC_${regSeletorCampo}`);
+  if (el) el.value = Array.from(document.querySelectorAll('#regSelLista .regSelChk:checked')).map(c => c.value).join(', ');
+  fecharModal();
 }
 
 let regInfluentes = [];
@@ -175,3 +203,6 @@ function regLimpar() {
 }
 
 window.carregarRegrasPedagogicas = carregarRegrasPedagogicas;
+window.regAbrirSeletorDisciplinas = regAbrirSeletorDisciplinas;
+window.regFiltrarSeletor = regFiltrarSeletor;
+window.regConfirmarSeletor = regConfirmarSeletor;

@@ -84,7 +84,7 @@ class CalendarioExamesView(APIView):
         escola = _escola(request)
         ano = _ano(request, escola)
         classe = request.query_params.get('classe')
-        classes = svc.classes_da_escola(escola, ano)
+        classes = svc.classes_com_exame_da_escola(escola, ano)
         if not classe:
             return Response({'success': True, 'data': {'ano': ano, 'classes': classes, 'linhas': []}})
         grupos = svc.analisar_classe(escola, ano, classe)
@@ -296,7 +296,7 @@ class CalendarioExamesPdfView(APIView):
         ano = _ano(request, escola)
         qs = CalendarioExame.objects.filter(escola=escola, ano_letivo=ano)
         classe = request.query_params.get('classe')
-        classes = [classe] if classe else svc.classes_da_escola(escola, ano)
+        classes = [classe] if classe else svc.classes_com_exame_da_escola(escola, ano)
         grupos = [(c, list(qs.filter(classe=c).order_by('data', 'hora_inicio', 'disciplina', 'epoca'))) for c in classes]
         try:
             if _quer_xlsx(request):
