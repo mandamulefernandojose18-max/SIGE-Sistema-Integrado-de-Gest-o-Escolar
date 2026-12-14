@@ -6,17 +6,17 @@
 <section id="view-pagamentos-saas" class="modulo-view" style="display: none;">
   <!-- KPIs e Resumo Geral -->
   <div class="row g-3 mb-4">
-    <div class="col-md-3">
+    <div class="col-6 col-md-4 col-xl-2">
       <div class="stat-card">
         <div>
-          <span class="text-muted small text-uppercase fw-semibold">Valor em Dívida</span>
+          <span class="text-muted small text-uppercase fw-semibold">Em Dívida (Total)</span>
           <h3 id="saasValorDivida" class="fw-bold mb-0 text-danger">0 <span class="moeda-sufixo">MZN</span></h3>
           <small class="text-muted">Faturas pendentes e em atraso</small>
         </div>
         <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-cash-stack"></i></div>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-4 col-xl-2">
       <div class="stat-card">
         <div>
           <span class="text-muted small text-uppercase fw-semibold">Receita do Mês</span>
@@ -26,7 +26,7 @@
         <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-graph-up-arrow"></i></div>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-4 col-xl-2">
       <div class="stat-card">
         <div>
           <span class="text-muted small text-uppercase fw-semibold">Comprovativos por Validar</span>
@@ -36,7 +36,7 @@
         <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-receipt"></i></div>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-4 col-xl-2">
       <div class="stat-card">
         <div>
           <span class="text-muted small text-uppercase fw-semibold">Instituições Monitorizadas</span>
@@ -46,7 +46,36 @@
         <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-buildings"></i></div>
       </div>
     </div>
-  </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card">
+        <div>
+          <span class="text-muted small text-uppercase fw-semibold">Total Pago</span>
+          <h3 id="saasTotalPago" class="fw-bold mb-0 text-success">0 <span class="moeda-sufixo">MZN</span></h3>
+          <small class="text-muted">Pagamentos confirmados</small>
+        </div>
+        <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card">
+        <div>
+          <span class="text-muted small text-uppercase fw-semibold">Total em Atraso</span>
+          <h3 id="saasValorAtraso" class="fw-bold mb-0 text-danger">0 <span class="moeda-sufixo">MZN</span></h3>
+          <small class="text-muted" id="saasQtdAtraso">0 faturas vencidas</small>
+        </div>
+        <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-circle-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="stat-card">
+        <div>
+          <span class="text-muted small text-uppercase fw-semibold">Total Pendente</span>
+          <h3 id="saasValorPendente" class="fw-bold mb-0 text-warning">0 <span class="moeda-sufixo">MZN</span></h3>
+          <small class="text-muted">Faturas por vencer</small>
+        </div>
+        <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-clock-history"></i></div>
+      </div>
+    </div>  </div>
 
   <!-- Fila de Validação de Pagamentos Pendentes -->
   <div class="card p-4 mb-4 border-warning shadow-sm" id="cardFilaComprovativos" style="display: none;">
@@ -96,6 +125,7 @@
             <i class="bi bi-broadcast me-1"></i> SMS automático
           </button>
         </div>
+        <button class="btn btn-danger btn-sm fw-bold" onclick="exportarRelatorioPagamentosSaasPdf()" title="Relatório em PDF com totais pago, pendente e em atraso"><i class="bi bi-file-earmark-pdf me-1"></i> Relatório PDF</button>
         <button class="btn btn-outline-secondary btn-sm" onclick="executarCicloDiarioManual()" title="Executar rotina diária de verificação e faturação">
           <i class="bi bi-arrow-repeat me-1"></i> Executar Ciclo Diário
         </button>
@@ -511,7 +541,6 @@
       </div>
       <form id="formPagamentoDirecto" onsubmit="salvarPagamentoDirecto(event)">
         <div class="modal-body p-4">
-          <div class="alert alert-info small">Para pagamentos recebidos por outro meio (numerário, depósito, extracto). É confirmado de imediato, aplicado à fatura e fica registado na auditoria.</div>
           <div class="mb-3">
             <label class="form-label fw-semibold">Fatura</label>
             <select id="pagDirectoFatura" class="form-select" required onchange="aoMudarFaturaPagamentoDirecto()"></select>

@@ -22,45 +22,69 @@
   <div id="pagamentosConteudoDinamico" class="sige-conteudo-modulo-dinamico d-none">
 
         <div class="row g-3 mb-4">
-          <div class="col-md-3">
+          <div class="col-6 col-md-4 col-xl-2">
             <div class="stat-card">
               <div>
                 <span class="text-muted small text-uppercase fw-semibold">Faturamento Total</span>
-                <h4 id="finFaturadoCard" class="fw-bold mb-0 text-success">0 <span class="moeda-sufixo">MZN</span></h4>
+                <h5 id="finFaturadoCard" class="fw-bold mb-0 text-dark">0 <span class="moeda-sufixo">MZN</span></h5>
+                <small class="text-muted">Pago + em aberto</small>
               </div>
-              <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-cash-stack"></i></div>
+              <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-cash-stack"></i></div>
             </div>
           </div>
-          <div class="col-md-3">
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div>
+                <span class="text-muted small text-uppercase fw-semibold">Total Pago</span>
+                <h5 id="finPagoCard" class="fw-bold mb-0 text-success">0 <span class="moeda-sufixo">MZN</span></h5>
+                <small id="finPagoQtd" class="text-muted">0 cobranças liquidadas</small>
+              </div>
+              <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle-fill"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card">
+              <div>
+                <span class="text-muted small text-uppercase fw-semibold">Pendente</span>
+                <h5 id="finPendenteCard" class="fw-bold mb-0 text-warning">0 <span class="moeda-sufixo">MZN</span></h5>
+                <small id="finPendenteQtd" class="text-muted">0 por vencer</small>
+              </div>
+              <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-clock-history"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
             <div class="stat-card">
               <div>
                 <span class="text-muted small text-uppercase fw-semibold">Em Atraso</span>
-                <h4 id="finAtrasadoCard" class="fw-bold mb-0 text-danger">0 <span class="moeda-sufixo">MZN</span></h4>
+                <h5 id="finAtrasadoCard" class="fw-bold mb-0 text-danger">0 <span class="moeda-sufixo">MZN</span></h5>
+                <small id="finAtrasadoQtd" class="text-muted">0 cobranças</small>
               </div>
               <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-circle-fill"></i></div>
             </div>
           </div>
-          <div class="col-md-3">
+          <div class="col-6 col-md-4 col-xl-2">
             <div class="stat-card">
               <div>
                 <span class="text-muted small text-uppercase fw-semibold">Inadimplência</span>
-                <h4 id="finInadimplenciaCard" class="fw-bold mb-0 text-warning">0%</h4>
+                <h5 id="finInadimplenciaCard" class="fw-bold mb-0 text-warning">0%</h5>
+                <small class="text-muted">Do valor facturado</small>
               </div>
               <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-pie-chart-fill"></i></div>
             </div>
           </div>
-          <div class="col-md-3">
+          <div class="col-6 col-md-4 col-xl-2">
             <div class="stat-card">
               <div>
-                <span class="text-muted small text-uppercase fw-semibold">Alunos em Dia</span>
-                <h4 id="finAdimplentesCard" class="fw-bold mb-0 text-primary">0%</h4>
+                <span class="text-muted small text-uppercase fw-semibold">Taxa de Cobrança</span>
+                <h5 id="finAdimplentesCard" class="fw-bold mb-0 text-primary">0%</h5>
+                <small class="text-muted">Pago / facturado</small>
               </div>
               <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-check-circle"></i></div>
             </div>
           </div>
         </div>
 
-        <!-- Navegação por Abas: Cobranças aos Alunos vs. Planos Próprios da Escola -->
+<!-- Navegação por Abas: Cobranças aos Alunos vs. Planos Próprios da Escola -->
         <ul class="nav nav-pills mb-4 gap-2" id="pagamentosTabs" role="tablist">
           <li class="nav-item" role="presentation">
             <button class="nav-link active fw-semibold" id="tab-cobrancas-btn" data-bs-toggle="pill" data-bs-target="#tab-cobrancas" type="button" role="tab">
@@ -81,8 +105,11 @@
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold mb-0"><i class="bi bi-wallet2 me-2"></i>Gestão de Propinas & Mensalidades (MZN)</h5>
                 <div class="d-flex gap-2 align-items-center flex-wrap">
+                  <select id="filtroEstadoPagamentos" class="form-select form-select-sm w-auto" onchange="renderizarTabelaPagamentos()" title="Filtrar por estado">
+                    <option value="">Todos os estados</option><option value="PAGO">Pagos</option><option value="PENDENTE">Pendentes</option><option value="ATRASADO">Em atraso</option>
+                  </select>
                   <div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-danger btn-sm" onclick="exportarPagamentosPdf()" title="Exportar pagamentos em PDF">
+                    <button class="btn btn-danger btn-sm" onclick="exportarPagamentosPdf()" title="Relatório em PDF com totais pago, pendente e em atraso">
                       <i class="bi bi-file-earmark-pdf me-1"></i> PDF
                     </button>
                     <button class="btn btn-outline-success btn-sm" onclick="exportarPagamentosExcel()" title="Exportar pagamentos em Excel">
@@ -110,6 +137,7 @@
                   <tbody id="tabelaPagamentos">
                     <tr><td colspan="8" class="text-center py-4">A carregar pagamentos...</td></tr>
                   </tbody>
+                  <tfoot id="rodapeTotaisPagamentos"></tfoot>
                 </table>
               </div>
             </div>

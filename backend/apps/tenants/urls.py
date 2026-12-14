@@ -16,7 +16,7 @@ from .views import (
     ClassesExamesConfigView
 )
 
-from .secretaria_views import FuncionariosSecretariaView, FuncionarioSecretariaDetalheView
+from .secretaria_views import FuncionariosSecretariaView, FuncionarioSecretariaDetalheView, FuncionariosSecretariaExportarView
 from .catalogos_views import (
     OpcoesFichaView, CategoriasFuncionaisView, CategoriaFuncionalDetalheView, TiposDeficienciaView, TipoDeficienciaDetalheView,
 )
@@ -79,6 +79,8 @@ escola_admin_urls = [
     path('usuarios-credenciais/', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais'),
     path('funcionarios-secretaria', FuncionariosSecretariaView.as_view(), name='escola_func_secretaria_no_slash'),
     path('funcionarios-secretaria/', FuncionariosSecretariaView.as_view(), name='escola_func_secretaria'),
+    path('funcionarios-secretaria/exportar', FuncionariosSecretariaExportarView.as_view(), name='escola_func_secretaria_exportar_no_slash'),
+    path('funcionarios-secretaria/exportar/', FuncionariosSecretariaExportarView.as_view(), name='escola_func_secretaria_exportar'),
     path('funcionarios-secretaria/<uuid:pk>', FuncionarioSecretariaDetalheView.as_view(), name='escola_func_secretaria_det_no_slash'),
     path('funcionarios-secretaria/<uuid:pk>/', FuncionarioSecretariaDetalheView.as_view(), name='escola_func_secretaria_det'),
     path('opcoes-ficha', OpcoesFichaView.as_view(), name='escola_opcoes_ficha_no_slash'),

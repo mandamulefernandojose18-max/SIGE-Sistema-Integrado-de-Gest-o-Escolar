@@ -63,7 +63,10 @@ GUIAS = [
     {'id': 'cobrar_propina', 'destino': 'pagamentos', 'rotulo': 'Abrir Propinas & Mensalidades',
      'chaves': [' gerar propina', ' gerar cobranca', ' cobranca', ' cobrancas', ' faturacao em lote', ' plano de pagamento', ' tabela de propinas', ' liquidar'],
      'texto': 'Em Propinas & Mensalidades (Financeiro, Chefe de Secretaria, Director e Administrador) há duas abas: Cobranças (geração individual ou em lote por turma e mês, e liquidação multicanal com recibo) '
-              'e Planos & Tabela de Propinas (valor, periodicidade, dia de vencimento e multa por atraso). O sistema bloqueia faturas duplicadas.'},
+              'e Planos & Tabela de Propinas (valor, periodicidade, dia de vencimento e multa por atraso). O sistema bloqueia faturas duplicadas. '
+              'No topo vê sempre o Total Pago, o Pendente (ainda por vencer) e o Total em Atraso (cobranças vencidas e não pagas, com o número de alunos em atraso); '
+              'o filtro por estado (Todos, Pagos, Pendentes, Em atraso) mostra no rodapé da tabela os totais do que está visível. '
+              'O botão PDF emite o Relatório Financeiro com o Resumo Financeiro (total pago, pendente, em atraso, em aberto e taxa de cobrança); o Excel e o Word incluem os mesmos totais.'},
     {'id': 'despesas', 'destino': 'despesas', 'rotulo': 'Abrir Receitas & Despesas',
      'chaves': [' registar despesa', ' aprovar despesa', ' folha de salario', ' patrimonio', ' receitas e despesas'],
      'texto': 'Receitas e despesas são registadas pelo Financeiro e aprovadas exclusivamente pelo Director da Escola (separação de funções: o Financeiro não aprova). '
@@ -86,7 +89,8 @@ GUIAS = [
      'texto': 'Em Funcionários da Secretaria (exclusivo da Direcção da Escola: Director da Escola e Director Pedagógico) cadastra os funcionários da Secretaria e a função de cada um '
               '(Chefe da Secretaria, Administrativo, Escriturário, Arquivista, etc.); a Secretaria pode ter um ou mais funcionários. Cada funcionário recebe um código de acesso (prefixo SECR) e a senha inicial é o próprio código. '
               'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado. '
-              'O formulário pede a ficha completa: nome, género, data de nascimento, naturalidade, filiação (pai e mãe), categoria, área de formação, NUIT (9 dígitos), deficiência e fotografia (opcional).'},
+              'O formulário pede a ficha completa: nome, género, data de nascimento, naturalidade, filiação (pai e mãe), categoria, área de formação, NUIT (9 dígitos), deficiência e fotografia (opcional). '
+              'Os botões PDF e Excel, no topo da página, exportam a lista de funcionários com os filtros que estiver a usar (função, estado e pesquisa); o código de acesso e a fotografia nunca saem no documento.'},
     {'id': 'categorias_deficiencias_guia', 'destino': 'categorias-deficiencias', 'rotulo': 'Abrir Categorias e Deficiências',
      'chaves': [' categorias e deficiencias', ' cadastrar categoria', ' nova categoria', ' tipos de deficiencia', ' categorias dos funcionarios', ' categoria profissional'],
      'texto': 'Em Categorias e Deficiências (exclusivo da Direcção da Escola) a Direcção gere as listas usadas nas fichas dos funcionários da Secretaria e dos professores. '

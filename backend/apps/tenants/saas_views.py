@@ -85,12 +85,27 @@ class SaasResumoView(APIView):
         pagamentos_mes = SaasPagamento.objects.filter(instituicao__eliminada_em__isnull=True, estado='confirmado', confirmado_em__date__gte=mes_inicio)
         receita_mes = sum(float(p.valor) for p in pagamentos_mes)
 
+        # 5. Total liquidado (todos os pagamentos confirmados), em atraso (faturas vencidas) e pendente (por vencer)
+        total_pago = sum(float(p.valor) for p in SaasPagamento.objects.filter(instituicao__eliminada_em__isnull=True, estado='confirmado'))
+        valor_em_atraso = 0.0
+        qtd_em_atraso = 0
+        for f in faturas_devedoras:
+            em_aberto = float(f.valor + f.multa_aplicada - f.valor_pago)
+            if f.estado == 'em_atraso' or f.data_limite_manual and f.data_limite_manual < hoje or (not f.data_limite_manual and f.data_limite < hoje):
+                valor_em_atraso += em_aberto
+                qtd_em_atraso += 1
+        valor_pendente = max(valor_em_divida - valor_em_atraso, 0.0)
+
         return Response({
             'success': True,
             'data': {
                 'total_instituicoes': total_instituicoes,
                 'estados': estados_contagem,
                 'valor_em_divida_mzn': round(valor_em_divida, 2),
+                'valor_em_atraso_mzn': round(valor_em_atraso, 2),
+                'valor_pendente_mzn': round(valor_pendente, 2),
+                'faturas_em_atraso': qtd_em_atraso,
+                'total_pago_mzn': round(total_pago, 2),
                 'pagamentos_pendentes_validacao': pagamentos_pendentes,
                 'receita_mes_mzn': round(receita_mes, 2),
             }

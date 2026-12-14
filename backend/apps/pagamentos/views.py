@@ -16,6 +16,7 @@ from .serializers import (
     GerarPagamentosTurmaSerializer,
     PlanoPagamentoEscolaSerializer
 )
+from .resumo import filtrar_por_ano, historico_por_mes, resumo_propinas
 from apps.alunos.models import Aluno
 from apps.turmas.models import Turma
 from common.permissions.rbac import IsEscolaAdmin
@@ -341,31 +342,30 @@ class PagamentoStatsView(APIView):
         else:
             qs = Pagamento.objects.none()
 
-        total_recebido = qs.filter(status='PAGO').aggregate(total=Sum('valor_pago'))['total'] or 0
-        total_pendente = qs.filter(status='PENDENTE').aggregate(total=Sum('valor'))['total'] or 0
-        total_atrasado = qs.filter(status='ATRASADO').aggregate(total=Sum('valor'))['total'] or 0
-        total_geral = total_recebido + total_pendente + total_atrasado
-
-        taxa_adimp = round((float(total_recebido) / float(total_geral) * 100), 1) if total_geral > 0 else 0
-        taxa_inadimp = round(100.0 - taxa_adimp, 1) if total_geral > 0 else 0
-
-        historico_meses = [
-            {'mes': 'Jan', 'recebido': 0, 'pendente': 0},
-            {'mes': 'Fev', 'recebido': 0, 'pendente': 0},
-            {'mes': 'Mar', 'recebido': float(total_recebido), 'pendente': float(total_pendente)},
-        ]
+        # O ano lectivo escolhido no painel também se aplica aos totais (antes era ignorado)
+        qs = filtrar_por_ano(qs, request.query_params.get('ano_letivo') or request.query_params.get('ano'))
+        r = resumo_propinas(qs)
 
         return Response({
             'success': True,
             'data': {
-                'totalFaturado': float(total_geral),
-                'totalRecebido': float(total_recebido),
-                'totalPendente': float(total_pendente),
-                'totalAtrasado': float(total_atrasado),
-                'taxaAdimplencia': taxa_adimp,
-                'percentualAdimplentes': taxa_adimp,
-                'taxaInadimplencia': taxa_inadimp,
-                'historicoMeses': historico_meses
+                # Chaves antigas (mantidas): o atraso passa a ser calculado pela data de vencimento
+                'totalFaturado': float(r['total_pago'] + r['total_em_aberto']),
+                'totalRecebido': float(r['total_pago']),
+                'totalPendente': float(r['total_pendente']),
+                'totalAtrasado': float(r['total_em_atraso']),
+                'taxaAdimplencia': r['taxa_cobranca'],
+                'percentualAdimplentes': r['taxa_cobranca'],
+                'taxaInadimplencia': r['taxa_inadimplencia'],
+                # Novas: totais pago / pendente / em atraso, com contagens
+                'totalPago': float(r['total_pago']),
+                'totalEmAtraso': float(r['total_em_atraso']),
+                'totalEmAberto': float(r['total_em_aberto']),
+                'qtdPagas': r['qtd_pagas'],
+                'qtdPendentes': r['qtd_pendentes'],
+                'qtdEmAtraso': r['qtd_em_atraso'],
+                'alunosEmAtraso': r['alunos_em_atraso'],
+                'historicoMeses': historico_por_mes(qs),
             }
         })
 

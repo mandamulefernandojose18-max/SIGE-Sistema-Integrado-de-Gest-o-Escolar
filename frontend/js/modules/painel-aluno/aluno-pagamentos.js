@@ -10,23 +10,14 @@ async function carregarAlunoPagamentos(anoFiltro) {
     const res = await apiFetch(url);
     if (res.success && Array.isArray(res.data)) {
       const pagamentos = res.data;
-      
-      let totalPago = 0;
-      let totalPendente = 0;
-      let temAtrasado = false;
-      const hoje = new Date();
+      window.listaAlunoPagamentos = pagamentos;
 
-      pagamentos.forEach(p => {
-        const val = Number(p.valor || 0);
-        if (p.status === 'PAGO') {
-          totalPago += Number(p.valor_pago || val);
-        } else {
-          totalPendente += val;
-          if (p.data_vencimento && new Date(p.data_vencimento) < hoje) {
-            temAtrasado = true;
-          }
-        }
-      });
+      const t = calcularTotaisPagamentos(pagamentos);
+      const totalPago = t.pago;
+      const totalPendente = t.pendente;
+      const totalAtraso = t.atraso;
+      const temAtrasado = t.qtdAtraso > 0;
+      const totalEmAberto = t.emAberto;
 
       const elPago = document.getElementById('alunoTotalPagoCard');
       if (elPago) elPago.innerHTML = formatarMoeda(totalPago);
@@ -34,9 +25,14 @@ async function carregarAlunoPagamentos(anoFiltro) {
       const elPendente = document.getElementById('alunoTotalPendenteCard');
       if (elPendente) elPendente.innerHTML = formatarMoeda(totalPendente);
 
+      const elAtraso = document.getElementById('alunoTotalAtrasoCard');
+      if (elAtraso) elAtraso.innerHTML = formatarMoeda(totalAtraso);
+      const elAtrasoQtd = document.getElementById('alunoTotalAtrasoQtd');
+      if (elAtrasoQtd) elAtrasoQtd.textContent = `${t.qtdAtraso} ${t.qtdAtraso === 1 ? 'mensalidade vencida' : 'mensalidades vencidas'}`;
+
       const elSituacao = document.getElementById('alunoSituacaoPropinaCard');
       if (elSituacao) {
-        if (totalPendente === 0) {
+        if (totalEmAberto === 0) {
           elSituacao.textContent = 'Regularizado';
           elSituacao.className = 'fw-bold mb-0 text-success';
         } else if (temAtrasado) {
@@ -60,8 +56,8 @@ async function carregarAlunoPagamentos(anoFiltro) {
               <td><strong class="text-success">${formatarMoeda(p.valor || 0)}</strong></td>
               <td>${p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString('pt-PT') : '-'}</td>
               <td>
-                <span class="badge ${p.status === 'PAGO' ? 'bg-success' : 'bg-warning text-dark'}">
-                  ${escapeHtml(p.status)}
+                <span class="badge ${estadoEfectivoPagamento(p) === 'PAGO' ? 'bg-success' : estadoEfectivoPagamento(p) === 'ATRASADO' ? 'bg-danger' : 'bg-warning text-dark'}">
+                  ${escapeHtml(estadoEfectivoPagamento(p))}
                 </span>
                 ${p.comunicado_em && p.status !== 'PAGO' ? `<div class="small text-primary fw-semibold mt-1"><i class="bi bi-hourglass-split me-1"></i>Aguarda confirmação da escola (ref. ${escapeHtml(p.comunicado_referencia || '')})</div>` : ''}
               </td>

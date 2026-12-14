@@ -127,8 +127,8 @@
       av.innerHTML = '<i class="bi bi-check-circle me-1"></i>Gabarito importado no Passo 1 (' + (parseInt($('cpNPerg').value, 10) || 0) +
         ' perguntas). Escolha as folhas e carregue em «Ler folhas»: a prova é criada com este gabarito (precisa da turma, disciplina e trimestre escolhidos acima).';
     } else {
-      av.className = 'alert alert-secondary py-2 small mb-2';
-      av.textContent = 'Pode já escolher as folhas dos alunos. Para as ler, escolha a turma, a disciplina, o trimestre e a prova, ou crie a prova no Passo 1 com o gabarito importado.';
+      av.className = 'd-none';
+      av.textContent = '';
     }
   }
 

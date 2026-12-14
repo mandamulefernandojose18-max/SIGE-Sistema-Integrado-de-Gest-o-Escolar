@@ -54,6 +54,14 @@ async function carregarResumoSuperAdmin() {
       const elRec = document.getElementById('saasReceitaMes');
       if (elRec) elRec.innerHTML = `${formatarValorMZN(d.receita_mes_mzn)} <span class="moeda-sufixo">MZN</span>`;
 
+      window.saasResumoActual = d;
+      const poe = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = `${formatarValorMZN(v)} <span class="moeda-sufixo">MZN</span>`; };
+      poe('saasTotalPago', d.total_pago_mzn);
+      poe('saasValorAtraso', d.valor_em_atraso_mzn);
+      poe('saasValorPendente', d.valor_pendente_mzn);
+      const elQtdAtraso = document.getElementById('saasQtdAtraso');
+      if (elQtdAtraso) elQtdAtraso.innerText = `${d.faturas_em_atraso || 0} ${d.faturas_em_atraso === 1 ? 'fatura vencida' : 'faturas vencidas'}`;
+
       const elComp = document.getElementById('saasComprovativosPendentes');
       if (elComp) elComp.innerText = d.pagamentos_pendentes_validacao || 0;
 
@@ -68,6 +76,38 @@ async function carregarResumoSuperAdmin() {
   } catch (err) {
     console.error('[SAAS] Erro ao carregar resumo:', err);
   }
+}
+
+// Relatório PDF dos pagamentos SaaS: instituições + resumo (total pago, pendente e em atraso)
+async function exportarRelatorioPagamentosSaasPdf() {
+  if (!window.SigeExport) return;
+  const d = window.saasResumoActual;
+  if (!d) { mostrarToast('Resumo financeiro ainda não carregado. Actualize e tente de novo.', 'warning'); return; }
+  const lista = listaAssinaturasCache || [];
+  if (lista.length === 0) { mostrarToast('Sem instituições para incluir no relatório.', 'warning'); return; }
+  const mzn = v => `${formatarValorMZN(v)} MZN`;
+  const rotuloEstado = e => String(e || '-').replace(/_/g, ' ').toUpperCase();
+  await window.SigeExport.exportarPdf({
+    titulo: 'Relatório de Pagamentos & Assinaturas SaaS',
+    subtitulo: 'SIGE Cloud Multi-tenant',
+    orientacao: 'landscape',
+    nomeFicheiro: `Relatorio_Pagamentos_SaaS_${new Date().toISOString().slice(0, 10)}.pdf`,
+    cabecalhos: ['Instituição', 'Plano', 'Periodicidade', 'Próxima Fatura', 'Estado'],
+    linhas: lista.map(a => [
+      a.instituicao_nome || '-',
+      a.plano_detalhes?.nome || '-',
+      String(a.periodicidade || '-').toUpperCase(),
+      a.proxima_fatura_em ? formatarDataPt(a.proxima_fatura_em) : '-',
+      rotuloEstado(a.estado)
+    ]),
+    totais: [
+      { rotulo: 'Total pago (pagamentos confirmados)', valor: mzn(d.total_pago_mzn), tom: 'sucesso', destaque: true },
+      { rotulo: 'Total pendente (faturas por vencer)', valor: mzn(d.valor_pendente_mzn), tom: 'aviso' },
+      { rotulo: `Total em atraso (${d.faturas_em_atraso || 0} faturas)`, valor: mzn(d.valor_em_atraso_mzn), tom: 'perigo', destaque: true },
+      { rotulo: 'Total em dívida (pendente + atraso)', valor: mzn(d.valor_em_divida_mzn), destaque: true },
+      { rotulo: 'Receita do mês corrente', valor: mzn(d.receita_mes_mzn) }
+    ]
+  });
 }
 
 // O anexo nunca é aberto por uma ligação vinda da escola: o servidor entrega-o só a quem tem direito,

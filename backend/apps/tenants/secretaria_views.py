@@ -135,6 +135,50 @@ class FuncionariosSecretariaView(APIView):
         return Response({'success': True, 'data': _dados(u), 'message': 'Funcionário registado.'}, status=status.HTTP_201_CREATED)
 
 
+class FuncionariosSecretariaExportarView(APIView):
+    """Lista de funcionários em PDF ou Excel (só a Direcção). Aceita os mesmos filtros do ecrã: funcao, estado (1/0), q."""
+    permission_classes = [IsAuthenticated, SoDireccaoDaEscola]
+
+    def get(self, request):
+        from django.http import HttpResponse
+        from apps.documentos.services import funcionarios_docs as docs
+        from apps.documentos.services.pdf_service import DocumentoSemLogoError
+
+        formato = str(request.query_params.get('formato') or 'pdf').lower()
+        if formato not in ('pdf', 'xlsx'):
+            return Response({'success': False, 'message': 'Formato inválido: use pdf ou xlsx.'}, status=status.HTTP_400_BAD_REQUEST)
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Escola não identificada.'}, status=status.HTTP_400_BAD_REQUEST)
+        qs = Usuario.objects.filter(escola=escola, role__in=PERFIS_SECRETARIA).order_by('-ativo', 'role', 'nome')
+        funcao = str(request.query_params.get('funcao') or '').strip()
+        estado = str(request.query_params.get('estado') or '').strip()
+        q = str(request.query_params.get('q') or '').strip()
+        partes = []
+        if funcao:
+            qs = qs.filter(funcao=funcao)
+            partes.append(f'função {funcao}')
+        if estado in ('0', '1'):
+            qs = qs.filter(ativo=estado == '1')
+            partes.append('activos' if estado == '1' else 'inactivos')
+        if q:
+            qs = qs.filter(nome__icontains=q)
+            partes.append(f'nome «{q}»')
+        lista = [_dados(u) for u in qs]
+        try:
+            if formato == 'pdf':
+                conteudo = docs.gerar_funcionarios_pdf(escola, lista, ', '.join(partes))
+                tipo = 'application/pdf'
+            else:
+                conteudo = docs.gerar_funcionarios_xlsx(escola, lista, ', '.join(partes))
+                tipo = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        except DocumentoSemLogoError as e:
+            return Response({'success': False, 'detail': str(e), 'message': str(e)}, status=status.HTTP_409_CONFLICT)
+        resp = HttpResponse(conteudo, content_type=tipo)
+        resp['Content-Disposition'] = f'attachment; filename="Funcionarios_da_Secretaria.{formato}"'
+        return resp
+
+
 class FuncionarioSecretariaDetalheView(APIView):
     permission_classes = [IsAuthenticated, SoDireccaoDaEscola]
 

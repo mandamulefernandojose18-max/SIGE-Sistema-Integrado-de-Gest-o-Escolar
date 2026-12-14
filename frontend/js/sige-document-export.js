@@ -223,7 +223,8 @@
     orientacao = 'landscape',
     nomeFicheiro = 'Documento.pdf',
     metadadosExtras = {},
-    rodapeAssinaturas = true
+    rodapeAssinaturas = true,
+    totais = []
   }) {
     await carregarLib('pdf');
     const { jsPDF } = window.jspdf || window;
@@ -381,6 +382,38 @@
           }
         });
       }
+    }
+
+    // Resumo financeiro (totais pago / pendente / em atraso): tabela de duas colunas a seguir à tabela principal
+    if (totais.length > 0 && typeof doc.autoTable === 'function') {
+      const cores = { sucesso: [22, 101, 52], perigo: [185, 28, 28], aviso: [161, 98, 7] };
+      const yIni = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 8 : startY;
+      const larguraResumo = Math.min(pageWidth - (marginX * 2), 120);
+      doc.autoTable({
+        head: [['RESUMO FINANCEIRO', 'Valor']],
+        body: totais.map(t => [t.rotulo, t.valor]),
+        startY: yIni,
+        margin: { left: pageWidth - marginX - larguraResumo, right: marginX, bottom: 25 },
+        tableWidth: larguraResumo,
+        styles: { font: 'times', fontSize: 12, cellPadding: 2.6, overflow: 'linebreak', valign: 'middle', lineColor: [148, 163, 184], lineWidth: 0.25 },
+        tableLineColor: [30, 58, 138],
+        tableLineWidth: 0.7,
+        headStyles: { fillColor: [30, 58, 138], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center', lineColor: [201, 162, 39], lineWidth: 0.4 },
+        columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right', fontStyle: 'bold' } },
+        didParseCell: function (data) {
+          if (data.section !== 'body') return;
+          const t = totais[data.row.index];
+          if (t && t.tom && cores[t.tom]) data.cell.styles.textColor = cores[t.tom];
+          if (t && t.destaque) data.cell.styles.fontStyle = 'bold';
+        },
+        didDrawPage: function (data) {
+          doc.setFont('times', 'italic');
+          doc.setFontSize(12);
+          doc.setTextColor(140, 140, 140);
+          doc.text(`Página ${data.pageNumber} | SIGE — Sistema Integrado de Gestão Escolar`, marginX, pageHeight - 13);
+          doc.text(`Documento processado por computador em ${formatarDataHoraEmissao()}`, marginX, pageHeight - 7.5);
+        }
+      });
     }
 
     // Bloco de Assinaturas no final do relatório (se couber ou em nova página)
@@ -810,10 +843,21 @@
       linhas: dados.linhas,
       orientacao: opcoes.orientacao || (dados.cabecalhos.length > 7 ? 'landscape' : 'portrait'),
       nomeFicheiro: opcoes.nomeFicheiro || `Relatorio_${new Date().toISOString().slice(0, 10)}`,
-      metadadosExtras: opcoes.metadadosExtras || {}
+      metadadosExtras: opcoes.metadadosExtras || {},
+      totais: Array.isArray(opcoes.totais) ? opcoes.totais : []
     };
 
     const fmt = String(formato).toLowerCase();
+    // Excel e Word não têm o bloco de resumo do PDF: os totais seguem como linhas no fim da tabela
+    if (fmt !== 'pdf' && config.totais.length > 0 && config.cabecalhos.length > 0) {
+      const n = config.cabecalhos.length;
+      config.linhas = config.linhas.concat(config.totais.map(t => {
+        const l = new Array(n).fill('');
+        l[0] = t.rotulo;
+        l[n - 1] = t.valor;
+        return l;
+      }));
+    }
     if (fmt === 'pdf') {
       return await exportarPdf(config);
     } else if (fmt === 'excel' || fmt === 'xlsx') {

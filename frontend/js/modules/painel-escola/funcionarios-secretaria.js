@@ -161,4 +161,22 @@ async function fsAlternarEstado(id, ativo) {
   }
 }
 
+// Exporta a lista com os mesmos filtros que o ecrã mostra (função, estado e pesquisa por nome)
+async function fsExportar(formato) {
+  if (!fsDados.length) {
+    if (typeof mostrarToast === 'function') mostrarToast('Ainda não há funcionários registados para exportar.', 'warning');
+    return;
+  }
+  const p = new URLSearchParams({ formato });
+  const funcao = document.getElementById('fsFiltroFuncao').value;
+  const estado = document.getElementById('fsFiltroEstado').value;
+  const q = (document.getElementById('fsPesquisa').value || '').trim();
+  if (funcao) p.set('funcao', funcao);
+  if (estado) p.set('estado', estado);
+  if (q) p.set('q', q);
+  if (typeof mostrarToast === 'function') mostrarToast('A preparar o documento...', 'info');
+  const ok = await downloadFicheiroBinario(`${FS_URL}/exportar?${p.toString()}`, `Funcionarios_da_Secretaria.${formato}`);
+  if (ok && typeof mostrarToast === 'function') mostrarToast('Documento descarregado.', 'success');
+}
+
 window.carregarFuncionariosSecretaria = carregarFuncionariosSecretaria;

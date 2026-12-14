@@ -19520,40 +19520,73 @@ async function exportarTurmasWord() {
   }
 }
 
-// 4. Pagamentos & Mensalidades (painel-escola e painel-financeiro)
-async function exportarPagamentosPdf() {
-  const table = document.getElementById('tabelaPagamentos')?.closest('table');
-  if (window.SigeExport && table) {
-    await window.SigeExport.exportarTabelaHtml(table, 'pdf', {
-      titulo: 'Relatório Financeiro de Cobranças & Propinas',
-      subtitulo: 'Ano Lectivo 2026',
-      orientacao: 'landscape',
-      nomeFicheiro: 'Relatorio_Pagamentos_2026.pdf'
-    });
-  }
+// ---------------------------------------------------------------------------
+// Totais de pagamentos (propinas, extractos): pago/liquidado, pendente e EM ATRASO.
+// O estado gravado quase nunca é ATRASADO: o atraso calcula-se pela data de vencimento.
+// ---------------------------------------------------------------------------
+function estadoEfectivoPagamento(p, agora) {
+  const st = String(p?.status || '').toUpperCase();
+  if (st === 'PAGO' || st === 'CANCELADO' || st === 'ATRASADO') return st;
+  const venc = p?.data_vencimento ? new Date(p.data_vencimento) : null;
+  return venc && venc < (agora || new Date()) ? 'ATRASADO' : 'PENDENTE';
 }
 
-async function exportarPagamentosExcel() {
-  const table = document.getElementById('tabelaPagamentos')?.closest('table');
-  if (window.SigeExport && table) {
-    await window.SigeExport.exportarTabelaHtml(table, 'excel', {
-      titulo: 'Relatório Financeiro de Cobranças & Propinas',
-      subtitulo: 'Ano Lectivo 2026',
-      nomeFicheiro: 'Relatorio_Pagamentos_2026.xlsx'
-    });
-  }
+function calcularTotaisPagamentos(lista) {
+  const agora = new Date();
+  const t = { pago: 0, pendente: 0, atraso: 0, qtdPagas: 0, qtdPendentes: 0, qtdAtraso: 0, alunosAtraso: 0 };
+  const emAtraso = new Set();
+  (lista || []).forEach(p => {
+    const valor = Number(p.valor || 0);
+    const est = estadoEfectivoPagamento(p, agora);
+    if (est === 'PAGO') { t.pago += Number(p.valor_pago) > 0 ? Number(p.valor_pago) : valor; t.qtdPagas++; }
+    else if (est === 'ATRASADO') { t.atraso += valor; t.qtdAtraso++; emAtraso.add(String(p.aluno?.id || p.aluno_id || p.aluno_nome || p.id)); }
+    else if (est === 'PENDENTE') { t.pendente += valor; t.qtdPendentes++; }
+  });
+  t.alunosAtraso = emAtraso.size;
+  t.emAberto = t.pendente + t.atraso;
+  t.taxaCobranca = (t.pago + t.emAberto) > 0 ? Math.round(t.pago / (t.pago + t.emAberto) * 1000) / 10 : 0;
+  return t;
 }
 
-async function exportarPagamentosWord() {
+// Linhas do «Resumo financeiro» que vão no fim de cada relatório (PDF/Excel/Word)
+function totaisPagamentosParaRelatorio(t, opcoes) {
+  const mzn = v => `${formatarMoeda ? String(formatarMoeda(v)).replace(/<[^>]+>/g, '').trim() : v}`;
+  const linhas = [
+    { rotulo: `Total pago / liquidado (${t.qtdPagas})`, valor: mzn(t.pago), tom: 'sucesso', destaque: true },
+    { rotulo: `Total pendente, por vencer (${t.qtdPendentes})`, valor: mzn(t.pendente), tom: 'aviso' },
+    { rotulo: `Total em atraso (${t.qtdAtraso}${opcoes?.semAlunos ? '' : ` cobranças, ${t.alunosAtraso} alunos`})`, valor: mzn(t.atraso), tom: 'perigo', destaque: true },
+    { rotulo: 'Total em aberto (pendente + atraso)', valor: mzn(t.emAberto), destaque: true },
+    { rotulo: 'Taxa de cobrança', valor: `${String(t.taxaCobranca).replace('.', ',')}%` }
+  ];
+  return linhas;
+}
+
+function anoPagamentosParaRelatorio() {
+  const a = window.anoPagamentosActual || state?.anoLectivoVisualizacao || state?.tenant?.ano_letivo_ativo || '';
+  return a && a !== 'TODOS' ? String(a) : 'Todos os anos';
+}
+
+// Pagamentos & Mensalidades (painel-escola e painel-financeiro): PDF sempre com os totais
+async function exportarPagamentosPdf() { return exportarPagamentosFormato('pdf'); }
+async function exportarPagamentosExcel() { return exportarPagamentosFormato('excel'); }
+async function exportarPagamentosWord() { return exportarPagamentosFormato('word'); }
+
+async function exportarPagamentosFormato(formato) {
   const table = document.getElementById('tabelaPagamentos')?.closest('table');
-  if (window.SigeExport && table) {
-    await window.SigeExport.exportarTabelaHtml(table, 'word', {
-      titulo: 'Relatório Financeiro de Cobranças & Propinas',
-      subtitulo: 'Ano Lectivo 2026',
-      orientacao: 'landscape',
-      nomeFicheiro: 'Relatorio_Pagamentos_2026.docx'
-    });
-  }
+  if (!(window.SigeExport && table)) return;
+  const ano = anoPagamentosParaRelatorio();
+  const sufixo = ano.replace(/\W+/g, '_');
+  const ext = { pdf: 'pdf', excel: 'xlsx', word: 'docx' }[formato];
+  // Os totais acompanham exactamente as linhas visíveis (ano e estado escolhidos)
+  const visiveis = typeof pagamentosFiltradosPorEstado === 'function' ? pagamentosFiltradosPorEstado() : (window.listaUltimosPagamentos || []);
+  const totais = totaisPagamentosParaRelatorio(calcularTotaisPagamentos(visiveis));
+  await window.SigeExport.exportarTabelaHtml(table, formato, {
+    titulo: 'Relatório Financeiro de Cobranças & Propinas',
+    subtitulo: /^\d/.test(ano) ? `Ano Lectivo ${ano}` : ano,
+    orientacao: 'landscape',
+    nomeFicheiro: `Relatorio_Pagamentos_${sufixo}.${ext}`,
+    totais
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -19711,11 +19744,13 @@ async function exportarExtratoAlunoPdf() {
   const table = document.getElementById('tabelaAlunoPagamentosCorpo')?.closest('table');
   if (window.SigeExport && table) {
     const nomeAluno = state.user?.nome || 'Aluno';
+    const ano = state.anosPorView?.['aluno-pagamentos'] || state.anoLectivoVisualizacao || '';
     await window.SigeExport.exportarTabelaHtml(table, 'pdf', {
       titulo: 'Extrato Oficial de Propinas & Mensalidades',
-      subtitulo: `Aluno(a): ${nomeAluno} | Ano Lectivo 2026`,
+      subtitulo: `Aluno(a): ${nomeAluno}${ano ? ` | Ano Lectivo ${ano}` : ''}`,
       orientacao: 'portrait',
-      nomeFicheiro: `Extrato_Propinas_${nomeAluno.replace(/\\s+/g, '_')}_2026.pdf`
+      nomeFicheiro: `Extrato_Propinas_${nomeAluno.replace(/\s+/g, '_')}${ano ? '_' + ano : ''}.pdf`,
+      totais: totaisPagamentosParaRelatorio(calcularTotaisPagamentos(window.listaAlunoPagamentos || []), { semAlunos: true })
     });
   }
 }

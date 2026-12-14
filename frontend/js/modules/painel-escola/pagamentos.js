@@ -14,18 +14,59 @@ async function carregarPagamentos(anoParam) {
       apiFetch(`/api/v1/pagamentos/stats${queryAno}`)
     ]);
 
+    window.anoPagamentosActual = ano;
     if (resStats.success) {
       const s = resStats.data;
-      document.getElementById('finFaturadoCard').innerHTML = formatarMoeda(s.totalFaturado);
-      document.getElementById('finAtrasadoCard').innerHTML = formatarMoeda(s.totalAtrasado);
-      document.getElementById('finInadimplenciaCard').textContent = s.taxaInadimplencia + '%';
-      document.getElementById('finAdimplentesCard').textContent = s.percentualAdimplentes + '%';
+      const def = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+      def('finFaturadoCard', formatarMoeda(s.totalFaturado));
+      def('finPagoCard', formatarMoeda(s.totalPago));
+      def('finPagoQtd', `${s.qtdPagas || 0} cobranças liquidadas`);
+      def('finPendenteCard', formatarMoeda(s.totalPendente));
+      def('finPendenteQtd', `${s.qtdPendentes || 0} por vencer`);
+      def('finAtrasadoCard', formatarMoeda(s.totalAtrasado));
+      def('finAtrasadoQtd', `${s.qtdEmAtraso || 0} cobranças · ${s.alunosEmAtraso || 0} alunos`);
+      def('finInadimplenciaCard', s.taxaInadimplencia + '%');
+      def('finAdimplentesCard', s.percentualAdimplentes + '%');
     }
 
     if (resP.success) {
       window.listaUltimosPagamentos = resP.data || [];
-      const tbody = document.getElementById('tabelaPagamentos');
-      tbody.innerHTML = resP.data.map(p => `
+      renderizarTabelaPagamentos();
+      carregarPlanosEscola();
+    }
+  } catch (err) {}
+}
+
+// Filtro compacto por estado (altura constante, sem listas de botões): Todos / Pagos / Pendentes / Em atraso
+function pagamentosFiltradosPorEstado() {
+  const filtro = document.getElementById('filtroEstadoPagamentos')?.value || '';
+  const lista = window.listaUltimosPagamentos || [];
+  if (!filtro) return lista;
+  return lista.filter(p => estadoEfectivoPagamento(p) === filtro);
+}
+
+function renderizarTabelaPagamentos() {
+  const tbody = document.getElementById('tabelaPagamentos');
+  if (!tbody) return;
+  const lista = pagamentosFiltradosPorEstado();
+  const t = calcularTotaisPagamentos(lista);
+  const rodape = document.getElementById('rodapeTotaisPagamentos');
+  if (rodape) {
+    rodape.innerHTML = lista.length === 0 ? '' : `
+      <tr class="table-light fw-bold"><td colspan="8">
+        <div class="d-flex flex-wrap gap-4 justify-content-end">
+          <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Total pago: ${formatarMoeda(t.pago)}</span>
+          <span class="text-warning"><i class="bi bi-clock-history me-1"></i>Pendente: ${formatarMoeda(t.pendente)}</span>
+          <span class="text-danger"><i class="bi bi-exclamation-circle-fill me-1"></i>Em atraso: ${formatarMoeda(t.atraso)} (${t.qtdAtraso})</span>
+        </div>
+      </td></tr>`;
+  }
+  if (lista.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Sem cobranças para o ano e estado seleccionados.</td></tr>`;
+    return;
+  }
+  {
+      tbody.innerHTML = lista.map(p => { const est = estadoEfectivoPagamento(p); const aberto = est === 'PENDENTE' || est === 'ATRASADO'; return `
         <tr>
           <td><strong>${p.aluno?.nome || (p.aluno_nome || '-')}</strong></td>
           <td>${p.descricao}</td>
@@ -33,17 +74,17 @@ async function carregarPagamentos(anoParam) {
             ${p.plano ? `<span class="badge bg-primary bg-opacity-10 text-primary border border-primary"><i class="bi bi-tag me-1"></i>${p.plano.nome}</span>` : '<span class="text-muted small">Avulso</span>'}
           </td>
           <td><code>${p.mes_referencia}</code></td>
-          <td><strong class="text-success">${formatarMoeda(p.valor)}</strong></td>
+          <td><strong class="${est === 'ATRASADO' ? 'text-danger' : 'text-success'}">${formatarMoeda(p.valor)}</strong></td>
           <td>${new Date(p.data_vencimento).toLocaleDateString('pt-PT')}</td>
           <td>
-            <span class="badge ${p.status === 'PAGO' ? 'bg-success' : 'bg-warning text-dark'}">
-              ${p.status}
+            <span class="badge ${est === 'PAGO' ? 'bg-success' : est === 'ATRASADO' ? 'bg-danger' : 'bg-warning text-dark'}">
+              ${est}
             </span>
             ${p.comunicado_em && p.status !== 'PAGO' ? `<div class="small text-primary fw-semibold mt-1"><i class="bi bi-hourglass-split me-1"></i>Comunicado pelo portal: ${escapeHtml(p.comunicado_metodo || '')}, ref. ${escapeHtml(p.comunicado_referencia || '')}. Confirme antes de liquidar.</div>` : ''}
           </td>
           <td class="text-end">
             <div class="btn-group btn-group-sm">
-              ${p.status === 'PENDENTE' ? `
+              ${aberto ? `
                 <button class="btn btn-outline-success fw-semibold" onclick="modalLiquidarSaldoCarteira('${p.id}', ${p.valor}, '${(p.aluno?.nome || p.aluno_nome || '').replace(/'/g, "\\'")}', '${(p.descricao || '').replace(/'/g, "\\'")}')" title="Liquidar saldo com carteira móvel (M-Pesa / e-Mola)">
                   <i class="bi bi-wallet2 me-1"></i> Liquidar Saldo
                 </button>
@@ -57,10 +98,8 @@ async function carregarPagamentos(anoParam) {
             </div>
           </td>
         </tr>
-      `).join('');
-      carregarPlanosEscola();
-    }
-  } catch (err) {}
+      `; }).join('');
+  }
 }
 
 function modalLiquidarSaldoCarteira(id, valor, alunoNome, descricao) {

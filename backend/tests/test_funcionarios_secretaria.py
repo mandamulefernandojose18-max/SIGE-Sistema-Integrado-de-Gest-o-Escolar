@@ -130,3 +130,81 @@ class TestFuncionariosSecretaria:
         r = cenario['director'].post(URL, {'nome': 'Com Extras', 'funcao': 'Arquivista', **FICHA, **extra}, format='json')
         assert r.status_code == 201 and r.data['data']['habilitacoes'] == 'Licenciatura' and r.data['data']['documento_validade'] == '2030-01-01'
         assert cenario['director'].post(URL, {'nome': 'Extras Mal', 'funcao': 'Arquivista', **FICHA, 'estado_civil': 'xx'}, format='json').status_code == 400
+
+@pytest.mark.django_db
+class TestExportarFuncionarios:
+    @staticmethod
+    def _logo(cenario):
+        import base64, io
+        from PIL import Image
+        b = io.BytesIO()
+        Image.new('RGB', (20, 20), (30, 58, 138)).save(b, 'PNG')
+        a = cenario['a']  # os clientes autenticados partilham esta instância
+        a.usar_emblema_nacional = False
+        a.logo_base64 = 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+        a.save()
+        # clientes novos: a escola do utilizador autenticado é lida de novo, já com o logótipo
+        for chave, email in (('director', 'dir.fs@sige.mz'), ('dap', 'dap.fs@sige.mz')):
+            c = APIClient()
+            c.force_authenticate(Usuario.objects.get(email=email))
+            cenario[chave] = c
+
+    def _criar(self, cenario):
+        self._logo(cenario)
+        nomes = ('Ana Maria dos Santos Cossa Mondlane Tembe', 'Pedro Langa')
+        for n in nomes:
+            assert cenario['director'].post(URL, {'nome': n, 'funcao': 'Administrativo', 'telefone': '841234567', **FICHA}, format='json').status_code == 201
+        cenario['dir_b'].post(URL, {'nome': 'Funcionario Escola B', 'funcao': 'Arquivista', **FICHA}, format='json')
+        return nomes
+
+    def test_so_a_direccao_exporta(self, cenario):
+        for quem in ('chefe', 'secretaria', 'professor'):
+            assert cenario[quem].get(f'{URL}/exportar?formato=pdf').status_code == 403
+        assert cenario['director'].get(f'{URL}/exportar?formato=docx').status_code == 400
+
+    def test_pdf_e_xlsx_com_dados_so_da_escola(self, cenario):
+        import io
+        from openpyxl import load_workbook
+        self._criar(cenario)
+        assert cenario['dap'].get(f'{URL}/exportar?formato=pdf').status_code == 409  # o carimbo tem de ser decidido (sim|nao)
+        r = cenario['dap'].get(f'{URL}/exportar?formato=pdf&carimbo=nao')
+        assert r.status_code == 200 and r.content[:4] == b'%PDF'
+        r = cenario['dap'].get(f'{URL}/exportar?formato=xlsx&carimbo=nao')
+        assert r.status_code == 200
+        ws = load_workbook(io.BytesIO(r.content)).active
+        texto = ' '.join(str(c.value) for linha in ws.iter_rows() for c in linha if c.value)
+        assert 'Ana Maria dos Santos Cossa Mondlane Tembe' in texto and 'Pedro Langa' in texto
+        assert 'Funcionario Escola B' not in texto
+        assert 'BI1234567' in texto and 'Xai-Xai, Gaza' in texto
+        # a senha inicial (código de acesso) e a fotografia nunca saem no documento
+        for u in Usuario.objects.filter(escola=cenario['a'], role__in=('SECRETARIA', 'CHEFE_SECRETARIA')):
+            assert u.codigo_acesso not in texto
+        fonte = {c.font.name for linha in ws.iter_rows() for c in linha if c.value}
+        assert fonte == {'Times New Roman'}
+
+    def test_filtros_do_ecra(self, cenario):
+        import io
+        from openpyxl import load_workbook
+        self._criar(cenario)
+        Usuario.objects.filter(nome='Pedro Langa').update(ativo=False)
+        r = cenario['director'].get(f'{URL}/exportar?formato=xlsx&estado=1&q=Ana&carimbo=nao')
+        assert r.status_code == 200, r.content[:300]
+        ws = load_workbook(io.BytesIO(r.content)).active
+        texto = ' '.join(str(c.value) for linha in ws.iter_rows() for c in linha if c.value)
+        assert 'Ana Maria' in texto and 'Pedro Langa' not in texto
+
+    def test_sem_funcionarios_mostra_estado_vazio(self, cenario):
+        import io
+        from openpyxl import load_workbook
+        self._logo(cenario)
+        Usuario.objects.filter(escola=cenario['a'], role__in=('SECRETARIA', 'CHEFE_SECRETARIA')).delete()
+        r = cenario['director'].get(f'{URL}/exportar?formato=xlsx&carimbo=nao')
+        ws = load_workbook(io.BytesIO(r.content)).active
+        assert 'Sem funcionários' in ' '.join(str(c.value) for linha in ws.iter_rows() for c in linha if c.value)
+        assert cenario['director'].get(f'{URL}/exportar?formato=pdf&carimbo=nao').content[:4] == b'%PDF'
+    def test_sem_logotipo_nao_emite(self, cenario):
+        Escola.objects.filter(id=cenario['a'].id).update(usar_emblema_nacional=False, logo_base64='')
+        c = APIClient()
+        c.force_authenticate(Usuario.objects.get(email='dir.fs@sige.mz'))
+        cenario['director'] = c
+        assert cenario['director'].get(f'{URL}/exportar?formato=pdf').status_code == 409
