@@ -135,6 +135,39 @@ def suspensao_esta_adiada(ass, hoje=None):
     return bool(ass.suspensao_adiada_ate and hoje <= ass.suspensao_adiada_ate)
 
 
+def _marcar_expirada_se_contrato_vencido(escola_id, agora):
+    """Marca EXPIRADA UMA escola ATIVA sem assinatura SaaS cujo contrato (AssinaturaEscola.data_fim) já passou."""
+    from .models import AssinaturaEscola
+    if SaasAssinatura.objects.filter(instituicao_id=escola_id).exists():
+        return False    # com assinatura SaaS, quem decide é a facturação (avaliar_expiracao_assinatura)
+    leg = AssinaturaEscola.objects.filter(escola_id=escola_id).order_by('-data_fim').first()
+    if not leg or leg.data_fim >= agora:
+        return False
+    alteradas = Escola.objects.filter(id=escola_id, status='ATIVA', bloqueada_manualmente=False,
+                                      eliminada_em__isnull=True).update(status='EXPIRADA')
+    if alteradas:
+        AssinaturaEscola.objects.filter(id=leg.id).exclude(status='EXPIRADA').update(status='EXPIRADA')
+    return bool(alteradas)
+
+
+def expirar_contrato_legado(escola):
+    """Uma escola: se o contrato terminou, passa a EXPIRADA (inactiva, só visualização). Devolve True se mudou agora."""
+    if escola is None or str(getattr(escola, 'status', '')).upper() != 'ATIVA':
+        return False
+    if _marcar_expirada_se_contrato_vencido(escola.id, timezone.now()):
+        escola.status = 'EXPIRADA'
+        return True
+    return False
+
+
+def expirar_contratos_vencidos():
+    """Todas as escolas: o que a rotina diária e a lista do Super Admin chamam. Devolve quantas passaram a EXPIRADA."""
+    agora = timezone.now()
+    ids = Escola.objects.filter(status='ATIVA', bloqueada_manualmente=False, eliminada_em__isnull=True,
+                                assinaturas__data_fim__lt=agora).values_list('id', flat=True).distinct()
+    return sum(1 for escola_id in list(ids) if _marcar_expirada_se_contrato_vencido(escola_id, agora))
+
+
 def avaliar_expiracao_assinatura(ass):
     """
     Verificação instantânea em tempo real executada no middleware:
@@ -215,7 +248,8 @@ def avaliar_expiracao_assinatura(ass):
         estado_ant = ass.estado
         ass.estado = novo_estado
         ass.save(update_fields=['estado', 'updated_at'])
-        novo_status = 'SUSPENSA' if novo_estado == 'suspensa' else 'ATIVA'
+        # Passado o prazo de tolerância a escola fica inactiva e só em visualização (EXPIRADA); suspensa = corte total do prazo.
+        novo_status = {'suspensa': 'SUSPENSA', 'restrita': 'EXPIRADA'}.get(novo_estado, 'ATIVA')
         Escola.objects.filter(id=ass.instituicao_id).update(status=novo_status)
         SaasLogAssinatura.objects.create(
             instituicao=ass.instituicao,
@@ -435,7 +469,7 @@ def avaliar_regras_automaticas_instituicao(instituicao_id, acao_desejada=None, f
         msg_sucesso = "Instituição suspensa automaticamente de acordo com as regras de corte do sistema."
     elif len(faturas_em_restricao) > 0:
         novo_estado = 'restrita'
-        novo_status_escola = 'ATIVA'
+        novo_status_escola = 'EXPIRADA'
         motivo_padrao = f"Transição automática: acesso restrito a consulta por tolerância de {ass.dias_tolerancia} dias expirada."
         accao_log = 'TRANSICAO_AUTOMATICA_ESTADO'
         msg_sucesso = "Instituição colocada em modo restrito de acordo com as regras de tolerância."
@@ -464,7 +498,7 @@ def avaliar_regras_automaticas_instituicao(instituicao_id, acao_desejada=None, f
                 msg_sucesso = "Instituição suspensa automaticamente por fim de período de subscrição."
             elif hoje > limite_tol:
                 novo_estado = 'restrita'
-                novo_status_escola = 'ATIVA'
+                novo_status_escola = 'EXPIRADA'
                 motivo_padrao = "Transição automática: período expirado além do prazo de tolerância."
                 accao_log = 'TRANSICAO_AUTOMATICA_ESTADO'
                 msg_sucesso = "Instituição colocada em modo restrito por expiração de subscrição."
@@ -632,6 +666,9 @@ def _executar_rotina_diaria_core():
         )
         if res.get('sucesso') and res.get('estado_novo') != estado_antes:
             alteracoes_estado += 1
+
+    # 3. Escolas só com contrato antigo (sem assinatura SaaS) cuja validade terminou: passam a EXPIRADA (só visualização)
+    alteracoes_estado += expirar_contratos_vencidos()
 
     return {
         'sucesso': True,

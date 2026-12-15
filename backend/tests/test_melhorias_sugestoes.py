@@ -86,6 +86,7 @@ def test_painel_bloqueado_pelo_plano_so_afecta_o_perfil_sem_permissao():
     Usuario.objects.create_user(email='prof@escola.mz', password='ProfPass123!', role='PROFESSOR', escola=escola)
     Usuario.objects.create_user(email='dir@escola.mz', password='DirPass123!', role='ADMIN_ESCOLA', escola=escola)
     Usuario.objects.create_user(email='sec@escola.mz', password='SecPass123!', role='SECRETARIA', escola=escola)
+    Usuario.objects.create_user(email='fin@escola.mz', password='FinPass123!', role='FINANCEIRO', escola=escola)
 
     def entrar(email, senha):
         c = APIClient()
@@ -94,8 +95,11 @@ def test_painel_bloqueado_pelo_plano_so_afecta_o_perfil_sem_permissao():
         c.credentials(HTTP_AUTHORIZATION=f"Bearer {r.data['token']}")
         return c
 
-    prof = entrar('prof@escola.mz', 'ProfPass123!')
-    res = prof.get('/api/v1/turmas/')
+    # Os painéis da Secretaria, do Pedagógico e do Professor estão SEMPRE incluídos (a escola nunca perde o acesso);
+    # só o painel Financeiro (funcionalidade «financas») e o do Aluno («portal_aluno») dependem do plano.
+    fin = entrar('fin@escola.mz', 'FinPass123!')
+    res = fin.get('/api/v1/turmas/')
     assert res.status_code == 403 and res.json()['codigo'] == 'PAINEL_NAO_INCLUIDO'
+    assert entrar('prof@escola.mz', 'ProfPass123!').get('/api/v1/turmas/').status_code != 403
     assert entrar('dir@escola.mz', 'DirPass123!').get('/api/v1/turmas/').status_code != 403
     assert entrar('sec@escola.mz', 'SecPass123!').get('/api/v1/turmas/').status_code != 403

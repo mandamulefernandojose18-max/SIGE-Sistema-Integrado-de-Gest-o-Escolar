@@ -18,6 +18,7 @@ from .views import (
 )
 
 from .direccao_views import DireccaoEscolaView, DireccaoEscolaDetalheView
+from .plano_views import MeuPlanoView, PedirMudancaPlanoView
 from .administradores_views import AdministradoresView, AdministradorDetalheView
 from .secretaria_views import FuncionariosSecretariaView,FuncionarioSecretariaDetalheView, FuncionariosSecretariaExportarView
 from .catalogos_views import (
@@ -148,6 +149,10 @@ saas_pagamentos_urls = [
     path('instituicoes/<uuid:pk>/suspender-reactivar/', SaasSuspenderReactivarManualView.as_view(), name='saas_suspender_reactivar'),
     path('rotina-diaria', SaasRotinaDiariaManualView.as_view(), name='saas_rotina_diaria_no_slash'),
     path('rotina-diaria/', SaasRotinaDiariaManualView.as_view(), name='saas_rotina_diaria'),
+    path('meu-plano', MeuPlanoView.as_view(), name='saas_meu_plano_no_slash'),
+    path('meu-plano/', MeuPlanoView.as_view(), name='saas_meu_plano'),
+    path('pedir-mudanca-plano', PedirMudancaPlanoView.as_view(), name='saas_pedir_mudanca_plano_no_slash'),
+    path('pedir-mudanca-plano/', PedirMudancaPlanoView.as_view(), name='saas_pedir_mudanca_plano'),
     path('minha-assinatura', MinhaAssinaturaView.as_view(), name='saas_minha_assinatura_no_slash'),
     path('minha-assinatura/', MinhaAssinaturaView.as_view(), name='saas_minha_assinatura'),
     path('minha-assinatura/configurar', MinhaAssinaturaConfigurarView.as_view(), name='saas_minha_assinatura_config_no_slash'),

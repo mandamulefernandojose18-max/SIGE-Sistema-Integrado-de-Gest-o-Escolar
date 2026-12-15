@@ -152,7 +152,9 @@ def alertas_assinatura(user, escola):
         if dias < 0:
             return [_a('alta', 'A fatura da assinatura venceu', f'Há {-dias} dia(s).', 'assinatura-escola', 'Regularizar')]
         if dias <= 15:
-            return [_a('media', f'A fatura da assinatura vence em {dias} dia(s)', '', 'assinatura-escola', 'Ver assinatura')]
+            # Quanto mais perto, mais urgente: nos últimos 3 dias passa a alerta alto.
+            return [_a('alta' if dias <= 3 else 'media', f'A fatura da assinatura vence em {dias} dia(s)',
+                       'Pague a tempo para não perder o acesso completo.' if dias <= 3 else '', 'assinatura-escola', 'Ver assinatura')]
         return []
     ass = AssinaturaEscola.objects.filter(escola=escola).order_by('-data_fim').first()
     if not ass:
@@ -161,8 +163,26 @@ def alertas_assinatura(user, escola):
     if dias < 0:
         return [_a('alta', 'A assinatura do sistema terminou', f'Há {-dias} dia(s).', 'assinatura-escola', 'Regularizar')]
     if dias <= 15:
-        return [_a('media', f'A assinatura do sistema termina em {dias} dia(s)', '', 'assinatura-escola', 'Ver assinatura')]
+        return [_a('alta' if dias <= 3 else 'media', f'A assinatura do sistema termina em {dias} dia(s)', '', 'assinatura-escola', 'Ver assinatura')]
     return []
+
+
+def alertas_limites_plano(user, escola):
+    """Uso dos limites do plano (alunos, professores, turmas, disciplinas): avisa aos 80%, 95% e ao atingir o limite."""
+    from apps.tenants.plano_info import limites_da_escola
+    out = []
+    for lim in limites_da_escola(escola):
+        if not lim['nivel']:
+            continue
+        nivel = {'aviso': 'info', 'critico': 'media', 'atingido': 'alta'}[lim['nivel']]
+        if lim['nivel'] == 'atingido':
+            titulo = f'Limite de {lim["rotulo"].lower()} do plano atingido ({lim["atual"]} de {lim["limite"]})'
+            detalhe = 'Já não é possível acrescentar mais. Peça ao Engenheiro do Sistema a mudança para um plano superior.'
+        else:
+            titulo = f'{lim["rotulo"]}: {lim["percentagem"]}% do limite do plano ({lim["atual"]} de {lim["limite"]})'
+            detalhe = 'Peça com tempo a mudança para um plano superior.'
+        out.append(_a(nivel, titulo, detalhe, 'assinatura-escola', 'Ver plano'))
+    return out
 
 
 def alertas_pagamentos_saas(user, escola):
@@ -241,6 +261,7 @@ ALERTAS = [
     (alertas_familia, PROPRIO),
     (alertas_professor, {'PROFESSOR'}),
     (alertas_assinatura, DIRECCAO),
+    (alertas_limites_plano, DIRECCAO),
     (alertas_pagamentos_saas, DIRECCAO | {'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA', 'FINANCEIRO'}),
     (alertas_transferencias, GESTAO),
     (alertas_crm, GESTAO),

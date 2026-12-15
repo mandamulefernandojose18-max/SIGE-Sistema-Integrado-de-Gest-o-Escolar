@@ -101,9 +101,12 @@ GUIAS = [
               'mostra os códigos de acesso, redefine palavras-passe esquecidas e bloqueia ou desbloqueia utilizadores. Os códigos de acesso não são visíveis à Secretaria, ao DAP nem aos professores: '
               'quem esqueceu a senha deve pedir a redefinição à Direcção. Os dados de contratação da escola (plano, pacote, estado e bloqueio) só o Super Admin altera.'},
     {'id': 'plano_da_escola', 'destino': 'assinatura-escola', 'rotulo': 'Abrir Assinatura do Sistema',
-     'chaves': [' nao esta incluida no plano', ' nao esta incluido no plano', ' plano da escola', ' o meu plano', ' pagina nao aparece no menu', ' porque nao aparece no menu', ' falta no menu', ' mudar de plano', ' funcionalidade bloqueada'],
-     'texto': 'Tudo o que a escola vê e usa depende do plano (pacote) que subscreveu: o menu só mostra as páginas incluídas e, se alguém tentar abrir uma página fora do plano, o sistema avisa e leva-o a outra página permitida. '
-              'O núcleo oficial do MEC (alunos, turmas, caderneta, pautas e certificados) está sempre incluído. Para ter mais páginas, a Direcção vê o plano em Assinatura do Sistema e pede ao Engenheiro do Sistema a mudança de plano.'},
+     'chaves': [' como funciona o plano', ' como funcionam os planos', ' o que muda com o plano', ' funcionalidade bloqueada', ' pagina bloqueada', ' o que acontece quando o plano expira', ' o que acontece quando expira'],
+     'texto': 'Tudo o que a escola vê e usa depende do plano (pacote) que subscreveu: o menu só mostra as páginas incluídas e, numa página fora do plano, o sistema explica o que ela faz e em que planos está, e a Direcção pode carregar em «Pedir mudança de plano». '
+              'O núcleo oficial do MEC (alunos, turmas, caderneta, pautas e certificados) está sempre incluído. '
+              'Quando a subscrição expira: dentro da tolerância tudo funciona com aviso; passada a tolerância a escola fica automaticamente INACTIVA (estado «Expirada») e só em VISUALIZAÇÃO: consulta-se no ecrã, mas não se cadastra, edita, elimina, importa, exporta, descarrega nem imprime (nenhum PDF, Excel ou Word). '
+              'A Direcção continua a poder submeter o comprovativo de pagamento; assim que a renovação é confirmada, a escola volta a funcionar por inteiro. '
+              'Se a subscrição for cancelada, o acesso fica bloqueado. O sistema avisa a Direcção 15, 7 e 3 dias antes de a fatura vencer e quando um limite do plano (alunos, professores, turmas, disciplinas) passa dos 80%.'},
     {'id': 'quem_ve_o_que', 'destino': None,
      'chaves': [' quem ve ', ' nao consigo ver as notas', ' nao vejo a turma', ' acesso negado', ' o meu perfil nao tem acesso', ' nao tenho acesso a pauta', ' porque nao vejo'],
      'texto': 'O que cada perfil vê dentro da escola: o professor só vê alunos, notas, boletins e pautas das turmas onde está alocado ou é director de turma, '

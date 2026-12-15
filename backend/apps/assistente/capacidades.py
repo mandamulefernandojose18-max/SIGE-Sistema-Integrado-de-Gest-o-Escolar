@@ -460,6 +460,53 @@ def h_assinatura(ctx):
                 'assinatura-escola', 'Abrir Assinatura do Sistema')
 
 
+# Palavras que identificam, na pergunta, a funcionalidade do plano de que o utilizador fala.
+_TEMAS_PLANO = {
+    'exames': ['exame'], 'estatisticas': ['estatistica', 'aproveitamento'], 'rotina': ['horario', 'sumario', 'presenca', 'ocorrencia'],
+    'pedagogia': ['director de turma', 'director de classe', 'coordenador', 'cargo', 'atribuicoes'],
+    'comunicacao': ['calendario', 'transferencia', 'comunicado', 'crm'], 'material_escolar': ['material'],
+    'portal_aluno': ['portal do aluno', 'espaco do aluno'], 'financas': ['propina', 'pagamento', 'despesa', 'financ'],
+    'auditoria': ['auditoria'], 'folha_resposta': ['folha de resposta'], 'correcao_provas': ['correccao', 'correcao'],
+    'mapas_estatistica': ['mapa', 'inicio do ano', '03/03'], 'assistente': ['assistente'],
+}
+
+
+def h_plano_escola(ctx):
+    """O plano real da escola: o que inclui, o que não inclui e em que planos está o que falta (nunca inventa)."""
+    from apps.tenants.pacotes import CATALOGO_COMPLETO, FUNCIONALIDADE_POR_MENU, funcionalidades_da_escola
+    from apps.tenants.plano_info import catalogo_para_escola
+    escola = ctx.escola
+    incluidas = funcionalidades_da_escola(escola)
+    if incluidas is None:
+        return _res('A sua instituição não tem um plano limitado: tem acesso a todas as funcionalidades do sistema.', {'limitado': False},
+                    'assinatura-escola', 'Abrir Assinatura do Sistema')
+    rotulos = {c[0]: c[1] for c in CATALOGO_COMPLETO}
+    usadas = sorted(set(FUNCIONALIDADE_POR_MENU.values()))
+    tem = [rotulos[c] for c in usadas if c in incluidas]
+    falta = [c for c in usadas if c not in incluidas]
+    nome = escola.pacote.nome if getattr(escola, 'pacote_id', None) else 'actual'
+    partes = []
+    pedida = next((c for c in falta + [u for u in usadas if u in incluidas]
+                   if any(p in ctx.texto for p in _TEMAS_PLANO.get(c, []))), None)
+    cat = catalogo_para_escola()
+    if pedida:
+        if pedida in incluidas:
+            partes.append(f'«{rotulos[pedida]}» está incluída no seu plano {nome}.')
+        else:
+            onde = ', '.join(cat.get(pedida, {}).get('planos') or []) or 'um plano superior'
+            partes.append(f'«{rotulos[pedida]}» não está incluída no seu plano {nome}; está em: {onde}.')
+    partes.append(f'O plano da escola é o {nome}: inclui o núcleo oficial do MEC e {len(tem)} funcionalidade(s) adicionais'
+                  + (f' ({_lista(tem, 6)}).' if tem else '.'))
+    if falta:
+        partes.append('Não inclui: ' + _lista([rotulos[c] for c in falta], 6) + '.')
+    if ctx.role in DIRECCAO:
+        partes.append('Numa página fora do plano use «Pedir mudança de plano» e o Engenheiro do Sistema é avisado.')
+    else:
+        partes.append('Para ter mais páginas, peça à Direcção da escola que solicite a mudança de plano.')
+    return _res(' '.join(partes), {'limitado': True, 'pacote': nome, 'incluidas': len(tem), 'em_falta': len(falta)},
+                'assinatura-escola' if ctx.role in DIRECCAO else None, 'Abrir Assinatura do Sistema' if ctx.role in DIRECCAO else None)
+
+
 def h_caixa(ctx):
     from apps.pagamentos.models import Pagamento, TransacaoFinanceira
     h = ctx.hoje
@@ -652,6 +699,9 @@ CAPACIDADES = [
                perfis=GESTAO, destino='crm', rotulo='Abrir o CRM Escolar', peso=2),
     Capacidade('assinatura', 'dados', [' assinatura', ' subscricao', ' plano contratado', ' expira', ' termina a assinatura', ' quando termina a assinatura'], h_assinatura,
                perfis=DIRECCAO, destino='assinatura-escola', rotulo='Abrir Assinatura do Sistema'),
+    Capacidade('plano_escola', 'dados', [' o meu plano', ' plano da escola', ' plano da minha escola', ' o que inclui o plano', ' incluido no plano', ' incluida no plano',
+                                         ' fora do plano', ' funcionalidades do plano', ' mudar de plano', ' subir de plano', ' porque nao aparece', ' nao aparece no menu', ' bloqueada pelo plano'],
+               h_plano_escola, destino='assinatura-escola', rotulo='Abrir Assinatura do Sistema', peso=3, prioritaria=True),
     Capacidade('caixa', 'dados', [' caixa', ' saldo', ' receitas', ' despesas', ' quanto recebemos', ' faturacao', ' adimplencia', ' tesouraria'], h_caixa,
                perfis=DIRECCAO | {'FINANCEIRO'}, destino='despesas', rotulo='Abrir Receitas & Despesas'),
     Capacidade('plano_curricular', 'dados', [' disciplinas', ' que disciplinas', ' carga horaria', ' materias', ' grelha curricular'], h_plano_curricular,

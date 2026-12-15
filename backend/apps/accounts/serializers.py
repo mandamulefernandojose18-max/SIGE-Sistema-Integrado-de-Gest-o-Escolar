@@ -199,8 +199,11 @@ class LoginSerializer(serializers.Serializer):
                 status_escola = str(getattr(escola, 'status', '') or '').strip().upper()
                 bloqueada = bool(getattr(escola, 'bloqueada_manualmente', False))
 
-                from apps.tenants.saas_middleware import suspensao_em_modo_leitura
+                from apps.tenants.saas_middleware import aplicar_expiracao_automatica, suspensao_em_modo_leitura
                 from apps.tenants.assinatura_estado import mensagem_bloqueio
+                # Validade vencida => a escola passa sozinha a EXPIRADA; expirada/restrita/suspensa entram, mas só a visualizar.
+                aplicar_expiracao_automatica(escola)
+                status_escola = str(getattr(escola, 'status', '') or '').strip().upper()
                 if (status_escola != 'ATIVA' or bloqueada) and not suspensao_em_modo_leitura(escola):
                     try:
                         LogAcesso.objects.create(

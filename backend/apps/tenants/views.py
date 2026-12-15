@@ -449,6 +449,9 @@ class EscolaViewSet(viewsets.ModelViewSet):
         return EscolaSerializer
 
     def list(self, request, *args, **kwargs):
+        # Validade vencida => EXPIRADA (inactiva, só visualização), mesmo que ninguém da escola tenha entrado.
+        from .saas_services import expirar_contratos_vencidos
+        expirar_contratos_vencidos()
         qs = self.get_queryset()
         return Response({'success': True, 'data': EscolaListSerializer(qs, many=True).data})
 

@@ -92,11 +92,13 @@ class TestMensagemBloqueio:
         r = c.get('/api/v1/escola-admin/info/')
         assert r.status_code == 403 and 'removida da plataforma' in r.json()['message']
 
-    def test_escola_expirada_mantem_a_mensagem_antiga(self, escola_dir):
+    def test_escola_expirada_so_visualiza_e_a_mensagem_diz_porque(self, escola_dir):
         escola, dir_, _ = escola_dir
         c = APIClient()
         login = c.post('/api/v1/auth/login/', {'email': 'dir.alerta@sige.mz', 'password': 'SchoolPass2026!'}, format='json')
         c.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['token']}")
         Escola.objects.filter(id=escola.id).update(status='EXPIRADA')
-        r = c.get('/api/v1/escola-admin/info/')
-        assert r.status_code == 403 and 'subscrição expirada' in r.json()['message']
+        # Expirada = inactiva e só visualização: consulta-se, mas não se altera nada.
+        assert c.get('/api/v1/escola-admin/info/').status_code == 200
+        r = c.put('/api/v1/escola-admin/info/', {'nome': 'Outro Nome'}, format='json')
+        assert r.status_code == 403 and 'subscrição expirada' in r.json()['message'].lower()

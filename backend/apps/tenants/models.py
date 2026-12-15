@@ -747,6 +747,32 @@ class SaasLogAssinatura(models.Model):
         return f"{self.instituicao.nome} - {self.accao} por {self.feito_por} em {self.criado_em}"
 
 
+class SaasBloqueioPlano(models.Model):
+    """
+    Quantas vezes uma escola tentou usar uma funcionalidade que o plano não inclui (uma linha por escola e funcionalidade,
+    com contador) e o pedido de mudança de plano que a Direcção possa ter feito. Alimenta os alarmes do Super Admin.
+    Não guarda dados de alunos nem de utilizadores: só o nome de quem pediu.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    instituicao = models.ForeignKey(Escola, on_delete=models.CASCADE, related_name='bloqueios_plano')
+    funcionalidade = models.CharField(max_length=60)
+    total = models.PositiveIntegerField(default=0)
+    primeira_em = models.DateTimeField(auto_now_add=True)
+    ultima_em = models.DateTimeField(default=timezone.now)
+    pedido_em = models.DateTimeField(null=True, blank=True)
+    pedido_por = models.CharField(max_length=150, blank=True, default='')
+    pedido_mensagem = models.TextField(blank=True, default='')
+    pedido_tratado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'sige_saas_bloqueios_plano'
+        unique_together = [('instituicao', 'funcionalidade')]
+        indexes = [models.Index(fields=['ultima_em']), models.Index(fields=['pedido_em'])]
+
+    def __str__(self):
+        return f'{self.instituicao_id} · {self.funcionalidade} · {self.total}'
+
+
 class SaasCoordenadasPagamento(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     mpesa_numero = models.CharField(max_length=50, blank=True, default='')

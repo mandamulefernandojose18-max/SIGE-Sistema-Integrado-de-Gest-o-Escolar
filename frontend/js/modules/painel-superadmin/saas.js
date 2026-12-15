@@ -591,6 +591,7 @@ async function alternarEscolaSuperAdmin(escolaId, escolaNome = '', escolaStatus 
     state.filtroAlunoTurma = 'TODAS';
     const nomeLimpo = (escolaNome || '').replace(/\\'/g, "'");
     state.tenant = { id: escolaId, nome: nomeLimpo || 'Escola Seleccionada', status: st || 'ATIVA' };
+    state.plano = null;   // o plano mostrado é sempre o da escola inspeccionada
 
     // Sincronizar selector no topo
     const select = document.getElementById('superAdminTenantSelect');
@@ -655,6 +656,11 @@ function sairModoInspecaoSuperAdmin() {
   }
   localStorage.removeItem('sige_selected_tenant');
   state.tenant = null;
+  state.plano = null;
+  const cartaoPlano = document.getElementById('sigeForaDoPlano');
+  if (cartaoPlano) cartaoPlano.remove();
+  const faixaPlano = document.getElementById('sigeFaixaPlano');
+  if (faixaPlano) faixaPlano.remove();
 
   const select = document.getElementById('superAdminTenantSelect');
   if (select) select.value = '';

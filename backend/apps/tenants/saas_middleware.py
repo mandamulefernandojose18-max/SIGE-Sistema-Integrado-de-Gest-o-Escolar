@@ -33,25 +33,66 @@ def obter_estado_assinatura_cached(instituicao_id):
     return estado, ass_id
 
 
-def suspensao_em_modo_leitura(escola):
+_EXPIRACAO_CACHE = {}
+
+
+def aplicar_expiracao_automatica(escola):
     """
-    Suspensão por falta de pagamento (assinatura 'suspensa', escola SUSPENSA, sem bloqueio manual):
-    a escola entra em modo de apenas leitura em vez de ficar totalmente bloqueada.
-    Desactivação manual do SuperAdmin e bloqueio manual continuam a bloquear tudo.
+    Escola cuja validade terminou passa SOZINHA a EXPIRADA (inactiva), sem esperar que alguém a marque.
+    No máximo uma verificação por escola de 45 em 45 segundos. Actualiza também a instância recebida.
+    """
+    if escola is None or getattr(escola, 'id', None) is None:
+        return
+    agora = time.time()
+    if agora - _EXPIRACAO_CACHE.get(str(escola.id), 0) < _CACHE_TTL:
+        return
+    _EXPIRACAO_CACHE[str(escola.id)] = agora
+    try:
+        from apps.tenants.saas_services import expirar_contrato_legado
+        expirar_contrato_legado(escola)
+        # Com assinatura SaaS, o estado da facturação decide (e fica no log); a escola acompanha-o neste mesmo pedido.
+        estado, ass_id = obter_estado_assinatura_cached(escola.id)
+        if ass_id and estado in ('restrita', 'suspensa'):
+            escola.refresh_from_db(fields=['status'])
+    except Exception:
+        pass   # a verificação nunca pode deitar abaixo o pedido
+
+
+def modo_de_leitura_da_escola(escola):
+    """
+    'expirada' | 'restrita' | 'suspensa' | None. Subscrição expirada = escola inactiva em modo SÓ DE VISUALIZAÇÃO.
+    Bloqueio manual do Super Admin, desactivação manual, escola removida e assinatura cancelada continuam a bloquear tudo.
     """
     if escola is None or getattr(escola, 'bloqueada_manualmente', False):
-        return False
-    if str(getattr(escola, 'status', '') or '').strip().upper() != 'SUSPENSA':
-        return False
-    estado, _ = obter_estado_assinatura_cached(escola.id)
-    return estado == 'suspensa'
+        return None
+    st = str(getattr(escola, 'status', '') or '').strip().upper()
+    if st in ('ELIMINADA', 'PENDENTE'):
+        return None
+    estado, ass_id = obter_estado_assinatura_cached(escola.id)
+    if estado == 'cancelada':
+        return None
+    if estado == 'restrita' and st in ('ATIVA', 'EXPIRADA'):
+        return 'restrita'
+    if estado == 'suspensa' and st in ('ATIVA', 'EXPIRADA', 'SUSPENSA'):
+        return 'suspensa'
+    if st == 'EXPIRADA':
+        return 'expirada'
+    return None
+
+
+def suspensao_em_modo_leitura(escola):
+    """True se a escola, mesmo não ATIVA, deve entrar em modo de apenas leitura em vez de ficar totalmente bloqueada
+    (subscrição expirada, restrita ou suspensa por falta de pagamento)."""
+    return modo_de_leitura_da_escola(escola) is not None
 
 
 def limpar_cache_assinatura(instituicao_id=None):
     if instituicao_id:
         _ASSINATURA_CACHE.pop(str(instituicao_id), None)
+        _EXPIRACAO_CACHE.pop(str(instituicao_id), None)
     else:
         _ASSINATURA_CACHE.clear()
+        _EXPIRACAO_CACHE.clear()
 
 
 class VerificarFuncionalidadeMiddleware(MiddlewareMixin):
@@ -86,6 +127,9 @@ class VerificarFuncionalidadeMiddleware(MiddlewareMixin):
         incluidas = funcionalidades_da_escola(escola)
         if incluidas is None or chave in incluidas:
             return None
+        # Fica registado (por escola e funcionalidade) para o Super Admin ver onde há procura por outro plano.
+        from apps.tenants.plano_info import registar_bloqueio
+        registar_bloqueio(escola, chave)
         return JsonResponse({
             'success': False,
             'codigo': 'FUNCIONALIDADE_NAO_INCLUIDA',
@@ -132,6 +176,8 @@ class VerificarAssinaturaMiddleware(MiddlewareMixin):
         '/api/v1/saas/calcular-adiantamento/',
         '/api/v1/saas/planos-disponiveis',
         '/api/v1/saas/planos-disponiveis/',
+        '/api/v1/saas/meu-plano',
+        '/api/v1/saas/pedir-mudanca-plano',
     )
 
     def process_request(self, request):
@@ -169,24 +215,11 @@ class VerificarAssinaturaMiddleware(MiddlewareMixin):
 
         path = request.path
 
-        # 2a. SUSPENSA: modo de apenas leitura (consulta livre; só pagamentos/regularização permitem escrita)
-        if estado == 'suspensa':
-            is_isenta = any(path.startswith(prefix) for prefix in self.ROTAS_ISENTAS_SEMPRE)
-            if request.method not in ('GET', 'HEAD', 'OPTIONS') and not is_isenta:
-                return JsonResponse({
-                    'success': False,
-                    'codigo': 'ASSINATURA_RESTRITA',
-                    'estado_assinatura': estado,
-                    'message': (
-                        f'Subscrição suspensa: a instituição ({instituicao.nome}) está em modo de apenas leitura. '
-                        f'Pode consultar os dados, mas não criar, editar ou eliminar até regularizar o pagamento '
-                        f'(submeta o comprovativo na página de regularização).'
-                    )
-                }, status=403)
+        is_isenta = any(path.startswith(prefix) for prefix in self.ROTAS_ISENTAS_SEMPRE)
+        metodo_seguro = request.method in ('GET', 'HEAD', 'OPTIONS')
 
-        # 2b. CANCELADA: bloqueio total (apenas login, logout e regularização)
-        elif estado == 'cancelada':
-            is_isenta = any(path.startswith(prefix) for prefix in self.ROTAS_ISENTAS_SEMPRE)
+        # 2. CANCELADA: bloqueio total (apenas login, logout e regularização)
+        if estado == 'cancelada':
             if not is_isenta:
                 return JsonResponse({
                     'success': False,
@@ -198,31 +231,82 @@ class VerificarAssinaturaMiddleware(MiddlewareMixin):
                         f'Aceda à página de regularização de pagamentos para submeter o comprovativo de liquidação.'
                     )
                 }, status=403)
+            return None
 
-        # 3. Verificação para ESTADO RESTRITA (Somente Leitura)
-        elif estado == 'restrita':
-            if request.method not in ('GET', 'HEAD', 'OPTIONS'):
-                is_rota_pagamento = any(path.startswith(p) for p in (
-                    '/api/v1/saas/pagamentos',
-                    '/api/v1/saas/registar-pagamento',
-                    '/api/v1/auth/logout',
-                ))
-                if not is_rota_pagamento:
-                    return JsonResponse({
-                        'success': False,
-                        'codigo': 'ASSINATURA_RESTRITA',
-                        'estado_assinatura': estado,
-                        'message': (
-                            f'Acesso em modo restrito (apenas consulta): O prazo de tolerância da subscrição da instituição ({instituicao.nome}) expirou. '
-                            f'Não é permitido criar, editar ou eliminar dados até à regularização do pagamento.'
-                        )
-                    }, status=403)
+        # 3. SUBSCRIÇÃO EXPIRADA (expirada / restrita / suspensa): escola inactiva em modo SÓ DE VISUALIZAÇÃO.
+        # Nada de cadastrar, editar, eliminar, importar, exportar, descarregar ou imprimir; só se consulta no ecrã.
+        modo = modo_de_leitura_da_escola(instituicao)
+        if modo and not is_isenta:
+            request.modo_so_visualizacao = True
+            if not metodo_seguro:
+                # A regularização do pagamento continua possível; em 'suspensa' vale toda a área isenta (já acima).
+                if any(path.startswith(p) for p in self.ESCRITA_PERMITIDA_EM_LEITURA):
+                    return None
+                return JsonResponse({
+                    'success': False,
+                    'codigo': 'ASSINATURA_RESTRITA',
+                    'modo_leitura': True,
+                    'estado_assinatura': estado,
+                    'message': self._mensagem_escrita(modo, instituicao.nome),
+                }, status=403)
+            from apps.tenants.pacotes import pedido_de_ficheiro
+            if pedido_de_ficheiro(path, request.GET):
+                return self._resposta_sem_ficheiros(estado)
+        elif modo and not metodo_seguro and modo != 'suspensa':
+            # Rotas isentas (pagamentos, etc.): em 'restrita'/'expirada' só as de regularização aceitam escrita.
+            if not any(path.startswith(p) for p in self.ESCRITA_PERMITIDA_EM_LEITURA):
+                return JsonResponse({
+                    'success': False,
+                    'codigo': 'ASSINATURA_RESTRITA',
+                    'modo_leitura': True,
+                    'estado_assinatura': estado,
+                    'message': self._mensagem_escrita(modo, instituicao.nome),
+                }, status=403)
 
         return None
 
+    # Em modo só de visualização, a Direcção ainda pode regularizar o pagamento e pedir a mudança de plano.
+    ESCRITA_PERMITIDA_EM_LEITURA = (
+        '/api/v1/saas/pagamentos',
+        '/api/v1/saas/registar-pagamento',
+        '/api/v1/saas/pedir-mudanca-plano',
+        '/api/v1/auth/logout',
+        '/api/v1/auth/refresh',
+    )
+
+    @staticmethod
+    def _mensagem_escrita(modo, nome):
+        if modo == 'suspensa':
+            return (f'Subscrição suspensa: a instituição ({nome}) está em modo de apenas leitura. '
+                    f'Pode consultar os dados, mas não criar, editar ou eliminar até regularizar o pagamento '
+                    f'(submeta o comprovativo na página de regularização).')
+        if modo == 'restrita':
+            return (f'Acesso em modo restrito (apenas consulta): O prazo de tolerância da subscrição da instituição ({nome}) expirou. '
+                    f'Não é permitido criar, editar ou eliminar dados até à regularização do pagamento.')
+        return (f'Subscrição expirada: a instituição ({nome}) está inactiva e só pode visualizar os dados. '
+                f'Não é permitido cadastrar, editar, eliminar, importar nem exportar até à renovação da subscrição.')
+
+    @staticmethod
+    def _resposta_sem_ficheiros(estado):
+        return JsonResponse({
+            'success': False,
+            'codigo': 'SO_VISUALIZACAO',
+            'modo_leitura': True,
+            'estado_assinatura': estado,
+            'message': ('Subscrição expirada: a instituição está inactiva e só pode visualizar os dados no ecrã. '
+                        'Não é possível exportar, descarregar, imprimir nem importar até à renovação da subscrição.'),
+        }, status=403)
+
     def process_response(self, request, response):
+        # Rede de segurança do «só visualização»: nenhum ficheiro (PDF, Excel, Word, CSV, ZIP...) sai, qualquer que seja a rota.
+        if getattr(request, 'modo_so_visualizacao', False):
+            from apps.tenants.pacotes import resposta_e_ficheiro
+            if response.status_code < 400 and resposta_e_ficheiro(response):
+                return self._resposta_sem_ficheiros(getattr(request, 'assinatura_estado', None))
         # Injeta cabeçalho com alerta para o frontend quando em_atraso ou restrita
         estado = getattr(request, 'assinatura_estado', None)
         if estado in ('em_atraso', 'restrita', 'suspensa'):
             response['X-Assinatura-Alerta'] = estado
+        elif getattr(request, 'modo_so_visualizacao', False):
+            response['X-Assinatura-Alerta'] = 'expirada'
         return response

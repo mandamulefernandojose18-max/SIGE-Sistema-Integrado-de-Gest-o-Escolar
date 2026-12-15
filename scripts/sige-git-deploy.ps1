@@ -19,7 +19,15 @@ param(
     [string]$KeyPath = "$env:USERPROFILE\.ssh\sige_vm_key",
 
     [Parameter(Mandatory=$false)]
-    [switch]$OpenBrowser
+    [switch]$OpenBrowser,
+
+    # Ficheiros/pastas a comitar (recomendado quando outra sessao ou pessoa tambem esta a mexer na pasta).
+    [Parameter(Mandatory=$false)]
+    [string[]]$Paths,
+
+    # Comita TUDO o que estiver alterado (o comportamento antigo de "git add ."), depois de o listar.
+    [Parameter(Mandatory=$false)]
+    [switch]$Todos
 )
 
 # "Continue": no PowerShell 5.1 o texto que git/ssh escrevem no stderr (avisos, progresso) seria tratado como erro fatal.
@@ -44,9 +52,40 @@ if ($LASTEXITCODE -ne 0) {
 
 # 1. GIT COMMIT
 Write-Host "[1/5] Verificando e comitando alteracoes locais..." -ForegroundColor Blue
-git add .
-$statusOutput = git status -s
-if ($statusOutput) {
+# A pasta pode ser partilhada por varias sessoes: o que vai ser comitado e sempre mostrado, e so segue com
+# -Paths (ficheiros escolhidos), com -Todos ou com confirmacao de quem esta ao teclado. Nunca por omissao.
+$pendentes = @(git status --porcelain)
+if ($Paths -and $Paths.Count -gt 0) {
+    $dosPaths = @(git status --porcelain -- $Paths)
+    Write-Host "  Vao ser comitados ($($dosPaths.Count)):" -ForegroundColor Gray
+    $dosPaths | ForEach-Object { Write-Host "    $_" -ForegroundColor Gray }
+    $fora = @($pendentes | Where-Object { $_ -notin $dosPaths })
+    if ($fora.Count -gt 0) {
+        Write-Host "  Ficam de fora (nao comitados): $($fora.Count)" -ForegroundColor Yellow
+        $fora | ForEach-Object { Write-Host "    $_" -ForegroundColor Yellow }
+    }
+    if ($dosPaths.Count -gt 0) {
+        git add -- $Paths
+        git commit -m "$Message" -- $Paths
+        if ($LASTEXITCODE -ne 0) { Write-Host "  ERRO: git commit falhou!" -ForegroundColor Red; exit $LASTEXITCODE }
+        Write-Host "  OK: Alteracoes comitadas com sucesso!" -ForegroundColor Green
+    } else {
+        Write-Host "  AVISO: Nenhuma alteracao pendente nos ficheiros indicados." -ForegroundColor Yellow
+    }
+} elseif ($pendentes.Count -gt 0) {
+    Write-Host "  Alteracoes pendentes na pasta ($($pendentes.Count)):" -ForegroundColor Yellow
+    $pendentes | ForEach-Object { Write-Host "    $_" -ForegroundColor Yellow }
+    $aoTeclado = [Environment]::UserInteractive -and -not [Console]::IsInputRedirected
+    if (-not $Todos) {
+        if (-not $aoTeclado) {
+            Write-Host "  PARADO: nao comito ficheiros que talvez nao sejam seus (outra sessao pode estar a trabalhar na pasta)." -ForegroundColor Red
+            Write-Host "          Indique os seus ficheiros:  -Paths 'caminho1','caminho2'   ou comite tudo de proposito:  -Todos" -ForegroundColor Red
+            exit 2
+        }
+        $resp = Read-Host "  Comitar TODOS estes ficheiros? (s/N)"
+        if ($resp -notmatch '^(s|sim|y|yes)$') { Write-Host "  Cancelado. Use -Paths para escolher ficheiros." -ForegroundColor Yellow; exit 2 }
+    }
+    git add .
     git commit -m "$Message"
     if ($LASTEXITCODE -ne 0) { Write-Host "  ERRO: git commit falhou!" -ForegroundColor Red; exit $LASTEXITCODE }
     Write-Host "  OK: Alteracoes comitadas com sucesso!" -ForegroundColor Green

@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from common.isolamento import IsolamentoEscolaMixin
 from .models import Plano, Escola, AssinaturaEscola, AnoLectivo, Pacote
-from .pacotes import FUNCIONALIDADES_OCULTAS, LIMITES_CATALOGO, CHAVES_FUNCIONALIDADES, DESCONTOS_PADRAO, PERIODOS_MESES, tabela_precos
+from .pacotes import FUNCIONALIDADES_OCULTAS, FUNCIONALIDADE_POR_MENU, LIMITES_CATALOGO, CHAVES_FUNCIONALIDADES, DESCONTOS_PADRAO, PERIODOS_MESES, tabela_precos
 
 
 class PacoteSerializer(serializers.ModelSerializer):
@@ -105,6 +105,7 @@ class EscolaListSerializer(serializers.ModelSerializer):
     pacote_nome = serializers.CharField(source='pacote.nome', read_only=True, default=None)
     pacote_codigo = serializers.CharField(source='pacote.codigo', read_only=True, default=None)
     funcionalidades = serializers.SerializerMethodField()
+    menu_funcionalidades = serializers.SerializerMethodField()
     suspensao_adiada = serializers.SerializerMethodField()
 
     def get_funcionalidades(self, obj):
@@ -112,6 +113,10 @@ class EscolaListSerializer(serializers.ModelSerializer):
         if not obj.pacote_id:
             return list(CHAVES_FUNCIONALIDADES)
         return list(obj.pacote.funcionalidades or [])
+
+    def get_menu_funcionalidades(self, obj):
+        """Página (id do menu) -> funcionalidade do plano: o frontend usa-o para esconder e recusar páginas fora do plano."""
+        return dict(FUNCIONALIDADE_POR_MENU)
 
     def get_suspensao_adiada(self, obj):
         """Excepção activa 'não suspender até' da assinatura mais recente (None se não existir)."""
@@ -125,7 +130,7 @@ class EscolaListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Escola
         fields = [
-            'pacote', 'pacote_nome', 'pacote_codigo', 'funcionalidades', 'facturar_por_pacote', 'suspensao_adiada',
+            'pacote', 'pacote_nome', 'pacote_codigo', 'funcionalidades', 'menu_funcionalidades', 'facturar_por_pacote', 'suspensao_adiada',
             'id', 'nome', 'nif_cnpj', 'email', 'telefone', 'provincia', 'distrito',
             'tipo_escola', 'director_nome', 'director_carreira', 'dap_nome', 'chefe_secretaria_nome',
             'usar_emblema_nacional', 'codigo_escola', 'status', 'ano_letivo_ativo', 'trimestre_ativo',
@@ -202,6 +207,10 @@ class EscolaSerializer(serializers.ModelSerializer):
     pacote_nome = serializers.CharField(source='pacote.nome', read_only=True, default=None)
     pacote_codigo = serializers.CharField(source='pacote.codigo', read_only=True, default=None)
     funcionalidades = serializers.SerializerMethodField()
+    menu_funcionalidades = serializers.SerializerMethodField()
+
+    def get_menu_funcionalidades(self, obj):
+        return dict(FUNCIONALIDADE_POR_MENU)
 
     class Meta:
         model = Escola

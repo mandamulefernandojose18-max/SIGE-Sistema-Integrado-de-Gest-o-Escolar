@@ -124,6 +124,31 @@ def calcular_alarmes():
         alarmes.append(_alarme('suspensao_adiada', 'Excepções: suspensão adiada', 'info', itens,
                                descricao='Escolas com acordo para não serem suspensas automaticamente até à data indicada.'))
 
+    # 4c. Pedidos de mudança de plano (aviso) e procura por funcionalidades fora do plano (informativo)
+    from .models import SaasBloqueioPlano
+    from .pacotes import CATALOGO_COMPLETO, funcionalidades_da_escola
+    rotulos = {c[0]: c[1] for c in CATALOGO_COMPLETO}
+    desde = agora - timedelta(days=30)
+    linhas = list(SaasBloqueioPlano.objects.select_related('instituicao').filter(instituicao__eliminada_em__isnull=True))
+    pedidos, procura = [], []
+    for linha in sorted(linhas, key=lambda x: (-x.total, x.instituicao.nome)):
+        incluidas = funcionalidades_da_escola(linha.instituicao)
+        ja_incluida = incluidas is None or linha.funcionalidade in incluidas   # o pedido já foi atendido (ou a escola tem tudo)
+        nome_func = rotulos.get(linha.funcionalidade, linha.funcionalidade)
+        if linha.pedido_em and not linha.pedido_tratado_em and not ja_incluida:
+            extra = f' · «{linha.pedido_mensagem[:60]}»' if linha.pedido_mensagem else ''
+            pedidos.append({'instituicao_id': str(linha.instituicao_id), 'instituicao': linha.instituicao.nome,
+                            'detalhe': f'{nome_func} · pedido de {linha.pedido_por or "a Direcção"} em {linha.pedido_em:%d/%m}{extra}'})
+        elif not ja_incluida and linha.ultima_em >= desde:
+            procura.append({'instituicao_id': str(linha.instituicao_id), 'instituicao': linha.instituicao.nome,
+                            'detalhe': f'{nome_func} · {linha.total} tentativa(s) · última em {linha.ultima_em:%d/%m}'})
+    if pedidos:
+        alarmes.append(_alarme('pedidos_mudanca_plano', 'Pedidos de mudança de plano', 'aviso', pedidos,
+                               descricao='A Direcção pediu uma funcionalidade que o plano não inclui. O pedido fecha-se sozinho quando o plano a passar a incluir.'))
+    if procura:
+        alarmes.append(_alarme('procura_fora_do_plano', 'Procura por funcionalidades fora do plano', 'info', procura,
+                               descricao='Escolas que tentaram abrir páginas que o plano não inclui (últimos 30 dias): onde propor outro plano.'))
+
     # 5. Rotina diária (faturação/suspensão/reactivação): falhou ou não corre há muito tempo
     ultima = SaasRotinaExecucao.objects.order_by('-executada_em').first()
     if ultima is None:

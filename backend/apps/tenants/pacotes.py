@@ -47,8 +47,84 @@ CHAVES_FUNCIONALIDADES = [c[0] for c in CATALOGO_FUNCIONALIDADES]
 FUNCIONALIDADES_OCULTAS = {'painel_secretaria', 'painel_pedagogico', 'painel_professor',
                            'documentos_pdf', 'gateway', 'ia_anti_ia'}
 PAINEIS_SEMPRE_INCLUIDOS = ['painel_secretaria', 'painel_pedagogico', 'painel_professor']
+# Catálogo completo (com as ocultas): rótulos e descrições para os avisos de «página fora do plano».
+CATALOGO_COMPLETO = list(CATALOGO_FUNCIONALIDADES)
 # Catálogo mostrado ao Super Admin (sem as ocultas).
 CATALOGO_FUNCIONALIDADES = [c for c in CATALOGO_FUNCIONALIDADES if c[0] not in FUNCIONALIDADES_OCULTAS]
+
+# Página (id do menu) -> funcionalidade do plano que a protege. É a ÚNICA fonte: o frontend recebe-a da API
+# (campo `menu_funcionalidades`), por isso nunca fica diferente do que o servidor aplica.
+FUNCIONALIDADE_POR_MENU = {
+    'exames': 'exames', 'calendario-exames': 'exames',
+    'estatisticas-aproveitamento': 'estatisticas', 'estatistica-pedagogica': 'estatisticas',
+    'estatistica-inicio-turma': 'mapas_estatistica', 'estatistica-inicio-classe': 'mapas_estatistica',
+    'estatistica-inicio-escola': 'mapas_estatistica',
+    'horarios': 'rotina', 'sumarios': 'rotina', 'presencas': 'rotina', 'ocorrencias': 'rotina',
+    'calendario': 'comunicacao', 'transferencias': 'comunicacao', 'comunicados': 'comunicacao', 'crm': 'comunicacao',
+    'material-escolar': 'material_escolar',
+    'aluno-notas': 'portal_aluno', 'aluno-faltas': 'portal_aluno', 'aluno-calendario': 'portal_aluno',
+    'pagamentos': 'financas', 'despesas': 'financas', 'aluno-pagamentos': 'financas',
+    'auditoria': 'auditoria',
+    'provas-anti-ia': 'ia_anti_ia', 'prompt-gateway': 'gateway',
+    'folha-resposta': 'folha_resposta', 'correcao-provas': 'correcao_provas',
+    'coordenadores-pedagogicos': 'pedagogia', 'atribuicoes-cargos': 'pedagogia', 'director-turma': 'pedagogia',
+    'director-classe': 'pedagogia', 'minhas-atividades': 'pedagogia',
+    'assistente': 'assistente',
+}
+
+# Páginas do núcleo oficial (nunca dependem do plano). Todo o id de menu tem de estar aqui ou em
+# FUNCIONALIDADE_POR_MENU: o teste `test_menus_classificados` falha se alguém acrescentar uma página sem a classificar.
+MENUS_NUCLEO = {
+    'dashboard', 'escola', 'assinatura-escola', 'usuarios-senhas', 'funcionarios-secretaria', 'categorias-deficiencias',
+    'homologacao', 'turmas', 'professores', 'cadastro-professores', 'regras-pedagogicas', 'plano-curricular', 'desbloqueio',
+    'caderneta', 'pautas', 'alunos', 'certificados', 'impressao', 'aluno-perfil', 'professor-perfil',
+    # Só do Super Admin (não se aplicam às escolas)
+    'saas', 'gestor-planos', 'administradores-escolas', 'pagamentos-saas', 'acessos',
+}
+
+# Subscrição expirada (escola inactiva) = só visualização: não se cadastra, edita, elimina, importa, exporta,
+# descarrega nem imprime. Estas regras decidem o que é «ficheiro» (exportar/descarregar/imprimir/importar).
+import re as _re
+
+_PADRAO_ROTA_DE_FICHEIROS = _re.compile(
+    r'(^|/)(exportar[\w-]*|exportacao|importar[\w-]*|importacao|pdf|xlsx|docx|zip|csv|download|descarregar[\w-]*|'
+    r'imprimir|imprimir-[\w-]+|impressao|folhas-corrigidas)(/|$)'
+    # documentos para imprimir (o calendário e os comunicados da escola são consulta e ficam abertos)
+    r'|(^|/)documentos/(boletim|declaracao|certificado|recibo|ficha|lote|exportar-tabela|folha-resposta|classes)(/|$)'
+    r'|\.(pdf|xlsx|docx|csv|zip)$',
+    _re.IGNORECASE,
+)
+_FORMATOS_DE_FICHEIRO = {'pdf', 'xlsx', 'xls', 'docx', 'doc', 'csv', 'zip', 'excel', 'word'}
+_TIPOS_DE_FICHEIRO = (
+    'application/pdf', 'application/vnd.', 'application/msword', 'application/zip', 'application/x-zip',
+    'application/octet-stream', 'text/csv',
+)
+
+
+def pedido_de_ficheiro(path, query=None):
+    """True se o endereço (ou o `?formato=`/`?download=`) é de exportar, descarregar, imprimir ou importar."""
+    if _PADRAO_ROTA_DE_FICHEIROS.search(path or ''):
+        return True
+    if query:
+        if str(query.get('formato') or query.get('format') or '').lower() in _FORMATOS_DE_FICHEIRO:
+            return True
+        if str(query.get('download') or query.get('descarregar') or '').lower() in ('1', 'true', 'sim'):
+            return True
+    return False
+
+
+def resposta_e_ficheiro(response):
+    """True se a resposta é um ficheiro (anexo, PDF, Excel, Word, CSV, ZIP...). Rede de segurança do «só visualização»."""
+    try:
+        if str(response.get('Content-Disposition', '')).lower().startswith('attachment'):
+            return True
+        tipo = str(response.get('Content-Type', '')).lower()
+    except Exception:
+        return False
+    return tipo.startswith(_TIPOS_DE_FICHEIRO)
+
+# Limiares dos avisos de uso dos limites do plano (percentagem do limite).
+LIMIARES_USO = (('atingido', 100), ('critico', 95), ('aviso', 80))
 
 # Prefixos da API protegidos por funcionalidade (o núcleo MEC nunca é bloqueado).
 PREFIXOS_API_FUNCIONALIDADE = [

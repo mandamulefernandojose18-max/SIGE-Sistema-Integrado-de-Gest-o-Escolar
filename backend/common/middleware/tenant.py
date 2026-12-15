@@ -44,8 +44,11 @@ class TenantMiddleware(MiddlewareMixin):
                 # Para todos os utilizadores comuns: bloquear acesso à API se a escola não estiver ATIVA ou estiver bloqueada.
                 st = str(getattr(request.tenant, 'status', '') or '').strip().upper()
                 bloqueada = bool(getattr(request.tenant, 'bloqueada_manualmente', False))
-                from apps.tenants.saas_middleware import suspensao_em_modo_leitura
+                from apps.tenants.saas_middleware import aplicar_expiracao_automatica, suspensao_em_modo_leitura
                 from apps.tenants.assinatura_estado import mensagem_bloqueio
+                # Validade vencida => a escola passa sozinha a EXPIRADA (inactiva, só visualização).
+                aplicar_expiracao_automatica(request.tenant)
+                st = str(getattr(request.tenant, 'status', '') or '').strip().upper()
                 if (st != 'ATIVA' or bloqueada) and not suspensao_em_modo_leitura(request.tenant):
                     from django.http import JsonResponse
                     is_exempt = (

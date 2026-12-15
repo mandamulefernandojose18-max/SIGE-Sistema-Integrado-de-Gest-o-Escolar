@@ -1566,8 +1566,14 @@ async function apiFetch(endpoint, options = {}) {
         mostrarNotificacao(json.message || 'Assinatura institucional pendente ou expirada.', 'warning');
       }
 
-      if (res.status === 403 && json && (json.codigo === 'ASSINATURA_SUSPENSA' || json.codigo === 'ASSINATURA_RESTRITA')) {
-        tratarAcessoRestritoOuSuspenso(json.codigo, json.message);
+      if (res.status === 403 && json && (json.codigo === 'ASSINATURA_SUSPENSA' || json.codigo === 'ASSINATURA_RESTRITA' || json.codigo === 'SO_VISUALIZACAO')) {
+        tratarAcessoRestritoOuSuspenso(json.codigo, json.message, json);
+      }
+
+      // O servidor recusou por plano: o menu pode estar desactualizado (o Super Admin mudou o plano a meio da sessão).
+      if (res.status === 403 && json && (json.codigo === 'FUNCIONALIDADE_NAO_INCLUIDA' || json.codigo === 'PAINEL_NAO_INCLUIDO')
+          && typeof atualizarPlanoDaEscola === 'function') {
+        atualizarPlanoDaEscola();
       }
 
       const alertaHeader = res.headers.get('X-Assinatura-Alerta');
@@ -2337,6 +2343,7 @@ async function iniciarApp() {
 
   // Configuração por Perfil de Utilizador (RBAC)
   aplicarPermissoesVisualizacao(state.user.role);
+  iniciarAtualizacaoDoPlano();   // plano, avisos de vencimento e de limites; volta a ler de 5 em 5 minutos
 
   // Carregar automaticamente todos os dados essenciais da instituição (turmas, disciplinas, docentes, alunos)
   carregarDadosGlobaisEscola();
@@ -3099,71 +3106,238 @@ function mostrarPainelBloqueadoPeloPlano(nomePainel) {
   el.style.display = 'flex';
 }
 
-// Funcionalidade (pacote) que protege cada entrada do menu; o núcleo MEC não aparece aqui (sempre visível).
-const FUNCIONALIDADE_POR_MENU = {
-  'exames': 'exames',
-  'calendario-exames': 'exames',
-  'estatisticas-aproveitamento': 'estatisticas',
-  'horarios': 'rotina',
-  'sumarios': 'rotina',
-  'presencas': 'rotina',
-  'ocorrencias': 'rotina',
-  'calendario': 'comunicacao',
-  'transferencias': 'comunicacao',
-  'comunicados': 'comunicacao',
-  'material-escolar': 'material_escolar',
-  'aluno-notas': 'portal_aluno',
-  'aluno-faltas': 'portal_aluno',
-  'aluno-calendario': 'portal_aluno',
-  'pagamentos': 'financas',
-  'despesas': 'financas',
-  'aluno-pagamentos': 'financas',
-  'auditoria': 'auditoria',
-  'provas-anti-ia': 'ia_anti_ia',
-  'prompt-gateway': 'gateway',
-  'folha-resposta': 'folha_resposta',
-  'correcao-provas': 'correcao_provas',
-  'estatistica-inicio-turma': 'mapas_estatistica',
-  'estatistica-inicio-classe': 'mapas_estatistica',
-  'estatistica-inicio-escola': 'mapas_estatistica',
-  'estatistica-pedagogica': 'estatisticas',
-  'coordenadores-pedagogicos': 'pedagogia',
-  'atribuicoes-cargos': 'pedagogia',
-  'director-turma': 'pedagogia',
-  'director-classe': 'pedagogia',
-  'minhas-atividades': 'pedagogia',
-  'crm': 'comunicacao',
-  'assistente': 'assistente'
-};
+// ===== O plano da escola manda: menu, páginas e avisos seguem o plano subscrito =====
+// A relação página -> funcionalidade vem da API (campo `menu_funcionalidades`, uma só fonte no servidor); aqui não há cópia.
+function mapaMenuFuncionalidades() {
+  return state.plano?.menu_funcionalidades || state.tenant?.menu_funcionalidades || {};
+}
 
-const ROTULO_FUNCIONALIDADE_PLANO = {
-  exames: 'Exames', estatisticas: 'Estatísticas de aproveitamento', rotina: 'Horários, sumários, presenças e ocorrências',
-  pedagogia: 'Direcção de turma e área pedagógica', comunicacao: 'Calendário, transferências e comunicados',
-  material_escolar: 'Material escolar', portal_aluno: 'Painel do Aluno', financas: 'Finanças escolares',
-  auditoria: 'Auditoria avançada', ia_anti_ia: 'Provas Anti-IA', gateway: 'Gateway SMS e pagamentos',
-  folha_resposta: 'Folhas de resposta personalizadas', correcao_provas: 'Correcção automática de provas',
-  mapas_estatistica: 'Mapas de Estatística', assistente: 'Assistente do sistema'
-};
+// SuperAdmin sem escola escolhida não tem plano: vê tudo.
+function planoSeAplica() {
+  return !(state.user?.role === 'SUPERADMIN' && !localStorage.getItem('sige_selected_tenant'));
+}
 
-// O plano da escola em inspecção ou em uso inclui esta página? (sem pacote ou SuperAdmin sem escola = acesso total)
+// Subscrição expirada = escola inactiva e SÓ VISUALIZAÇÃO: consulta-se no ecrã, mas não se cadastra, edita, elimina,
+// importa, exporta, descarrega nem imprime. O servidor é quem impede (403); aqui o menu e os botões acompanham-no.
+const PAGINAS_SO_DE_FICHEIROS = ['impressao'];   // a Central de Impressão só serve para gerar ficheiros
+
+function emModoLeitura() {
+  return planoSeAplica() && !!state.plano?.modo_leitura;
+}
+
+function paginaSoParaFicheiros(viewId) {
+  return emModoLeitura() && PAGINAS_SO_DE_FICHEIROS.includes(viewId);
+}
+
+// Esconde os botões de exportar/descarregar/imprimir/importar enquanto a escola está só em visualização.
+function aplicarModoLeituraNaPagina() {
+  const activo = emModoLeitura();
+  document.body.classList.toggle('modo-so-leitura', activo);
+  let estilo = document.getElementById('sigeEstiloSoLeitura');
+  if (activo && !estilo) {
+    estilo = document.createElement('style');
+    estilo.id = 'sigeEstiloSoLeitura';
+    const alvos = ['xportar', 'mportar', 'mprimir', 'escarregar', 'PDF', 'Pdf', 'Excel', 'Xlsx', 'Docx', 'Word'];
+    estilo.textContent = alvos.map(a => `body.modo-so-leitura [onclick*="${a}"]`).join(',') + '{display:none !important}';
+    document.head.appendChild(estilo);
+  } else if (!activo && estilo) {
+    estilo.remove();
+  }
+}
+
+// Funcionalidade do plano que falta para abrir esta página (null = pode abrir).
 function funcionalidadeEmFaltaNoPlano(viewId) {
-  const func = FUNCIONALIDADE_POR_MENU[viewId];
+  if (!planoSeAplica()) return null;
+  const func = mapaMenuFuncionalidades()[viewId];
   const lista = state.tenant?.funcionalidades;
   if (!func || !Array.isArray(lista)) return null;
-  const isSuperAdminMaster = state.user?.role === 'SUPERADMIN' && !localStorage.getItem('sige_selected_tenant');
-  if (isSuperAdminMaster) return null;
   return lista.includes(func) ? null : func;
 }
 
-// Esconde do menu as funcionalidades que não fazem parte do pacote da escola (sem pacote = acesso total).
+// Esconde do menu o que o plano não inclui (e, em modo de exportação, tudo o que não seja consultar/descarregar).
 function aplicarFuncionalidadesPacoteNoMenu() {
-  Object.keys(FUNCIONALIDADE_POR_MENU).forEach(menuId => {
-    if (!funcionalidadeEmFaltaNoPlano(menuId)) return;
-    ['nav-', 'subnav-'].forEach(prefixo => {
-      const el = document.getElementById(prefixo + menuId);
-      if (el) el.style.display = 'none';
-    });
+  const esconder = (menuId) => ['nav-', 'subnav-'].forEach(prefixo => {
+    const el = document.getElementById(prefixo + menuId);
+    if (el) el.style.display = 'none';
   });
+  Object.keys(mapaMenuFuncionalidades()).forEach(menuId => { if (funcionalidadeEmFaltaNoPlano(menuId)) esconder(menuId); });
+  if (emModoLeitura()) PAGINAS_SO_DE_FICHEIROS.forEach(esconder);
+  aplicarModoLeituraNaPagina();
+}
+
+function _fmtDataPlano(iso) {
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+  return isNaN(d) ? '' : d.toLocaleDateString('pt-PT');
+}
+
+// ---- Dados do plano (GET /api/v1/saas/meu-plano): menu, catálogo, assinatura, limites e modo de exportação ----
+async function atualizarPlanoDaEscola(opcoes = {}) {
+  if (!state.user || !state.token || !planoSeAplica()) return null;
+  if (!opcoes.forcar && Date.now() - (state.planoT || 0) < 15000 && state.plano) return state.plano;   // no máximo de 15 em 15 s
+  if (window._sigePlanoEmCurso) return window._sigePlanoEmCurso;
+  window._sigePlanoEmCurso = (async () => {
+    try {
+      const res = await apiFetch('/api/v1/saas/meu-plano/', { noCache: true });
+      const d = res && res.success ? res.data : null;
+      if (!d) return null;
+      // Os painéis dos perfis vêm sempre incluídos: só conta a diferença nas restantes funcionalidades.
+      const norm = (l) => JSON.stringify((l || []).filter(k => !String(k).startsWith('painel_')).sort());
+      const antes = norm(state.tenant?.funcionalidades) + JSON.stringify(state.plano?.modo_leitura || null);
+      state.plano = d;
+      state.planoT = Date.now();
+      state.tenant = { ...(state.tenant || {}), funcionalidades: d.funcionalidades, menu_funcionalidades: d.menu_funcionalidades,
+        pacote_nome: d.pacote?.nome ?? state.tenant?.pacote_nome, pacote_codigo: d.pacote?.codigo ?? state.tenant?.pacote_codigo };
+      const depois = norm(d.funcionalidades) + JSON.stringify(d.modo_leitura || null);
+      aplicarModoLeituraNaPagina();
+      if (antes !== depois && opcoes.redesenhar !== false) redesenharMenuPeloPlano();
+      renderizarAvisosDoPlano();
+      return d;
+    } catch (_) { return null; /* o plano é um extra: nunca interrompe o sistema */ }
+    finally { window._sigePlanoEmCurso = null; }
+  })();
+  return window._sigePlanoEmCurso;
+}
+
+// O plano mudou a meio da sessão: refaz o menu sem recarregar e, se a página aberta ficou fora do plano, mostra o aviso dela.
+function redesenharMenuPeloPlano() {
+  if (!state.user) return;
+  renderizarSidebarPorNivel(state.user.role);
+  const link = document.getElementById('nav-' + state.currentView);
+  if (link) link.classList.add('active');
+  const bloqueada = funcionalidadeEmFaltaNoPlano(state.currentView) || paginaSoParaFicheiros(state.currentView);
+  const cartao = document.getElementById('sigeForaDoPlano');
+  if (bloqueada || cartao) navegarPara(state.currentView);   // bloqueou-se agora, ou o aviso já lá estava e o plano passou a incluí-la
+}
+
+function iniciarAtualizacaoDoPlano() {
+  if (window._sigePlanoIniciado) return;
+  window._sigePlanoIniciado = true;
+  atualizarPlanoDaEscola({ forcar: true });
+  setInterval(() => { if (!document.hidden) atualizarPlanoDaEscola({ forcar: true }); }, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarPlanoDaEscola(); });
+}
+
+// ---- Avisos: subscrição expirada (todos os perfis) e, só para a Direcção, vencimento, atraso e limites do plano ----
+function avisosDoPlano() {
+  const p = state.plano;
+  const itens = [];
+  if (!p || localStorage.getItem('sige_selected_tenant')) return itens;
+  const direccao = ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'].includes(state.user?.role);
+  // Escola inactiva por subscrição expirada: só visualização. Aviso vermelho, que nunca se fecha, para todos os perfis.
+  if (p.modo_leitura) {
+    itens.push({ nivel: 3, tipo: 'danger', chave: 'so-visualizacao', icone: 'bi-eye-fill',
+      texto: 'Subscrição expirada: a instituição está inactiva e só pode visualizar os dados. Não é possível cadastrar, editar, eliminar, importar nem exportar até à renovação.' +
+        (direccao ? '' : ' Peça à Direcção da escola para regularizar.'),
+      botao: direccao ? 'Regularizar a subscrição' : null, vista: 'assinatura-escola' });
+    return itens;
+  }
+  if (!direccao) return itens;
+  const ass = p.assinatura;
+  if (ass) {
+    if (ass.estado === 'em_atraso') {
+      itens.push({ nivel: 2, tipo: 'warning', chave: 'ass-atraso', icone: 'bi-exclamation-triangle-fill', texto: 'A fatura da assinatura está em atraso. Submeta o comprovativo para evitar a restrição do acesso.', botao: 'Regularizar', vista: 'assinatura-escola' });
+    } else if (ass.dias >= 0 && ass.dias <= 15) {
+      const nivel = ass.dias <= 3 ? 3 : (ass.dias <= 7 ? 2 : 1);
+      itens.push({ nivel, tipo: ['info', 'warning', 'danger'][nivel - 1], chave: 'ass-vence-' + ass.dias, icone: 'bi-calendar-event-fill',
+        texto: `A fatura da assinatura vence ${ass.dias === 0 ? 'hoje' : 'em ' + ass.dias + ' dia(s)'} (${_fmtDataPlano(ass.data)}).`, botao: 'Ver assinatura', vista: 'assinatura-escola' });
+    }
+  }
+  (p.limites || []).filter(l => l.nivel).forEach(l => {
+    const nivel = l.nivel === 'atingido' ? 3 : (l.nivel === 'critico' ? 2 : 1);
+    itens.push({ nivel, tipo: ['info', 'warning', 'danger'][nivel - 1], chave: `limite-${l.chave}-${l.nivel}`, icone: 'bi-speedometer2',
+      texto: l.nivel === 'atingido'
+        ? `Limite do plano atingido: ${l.rotulo} ${l.atual} de ${l.limite}. Já não pode acrescentar mais.`
+        : `${l.rotulo}: ${l.percentagem}% do limite do plano (${l.atual} de ${l.limite}).`,
+      botao: 'Ver o plano', vista: 'assinatura-escola' });
+  });
+  return itens.sort((a, b) => b.nivel - a.nivel);
+}
+
+function renderizarAvisosDoPlano() {
+  const itens = avisosDoPlano();
+  let faixa = document.getElementById('sigeFaixaPlano');
+  const principal = itens[0];
+  let fechado = null;
+  try { fechado = sessionStorage.getItem('sige_plano_aviso_fechado'); } catch (_) {}
+  if (!principal || (principal.nivel < 3 && fechado === principal.chave)) { if (faixa) faixa.remove(); return; }
+  const area = document.querySelector('main.content-area');
+  if (!area) return;
+  if (!faixa) {
+    faixa = document.createElement('div');
+    faixa.id = 'sigeFaixaPlano';
+    area.prepend(faixa);
+  }
+  const mais = itens.length > 1 ? ` <span class="opacity-75">(+${itens.length - 1} aviso${itens.length > 2 ? 's' : ''} sobre o plano)</span>` : '';
+  faixa.className = `alert alert-${principal.tipo} d-flex align-items-center gap-2 py-2 px-3 mb-3 flex-wrap`;
+  faixa.setAttribute('role', 'alert');
+  faixa.innerHTML = `<i class="bi ${principal.icone} fs-5"></i>` +
+    `<span class="flex-grow-1">${escapeHtml(principal.texto)}${mais}</span>` +
+    (principal.botao ? `<button type="button" class="btn btn-sm btn-${principal.tipo === 'info' ? 'primary' : principal.tipo} fw-semibold" onclick="navegarPara('${principal.vista}')">${escapeHtml(principal.botao)}</button>` : '') +
+    (principal.nivel < 3 ? `<button type="button" class="btn-close" aria-label="Fechar" onclick="fecharAvisoDoPlano('${escapeHtml(principal.chave)}')"></button>` : '');
+}
+
+function fecharAvisoDoPlano(chave) {
+  try { sessionStorage.setItem('sige_plano_aviso_fechado', chave); } catch (_) {}
+  renderizarAvisosDoPlano();
+}
+
+// ---- Página fora do plano: explica o que é, em que planos está e deixa a Direcção pedir a mudança ----
+function destinoPermitidoPeloPlano(role, menusPermitidos) {
+  const ordem = [VIEW_INICIAL_POR_ROLE[role], ...menusPermitidos];
+  return ordem.find(id => id && menusPermitidos.includes(id) && !funcionalidadeEmFaltaNoPlano(id) && !paginaSoParaFicheiros(id) && paginaDeCargoPermitida(id));
+}
+
+async function mostrarPaginaForaDoPlano(viewId, func) {
+  if (!state.plano) await atualizarPlanoDaEscola({ redesenhar: false });
+  const cat = state.plano?.catalogo?.[func] || {};
+  const rotulo = cat.rotulo || func;
+  const planos = cat.planos || [];
+  const nomePlano = state.plano?.pacote?.nome || state.tenant?.pacote_nome || 'actual';
+  const direccao = ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'].includes(state.user?.role);
+  const menusDoPerfil = MENUS_POR_PAINEL[MAPA_PAINEIS[state.user?.role]] || [];
+  const titulo = (Object.values(MENUS_POR_PAINEL).flat().find(m => m.id === viewId) || menusDoPerfil.find(m => m.id === viewId) || {}).titulo || '';
+  document.querySelectorAll('.modulo-view').forEach(el => { el.style.display = 'none'; });
+  const area = document.querySelector('main.content-area');
+  if (!area) return;
+  let el = document.getElementById('sigeForaDoPlano');
+  if (!el) { el = document.createElement('div'); el.id = 'sigeForaDoPlano'; area.appendChild(el); }
+  el.className = 'card shadow-sm text-center my-4 mx-auto';
+  el.style.maxWidth = '640px';
+  el.innerHTML = '<div class="card-body p-4">' +
+    '<i class="bi bi-lock-fill text-warning" style="font-size:3rem"></i>' +
+    `<h4 class="fw-bold mt-2 mb-1">${escapeHtml(titulo || rotulo)}</h4>` +
+    `<p class="text-muted mb-2">Esta página faz parte de «${escapeHtml(rotulo)}», que não está incluída no plano <strong>${escapeHtml(nomePlano)}</strong> da sua instituição.</p>` +
+    (cat.descricao ? `<p class="mb-2">${escapeHtml(cat.descricao)}</p>` : '') +
+    (planos.length ? `<p class="small mb-3"><i class="bi bi-check2-circle text-success"></i> Incluída nos planos: <strong>${planos.map(escapeHtml).join(', ')}</strong></p>` : '') +
+    (direccao
+      ? '<textarea id="sigePedidoPlanoMsg" class="form-control form-control-sm mb-2" rows="2" maxlength="300" placeholder="Mensagem para o Engenheiro do Sistema (opcional)"></textarea>' +
+        `<button type="button" id="sigePedidoPlanoBtn" class="btn btn-warning fw-semibold me-2" data-func="${escapeHtml(func)}" onclick="pedirMudancaDePlano(this.dataset.func)"><i class="bi bi-arrow-up-circle-fill me-1"></i>Pedir mudança de plano</button>`
+      : '<p class="small text-muted mb-3">Para ter esta página, peça à Direcção da escola que solicite a mudança de plano.</p>') +
+    '<button type="button" class="btn btn-outline-secondary" onclick="sigeVoltarDoForaDoPlano()">Voltar à página inicial</button>' +
+    '</div>';
+  el.style.display = 'block';
+}
+
+async function pedirMudancaDePlano(func) {
+  const btn = document.getElementById('sigePedidoPlanoBtn');
+  const msg = document.getElementById('sigePedidoPlanoMsg');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await apiFetch('/api/v1/saas/pedir-mudanca-plano/', { method: 'POST', body: JSON.stringify({ funcionalidade: func, mensagem: msg ? msg.value : '' }) });
+    mostrarToast(res?.message || 'Pedido enviado.', 'success');
+    if (btn) btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Pedido enviado';
+  } catch (err) {
+    mostrarToast(err?.message || 'Não foi possível enviar o pedido.', 'warning');
+    if (btn && !/já foi enviado/.test(err?.message || '')) btn.disabled = false;
+    else if (btn) btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Pedido já enviado';
+  }
+}
+
+function sigeVoltarDoForaDoPlano() {
+  const role = state.user?.role;
+  const menus = (MENUS_POR_PAINEL[MAPA_PAINEIS[role]] || []).map(m => m.id);
+  const destino = destinoPermitidoPeloPlano(role, menus) || VIEW_INICIAL_POR_ROLE[role] || 'dashboard';
+  navegarPara(destino);
 }
 
 function aplicarPermissoesVisualizacao(role) {
@@ -3376,12 +3550,14 @@ async function alternarEscolaSuperAdmin(escolaId, escolaNome = '', escolaStatus 
   if (!escolaId) {
     localStorage.removeItem('sige_selected_tenant');
     state.tenant = null;
+    state.plano = null;
     document.body.classList.remove('inspecionando-escola');
     renderizarSidebarPorNivel('SUPERADMIN');
     navegarPara('saas');
     return;
   }
   localStorage.setItem('sige_selected_tenant', escolaId);
+  state.plano = null;
   try {
     const res = await apiFetch(`/api/v1/saas-admin/escolas/${escolaId}`);
     if (res && res.success) {
@@ -3714,8 +3890,17 @@ function atualizarFaixaAlertaSaaS(estado) {
   }
 }
 
-function tratarAcessoRestritoOuSuspenso(codigo, mensagem) {
+function tratarAcessoRestritoOuSuspenso(codigo, mensagem, corpo) {
   if (state.user?.role === 'SUPERADMIN') return;
+  // Subscrição expirada (escola inactiva) = só visualização: não há ecrã de bloqueio; avisa-se e a faixa vermelha fica no topo.
+  if (codigo === 'SO_VISUALIZACAO' || (corpo && corpo.modo_leitura)) {
+    if (Date.now() - (window._sigeToastLeitura || 0) > 8000) {
+      window._sigeToastLeitura = Date.now();
+      mostrarToast(mensagem || 'Subscrição expirada: a instituição só pode visualizar os dados.', 'warning');
+    }
+    if (typeof atualizarPlanoDaEscola === 'function') atualizarPlanoDaEscola();
+    return;
+  }
   if (codigo === 'ASSINATURA_SUSPENSA') {
     const tela = document.getElementById('telaBloqueioSuspensao');
     if (tela) {
@@ -3815,6 +4000,8 @@ async function navegarPara(viewId) {
   if (nomePainelBloqueado) { mostrarPainelBloqueadoPeloPlano(nomePainelBloqueado); return; }
   const cartaoBloqueio = document.getElementById('sigePainelBloqueado');
   if (cartaoBloqueio) cartaoBloqueio.style.display = 'none';
+  const cartaoForaDoPlano = document.getElementById('sigeForaDoPlano');
+  if (cartaoForaDoPlano) cartaoForaDoPlano.remove();
   fecharSidebarMobile();
 
   const role = state.user?.role || 'ADMIN_ESCOLA';
@@ -3861,14 +4048,24 @@ async function navegarPara(viewId) {
   }
 
   // Plano da escola: uma página fora do plano não abre (nem por endereço, atalho ou Assistente); vai para a primeira que o plano inclui.
+  if (planoSeAplica() && !state.plano) await atualizarPlanoDaEscola({ redesenhar: false });   // catálogo e estado «só visualização» antes de decidir
   const funcEmFalta = funcionalidadeEmFaltaNoPlano(viewId);
-  if (funcEmFalta) {
-    const destino = [VIEW_INICIAL_POR_ROLE[role], ...menusPermitidos].find(id => id && menusPermitidos.includes(id) && !funcionalidadeEmFaltaNoPlano(id) && paginaDeCargoPermitida(id));
-    if (viewId !== VIEW_INICIAL_POR_ROLE[role]) {
-      mostrarToast(`«${ROTULO_FUNCIONALIDADE_PLANO[funcEmFalta] || 'Esta funcionalidade'}» não está incluída no plano contratado pela sua instituição.`, 'warning');
+  const soParaFicheiros = !funcEmFalta && paginaSoParaFicheiros(viewId);
+  if (funcEmFalta || soParaFicheiros) {
+    const destino = destinoPermitidoPeloPlano(role, menusPermitidos);
+    const eInicial = viewId === VIEW_INICIAL_POR_ROLE[role];
+    if (soParaFicheiros || eInicial) {
+      // Página inicial do perfil (ou página só de ficheiros com a escola em «só visualização»): segue em silêncio para a primeira aberta.
+      if (!destino || destino === viewId) return;
+      if (soParaFicheiros && !eInicial) mostrarToast('Subscrição expirada: a instituição só pode visualizar os dados; não é possível exportar, descarregar nem imprimir.', 'warning');
+      viewId = destino;
+    } else {
+      // Página pedida de propósito (endereço, atalho, Assistente): explica o que é e deixa pedir a mudança de plano.
+      state.currentView = viewId;
+      sincronizarRota(viewId);
+      await mostrarPaginaForaDoPlano(viewId, funcEmFalta);
+      return;
     }
-    if (!destino || destino === viewId) return;
-    viewId = destino;
   }
 
   // Se o SuperAdmin está acedendo a um módulo escolar sem escola selecionada, selecionar a primeira escola disponível

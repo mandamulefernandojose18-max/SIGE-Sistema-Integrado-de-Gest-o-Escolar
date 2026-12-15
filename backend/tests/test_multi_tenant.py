@@ -52,12 +52,14 @@ class TestMultiTenancy:
         res_delete = self.client.delete(f'/api/v1/alunos/{self.aluno_b.id}/')
         assert res_delete.status_code == 404
 
-    def test_bloqueio_automatico_tenant_expirado(self):
-        # User de Escola Expirada tem login bloqueado com mensagem explícita
+    def test_escola_expirada_entra_mas_so_visualiza(self):
+        # Subscrição expirada = escola inactiva e SÓ VISUALIZAÇÃO: o utilizador entra, consulta, mas não altera nada.
         login_res = self.client.post('/api/v1/auth/login/', {'email': 'admin.exp@sige.mz', 'password': 'PassExp123!'}, format='json')
-        assert login_res.status_code == 401
-        assert "Acesso bloqueado" in str(login_res.data)
-        assert "subscrição expirada" in str(login_res.data)
+        assert login_res.status_code == 200
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login_res.data['token']}")
+        assert self.client.get('/api/v1/alunos/').status_code == 200
+        res = self.client.post('/api/v1/alunos/', {'nome': 'Novo'}, format='json')
+        assert res.status_code == 403 and 'subscrição expirada' in res.json()['message'].lower()
 
     def test_rota_publica_certificados_funciona_mesmo_escola_expirada(self):
         # Certificados públicos não sofrem bloqueio 402
