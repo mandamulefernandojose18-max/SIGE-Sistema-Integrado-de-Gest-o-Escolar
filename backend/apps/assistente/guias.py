@@ -14,6 +14,10 @@ GUIAS = [
     {'id': 'menu_expansivo', 'destino': None,
      'chaves': [' menu lateral', ' menu retraido', ' menu expansivo', ' menu pequeno', ' so icones', ' expandir menu', ' menu some'],
      'texto': 'No computador o menu lateral fica retraído, só com ícones. Aproxime o cursor do menu para o expandir e mostrar os nomes; ao afastar o cursor, volta a retrair. No telemóvel abre e fecha pelo botão do menu.'},
+    {'id': 'sistema_manutencao', 'destino': None,
+     'chaves': [' em manutencao', ' manutencao', ' 404', ' not found', ' pagina nao encontrada', ' sistema indisponivel', ' nao abre o sistema', ' site em baixo'],
+     'texto': 'Se aparecer a mensagem «O sistema está temporariamente em manutenção para melhorias e atualizações», o SIGE está a ser actualizado. '
+              'Os seus dados estão seguros. Aguarde alguns minutos e carregue em Tentar novamente (ou actualize a página). Se passar muito tempo, contacte o suporte.'},
     {'id': 'lixeira', 'destino': None,
      'chaves': [' lixeira', ' recuperar', ' restaurar', ' apaguei', ' apagado sem querer', ' eliminei sem querer', ' desfazer eliminacao'],
      'texto': 'O que se apaga no sistema (alunos, turmas, professores, disciplinas, provas, pagamentos, etc.) vai para a Lixeira durante 30 dias. '
