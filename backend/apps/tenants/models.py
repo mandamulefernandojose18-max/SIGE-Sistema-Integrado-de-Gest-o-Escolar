@@ -53,6 +53,8 @@ class Pacote(models.Model):
     limite_alunos = models.IntegerField(default=500, validators=[MinValueValidator(1)])
     limite_professores = models.IntegerField(default=50, validators=[MinValueValidator(1)])
     funcionalidades = models.JSONField(default=list, blank=True)
+    # Limites adicionais por item: [{"chave": "turmas", "rotulo": "Turmas", "valor": 40, "unidade": "turmas"}]
+    limites = models.JSONField(default=list, blank=True)
     descontos = models.JSONField(default=dict, blank=True)
     recomendado = models.BooleanField(default=False)
     ativo = models.BooleanField(default=True)

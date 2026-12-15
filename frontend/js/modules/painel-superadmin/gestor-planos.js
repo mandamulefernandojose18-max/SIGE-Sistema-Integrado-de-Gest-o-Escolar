@@ -63,7 +63,8 @@
       (anual ? '<div class="small text-muted">ou ' + mts(anual) + ' / ano</div>' : '') + '</div>' +
       '<div class="small fw-semibold text-uppercase text-muted mb-1">Cotas operacionais de recursos</div>' +
       '<ul class="list-unstyled small mb-2"><li><i class="bi bi-people me-1"></i>Alunos: <strong>' + Number(p.limite_alunos).toLocaleString('pt-PT') + '</strong></li>' +
-      '<li><i class="bi bi-person-workspace me-1"></i>Professores: <strong>' + Number(p.limite_professores).toLocaleString('pt-PT') + '</strong></li></ul>' +
+      '<li><i class="bi bi-person-workspace me-1"></i>Professores: <strong>' + Number(p.limite_professores).toLocaleString('pt-PT') + '</strong></li>' +
+      (p.limites || []).map(function (l) { return '<li><i class="bi bi-sliders me-1"></i>' + esc(l.rotulo) + ': <strong>' + Number(l.valor).toLocaleString('pt-PT') + '</strong> ' + esc(l.unidade || '') + '</li>'; }).join('') + '</ul>' +
       '<div class="small fw-semibold text-uppercase text-muted mb-1">Permissões &amp; recursos inclusos</div>' +
       '<ul class="list-unstyled mb-3">' + perms + '</ul>' +
       '<div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-2">' +
@@ -94,6 +95,21 @@
     contarFuncs();
   }
   window.gpContarFuncs = contarFuncs;
+  function linhaLimite(l) {
+    l = l || {};
+    return '<div class="row g-1 mb-1 gp-limite align-items-center"><input type="hidden" class="gpl-chave" value="' + esc(l.chave || '') + '">' +
+      '<div class="col-5"><input class="form-control form-control-sm gpl-rotulo" maxlength="80" placeholder="Item (ex.: Turmas)" value="' + esc(l.rotulo || '') + '"></div>' +
+      '<div class="col-3"><input type="number" min="0" class="form-control form-control-sm gpl-valor" placeholder="Limite" value="' + esc(l.valor == null ? '' : l.valor) + '"></div>' +
+      '<div class="col-3"><input class="form-control form-control-sm gpl-unidade" maxlength="30" placeholder="Unidade" value="' + esc(l.unidade || '') + '"></div>' +
+      '<div class="col-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" title="Remover" onclick="this.closest(\'.gp-limite\').remove()"><i class="bi bi-x-lg"></i></button></div></div>';
+  }
+  function montarLimites(lista) { document.getElementById('gpLimites').innerHTML = (lista || []).map(linhaLimite).join(''); }
+  function lerLimites() {
+    return Array.prototype.map.call(document.querySelectorAll('#gpLimites .gp-limite'), function (r) {
+      return { chave: r.querySelector('.gpl-chave').value, rotulo: r.querySelector('.gpl-rotulo').value.trim(), valor: r.querySelector('.gpl-valor').value, unidade: r.querySelector('.gpl-unidade').value.trim() };
+    });
+  }
+  window.gpAddLimite = function () { document.getElementById('gpLimites').insertAdjacentHTML('beforeend', linhaLimite()); };
   window.gpMarcarFuncs = function (marcar) {
     document.querySelectorAll('.gp-func').forEach(function (e) { e.checked = marcar; }); contarFuncs();
   };
@@ -115,7 +131,7 @@
     document.getElementById('gpPreco').value = 0; document.getElementById('gpLimAlunos').value = 500; document.getElementById('gpLimProf').value = 50;
     document.getElementById('gpDescTri').value = 0; document.getElementById('gpDescSem').value = 0; document.getElementById('gpDescAnu').value = 0;
     document.getElementById('gpRecomendado').checked = false;
-    montarFuncs([]); abrir();
+    montarLimites([]); montarFuncs([]); abrir();
   };
   window.gpEditar = function (id) {
     var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
@@ -127,7 +143,7 @@
     document.getElementById('gpLimAlunos').value = p.limite_alunos; document.getElementById('gpLimProf').value = p.limite_professores;
     document.getElementById('gpDescTri').value = d.trimestral || 0; document.getElementById('gpDescSem').value = d.semestral || 0; document.getElementById('gpDescAnu').value = d.anual || 0;
     document.getElementById('gpRecomendado').checked = !!p.recomendado;
-    montarFuncs(p.funcionalidades || []); abrir();
+    montarLimites(p.limites || []); montarFuncs(p.funcionalidades || []); abrir();
   };
   window.gpGuardar = async function () {
     var id = v('gpId');
@@ -141,8 +157,10 @@
     if ([dt, ds, da].some(function (d) { return !isFinite(d) || d < 0 || d > 90; })) return erroForm('Os descontos devem estar entre 0 e 90%.');
     var duplicado = planos.some(function (p) { return p.id !== id && p.nome.trim().toLowerCase() === nome.toLowerCase(); });
     if (duplicado) return erroForm('Já existe um plano com este nome.');
+    var limites = lerLimites();
+    if (limites.some(function (l) { return !l.rotulo || l.valor === '' || Number(l.valor) < 0; })) return erroForm('Cada limite adicional precisa de nome e de um valor igual ou superior a 0.');
     var corpo = {
-      nome: nome, descricao: v('gpDescricao').trim(), preco_mensal: preco,
+      limites: limites, nome: nome, descricao: v('gpDescricao').trim(), preco_mensal: preco,
       limite_alunos: la, limite_professores: lp,
       descontos: { mensal: 0, trimestral: dt, semestral: ds, anual: da },
       recomendado: document.getElementById('gpRecomendado').checked,

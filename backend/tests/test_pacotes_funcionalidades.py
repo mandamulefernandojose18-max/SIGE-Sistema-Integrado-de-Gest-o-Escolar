@@ -175,3 +175,15 @@ class TestFuncionalidadesPorPacote:
                                 {'descontos': {'anual': 99}}, format='json')
         assert res.status_code == 400
         assert self.client.delete(f'/api/v1/saas-admin/pacotes/{self.essencial.id}/').status_code == 405
+
+    def test_limites_adicionais_por_item_editaveis(self):
+        self._login('root@sige.co.mz', 'SuperPassword123!')
+        url = f'/api/v1/saas-admin/pacotes/{self.essencial.id}/'
+        res = self.client.patch(url, {'limites': [{'rotulo': 'Turmas', 'chave': 'turmas', 'valor': 12, 'unidade': 'turmas'},
+                                                  {'rotulo': 'Provas corrigidas por mês', 'valor': 500}]}, format='json')
+        assert res.status_code == 200
+        lim = res.json()['data']['limites']
+        assert [x['chave'] for x in lim] == ['turmas', 'provas_corrigidas_por_mes'] and lim[0]['valor'] == 12
+        for mau in ([{'rotulo': 'X', 'valor': -1}], [{'rotulo': '', 'valor': 1}],
+                    [{'rotulo': 'A', 'chave': 'a', 'valor': 1}, {'rotulo': 'A', 'chave': 'a', 'valor': 2}]):
+            assert self.client.patch(url, {'limites': mau}, format='json').status_code == 400

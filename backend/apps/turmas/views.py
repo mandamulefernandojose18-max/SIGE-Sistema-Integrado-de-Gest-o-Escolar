@@ -47,6 +47,11 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
                 'escola': 'Nenhuma escola seleccionada. Por favor, seleccione uma escola no topo antes de criar a turma.'
             })
 
+        from apps.tenants.pacotes import mensagem_limite_extra
+        msg_limite = mensagem_limite_extra(escola, 'turmas')
+        if msg_limite:
+            raise drf_serializers.ValidationError({'limite': msg_limite})
+
         extra_kwargs = {'escola': escola}
         user_role = getattr(self.request.user, 'role', '')
         pode_homologar = (user_role in ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA']) or getattr(self.request.user, 'is_superuser', False)

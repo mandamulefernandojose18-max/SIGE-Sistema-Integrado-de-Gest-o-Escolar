@@ -12,7 +12,7 @@ class PacoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Pacote
         fields = ['id', 'codigo', 'nome', 'descricao', 'preco_mensal', 'limite_alunos', 'limite_professores',
-                  'funcionalidades', 'descontos', 'recomendado', 'ativo', 'ordem', 'precos', 'total_escolas']
+                  'funcionalidades', 'limites', 'descontos', 'recomendado', 'ativo', 'ordem', 'precos', 'total_escolas']
         read_only_fields = ['id']
 
     def get_precos(self, obj):
@@ -28,6 +28,33 @@ class PacoteSerializer(serializers.ModelSerializer):
         if invalidas:
             raise serializers.ValidationError(f'Funcionalidades desconhecidas: {", ".join(map(str, invalidas))}')
         return list(dict.fromkeys(valor))
+
+    def validate_limites(self, valor):
+        import re
+        if not isinstance(valor, list):
+            raise serializers.ValidationError('Deve ser uma lista de limites.')
+        limpo, vistas = [], set()
+        for it in valor:
+            if not isinstance(it, dict):
+                raise serializers.ValidationError('Cada limite deve ser um objecto.')
+            rotulo = str(it.get('rotulo') or '').strip()[:80]
+            if not rotulo:
+                raise serializers.ValidationError('Cada limite precisa de um nome.')
+            chave = str(it.get('chave') or '').strip().lower()
+            import unicodedata
+            base = unicodedata.normalize('NFKD', chave or rotulo.lower()).encode('ascii', 'ignore').decode()
+            chave = re.sub(r'[^a-z0-9_]+', '_', base).strip('_')[:40]
+            if not chave or chave in vistas:
+                raise serializers.ValidationError(f'Limite repetido ou sem chave: {rotulo}.')
+            try:
+                n = int(it.get('valor'))
+            except (TypeError, ValueError):
+                raise serializers.ValidationError(f'Valor inválido no limite «{rotulo}».')
+            if n < 0:
+                raise serializers.ValidationError(f'O limite «{rotulo}» não pode ser negativo.')
+            vistas.add(chave)
+            limpo.append({'chave': chave, 'rotulo': rotulo, 'valor': n, 'unidade': str(it.get('unidade') or '').strip()[:30]})
+        return limpo
 
     def validate_descontos(self, valor):
         if not isinstance(valor, dict):

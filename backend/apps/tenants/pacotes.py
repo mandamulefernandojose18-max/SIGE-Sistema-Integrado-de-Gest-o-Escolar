@@ -188,6 +188,25 @@ def mensagem_limite_excedido(escola, tipo):
     return None
 
 
+def mensagem_limite_extra(escola, chave):
+    """Limite adicional (definido no plano) aplicado a um item contável; hoje: 'turmas'."""
+    if escola is None or not getattr(escola, 'pacote_id', None):
+        return None
+    pacote = escola.pacote
+    item = next((x for x in (pacote.limites or []) if x.get('chave') == chave), None)
+    if item is None:
+        return None
+    if chave == 'turmas':
+        from apps.turmas.models import Turma
+        atual = Turma.objects.filter(escola=escola).count()
+    else:
+        return None
+    if atual >= int(item.get('valor', 0)):
+        return (f"Limite do pacote {pacote.nome} atingido: {atual} de {item['valor']} {item.get('rotulo', chave).lower()}. "
+                f'Contacte o Engenheiro do Sistema para mudar para um pacote superior.')
+    return None
+
+
 def funcionalidade_para_caminho(caminho):
     if caminho.startswith(EXCECOES_NUCLEO):
         return None

@@ -341,13 +341,13 @@ class PacoteViewSet(viewsets.ModelViewSet):
             'periodos': list(PERIODOS_MESES.keys()),
         })
 
-    CAMPOS_AUDITADOS = ('preco_mensal', 'limite_alunos', 'limite_professores', 'funcionalidades', 'descontos', 'recomendado', 'ativo')
+    CAMPOS_AUDITADOS = ('preco_mensal', 'limite_alunos', 'limite_professores', 'limites', 'funcionalidades', 'descontos', 'recomendado', 'ativo')
 
     @staticmethod
     def _snapshot(pacote):
         return {
             'preco_mensal': float(pacote.preco_mensal), 'limite_alunos': pacote.limite_alunos,
-            'limite_professores': pacote.limite_professores, 'funcionalidades': sorted(pacote.funcionalidades or []),
+            'limite_professores': pacote.limite_professores, 'limites': pacote.limites or [], 'funcionalidades': sorted(pacote.funcionalidades or []),
             'descontos': pacote.descontos or {}, 'recomendado': pacote.recomendado, 'ativo': pacote.ativo,
         }
 
