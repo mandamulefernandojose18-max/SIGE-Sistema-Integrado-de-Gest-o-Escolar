@@ -1,0 +1,73 @@
+"""Direcção da Escola: editar o director e adicionar outros membros (adjunto, pedagógico, chefe da secretaria)."""
+import pytest
+from rest_framework.test import APIClient
+
+from apps.accounts.models import Usuario
+from apps.tenants.models import Escola
+
+URL = '/api/v1/escola-admin/direccao'
+
+
+@pytest.fixture
+def cenario(db):
+    a = Escola.objects.create(nome='Escola A Dir', nif_cnpj='NUIT_DIR_A', email='a@sige.mz', status='ATIVA')
+    b = Escola.objects.create(nome='Escola B Dir', nif_cnpj='NUIT_DIR_B', email='b@sige.mz', status='ATIVA')
+
+    def cliente(role, escola, email, nome=None):
+        u = Usuario.objects.create_user(email=email, password='SchoolPass2026!', role=role, nome=nome or role, escola=escola)
+        c = APIClient()
+        c.force_authenticate(u)
+        return c, u
+
+    admin_c, admin_u = cliente('ADMIN_ESCOLA', a, 'adm.dir@sige.mz', 'Director Titular')
+    prof_c, _ = cliente('PROFESSOR', a, 'prof.dir@sige.mz')
+    dir_b_c, dir_b_u = cliente('ADMIN_ESCOLA', b, 'adm.b.dir@sige.mz')
+    return {'a': a, 'admin': admin_c, 'admin_u': admin_u, 'professor': prof_c, 'dir_b': dir_b_c, 'dir_b_u': dir_b_u}
+
+
+@pytest.mark.django_db
+class TestDireccaoEscola:
+    def test_so_a_direccao_acede(self, cenario):
+        assert cenario['admin'].get(URL).status_code == 200
+        assert cenario['professor'].get(URL).status_code == 403
+
+    def test_edita_director_e_sincroniza_nome(self, cenario):
+        uid = cenario['admin_u'].id
+        r = cenario['admin'].patch(f'{URL}/{uid}', {'nome': 'Novo Nome Director', 'telefone': '841111111'}, format='json')
+        assert r.status_code == 200 and r.data['data']['titular'] is True
+        cenario['a'].refresh_from_db()
+        assert cenario['a'].director_nome == 'Novo Nome Director'
+        assert Usuario.objects.get(id=uid).role == 'ADMIN_ESCOLA'
+
+    def test_adiciona_adjunto_pedagogico_e_chefe(self, cenario):
+        r = cenario['admin'].post(URL, {'nome': 'Joana Adjunta', 'cargo': 'DIRECTOR_ADJUNTO', 'telefone': '842222222'}, format='json')
+        assert r.status_code == 201
+        u = Usuario.objects.get(id=r.data['data']['id'])
+        assert u.role == 'DIRECTOR_ESCOLA' and u.escola_id == cenario['a'].id and u.check_password('842222222')
+        assert r.data['data']['titular'] is False
+        assert cenario['admin'].post(URL, {'nome': 'Paulo Pedagogo', 'cargo': 'PEDAGOGICO'}, format='json').status_code == 201
+        r3 = cenario['admin'].post(URL, {'nome': 'Rosa Chefe', 'cargo': 'CHEFE_SECRETARIA'}, format='json')
+        assert r3.status_code == 201
+        cenario['a'].refresh_from_db()
+        assert cenario['a'].chefe_secretaria_nome == 'Rosa Chefe'
+        # Só um Chefe da Secretaria activo
+        assert cenario['admin'].post(URL, {'nome': 'Outra Chefe', 'cargo': 'CHEFE_SECRETARIA'}, format='json').status_code == 400
+
+    def test_nao_cria_segundo_director_titular(self, cenario):
+        assert cenario['admin'].post(URL, {'nome': 'Falso Director', 'cargo': 'DIRECTOR'}, format='json').status_code == 400
+
+    def test_titular_nao_se_desactiva_e_isolamento(self, cenario):
+        uid = cenario['admin_u'].id
+        assert cenario['admin'].patch(f'{URL}/{uid}', {'ativo': False}, format='json').status_code == 400
+        # outra escola não vê nem altera
+        assert cenario['dir_b'].patch(f'{URL}/{uid}', {'nome': 'Intruso Qualquer'}, format='json').status_code == 404
+        ids = [d['id'] for d in cenario['dir_b'].get(URL).data['data']]
+        assert str(uid) not in ids
+
+    def test_desactiva_e_reactiva_adjunto(self, cenario):
+        r = cenario['admin'].post(URL, {'nome': 'Joana Adjunta', 'cargo': 'DIRECTOR_ADJUNTO'}, format='json')
+        uid = r.data['data']['id']
+        assert cenario['admin'].patch(f'{URL}/{uid}', {'ativo': False}, format='json').status_code == 200
+        assert Usuario.objects.get(id=uid).ativo is False
+        assert cenario['admin'].patch(f'{URL}/{uid}', {'ativo': True}, format='json').status_code == 200
+        assert Usuario.objects.get(id=uid).ativo is True

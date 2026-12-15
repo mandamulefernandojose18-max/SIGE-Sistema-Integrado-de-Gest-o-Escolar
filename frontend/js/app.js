@@ -4898,6 +4898,7 @@ async function carregarEscolaETurmas() {
       document.getElementById('confEscolaDirector').value = e.director_nome || '';
       document.getElementById('confEscolaDAP').value = e.dap_nome || '';
       document.getElementById('confEscolaChefeSec').value = e.chefe_secretaria_nome || '';
+      if (typeof window.carregarDireccao === 'function') window.carregarDireccao();
       document.getElementById('confEscolaEmblema').checked = !!e.usar_emblema_nacional;
 
       const selTipo = document.getElementById('confEscolaTipo');

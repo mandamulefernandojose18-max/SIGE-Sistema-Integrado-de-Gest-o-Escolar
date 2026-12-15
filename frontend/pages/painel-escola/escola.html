@@ -111,17 +111,40 @@
                   <label class="form-label small fw-semibold">E-mail da Secretaria</label>
                   <input type="email" id="confEscolaEmail" class="form-control" required>
                 </div>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold">Director da Escola <span class="badge bg-dark-subtle text-dark font-monospace ms-1" id="labelBadgeGD">GD</span></label>
-                  <input type="text" id="confEscolaDirector" class="form-control" placeholder="Nome completo do Director">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold">Director Adjunto Pedagógico (DAP) <span class="badge bg-primary-subtle text-primary font-monospace ms-1" id="labelBadgeDP">DP</span></label>
-                  <input type="text" id="confEscolaDAP" class="form-control" placeholder="Nome do DAP">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold">Chefe da Secretaria <span class="badge bg-success-subtle text-success font-monospace ms-1" id="labelBadgeSECR">SECR</span></label>
-                  <input type="text" id="confEscolaChefeSec" class="form-control" placeholder="Nome do Chefe da Secretaria">
+                <input type="hidden" id="confEscolaDirector">
+                <input type="hidden" id="confEscolaDAP">
+                <input type="hidden" id="confEscolaChefeSec">
+                <div class="mb-3" id="blocoDireccao">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <label class="form-label small fw-semibold mb-0"><i class="bi bi-people-fill me-1"></i>Direcção da Escola</label>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="abrirFormDireccao()"><i class="bi bi-plus-lg me-1"></i>Adicionar</button>
+                  </div>
+                  <div id="listaDireccao" class="list-group list-group-flush border rounded"></div>
+                  <div id="formDireccao" class="border rounded p-2 mt-2 bg-light" style="display:none;">
+                    <input type="hidden" id="dirId">
+                    <div class="row g-2">
+                      <div class="col-12 col-md-6">
+                        <label class="form-label small mb-1">Nome completo</label>
+                        <input type="text" id="dirNome" class="form-control form-control-sm">
+                      </div>
+                      <div class="col-12 col-md-6">
+                        <label class="form-label small mb-1">Cargo</label>
+                        <select id="dirCargo" class="form-select form-select-sm"></select>
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small mb-1">Telefone</label>
+                        <input type="tel" id="dirTelefone" class="form-control form-control-sm" inputmode="tel">
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small mb-1">E-mail</label>
+                        <input type="email" id="dirEmail" class="form-control form-control-sm">
+                      </div>
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-2">
+                      <button type="button" class="btn btn-sm btn-light border" onclick="fecharFormDireccao()">Cancelar</button>
+                      <button type="button" class="btn btn-sm btn-primary" onclick="guardarDireccao()">Guardar</button>
+                    </div>
+                  </div>
                 </div>
                 <div class="form-check mb-3">
                   <input class="form-check-input" type="checkbox" id="confEscolaEmblema" onchange="alternarEmblemaCheck(this.checked)">

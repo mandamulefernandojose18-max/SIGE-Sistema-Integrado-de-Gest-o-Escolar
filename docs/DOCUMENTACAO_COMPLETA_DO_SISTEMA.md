@@ -878,6 +878,11 @@ Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagóg
 - Filtros em cascata Categoria → Estado e pesquisa por nome, código, NUIT ou área de formação; professores sem ficha completa mostram o selo «Ficha incompleta».
 - **API** (`/api/v1/escola-admin/funcionarios-secretaria[/<id>]`): `GET` lista, `POST` regista, `PATCH` edita ou muda `ativo`. Campo novo `Usuario.funcao` (migração `accounts.0009`).
 
+### Módulo 17-C: Direcção da Escola (Definições da escola)
+- Em Definições da escola, o cartão «Direcção da Escola» lista os membros (Director titular, Directores Adjuntos, Directores Pedagógicos, Chefe da Secretaria) e permite **editar** (nome, telefone, e-mail, cargo), **adicionar** outro membro e **desactivar/reactivar**. Exclusivo da Direcção (`SoDireccaoDaEscola`), isolado por escola.
+- O titular (Director da Escola) não se desactiva nem se duplica; só pode haver um Chefe da Secretaria activo. Os nomes oficiais dos documentos (`director_nome`, `dap_nome`, `chefe_secretaria_nome`) acompanham o titular de cada cargo. Código de acesso `codigo_escola.ordem`; senha inicial = telefone.
+- **API** (`/api/v1/escola-admin/direccao[/<id>]`): `GET` lista, `POST` adiciona, `PATCH` edita ou muda `ativo`. Código em `apps/tenants/direccao_views.py`; testes em `tests/test_direccao_escola.py`.
+
 ### Módulo 18: Auditoria e Registo de Acessos (`#view-acessos`)
 - Exibe o registo cronológico (`LogAcesso`) de todas as autenticações bem-sucedidas (`LOGIN_SUCESSO`), tentativas falhadas (`LOGIN_FALHA`) e bloqueios por expiração de assinatura (`ACESSO_BLOQUEADO_EXPIRADO`), detalhando Utilizador, Perfil, Navegador/Dispositivo (`user_agent`) e Data/Hora exata.
 

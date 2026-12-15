@@ -93,6 +93,12 @@ GUIAS = [
               'e só os seus sumários, horário e ocorrências; o financeiro vê propinas, recibos e transacções, mas não notas nem pautas; '
               'a secretaria consulta notas e pautas e emite boletins e certificados; os totais financeiros só aparecem à Direcção, à Secretaria e às Finanças. '
               'Se uma turma ou um aluno não aparece, peça à Direcção Pedagógica que confirme a sua alocação em Atribuição & Docentes.'},
+    {'id': 'direccao_escola_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
+     'chaves': [' direccao da escola', ' adicionar director', ' editar director', ' director adjunto', ' outro director', ' director pedagogico', ' adicionar chefe da secretaria'],
+     'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '
+              'Use o lápis para editar nome, telefone e e-mail; use «Adicionar» para registar outro director (Director Adjunto, Pedagógico ou Chefe da Secretaria) e o botão de pessoa para desactivar ou reactivar. '
+              'O Director titular não pode ser desactivado e só pode haver um Chefe da Secretaria activo. O código de acesso é «código da escola.nº de ordem» e a senha inicial é o telefone. '
+              'O nome de cada titular passa automaticamente para os documentos oficiais.'},
     {'id': 'funcionarios_secretaria_guia', 'destino': 'funcionarios-secretaria', 'rotulo': 'Abrir Funcionários da Secretaria',
      'chaves': [' funcionarios da secretaria', ' funcionario da secretaria', ' cadastrar funcionario', ' chefe da secretaria', ' administrativo da secretaria', ' funcoes da secretaria'],
      'texto': 'Em Funcionários da Secretaria (exclusivo da Direcção da Escola: Director da Escola e Director Pedagógico) cadastra os funcionários da Secretaria e a função de cada um '
