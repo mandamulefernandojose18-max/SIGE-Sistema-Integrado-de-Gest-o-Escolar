@@ -39,19 +39,26 @@ class TestDireccaoEscola:
         assert cenario['a'].director_nome == 'Novo Nome Director'
         assert Usuario.objects.get(id=uid).role == 'ADMIN_ESCOLA'
 
-    def test_adiciona_adjunto_pedagogico_e_chefe(self, cenario):
-        r = cenario['admin'].post(URL, {'nome': 'Joana Adjunta', 'cargo': 'DIRECTOR_ADJUNTO', 'telefone': '842222222'}, format='json')
+    def test_director_cadastra_so_pedagogico_e_chefe(self, cenario):
+        assert cenario['admin'].post(URL, {'nome': 'Joana Adjunta', 'cargo': 'DIRECTOR_ADJUNTO'}, format='json').status_code == 400
+        r = cenario['admin'].post(URL, {'nome': 'Paulo Pedagogo', 'cargo': 'PEDAGOGICO', 'telefone': '842222222'}, format='json')
         assert r.status_code == 201
         u = Usuario.objects.get(id=r.data['data']['id'])
-        assert u.role == 'DIRECTOR_ESCOLA' and u.escola_id == cenario['a'].id and u.check_password('842222222')
-        assert r.data['data']['titular'] is False
-        assert cenario['admin'].post(URL, {'nome': 'Paulo Pedagogo', 'cargo': 'PEDAGOGICO'}, format='json').status_code == 201
+        assert u.role == 'DAP' and u.escola_id == cenario['a'].id and u.check_password('842222222')
+        assert [c['id'] for c in cenario['admin'].get(URL).data['cargos']] == ['PEDAGOGICO', 'CHEFE_SECRETARIA']
         r3 = cenario['admin'].post(URL, {'nome': 'Rosa Chefe', 'cargo': 'CHEFE_SECRETARIA'}, format='json')
         assert r3.status_code == 201
         cenario['a'].refresh_from_db()
         assert cenario['a'].chefe_secretaria_nome == 'Rosa Chefe'
         # Só um Chefe da Secretaria activo
         assert cenario['admin'].post(URL, {'nome': 'Outra Chefe', 'cargo': 'CHEFE_SECRETARIA'}, format='json').status_code == 400
+
+    def test_so_o_director_escreve(self, cenario):
+        dap = Usuario.objects.create_user(email='dap.dir@sige.mz', password='SchoolPass2026!', role='DAP', nome='DAP', escola=cenario['a'])
+        c = APIClient()
+        c.force_authenticate(dap)
+        assert c.get(URL).status_code == 200
+        assert c.post(URL, {'nome': 'Rosa Chefe', 'cargo': 'CHEFE_SECRETARIA'}, format='json').status_code == 403
 
     def test_nao_cria_segundo_director_titular(self, cenario):
         assert cenario['admin'].post(URL, {'nome': 'Falso Director', 'cargo': 'DIRECTOR'}, format='json').status_code == 400
@@ -64,8 +71,8 @@ class TestDireccaoEscola:
         ids = [d['id'] for d in cenario['dir_b'].get(URL).data['data']]
         assert str(uid) not in ids
 
-    def test_desactiva_e_reactiva_adjunto(self, cenario):
-        r = cenario['admin'].post(URL, {'nome': 'Joana Adjunta', 'cargo': 'DIRECTOR_ADJUNTO'}, format='json')
+    def test_desactiva_e_reactiva_pedagogico(self, cenario):
+        r = cenario['admin'].post(URL, {'nome': 'Joana Pedagoga', 'cargo': 'PEDAGOGICO'}, format='json')
         uid = r.data['data']['id']
         assert cenario['admin'].patch(f'{URL}/{uid}', {'ativo': False}, format='json').status_code == 200
         assert Usuario.objects.get(id=uid).ativo is False
@@ -81,7 +88,7 @@ def test_superadmin_gere_direccao_de_qualquer_escola(cenario):
     a = cenario['a']
     r = c.get(f'{URL}?escola_id={a.id}')
     assert r.status_code == 200 and [d['id'] for d in r.data['data']] == [str(cenario['admin_u'].id)]
-    r = c.post(f'{URL}?escola_id={a.id}', {'nome': 'Adjunto do Super', 'cargo': 'DIRECTOR_ADJUNTO'}, format='json')
+    r = c.post(f'{URL}?escola_id={a.id}', {'nome': 'Pedagogo do Super', 'cargo': 'PEDAGOGICO'}, format='json')
     assert r.status_code == 201 and Usuario.objects.get(id=r.data['data']['id']).escola_id == a.id
     r = c.patch(f"{URL}/{cenario['admin_u'].id}?escola_id={a.id}", {'nome': 'Titular Renomeado'}, format='json')
     assert r.status_code == 200

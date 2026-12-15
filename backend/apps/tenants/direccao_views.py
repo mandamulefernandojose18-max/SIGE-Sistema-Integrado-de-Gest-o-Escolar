@@ -28,7 +28,21 @@ class SoDireccaoOuSuperAdmin(_SoDireccao):
         return bool(u and u.is_authenticated and getattr(u, 'role', '') == 'SUPERADMIN') or super().has_permission(request, view)
 
 
-SoDireccaoDaEscola = SoDireccaoOuSuperAdmin
+class ConsultaDireccaoEscritaDirector(SoDireccaoOuSuperAdmin):
+    """Consulta: Direcção e Super Admin. Cadastro e alterações: só o Director da Escola (e o Super Admin)."""
+    message = 'Só o Director da Escola cadastra o Director Pedagógico e a Chefe da Secretaria.'
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        if request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return True
+        return getattr(request.user, 'role', '') in ('SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA')
+
+
+SoDireccaoDaEscola = ConsultaDireccaoEscritaDirector
+# Cargos que o Director cadastra de novo (os restantes só se editam, se já existirem)
+CARGOS_CADASTRAVEIS = ('PEDAGOGICO', 'CHEFE_SECRETARIA')
 
 # cargo -> (perfil, descrição)
 CARGOS = {
@@ -127,7 +141,9 @@ def _validar(request, escola, instancia=None):
         role = 'ADMIN_ESCOLA'  # o titular mantém o perfil de administração
         cargo = 'DIRECTOR'
     elif cargo == 'DIRECTOR' and not instancia:
-        return None, 'O Director da Escola já existe; para outro director use «Director Adjunto».'
+        return None, 'O Director da Escola já existe.'
+    elif not instancia and cargo not in CARGOS_CADASTRAVEIS:
+        return None, 'O Director da Escola só cadastra o Director Pedagógico e a Chefe da Secretaria.'
     if role == 'CHEFE_SECRETARIA':
         outros = Usuario.objects.filter(escola=escola, role='CHEFE_SECRETARIA', ativo=True)
         if instancia:
@@ -144,7 +160,7 @@ class DireccaoEscolaView(APIView):
 
     def get(self, request):
         escola = get_tenant_escola(request)
-        cargos = [{'id': k, 'nome': v[1]} for k, v in CARGOS.items() if k != 'DIRECTOR']
+        cargos = [{'id': k, 'nome': v[1]} for k, v in CARGOS.items() if k in CARGOS_CADASTRAVEIS]
         if not escola:
             return Response({'success': True, 'data': [], 'cargos': cargos})
         t = _titulares(escola)

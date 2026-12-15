@@ -4,6 +4,7 @@
  */
 let fsDados = [];
 let fsFuncoes = [];
+let fsPode = false;
 const FS_URL = '/api/v1/escola-admin/funcionarios-secretaria';
 const FS_OUTRA = '__outra__';
 
@@ -21,6 +22,9 @@ async function carregarFuncionariosSecretaria() {
     if (!r || !r.success) throw new Error('falha');
     fsDados = r.data || [];
     fsFuncoes = r.funcoes || [];
+    fsPode = !!r.pode_cadastrar;
+    const novo = document.getElementById('fsBtnNovo');
+    if (novo) novo.style.display = fsPode ? '' : 'none';
   } catch (_) {
     corpo.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Não foi possível carregar. Esta página é exclusiva da Direcção da Escola.</td></tr>';
     return;
@@ -46,7 +50,7 @@ function fsDesenhar() {
   const total = document.getElementById('fsTotal');
   total.textContent = lista.length;
   if (!fsDados.length) {
-    corpo.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Ainda não há funcionários da Secretaria registados. Use «Novo funcionário» para cadastrar o primeiro.</td></tr>';
+    corpo.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Ainda não há funcionários da Secretaria registados.</td></tr>';
     return;
   }
   if (!lista.length) {
@@ -61,11 +65,11 @@ function fsDesenhar() {
         ${f.categoria ? '<div class="small text-muted">' + fsEsc(f.categoria) + (f.area_formacao ? ' · ' + fsEsc(f.area_formacao) : '') + '</div>' : ''}</td>
       <td>${fsEsc(f.telefone || '-')}</td>
       <td><span class="badge ${f.ativo ? 'bg-success' : 'bg-danger'}">${f.ativo ? 'Activo' : 'Inactivo'}</span></td>
-      <td class="text-end text-nowrap">
+      <td class="text-end text-nowrap">${fsPode && f.role !== 'CHEFE_SECRETARIA' ? `
         <button class="btn btn-outline-primary btn-sm" onclick="fsAbrirFormulario('${fsEsc(f.id)}')"><i class="bi bi-pencil"></i> Editar</button>
         <button class="btn btn-sm ${f.ativo ? 'btn-outline-danger' : 'btn-outline-success'}" onclick="fsAlternarEstado('${fsEsc(f.id)}', ${f.ativo ? 'false' : 'true'})">
           ${f.ativo ? '<i class="bi bi-slash-circle"></i> Desactivar' : '<i class="bi bi-check-circle"></i> Reactivar'}
-        </button>
+        </button>` : ''}
       </td>
     </tr>`).join('');
 }
