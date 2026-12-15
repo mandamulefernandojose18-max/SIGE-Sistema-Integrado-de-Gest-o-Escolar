@@ -29,7 +29,7 @@ DISTRITOS_POR_PROVINCIA = {
     ],
     'Inhambane': [
         'Funhalouro', 'Govuro', 'Homoíne', 'Inhambane', 'Inharrime', 'Inhassoro', 'Jangamo',
-        'Mabote', 'Massinga', 'Maxixe', 'Morrumbene', 'Mupaculane', 'Panda', 'Vilankulo', 'Zavala'
+        'Mabote', 'Massinga', 'Maxixe', 'Morrumbene', 'Panda', 'Vilankulo', 'Zavala'
     ],
     'Manica': [
         'Bárue', 'Chimoio', 'Gondola', 'Guro', 'Macate', 'Machaze', 'Macossa',
