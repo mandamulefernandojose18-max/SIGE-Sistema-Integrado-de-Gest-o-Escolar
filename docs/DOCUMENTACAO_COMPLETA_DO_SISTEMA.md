@@ -2203,7 +2203,9 @@ Segue a matriz oficial (`common/permissions/matriz.py`); as funções centrais e
 - **`?professor_id=`:** o professor ignora o parâmetro nos sumários de aula e nos horários; vê sempre os seus.
 - **Desbloqueio de notas:** um professor ou disciplina inexistentes na escola dão erro (antes alargavam a autorização a todos).
 - Testes: `backend/tests/test_isolamento_fase2.py`.
-- **Ainda por tratar:** políticas `public_read_*` do Supabase e cópia de segurança da pasta `media`.
+### 25.5 Reforço do isolamento — fase 3: Supabase fechado e cópia da pasta `media`
+- **Supabase (réplica):** depois de cada restauro (de 6 em 6 horas), `blindar_supabase` (`scripts/sige-bd-comum.sh`) liga a RLS em todas as tabelas de `public`, apaga as políticas abertas a `anon`/`authenticated`/`public` (ex.: `public_read_certificados`, `public_read_material_escolar`, `public_read_escolas`) e retira os privilégios de `anon` e `authenticated`. Ninguém lê a réplica pela API pública do Supabase; a base principal (VM) não é tocada. O estado fica em `/var/backups/sige/ULTIMO_BACKUP_SUPABASE` (`blindado` ou `BLINDAGEM FALHOU`).
+- **Pasta `media`:** `scripts/backup-supabase.sh` faz uma cópia diária de `backend/media` (sem `tmp_omr`) para `/var/backups/sige/media_<data>.tar.gz` e guarda só as 2 últimas (o disco da VM é pequeno). A cópia fica na própria VM: protege de apagões e enganos, não da perda da VM.
 - Migração: `pagamentos/0007` (dados da comunicação de pagamento).
 
 ## 25. Aplicação móvel: Android (Google Play) e iPhone (v2.9.128)

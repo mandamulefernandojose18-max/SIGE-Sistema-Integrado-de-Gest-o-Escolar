@@ -123,6 +123,32 @@ restaurar_dump() {
     return ${rc}
 }
 
+# O Supabase é só réplica de segurança: ninguém a lê pela API pública (chaves anon/authenticated).
+# O pg_restore --clean volta a criar as tabelas e o Supabase concede-lhes acesso por omissão, por isso,
+# depois de CADA restauro: liga a RLS em todas as tabelas, apaga as políticas abertas a anon/public/authenticated
+# (ex.: public_read_certificados) e retira os privilégios a anon e authenticated. O Django liga-se como dono
+# (ou service_role) e não é afectado; a base principal (VM) não é tocada.
+#   blindar_supabase <URL da sessão>
+blindar_supabase() {
+    local url="$1"
+    pg_remoto psql "${url}" -v ON_ERROR_STOP=1 -X -q <<'SQL'
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', r.tablename);
+  END LOOP;
+  FOR r IN SELECT schemaname, tablename, policyname FROM pg_policies
+           WHERE schemaname = 'public' AND roles && ARRAY['anon','authenticated','public']::name[] LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', r.policyname, r.schemaname, r.tablename);
+  END LOOP;
+END $$;
+REVOKE ALL ON ALL TABLES    IN SCHEMA public FROM anon, authenticated;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM anon, authenticated;
+SQL
+}
+
 # Lista "tabela contagem" (contagem exacta) das tabelas do esquema public.
 SQL_CONTAGENS="DO \$\$ DECLARE t text; n bigint; BEGIN
   FOR t IN SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename LOOP

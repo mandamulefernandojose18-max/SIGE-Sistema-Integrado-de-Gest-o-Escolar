@@ -53,6 +53,25 @@ bd_log "Cópia local: ${DUMP} ($(du -h "${DUMP}" | cut -f1))"
 # Retenção: mantém as últimas ${MANTER} cópias periódicas (os dumps da migração não são apagados).
 ls -1t "${BACKUP_DIR}"/sige_*.dump 2>/dev/null | tail -n +"$((MANTER + 1))" | xargs -r rm -f
 
+# Ficheiros gravados em backend/media (provas físicas e anexos): o pg_dump não os inclui. Uma cópia por dia, só as 2 últimas
+# (o disco da VM é pequeno). Ignora tmp_omr (temporários da leitura óptica). Fica na VM: protege de apagões e engano, não da
+# perda da própria VM.
+MEDIA_DIR="${PROJECT_DIR}/backend/media"
+if [ -d "${MEDIA_DIR}" ]; then
+    ULTIMA_MEDIA="$(ls -1t "${BACKUP_DIR}"/media_*.tar.gz 2>/dev/null | head -n 1 || true)"
+    if [ -z "${ULTIMA_MEDIA}" ] || [ -n "$(find "${ULTIMA_MEDIA}" -mmin +1200 2>/dev/null)" ]; then
+        ALVO_MEDIA="${BACKUP_DIR}/media_${CARIMBO}.tar.gz"
+        if tar -czf "${ALVO_MEDIA}.parcial" -C "${PROJECT_DIR}/backend" --exclude='media/tmp_omr' media 2>/dev/null; then
+            mv "${ALVO_MEDIA}.parcial" "${ALVO_MEDIA}"; chmod 600 "${ALVO_MEDIA}"
+            bd_log "Cópia da pasta media: ${ALVO_MEDIA} ($(du -h "${ALVO_MEDIA}" | cut -f1))"
+            ls -1t "${BACKUP_DIR}"/media_*.tar.gz 2>/dev/null | tail -n +3 | xargs -r rm -f
+        else
+            rm -f "${ALVO_MEDIA}.parcial"
+            bd_log "AVISO: não foi possível copiar a pasta media."
+        fi
+    fi
+fi
+
 if [ "${SO_LOCAL}" = true ]; then
     exit 0
 fi
@@ -66,8 +85,15 @@ fi
 bd_log "A enviar a cópia para o Supabase (transacção única)..."
 INICIO=$(date +%s)
 if restaurar_dump "${DUMP}" "$(supabase_url_sessao "${SUPA_URL}")" --clean --if-exists; then
-    echo "$(date '+%Y-%m-%d %H:%M:%S') OK ${DUMP} ($(( $(date +%s) - INICIO ))s)" > "${ESTADO}"
-    bd_log "Backup no Supabase concluído em $(( $(date +%s) - INICIO ))s."
+    # Logo a seguir ao restauro: fecha o acesso público (RLS ligada, políticas abertas apagadas, privilégios retirados).
+    if blindar_supabase "$(supabase_url_sessao "${SUPA_URL}")"; then
+        BLINDAGEM="blindado"
+    else
+        BLINDAGEM="BLINDAGEM FALHOU"
+        bd_log "AVISO: não foi possível fechar o acesso público do Supabase; repetir na próxima execução."
+    fi
+    echo "$(date '+%Y-%m-%d %H:%M:%S') OK ${DUMP} ($(( $(date +%s) - INICIO ))s) ${BLINDAGEM}" > "${ESTADO}"
+    bd_log "Backup no Supabase concluído em $(( $(date +%s) - INICIO ))s (${BLINDAGEM})."
 else
     echo "$(date '+%Y-%m-%d %H:%M:%S') FALHOU envio para o Supabase (a cópia anterior no Supabase mantém-se)" > "${ESTADO}"
     bd_erro "O envio para o Supabase falhou; o Supabase mantém o backup anterior. Cópia local: ${DUMP}"
