@@ -979,7 +979,7 @@ AREAS_EXAME_1_CICLO = {
     'AP': {'titulo': 'Área 3 - Artes e Disciplinas Profissionalizantes',
            'materias': {'EV', 'TIC', 'AGRO', 'EMPR', 'EF'}},
 }
-NOTA_NEGATIVA_MAX = 9.4
+NOTA_NEGATIVA_MAX = 9.4   # padrão MEC; cada escola pode alterar em Regras Pedagógicas (ver apps.pedagogico.parametros)
 
 
 def classe_1_ciclo_com_areas(turma):
@@ -999,10 +999,12 @@ def area_exame_da_disciplina(disciplina):
     return None
 
 
-def areas_reprovadas(notas_por_area):
-    """notas_por_area: {sigla: [notas finais]} -> siglas (ordem CCS, MCN, AP) com alguma nota <= 9,4."""
+def areas_reprovadas(notas_por_area, negativa_max=None):
+    """notas_por_area: {sigla: [notas finais]} -> siglas (ordem CCS, MCN, AP) com alguma nota negativa
+    (<= negativa_max; por omissão o padrão MEC, 9,4)."""
+    limite = NOTA_NEGATIVA_MAX if negativa_max is None else negativa_max
     return [s for s in AREAS_EXAME_1_CICLO
-            if any(n is not None and n <= NOTA_NEGATIVA_MAX for n in notas_por_area.get(s, []))]
+            if any(n is not None and n <= limite for n in notas_por_area.get(s, []))]
 
 
 def resultado_frequencia_1_ciclo(notas_por_area, areas_com_exame, genero):
@@ -1059,7 +1061,7 @@ def colunas_pauta_exames(dados):
     return colunas
 
 
-def consolidar_pauta_exames(turma, ano_letivo='2026'):
+def consolidar_pauta_exames(turma, ano_letivo=None):
     """
     Gera a Pauta Oficial de Exames do SIGE estruturada fielmente ao modelo do MEC:
     - Disciplinas e Médias de Proveniência (Frequência) extraídas diretamente das pautas de frequência (reais, não fictícias).
@@ -1070,6 +1072,18 @@ def consolidar_pauta_exames(turma, ano_letivo='2026'):
     from apps.alunos.models import Aluno
     from apps.notas.models import Nota, NotaExame
     from common.utils.avaliacoes_mocambique import avaliar_aprovacao_pauta
+
+    if not ano_letivo:
+        ano_letivo = str(getattr(turma, 'ano_letivo', '') or getattr(getattr(turma, 'escola', None), 'ano_letivo_ativo', '') or '')
+
+    # Limiares pedagógicos definidos pela escola (padrão MEC enquanto não definir): nota negativa, média mínima, negativas admitidas
+    from apps.pedagogico.parametros import limiares_aprovacao
+    _lim = limiares_aprovacao(getattr(turma, 'escola', None), getattr(turma, 'grau_ano', None), ano_letivo, 'APROVACAO')
+    from apps.documentos.services.regras_medias import definir_limiar_positiva
+    definir_limiar_positiva(getattr(turma, 'escola', None), getattr(turma, 'grau_ano', None), ano_letivo)
+    negativa_max = _lim['negativa_max']
+    media_global_min = _lim['limite_positiva']
+    max_negativas = _lim['max_negativas']
 
     # 1. Carregar disciplinas da turma
     regime_areas = classe_1_ciclo_com_areas(turma)
@@ -1246,7 +1260,7 @@ def consolidar_pauta_exames(turma, ano_letivo='2026'):
             # REGRA OFICIAL DE ADMISSÃO AO EXAME:
             # Se na nota de frequência tiver uma nota <= 9.4 (negativa), então o aluno
             # NÃO TEM DIREITO AO EXAME, fica 'Excluído', e os campos de exame devem estar vazios.
-            e_excluido = (mfreq_val is not None and mfreq_val <= 9.4)
+            e_excluido = (mfreq_val is not None and mfreq_val <= negativa_max)
             if regime_areas and not tem_ex:
                 # Sem exame (ex.: AP na 7.ª–9.ª): não há admissão a exame; a média é a frequência.
                 e_excluido = False
@@ -1313,7 +1327,7 @@ def consolidar_pauta_exames(turma, ano_letivo='2026'):
                     # Se não tem nota num dos exames (1ª ou 2ª) então a Média nessa disciplina é 0
                     media_disc_int = 0
 
-                aprov_disc = (media_disc_int is not None and media_disc_int >= 9.5)
+                aprov_disc = (media_disc_int is not None and media_disc_int >= media_global_min)
                 res_disc = f"Aprovad{sufixo_genero}" if aprov_disc else f"Reprovad{sufixo_genero}"
                 if not aprov_disc:
                     disciplinas_reprovadas.append(d_info['nome'])
@@ -1321,7 +1335,7 @@ def consolidar_pauta_exames(turma, ano_letivo='2026'):
                 # Disciplina sem exame (a nota final é a própria frequência)
                 media_disc_int = mfreq_int if mfreq_int is not None else 0
                 situacao_exame = 'Sem Exame'
-                aprov_disc = (media_disc_int is not None and media_disc_int >= 9.5)
+                aprov_disc = (media_disc_int is not None and media_disc_int >= media_global_min)
                 res_disc = f"Aprovad{sufixo_genero}" if aprov_disc else f"Reprovad{sufixo_genero}"
                 if not aprov_disc:
                     disciplinas_reprovadas.append(d_info['nome'])
@@ -1351,7 +1365,7 @@ def consolidar_pauta_exames(turma, ano_letivo='2026'):
 
         # Avaliar Resultado Final do Aluno:
         # REGRA SOLICITADA: 'Aprovado' se tiver todas as disciplinas Positivas e com média igual ou superior a 9.5, e caso contrário 'Reprovado'.
-        areas_rep = areas_reprovadas(notas_por_area) if regime_areas else []
+        areas_rep = areas_reprovadas(notas_por_area, negativa_max) if regime_areas else []
         if notas_finais_calc:
             soma_finais = sum(n['notaFinal'] for n in notas_finais_calc)
             mf_global = int(round(soma_finais / len(notas_finais_calc)))
@@ -1361,7 +1375,7 @@ def consolidar_pauta_exames(turma, ano_letivo='2026'):
                 # Retenção por área: nota <= 9,4 em qualquer disciplina reprova o ano inteiro.
                 aprovado_geral = not areas_rep and total_negativas == 0
             else:
-                aprovado_geral = (total_negativas == 0 and mf_global >= 9.5)
+                aprovado_geral = (total_negativas <= max_negativas and mf_global >= media_global_min)
             resultado_final = f"Aprovad{sufixo_genero}" if aprovado_geral else f"Reprovad{sufixo_genero}"
             if aprovado_geral:
                 total_aprovados += 1

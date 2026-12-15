@@ -5,6 +5,7 @@ com colunas auto-ajustadas (sem corte de textos nem '###'), bordas completas,
 e controle de orientação de impressão (Landscape para Pauta e Portrait para Boletins/Declarações).
 """
 from .area_aluno import sufixo_area
+from .regras_medias import limite_positiva
 import io
 import re
 import datetime
@@ -364,12 +365,12 @@ def gerar_pauta_xlsx(turma, escola, periodo, ano_letivo, dados_alunos, disciplin
                 if sub_k == 'mfd':
                     c_cell.fill = FILL_LIGHT
                     if isinstance(val, (int, float)):
-                        c_cell.font = FONT_RED_SM if val < 9.5 else FONT_TINY_BOLD
+                        c_cell.font = FONT_RED_SM if val < limite_positiva() else FONT_TINY_BOLD
                     else:
                         c_cell.font = FONT_TINY_BOLD
                 else:
                     if isinstance(val, (int, float)):
-                        c_cell.font = FONT_RED_SM if val < 9.5 else FONT_TINY
+                        c_cell.font = FONT_RED_SM if val < limite_positiva() else FONT_TINY
                     else:
                         c_cell.font = FONT_TINY
                 c_idx += 1
@@ -381,7 +382,7 @@ def gerar_pauta_xlsx(turma, escola, periodo, ano_letivo, dados_alunos, disciplin
             c_m = ws.cell(row=current_row, column=c_idx, value=m_val)
             c_m.border = THIN_BORDER
             c_m.alignment = ALIGN_CENTER
-            if isinstance(m_val, (int, float)) and m_val < 9.5:
+            if isinstance(m_val, (int, float)) and m_val < limite_positiva():
                 c_m.font = FONT_RED_SM
             else:
                 c_m.font = FONT_TINY
@@ -403,7 +404,7 @@ def gerar_pauta_xlsx(turma, escola, periodo, ano_letivo, dados_alunos, disciplin
         c_mg.border = THIN_BORDER
         c_mg.alignment = ALIGN_CENTER
         if isinstance(mg, (int, float)):
-            c_mg.font = FONT_RED_SM if mg < 9.5 else FONT_TINY_BOLD
+            c_mg.font = FONT_RED_SM if mg < limite_positiva() else FONT_TINY_BOLD
         else:
             c_mg.font = FONT_TINY_BOLD
 
@@ -717,7 +718,7 @@ def gerar_pauta_exames_xlsx(dados_pauta, escola, ano_letivo='2026', orientacao='
                 c_f.alignment = ALIGN_CENTER
                 c_f.border = THIN_BORDER
                 if isinstance(v_freq, (int, float)):
-                    c_f.font = FONT_GREEN if v_freq >= 9.5 else FONT_RED
+                    c_f.font = FONT_GREEN if v_freq >= limite_positiva() else FONT_RED
                 else:
                     c_f.font = FONT_REGULAR
                 c_cursor += 1
@@ -749,7 +750,7 @@ def gerar_pauta_exames_xlsx(dados_pauta, escola, ano_letivo='2026', orientacao='
             c_m.alignment = ALIGN_CENTER
             c_m.border = THIN_BORDER
             if isinstance(v_med, (int, float)):
-                c_m.font = FONT_GREEN if v_med >= 9.5 else FONT_RED
+                c_m.font = FONT_GREEN if v_med >= limite_positiva() else FONT_RED
             else:
                 c_m.font = FONT_REGULAR_BOLD
 
@@ -925,7 +926,7 @@ def gerar_boletim_xlsx(aluno, escola, ano_letivo, notas_disciplinas, orientacao=
         if m_val is None:
             med, sit = '-', 'Pendente'
         else:
-            med, sit = m_val, ('Aprovado' if m_val >= 9.5 else 'Reprovado')
+            med, sit = m_val, ('Aprovado' if m_val >= limite_positiva() else 'Reprovado')
 
         c_nome = ws.cell(row=cur_row, column=1, value=str(nome_d))
         c_nome.font = FONT_REGULAR
@@ -957,7 +958,7 @@ def gerar_boletim_xlsx(aluno, escola, ano_letivo, notas_disciplinas, orientacao=
     media_global = media_global_completa(medias_boletim)
     if media_global is None:
         media_global = '-'
-    resultado ='Transita' if (isinstance(media_global, (int, float)) and media_global >= 9.5) else ('Não Transita' if isinstance(media_global, (int, float)) else 'Em Avaliação')
+    resultado ='Transita' if (isinstance(media_global, (int, float)) and media_global >= limite_positiva()) else ('Não Transita' if isinstance(media_global, (int, float)) else 'Em Avaliação')
 
     cur_row += 1
     ws.merge_cells(f'A{cur_row}:F{cur_row}')
@@ -1764,7 +1765,7 @@ def _adicionar_aba_aluno_lote(wb, idx, doc_item, tipo_documento, turma, escola, 
                 mf, sit_d = '-', 'Pendente'
             else:
                 mf = int(round(mf + 1e-9))
-                sit_d = 'Aprovado' if mf >= 9.5 else 'Reprovado'
+                sit_d = 'Aprovado' if mf >= limite_positiva() else 'Reprovado'
 
             ws.cell(row=cur_r, column=1, value=str(d_nome)).alignment = ALIGN_LEFT
             ws.cell(row=cur_r, column=2, value=str(t1 if t1 is not None else '-')).alignment = ALIGN_CENTER
@@ -2181,7 +2182,7 @@ def gerar_estatisticas_gerais_xlsx(escola, ano_letivo, periodo, stats_data, orie
                 elif col_idx in (8, 9):
                     c.font = FONT_RED
                 elif col_idx == 10 and isinstance(val, (int, float)):
-                    c.font = FONT_GREEN if val >= 9.5 else FONT_RED
+                    c.font = FONT_GREEN if val >= limite_positiva() else FONT_RED
             row += 1
 
     row += 3
@@ -2372,7 +2373,7 @@ def gerar_caderneta_xlsx(caderneta_data: dict, orientacao='landscape') -> bytes:
             else:
                 c.font = FONT_TINY
             # Notas negativas (< 9,5) a vermelho, como no ecrã (as faltas não são notas)
-            if 4 <= col_idx <= 28 and col_idx not in (11, 19, 27) and isinstance(val, (int, float)) and val < 9.5:
+            if 4 <= col_idx <= 28 and col_idx not in (11, 19, 27) and isinstance(val, (int, float)) and val < limite_positiva():
                 c.font = FONT_RED_SM
 
     # 4. Parâmetros Estatísticos Oficiais (Colunas 4 a 28)
@@ -2690,7 +2691,7 @@ def gerar_lista_tabela_xlsx(escola, titulo, subtitulo, cabecalhos, linhas, orien
             c.font = FONT_REGULAR
             c.border = THIN_BORDER
             c.alignment = ALIGN_CENTER if isinstance(valor, (int, float)) or len(texto) <= 12 else ALIGN_LEFT
-            if i in cols_nota and isinstance(valor, (int, float)) and 0 <= valor < 9.5:
+            if i in cols_nota and isinstance(valor, (int, float)) and 0 <= valor < limite_positiva():
                 c.font = FONT_RED
             if r_idx % 2 == 0:
                 c.fill = FILL_LIGHT

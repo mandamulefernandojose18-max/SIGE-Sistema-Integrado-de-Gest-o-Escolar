@@ -92,8 +92,8 @@ class AlunoViewSet(viewsets.ModelViewSet):
         ano_ingresso = (
             serializer.validated_data.get('ano_ingresso') or 
             self.request.data.get('ano_ingresso') or 
-            (escola.ano_letivo_ativo if escola else None) or 
-            '2026'
+            (escola.ano_letivo_ativo if escola else None) or
+            str(timezone.localdate().year)
         )
 
         from .models import gerar_proxima_matricula

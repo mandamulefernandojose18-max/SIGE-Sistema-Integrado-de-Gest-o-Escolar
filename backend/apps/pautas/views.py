@@ -476,6 +476,8 @@ def _obter_turma_e_escola(request, turma_id):
         raise PermissionDenied("Acesso negado: o seu perfil não tem acesso à pauta desta turma.")
 
     escola_final = turma.escola or escola
+    from apps.documentos.services.regras_medias import definir_limiar_positiva
+    definir_limiar_positiva(escola_final, turma.grau_ano, turma.ano_letivo)
     return turma, escola_final
 
 class PautaGerarView(APIView):

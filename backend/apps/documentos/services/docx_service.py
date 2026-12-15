@@ -5,6 +5,7 @@ com margens ajustadas, sem corte de conteúdo e controle preciso de orientação
 (Horizontal/Landscape para Pautas e Vertical/Portrait para Boletins, Declarações e Certificados).
 """
 from .area_aluno import sufixo_area
+from .regras_medias import limite_positiva
 import io
 import datetime
 import docx
@@ -422,7 +423,7 @@ def inserir_conteudo_boletim_docx(doc, aluno, escola, ano_letivo, notas_discipli
         if m_num is None:
             med, sit = '-', 'Pendente'
         else:
-            med, sit = m_num, ('Aprovado' if m_num >= 9.5 else 'Reprovado')
+            med, sit = m_num, ('Aprovado' if m_num >= limite_positiva() else 'Reprovado')
 
         def _txt(v):
             return '-' if v in (None, '') else str(v)
@@ -441,7 +442,7 @@ def inserir_conteudo_boletim_docx(doc, aluno, escola, ano_letivo, notas_discipli
     media_global = media_global_completa(medias_boletim)
     if media_global is None:
         media_global = '-'
-    resultado_geral = 'Transita' if (isinstance(media_global, (int, float)) and media_global >= 9.5) else ('Não Transita' if isinstance(media_global, (int, float)) else 'Em Avaliação')
+    resultado_geral = 'Transita' if (isinstance(media_global, (int, float)) and media_global >= limite_positiva()) else ('Não Transita' if isinstance(media_global, (int, float)) else 'Em Avaliação')
 
     p_res = doc.add_paragraph()
     p_res.paragraph_format.space_after = Pt(14)
@@ -1667,7 +1668,7 @@ def gerar_caderneta_docx(caderneta_data: dict, orientacao='landscape') -> bytes:
             aplicar_fonte_times(r, pt_size=6.0, bold=is_bold)
             if 3 <= c_i <= 27 and c_i not in (10, 18, 26):
                 try:
-                    if float(v) < 9.5:
+                    if float(v) < limite_positiva():
                         r.font.color.rgb = RGBColor(0xDC, 0x26, 0x26)
                 except (ValueError, TypeError):
                     pass

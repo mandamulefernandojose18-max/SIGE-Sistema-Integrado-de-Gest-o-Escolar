@@ -1,4 +1,5 @@
 from rest_framework import permissions
+from .services.regras_medias import limite_positiva, definir_limiar_positiva
 import os
 import json
 import uuid
@@ -182,6 +183,8 @@ def _obter_aluno_e_escola(request, aluno_id):
         raise PermissionDenied("Acesso negado: o estudante pertence a outra instituição de ensino.")
     _exigir_ambito_aluno(request, aluno)
     _guarda_exportacao_portal(request, escola or aluno.escola)
+    _t = getattr(aluno, 'turma', None)
+    definir_limiar_positiva(escola or aluno.escola, getattr(_t, 'grau_ano', None), getattr(_t, 'ano_letivo', None))
     return aluno, (escola or aluno.escola)
 
 
@@ -198,6 +201,7 @@ def _obter_turma_e_escola(request, turma_id):
     from common.permissions.perfis import pode_ver_turma
     if not pode_ver_turma(request.user, turma.id):
         raise PermissionDenied("Acesso negado: o seu perfil não tem acesso a esta turma.")
+    definir_limiar_positiva(escola or turma.escola, turma.grau_ano, turma.ano_letivo)
     return turma, (escola or turma.escola)
 
 
@@ -316,13 +320,13 @@ def obter_dados_boletim_aluno(aluno, escola, disciplinas_prefetched=None, notas_
         # sai directamente da Pauta de Exames (se houver nota final de exame/frequência).
         if ne_encontrada and ne_encontrada.nota_final is not None:
             media_anual = int(round(ne_encontrada.nota_final))
-            situacao = 'Aprovado' if media_anual >= 9.5 else 'Reprovado'
+            situacao = 'Aprovado' if media_anual >= limite_positiva() else 'Reprovado'
         elif ne_encontrada and ne_encontrada.nota_frequencia is not None:
             media_anual = int(round(ne_encontrada.nota_frequencia))
-            situacao = 'Aprovado' if media_anual >= 9.5 else 'Reprovado'
+            situacao = 'Aprovado' if media_anual >= limite_positiva() else 'Reprovado'
         elif media_freq is not None:
             media_anual = media_freq
-            situacao = 'Aprovado' if media_anual >= 9.5 else 'Reprovado'
+            situacao = 'Aprovado' if media_anual >= limite_positiva() else 'Reprovado'
         else:
             media_anual = '-'
             situacao = 'Pendente'
@@ -566,7 +570,7 @@ def calcular_desempenho_documento(dados_disc, grau_ano=None, tipo='BOLETIM'):
             'resultado': 'Pendente',
             'siglaResultado': '-',
             'mediaGeral': '-',
-            'totalNegativas': sum(1 for v in vals if v < 9.5),
+            'totalNegativas': sum(1 for v in vals if v < limite_positiva()),
             'motivo': 'Aluno com disciplinas pendentes / avaliações parciais'
         }
     return media_global, avaliacao

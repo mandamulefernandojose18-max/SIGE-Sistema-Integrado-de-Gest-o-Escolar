@@ -9,6 +9,34 @@ Regras centrais de médias dos documentos escolares (Boletim, Declaração, Cert
 
 VAZIOS = (None, '', '-', '--', '---')
 
+# Limite da nota positiva usado por todos os documentos (cor vermelha, Aprovado/Reprovado, Transita/Não Transita).
+# Vem das Regras Pedagógicas da escola para a classe do documento (padrão MEC 9,5 enquanto não for definido).
+# Define-se por pedido/geração com definir_limiar_positiva(); contextvars isola pedidos em simultâneo.
+import contextvars
+
+_LIMITE_PADRAO = 9.5
+_limite_ctx = contextvars.ContextVar('sige_limite_positiva', default=_LIMITE_PADRAO)
+
+
+def limite_positiva():
+    """Menor nota (já arredondada) que conta como positiva no documento em geração."""
+    return _limite_ctx.get()
+
+
+def definir_limiar_positiva(escola, classe, ano_letivo=None):
+    """Lê a regra da escola para a classe e fixa o limite para o resto do pedido. Sem regra, volta ao padrão MEC."""
+    try:
+        from apps.pedagogico.parametros import limiares_aprovacao
+        ano = ano_letivo or getattr(escola, 'ano_letivo_ativo', None)
+        lim = limiares_aprovacao(escola, classe, ano, 'APROVACAO')
+        if not lim['definida']:
+            lim = limiares_aprovacao(escola, classe, ano, 'TRANSICAO')
+        valor = lim['limite_positiva']
+    except Exception:
+        valor = _LIMITE_PADRAO
+    _limite_ctx.set(valor)
+    return valor
+
 
 def nota_numerica(valor):
     """Converte uma nota (int/float/str '12,5') em float; devolve None se não for nota."""

@@ -8,6 +8,7 @@ marca d'água semi-transparente do Emblema da República de Moçambique,
 pontilhado de preenchimento milimétrico e suporte dinâmico a Portrait/Landscape.
 """
 from .area_aluno import sufixo_area
+from .regras_medias import limite_positiva
 import io
 import os
 import datetime
@@ -1201,13 +1202,13 @@ def gerar_pauta_exames_pdf(dados_pauta, escola, ano_letivo='2026', orientacao='l
                 row.append(Paragraph(e2_str, st_c))
 
                 if isinstance(v_med, (int, float)):
-                    m_st = st_green if v_med >= 9.5 else st_red
+                    m_st = st_green if v_med >= limite_positiva() else st_red
                     row.append(Paragraph(str(v_med), m_st))
                 else:
                     row.append(Paragraph(str(v_med), st_c_bold))
             else:
                 if isinstance(v_freq, (int, float)):
-                    f_st = st_green if v_freq >= 9.5 else st_red
+                    f_st = st_green if v_freq >= limite_positiva() else st_red
                     row.append(Paragraph(str(v_freq), f_st))
                 else:
                     row.append(Paragraph(str(v_freq), st_c))
@@ -1388,7 +1389,7 @@ def construir_elementos_boletim(aluno, escola, ano_letivo, notas_disciplinas, or
             sit = 'Pendente'
         else:
             med = med_val
-            sit = 'Aprovado' if med_val >= 9.5 else 'Reprovado'
+            sit = 'Aprovado' if med_val >= limite_positiva() else 'Reprovado'
 
         sit_color = colors.HexColor('#dc2626') if (sit in ('Reprovado', 'R')) else colors.HexColor('#111827')
         style_sit = ParagraphStyle('Sit', fontName='Times-Bold', fontSize=10, leading=12.5, alignment=1, textColor=sit_color)
@@ -1407,7 +1408,7 @@ def construir_elementos_boletim(aluno, escola, ano_letivo, notas_disciplinas, or
     count_disciplinas = 1 if media_glob_bol is not None else 0
     if media_glob_bol is not None:
         media_global_num = int(round(media_glob_bol + 1e-9))
-        sit_global_txt = 'Aprovado' if media_global_num >= 9.5 else 'Reprovado'
+        sit_global_txt = 'Aprovado' if media_global_num >= limite_positiva() else 'Reprovado'
     else:
         media_global_num = '---'
         sit_global_txt = '---'
@@ -1640,7 +1641,7 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
     if med_num is None:
         resultado_str = "Pendente (avaliação incompleta)"
     else:
-        resultado_str = "Reprovado" if med_num < 9.5 else "Aprovado"
+        resultado_str = "Reprovado" if med_num < limite_positiva() else "Aprovado"
     fecho_texto = (
         f"Consta no livro do termo de exames sob o número <b>124</b>, folha <b>32</b>, do ano lectivo de <b>{ano_letivo or 2026}</b>, "
         f"que o estudante obteve o resultado de <b>{resultado_str}</b>.<br/>"
@@ -3286,7 +3287,7 @@ def gerar_caderneta_pdf(caderneta_data: dict, orientacao='landscape') -> bytes:
             if c_i in (10, 18, 26):  # colunas Cp (comportamento)
                 continue
             try:
-                if float(data_table[r_i][c_i]) < 9.5:
+                if float(data_table[r_i][c_i]) < limite_positiva():
                     t_styles.append(('TEXTCOLOR', (c_i, r_i), (c_i, r_i), colors.HexColor('#dc2626')))
             except (ValueError, TypeError):
                 pass

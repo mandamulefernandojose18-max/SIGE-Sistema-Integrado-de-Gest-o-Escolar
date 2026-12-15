@@ -35,7 +35,7 @@ async function carregarDashboardGeral() {
     if (elReceitaPendente) elReceitaPendente.innerHTML = formatarMoeda(ind.totalPendente || 0);
 
     const elDiasRestantes = document.getElementById('statDiasRestantes');
-    if (elDiasRestantes) elDiasRestantes.textContent = (esc.diasRestantesAssinatura ?? 0) + ' dias';
+    if (elDiasRestantes) elDiasRestantes.textContent = (esc.diasRestantesAssinatura == null ? '—' : esc.diasRestantesAssinatura + ' dias');
 
     const stBadge = document.getElementById('statStatusAssinatura');
     if (stBadge) {

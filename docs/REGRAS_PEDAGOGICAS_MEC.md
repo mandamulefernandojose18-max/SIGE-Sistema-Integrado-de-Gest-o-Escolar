@@ -276,3 +276,10 @@ A Pauta de Exames no SIGE materializa fielmente o modelo do MEC para publicaçã
    - A pauta de exame homologada é a fonte exclusiva de notas para o **Certificado de Habilitações Literárias** e para a **Declaração Escolar com Notas** dos alunos concluintes de classes com exame.
 
 
+
+
+6. **Limiares configuráveis por escola (Definições > Regras Pedagógicas):**
+   - A nota mínima de aprovação (ou de transição), e o máximo de disciplinas negativas, definidos pela Direcção Pedagógica para cada classe e ano lectivo, são lidos num único ponto (`apps/pedagogico/parametros.py`, função `limiares_aprovacao`).
+   - Nota positiva = nota que, arredondada, atinge a nota mínima (nota mínima 10: 9,5 é positiva, 9,4 é negativa). Aplica-se à pauta de exames, ao resultado final do aluno, às cores vermelhas das negativas e ao Aprovado/Reprovado e Transita/Não Transita de boletins, declarações, certificados e pautas em PDF, Word e Excel (`limite_positiva()` em `documentos/services/regras_medias.py`).
+   - Enquanto a regra da classe não estiver definida, vale o padrão MEC: nota mínima 10 e nenhuma disciplina negativa.
+   - Anos e trimestres deixaram de estar fixos: o ano de ingresso por omissão é o ano lectivo activo da escola (ou o ano corrente) e o dashboard Master não mostra ano, trimestre ou dias de assinatura inventados.

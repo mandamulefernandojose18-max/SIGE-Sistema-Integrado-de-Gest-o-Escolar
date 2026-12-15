@@ -42,10 +42,10 @@ class DashboardOverviewView(APIView):
                 'data': {
                     'escola': {
                         'nome': 'Visão Master SaaS (Todas as Escolas)',
-                        'anoLetivo': '2026',
-                        'trimestre': '1_TRIMESTRE',
+                        'anoLetivo': str(timezone.localdate().year),
+                        'trimestre': '',
                         'status': 'ATIVA',
-                        'diasRestantesAssinatura': 365
+                        'diasRestantesAssinatura': None
                     },
                     'indicadores': indicadores,
                     'totalAlunos': total_alunos_todos,
