@@ -1,0 +1,89 @@
+<!-- ===================================================================== -->
+<!-- SIGE - PAINEL-SUPERADMIN | Administradores das instituições           -->
+<!-- Lógica em js/modules/painel-superadmin/administradores-escolas.js     -->
+<!-- API /api/v1/saas-admin/administradores (dados reais, só Super Admin)  -->
+<!-- ===================================================================== -->
+<section id="view-administradores-escolas" class="modulo-view" style="display: none;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold mb-0"><i class="bi bi-person-badge-fill text-warning me-2"></i>Administradores das Instituições</h4>
+    </div>
+    <button type="button" class="btn btn-warning fw-semibold" onclick="adNovo()"><i class="bi bi-plus-lg me-1"></i>Novo administrador</button>
+  </div>
+
+  <div class="row g-2 align-items-center mb-3">
+    <div class="col-md-4">
+      <select id="adFiltroEscola" class="form-select" aria-label="Instituição" onchange="adCarregar(1)">
+        <option value="">Todas as instituições</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" id="adPesquisa" class="form-control" placeholder="Nome, código, telefone ou e-mail" oninput="adPesquisar()"></div>
+    </div>
+    <div class="col-md-4">
+      <select id="adFiltroEstado" class="form-select" aria-label="Estado" onchange="adCarregar(1)">
+        <option value="">Todos os estados</option>
+        <option value="1">Activos</option>
+        <option value="0">Inactivos</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Instituição</th><th>Administrador</th><th>Código de acesso</th><th>Contacto</th><th>Estado</th><th class="text-end">Acções</th></tr>
+        </thead>
+        <tbody id="adCorpo"></tbody>
+      </table>
+    </div>
+    <div id="adVazio" class="text-center text-muted py-4" style="display:none;"></div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <small class="text-muted" id="adResumo"></small>
+    <div class="btn-group">
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="adAnterior" onclick="adPagina(-1)"><i class="bi bi-chevron-left"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="adSeguinte" onclick="adPagina(1)"><i class="bi bi-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <div class="modal fade" id="adModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" onsubmit="adGuardar(event)">
+        <div class="modal-header">
+          <h5 class="modal-title" id="adModalTitulo">Novo administrador</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="adId">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="adEscola">Instituição</label>
+            <select id="adEscola" class="form-select" required></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="adNome">Nome completo</label>
+            <input type="text" id="adNome" class="form-control" required minlength="3" maxlength="255">
+          </div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="adTelefone">Telefone</label>
+              <input type="tel" id="adTelefone" class="form-control" inputmode="tel" placeholder="+258 ...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="adEmail">E-mail</label>
+              <input type="email" id="adEmail" class="form-control">
+            </div>
+          </div>
+          <div id="adErro" class="alert alert-danger py-2 small mt-3 mb-0" style="display:none;" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="adBtnGuardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

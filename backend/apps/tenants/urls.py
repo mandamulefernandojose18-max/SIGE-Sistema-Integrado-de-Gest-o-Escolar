@@ -18,6 +18,7 @@ from .views import (
 )
 
 from .direccao_views import DireccaoEscolaView, DireccaoEscolaDetalheView
+from .administradores_views import AdministradoresView, AdministradorDetalheView
 from .secretaria_views import FuncionariosSecretariaView,FuncionarioSecretariaDetalheView, FuncionariosSecretariaExportarView
 from .catalogos_views import (
     OpcoesFichaView, CategoriasFuncionaisView, CategoriaFuncionalDetalheView, TiposDeficienciaView, TipoDeficienciaDetalheView,
@@ -59,6 +60,10 @@ escola_router.register(r'anos-letivos', AnoLectivoViewSet, basename='escola_ano_
 saas_admin_urls = [
     path('logs-acesso', SaasLogsAcessoView.as_view(), name='saas_logs_acesso_no_slash'),
     path('logs-acesso/', SaasLogsAcessoView.as_view(), name='saas_logs_acesso'),
+    path('administradores', AdministradoresView.as_view(), name='saas_administradores_no_slash'),
+    path('administradores/', AdministradoresView.as_view(), name='saas_administradores'),
+    path('administradores/<uuid:pk>', AdministradorDetalheView.as_view(), name='saas_administrador_det_no_slash'),
+    path('administradores/<uuid:pk>/', AdministradorDetalheView.as_view(), name='saas_administrador_det'),
     path('escolas-opcoes', SaasEscolasOpcoesView.as_view(), name='saas_escolas_opcoes_no_slash'),
     path('escolas-opcoes/', SaasEscolasOpcoesView.as_view(), name='saas_escolas_opcoes'),
     path('metrics', SaaSMetricsView.as_view(), name='saas_metrics_no_slash'),

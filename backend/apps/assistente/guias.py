@@ -98,6 +98,10 @@ GUIAS = [
      'texto': 'Em Definições da escola, no cartão «Parâmetros gerais», a Direcção define valores que antes eram fixos: o prazo em dias para alertar transferências pendentes (por omissão 7), '
               'o tamanho máximo de cada anexo de transferência em MB (por omissão 5) e o máximo de anexos por processo (por omissão 5). Deixe o campo vazio para voltar ao padrão e use «Guardar parâmetros». '
               'A nota mínima de aprovação e o máximo de disciplinas negativas definem-se em Regras Pedagógicas.'},
+    {'id': 'administradores_escolas_guia', 'destino': 'administradores-escolas', 'rotulo': 'Abrir Administradores das Instituições',
+     'chaves': [' administradores das instituicoes', ' administrador da escola', ' administradores das escolas', ' cadastrar administrador', ' eliminar administrador', ' editar administrador'],
+     'texto': 'Em Administradores das Instituições (exclusivo do Super Administrador) gere os administradores de cada escola: use «Novo administrador» para registar (instituição, nome, telefone e e-mail), o lápis para editar, o botão de pessoa para desactivar ou reactivar e o caixote para eliminar. Filtre por instituição, estado ou pesquisa; a lista é paginada. '
+              'O código de acesso é «código da escola.nº de ordem» e a senha inicial é o telefone. Uma instituição nunca fica sem administrador: o último não se elimina nem se desactiva. O nome do administrador passa para os documentos oficiais da escola.'},
     {'id': 'direccao_escola_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
      'chaves': [' direccao da escola', ' adicionar director', ' editar director', ' director adjunto', ' outro director', ' director pedagogico', ' adicionar chefe da secretaria'],
      'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '

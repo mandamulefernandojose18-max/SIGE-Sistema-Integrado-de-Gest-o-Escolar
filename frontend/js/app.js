@@ -2509,6 +2509,7 @@ const MENUS_POR_PAINEL = {
   'painel-superadmin': [
     { id: 'saas', titulo: 'Gestão de Escolas & Planos', icone: 'bi-buildings-fill text-warning', categoria: 'Administração Geral SaaS' },
     { id: 'gestor-planos', titulo: 'Gestor de plano SaaS', icone: 'bi-layers-fill text-warning', categoria: 'Administração Geral SaaS' },
+    { id: 'administradores-escolas', titulo: 'Administradores das Instituições', icone: 'bi-person-badge-fill text-warning', categoria: 'Administração Geral SaaS' },
     { id: 'pagamentos-saas', titulo: 'Assinaturas & Pagamentos SaaS', icone: 'bi-credit-card-2-front-fill text-warning', categoria: 'Administração Geral SaaS' },
     { id: 'prompt-gateway', titulo: 'Gateway SMS & Pagamentos', icone: 'bi-broadcast-pin text-warning', categoria: 'Ferramentas & Integrações' },
     { id: 'usuarios-senhas', titulo: 'Cofre de Credenciais Master', icone: 'bi-key-fill text-warning', categoria: 'Segurança' },
@@ -3500,7 +3501,7 @@ async function carregarPaginaModulo(painel, viewId) {
     'painel-aluno': ['aluno-notas', 'aluno-pagamentos', 'aluno-perfil', 'aluno-faltas', 'aluno-calendario', 'material-escolar'],
     'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'estatistica-pedagogica', 'exames', 'material-escolar', 'pautas', 'professor-perfil', 'provas-anti-ia', 'folha-resposta', 'correcao-provas'],
     'painel-financeiro': ['dashboard', 'impressao', 'pagamentos', 'prompt-gateway'],
-    'painel-superadmin': ['acessos', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
+    'painel-superadmin': ['acessos', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
   };
 
   let pastaCarregamento = 'painel-escola';
@@ -3601,7 +3602,7 @@ async function carregarScriptModulo(painel, viewId) {
     'painel-aluno': ['aluno-notas', 'aluno-pagamentos', 'aluno-perfil', 'aluno-faltas', 'aluno-calendario', 'material-escolar'],
     'painel-professor': ['caderneta', 'director-turma', 'estatisticas-aproveitamento', 'estatistica-pedagogica', 'pautas', 'professor-perfil', 'provas-anti-ia', 'correcao-provas'],
     'painel-financeiro': ['dashboard', 'pagamentos', 'prompt-gateway'], // impressao: módulo único em painel-escola
-    'painel-superadmin': ['acessos', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
+    'painel-superadmin': ['acessos', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'saas', 'usuarios-senhas']
   };
 
   let pastaScript = 'painel-escola';
@@ -3774,7 +3775,7 @@ async function navegarPara(viewId) {
 
   let painel;
   if (isSuperAdmin) {
-    if (['saas', 'pagamentos-saas', 'gestor-planos'].includes(viewId)) {
+    if (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas'].includes(viewId)) {
       painel = 'painel-superadmin';
     } else if (['prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId)) {
       painel = isSuperAdminInspecionando ? 'painel-escola' : 'painel-superadmin';
@@ -3787,7 +3788,7 @@ async function navegarPara(viewId) {
     }
   } else {
     painel = isSuperAdminInspecionando 
-      ? (['saas', 'pagamentos-saas', 'gestor-planos', 'prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId) ? 'painel-superadmin' : 'painel-escola')
+      ? (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas', 'prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId) ? 'painel-superadmin' : 'painel-escola')
       : (MAPA_PAINEIS[role] || 'painel-escola');
   }
 

@@ -878,6 +878,14 @@ Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagóg
 - Filtros em cascata Categoria → Estado e pesquisa por nome, código, NUIT ou área de formação; professores sem ficha completa mostram o selo «Ficha incompleta».
 - **API** (`/api/v1/escola-admin/funcionarios-secretaria[/<id>]`): `GET` lista, `POST` regista, `PATCH` edita ou muda `ativo`. Campo novo `Usuario.funcao` (migração `accounts.0009`).
 
+### Módulo 17-D: Categorias e Deficiências (`#view-categorias-deficiencias`)
+Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagógico e Gabinete do Director) que gere os catálogos usados nas fichas de funcionários e professores. Modelos `CategoriaFuncional` e `TipoDeficiencia` (por escola, migração `accounts.0011`).
+- **Categorias de arranque** (criadas automaticamente na primeira utilização): Auxiliar, Técnico, Assistente Técnico, Técnica em Administração Pública, Gestor em Administração Pública (Secretaria) e DN4, DN3, DN2, DN1, Especialista de Educação (Professores). A Direcção acrescenta outras e indica se se aplicam à Secretaria, aos Professores ou a Ambos.
+- **Deficiências de arranque:** visual, auditiva, física/motora, intelectual, albinismo, múltipla e outra; a Direcção acrescenta tipos (ex.: Autismo).
+- **Nada se apaga:** desactiva-se e reactiva-se; o que já foi usado numa ficha mantém-se e a coluna «Em uso» mostra quantas fichas usam cada entrada.
+- **API** (`/api/v1/escola-admin/`): `categorias-funcionais[/<id>]` e `tipos-deficiencia[/<id>]` (só a Direcção); `opcoes-ficha` (leitura das opções activas, para a Direcção e a Secretaria preencherem fichas). As tabelas `sige_categorias_funcionais` e `sige_tipos_deficiencia` constam da lista RLS.
+- **Gestão:** editar, desactivar e reactivar (sem apagar histórico); filtros em cascata Função → Estado e pesquisa; lista com altura fixa e rolagem.
+
 ### Módulo 17-C: Direcção da Escola (Definições da escola)
 - Em Definições da escola, o cartão «Direcção da Escola» lista os membros (Director titular, Directores Adjuntos, Directores Pedagógicos, Chefe da Secretaria) e permite **editar** (nome, telefone, e-mail, cargo), **adicionar** outro membro e **desactivar/reactivar**. Exclusivo da Direcção (`SoDireccaoDaEscola`) e do **Super Administrador**, isolado por escola. O Super Admin gere a Direcção de qualquer escola no separador «Direcção» de Editar Escola (a API recebe `?escola_id=`).
 - O titular (Director da Escola) não se desactiva nem se duplica; só pode haver um Chefe da Secretaria activo. Os nomes oficiais dos documentos (`director_nome`, `dap_nome`, `chefe_secretaria_nome`) acompanham o titular de cada cargo. Código de acesso `codigo_escola.ordem`; senha inicial = telefone.
