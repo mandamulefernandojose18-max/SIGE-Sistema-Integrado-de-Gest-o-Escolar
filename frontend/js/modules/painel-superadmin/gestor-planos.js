@@ -48,8 +48,9 @@
   function linhaPlano(html) { return '<li class="mb-1"><i class="bi bi-check2 text-success me-2"></i>' + html + '</li>'; }
 
   function cartao(p) {
-    var pr = p.precos || {};
-    var anual = pr.anual ? pr.anual.preco : null;
+    var per = (document.querySelector('input[name="gpPeriodo"]:checked') || {}).value || 'mensal';
+    var pr = (p.precos || {})[per] || { preco: p.preco_mensal, meses: 1, desconto_percentual: 0, preco_mensal_equivalente: p.preco_mensal };
+    var SUF = { mensal: '/mês', trimestral: '/trimestre', semestral: '/semestre', anual: '/ano' };
     var incl = p.funcionalidades || [];
     var perms = catalogo.filter(function (c) { return incl.indexOf(c.chave) >= 0; }).map(function (c) {
       return linhaPlano(esc(c.rotulo));
@@ -60,8 +61,8 @@
       '<span class="badge ' + (p.ativo ? 'bg-success' : 'bg-secondary') + '">' + (p.ativo ? 'Ativo' : 'Inativo') + '</span></div>' +
       '<span class="text-muted small">' + esc(p.codigo) + '</span></div>' +
       '<h5 class="fw-bold mb-1">' + esc(p.nome) + '</h5><p class="text-muted small mb-2">' + esc(p.descricao || '') + '</p>' +
-      '<div class="mb-2"><span class="fs-4 fw-bold">' + mts(p.preco_mensal) + '</span><span class="text-muted small">/mês</span>' +
-      (anual ? '<div class="small text-muted">ou ' + mts(anual) + ' / ano</div>' : '') + '</div>' +
+      '<div class="mb-2"><span class="fs-4 fw-bold">' + mts(pr.preco) + '</span><span class="text-muted small">' + SUF[per] + '</span>' +
+      (per !== 'mensal' ? '<div class="small text-muted">equivale a ' + mts(pr.preco_mensal_equivalente) + '/mês' + (pr.desconto_percentual > 0 ? ' <span class="badge bg-success">-' + Number(pr.desconto_percentual).toLocaleString('pt-PT') + '%</span>' : '') + '</div>' : '') + '</div>' +
       '<ul class="list-unstyled small mb-3 border-top pt-3">' +
       linhaPlano('Até <strong>' + Number(p.limite_alunos).toLocaleString('pt-PT') + '</strong> alunos') +
       linhaPlano('Até <strong>' + Number(p.limite_professores).toLocaleString('pt-PT') + '</strong> professores') +

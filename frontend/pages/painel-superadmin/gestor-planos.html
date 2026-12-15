@@ -29,7 +29,12 @@
         <input type="search" id="gpPesquisa" class="form-control" placeholder="Pesquisar plano por nome ou descrição" oninput="gpRender()"></div>
     </div>
     <div class="col-md-6">
-      <div class="btn-group" role="group" aria-label="Estado do plano">
+      <div class="btn-group" role="group" aria-label="Periodicidade dos preços">
+        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerMensal" value="mensal" checked onchange="gpRender()"><label class="btn btn-outline-success" for="gpPerMensal">Mensal</label>
+        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerTri" value="trimestral" onchange="gpRender()"><label class="btn btn-outline-success" for="gpPerTri">Trimestral</label>
+        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerSem" value="semestral" onchange="gpRender()"><label class="btn btn-outline-success" for="gpPerSem">Semestral</label>
+        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerAnu" value="anual" onchange="gpRender()"><label class="btn btn-outline-success" for="gpPerAnu">Anual</label>
+      </div>      <div class="btn-group" role="group" aria-label="Estado do plano">
         <input type="radio" class="btn-check" name="gpEstado" id="gpEstTodos" value="todos" checked onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstTodos">Todos</label>
         <input type="radio" class="btn-check" name="gpEstado" id="gpEstAtivos" value="ativos" onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstAtivos">Ativos</label>
         <input type="radio" class="btn-check" name="gpEstado" id="gpEstInativos" value="inativos" onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstInativos">Inativos</label>
