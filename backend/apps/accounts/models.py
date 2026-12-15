@@ -11,10 +11,14 @@ class UsuarioManager(BaseUserManager):
         extra_fields.setdefault('nome', extra_fields.get('first_name') or (email.split('@')[0].replace('.', ' ').title() if email else 'Utilizador'))
         codigo_acesso = extra_fields.get('codigo_acesso')
         user = self.model(email=email, **extra_fields)
-        if password:
+        cod = str(codigo_acesso or '').strip()
+        if password and not (cod and str(password).strip() == cod):
             user.set_password(password)
-        elif codigo_acesso:
-            user.set_password(str(codigo_acesso).strip())
+        elif cod:
+            # Senha inicial = a repetição do código foi pedida (ou nada): usa a regra nova (aluno: data de
+            # nascimento; restantes: telefone). Sem esse dado, mantém o código.
+            from common.utils.senha_inicial import definir_senha_inicial
+            definir_senha_inicial(user)
         else:
             user.set_unusable_password()
         user.save(using=self._db)

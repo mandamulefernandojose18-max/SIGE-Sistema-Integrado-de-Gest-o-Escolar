@@ -128,8 +128,9 @@ class FuncionariosSecretariaView(APIView):
             telefone=campos['telefone'], funcao=campos['funcao'], senha_redefinida=False,
             **{k: campos[k] for k in _CAMPOS_FICHA + ('foto_base64',) if k in campos},
         )
-        # A senha inicial é o código de acesso gerado no primeiro registo.
-        u.set_password(u.codigo_acesso)
+        # A senha inicial é o telefone do funcionário (ou, sem telefone, o código de acesso gerado no registo).
+        from common.utils.senha_inicial import definir_senha_inicial
+        definir_senha_inicial(u)
         u.save(update_fields=['password'])
         _sincronizar_chefe(escola)
         return Response({'success': True, 'data': _dados(u), 'message': 'Funcionário registado.'}, status=status.HTTP_201_CREATED)

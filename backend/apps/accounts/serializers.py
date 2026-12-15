@@ -41,8 +41,8 @@ def _validar_senha_ou_codigo_inicial(u, pwd, codigo_extra=None) -> bool:
     Valida a senha do utilizador:
     1) Aceita sempre a senha gravada no hash (seja a senha redefinida ou a inicial).
     2) Caso o utilizador ainda não tenha redefinido a senha (senha_redefinida=False),
-       aceita também a repetição do seu código oficial (codigo_acesso ou codigo_extra DT/DC)
-       e sincroniza o hash para manter consistência.
+       aceita também a senha inicial actual (aluno: data de nascimento dd.mm.aaaa; restantes: telefone;
+       sem esse dado, o código oficial) e sincroniza o hash para manter consistência.
     """
     if not u or not pwd:
         return False
@@ -53,11 +53,10 @@ def _validar_senha_ou_codigo_inicial(u, pwd, codigo_extra=None) -> bool:
     # NÃO existe senha mestra: cada conta só aceita a sua própria senha (ou o código oficial no 1.º acesso).
 
     if not getattr(u, 'senha_redefinida', False):
-        pwd_clean = pwd_str.lower()
-        cod_acesso = str(u.codigo_acesso or '').strip().lower()
-        cod_ext = str(codigo_extra or '').strip().lower()
-        if (cod_acesso and pwd_clean == cod_acesso) or (cod_ext and pwd_clean == cod_ext):
-            u.set_password(u.codigo_acesso or pwd_str)
+        # 1.º acesso: aluno = data de nascimento (dd.mm.aaaa); restantes = telefone. Sem esse dado, o código.
+        from common.utils.senha_inicial import confere_senha_inicial, senha_inicial_efectiva
+        if confere_senha_inicial(u, pwd_str):
+            u.set_password(senha_inicial_efectiva(u))
             u.save(update_fields=['password'])
             return True
     return False

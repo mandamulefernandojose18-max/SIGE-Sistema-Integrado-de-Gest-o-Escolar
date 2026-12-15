@@ -75,7 +75,8 @@ def sincronizar_encarregado(aluno):
             if u.codigo_acesso != codigo:
                 u.codigo_acesso = codigo
                 if not u.senha_redefinida:
-                    u.set_password(codigo)
+                    from common.utils.senha_inicial import definir_senha_inicial
+                    definir_senha_inicial(u)
                 mudou = True
             if u.nome != nome:
                 u.nome, mudou = nome, True

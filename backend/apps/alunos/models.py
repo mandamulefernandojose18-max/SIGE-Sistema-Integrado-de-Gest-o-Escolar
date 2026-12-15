@@ -166,7 +166,8 @@ class Aluno(models.Model):
                 if u.codigo_acesso != self.matricula:
                     u.codigo_acesso = self.matricula
                     if not u.senha_redefinida:
-                        u.set_password(self.matricula)
+                        from common.utils.senha_inicial import definir_senha_inicial
+                        definir_senha_inicial(u)
                     changed = True
                 if u.escola_id != self.escola_id:
                     u.escola = self.escola

@@ -47,8 +47,8 @@ class TestFuncionariosSecretaria:
         assert r.status_code == 201
         u = Usuario.objects.get(id=r.data['data']['id'])
         assert u.role == 'SECRETARIA' and u.escola_id == cenario['a'].id and u.funcao == 'Administrativo'
-        assert u.codigo_acesso and u.codigo_acesso.startswith('SECR')
-        assert u.check_password(u.codigo_acesso)
+        assert u.codigo_acesso and u.codigo_acesso.startswith(f'{cenario["a"].codigo_escola}.')
+        assert u.check_password('841234567')       # senha inicial = telefone do funcionário
 
     def test_chefe_unico_e_sincroniza_nome_na_escola(self, cenario):
         assert cenario['director'].post(URL, {'nome': 'Rosa Langa', 'funcao': 'Chefe da Secretaria', **FICHA}, format='json').status_code == 400  # a conta chefe do cenário já está activa

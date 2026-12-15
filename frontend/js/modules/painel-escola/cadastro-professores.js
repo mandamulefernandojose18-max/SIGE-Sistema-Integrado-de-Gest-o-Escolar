@@ -97,7 +97,7 @@ async function cpAbrirFormulario(id) {
         <input type="text" id="cpTelefone" class="form-control" inputmode="tel" maxlength="30" value="${cpEsc(p ? p.telefone : '')}">
       </div>
     </div>
-    ${p ? `<div class="small text-muted mb-2">Código de acesso: <span class="badge bg-dark font-monospace">${cpEsc(p.codigo || '-')}</span> (fixo, não muda).</div>` : '<div class="small text-muted mb-2">O código de acesso é gerado pelo sistema e a senha inicial é o próprio código.</div>'}
+    ${p ? `<div class="small text-muted mb-2">Código de acesso: <span class="badge bg-dark font-monospace">${cpEsc(p.codigo || '-')}</span> (fixo, não muda).</div>` : ''}
     <div id="cpErro" class="text-danger small mb-2"></div>
     <div class="d-flex justify-content-end gap-2">
       <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Cancelar</button>

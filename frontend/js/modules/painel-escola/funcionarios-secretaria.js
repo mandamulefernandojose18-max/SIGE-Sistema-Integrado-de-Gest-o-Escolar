@@ -139,7 +139,7 @@ async function fsGuardar(id) {
     if (!r || !r.success) throw new Error((r && r.message) || 'Não foi possível guardar.');
     fecharModal();
     if (typeof mostrarToast === 'function') {
-      mostrarToast(id ? 'Funcionário actualizado.' : `Funcionário registado. Código de acesso: ${r.data.codigo_acesso} (senha inicial igual ao código).`, 'success');
+      mostrarToast(id ? 'Funcionário actualizado.' : `Funcionário registado. Código de acesso: ${r.data.codigo_acesso}.`, 'success');
     }
     await carregarFuncionariosSecretaria();
   } catch (e) {

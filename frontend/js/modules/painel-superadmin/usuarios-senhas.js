@@ -89,7 +89,7 @@ function renderizarTabelaCofreUsuarios(lista) {
 
     const badgeSenha = u.senha_redefinida
       ? '<span class="badge bg-info bg-opacity-10 text-dark border border-info ms-1" style="font-size: 0.68rem;" title="O utilizador personalizou a sua senha">Senha Redefinida</span>'
-      : '<span class="badge bg-warning bg-opacity-25 text-dark border border-warning ms-1" style="font-size: 0.68rem;" title="Senha inicial activa: basta repetir o código de acesso">Senha = Código</span>';
+      : '<span class="badge bg-warning bg-opacity-25 text-dark border border-warning ms-1" style="font-size: 0.68rem;" title="Ainda não mudou a senha inicial">Senha inicial</span>';
 
     // Valores em atributos data-*: o browser decodifica-os, sem risco de quebrar o JavaScript inline.
     return `

@@ -40,7 +40,8 @@ class Command(BaseCommand):
             if aplicar:
                 cod = (u.codigo_acesso or '').strip()
                 if cod:
-                    u.set_password(cod)
+                    from common.utils.senha_inicial import definir_senha_inicial
+                    definir_senha_inicial(u)
                     u.senha_redefinida = False
                     u.save(update_fields=['password', 'senha_redefinida'])
                 else:

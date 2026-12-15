@@ -256,32 +256,30 @@ O SIGE implementa Controlo de Acesso Baseado em Papéis (`RBAC`) com 10 perfis n
 | :--- | :--- | :--- | :--- |
 | `SUPERADMIN` | Super Administrador / Engenheiro do Sistema | E-mail / Username Master | **Acesso Universal a Tudo:** Governação global de todas as escolas, planos, contratos, métricas MRR/ARR/Churn, auditoria multi-tenant e acesso total e irrestrito a qualquer módulo, turma, pauta, caderneta ou área do sistema. |
 | `ADMIN_ESCOLA` | Administrador da Instituição | E-mail Institucional | Gestão completa da escola, configurações gerais, utilizadores e todos os módulos locais. |
-| `DIRECTOR_ESCOLA` | Director da Escola | `GD{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `GD0808S0001-2026-00001-7`)* | Órgão executivo máximo da escola; homologa cargos (`DT`/`DC`), aprova despesas financeiras, homologa pautas e relatórios, visualiza auditoria geral e supervisiona toda a instituição. |
-| `DAP` | Director Adjunto Pedagógico | `DP{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `DP0808S0001-2026-00002-5`)* | Gestão pedagógica integral: turmas, horários semanais, matriz curricular, cadernetas, validação de notas e planos/sumários, pautas, estatísticas, desbloqueio de notas e visibilidade aos alunos. |
-| `CHEFE_SECRETARIA` | Chefe da Secretaria Escolar | `SECR{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `SECR0808S0001-2026-00003-3`)* | Coordenação de matrículas, transferências e anulações, arquivo de alunos, emissão de certificados, declarações, boletins, recibos e cobrança de propinas. |
-| `SECRETARIA` | Assistente / Oficial de Secretaria | `SECR{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` | Execução operacional de matrículas, atualizações cadastrais, registo de transferências e emissão de declarações/certificados sob supervisão. |
+| `DIRECTOR_ESCOLA` | Director da Escola | `{CodigoEscola}.{Ordem}` *(ex: `0808S0001.1`)* | Órgão executivo máximo da escola; homologa cargos (`DT`/`DC`), aprova despesas financeiras, homologa pautas e relatórios, visualiza auditoria geral e supervisiona toda a instituição. |
+| `DAP` | Director Adjunto Pedagógico | `{CodigoEscola}.{Ordem}` *(ex: `0808S0001.1`)* | Gestão pedagógica integral: turmas, horários semanais, matriz curricular, cadernetas, validação de notas e planos/sumários, pautas, estatísticas, desbloqueio de notas e visibilidade aos alunos. |
+| `CHEFE_SECRETARIA` | Chefe da Secretaria Escolar | `{CodigoEscola}.{Ordem}` *(ex: `0808S0001.1`)* | Coordenação de matrículas, transferências e anulações, arquivo de alunos, emissão de certificados, declarações, boletins, recibos e cobrança de propinas. |
+| `SECRETARIA` | Assistente / Oficial de Secretaria | `{CodigoEscola}.{Ordem}` *(ex: `0808S0001.1`)* | Execução operacional de matrículas, atualizações cadastrais, registo de transferências e emissão de declarações/certificados sob supervisão. |
 | `FINANCEIRO` | Gestor Financeiro / Tesouraria | E-mail / Username Financeiro | Emissão de mensalidades/propinas em lote, liquidação de pagamentos multicanal, registo de despesas/receitas, folha de salário e património (**Nota:** Não aprova despesas por separação de funções). |
-| `PROFESSOR` | Docente | `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `0808S0001-2026-00001-7`)* | Lançamento de notas (`ACS`, `MAP`, `AT`) e faltas/presenças nas suas turmas, submissão de planos de aula e sumários, registo de ocorrências disciplinares e material de estudo. |
+| `PROFESSOR` | Docente | `{CodigoEscola}.{Ordem}` *(ex: `0808S0001.1`)* | Lançamento de notas (`ACS`, `MAP`, `AT`) e faltas/presenças nas suas turmas, submissão de planos de aula e sumários, registo de ocorrências disciplinares e material de estudo. |
 | `DT` *(Cargo Docente)* | Director de Turma Homologado | **Sem código próprio:** o professor entra com o seu código e o cargo aparece-lhe no painel | Atribuído a um Professor e **homologado pelo Director da Escola**: gere a sua turma específica, configura os parâmetros da Sessão do Conselho de Avaliação e emite a Pauta Geral e a Acta do Conselho da turma. |
 | `DC` *(Cargo Docente)* | Director de Classe Homologado | **Sem código próprio:** idem (o Delegado de Disciplina `DD` também) | Atribuído a um Professor e **homologado pelo Director da Escola**: coordena pedagogicamente todas as turmas de uma determinada classe. |
-| `ALUNO` | Estudante Matriculado | `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}` *(ex: `0808S0001-2026-00001-7`)* | Portal Privado do Aluno: consulta perfil biográfico, boletim de notas (quando liberado pelo DAP), presenças, horários da turma, comunicados, estado de propinas/recibos e material didáctico. |
+| `ALUNO` | Estudante Matriculado | `{CodigoEscola}.{Ordem}` *(ex: `0808S0001.1`)* | Portal Privado do Aluno: consulta perfil biográfico, boletim de notas (quando liberado pelo DAP), presenças, horários da turma, comunicados, estado de propinas/recibos e material didáctico. |
 | `ENCARREGADO` | Encarregado de Educação | Contacto / Username do Encarregado | Acompanhamento do percurso do seu educando: notas validadas, assiduidade, ocorrências disciplinares e histórico de mensalidades. |
 
 ### 4.1.1 Código Oficial de Utilizador (todos os perfis)
-Formato único: `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}`, por exemplo `0808S0001-2026-00001-7`.
+Formato único: `{CodigoEscola}.{Ordem}`, por exemplo `03029924.1` ou `0808S0001.27`.
 
 | Parte | Significado |
 | :--- | :--- |
-| `CodigoEscola` | Código oficial da escola (ex.: `0808S0001`). |
-| `Ano` | Ano do primeiro registo da pessoa (alunos: ano de ingresso; professores e funcionários: ano do cadastro). Nunca muda. |
-| `Seq` | Número sequencial contínuo **por escola**, partilhado por alunos, professores e funcionários (5 dígitos; alarga-se se passar de 99999). |
-| `Luhn` | Dígito de controlo (algoritmo de Luhn, mod 10) calculado sobre `escola + ano + seq`; as letras do código da escola contam como na norma ISIN (A=10 … Z=35). Detecta qualquer erro de um dígito e a maioria das trocas de dígitos vizinhos. |
+| `CodigoEscola` | Código oficial da escola (ex.: `03029924`, `0808S0001`). |
+| `Ordem` | Número de ordem de cadastramento, contínuo **por escola**, partilhado por alunos, professores e funcionários (1 = primeira pessoa cadastrada; sem zeros à esquerda e sem limite). Nunca muda. |
 
-- Implementação: `backend/common/utils/codigo_utilizador.py` (`gerar_codigo_utilizador`, `codigo_valido`, `digito_luhn`).
-- **Prefixos:** só o Director da Escola leva `GD`, o Director Pedagógico `DP` e a Secretaria `SECR` (ex.: `GD0808S0001-2026-00001-7`). Todos os outros perfis (aluno, professor, financeiro…) não têm prefixo. O prefixo não entra no cálculo do dígito de Luhn.
+- Implementação: `backend/common/utils/codigo_utilizador.py` (`gerar_codigo_utilizador`, `codigo_valido`, `montar_codigo`). Já não há ano, dígito de Luhn nem prefixos `GD`/`DP`/`SECR`.
+- **Senha inicial** (`backend/common/utils/senha_inicial.py`): enquanto a pessoa não mudar a senha (`senha_redefinida=False`), o **aluno** entra com a **data de nascimento `dd.mm.aaaa`** (ex.: `05.03.2009`; só os dígitos contam) e **todos os outros perfis** com o **número de telefone** registado (aceita `+258`/espaços). Quem não tiver esse dado entra com o próprio código. Depois de entrar cada um pode mudar a senha (Minha senha) e a inicial deixa de valer; «Repor senha» devolve a conta à senha inicial.
 - **DT, DC e DD não têm código próprio:** quando um professor é nomeado Director de Turma, Director de Classe ou Delegado de Disciplina (e homologado), o cargo aparece-lhe automaticamente no painel do professor e ele entra sempre com o seu código. Os campos `codigo_director_turma`/`codigo_director_classe` da turma guardam apenas o código desse professor.
-- O código serve também de palavra-passe inicial (até a pessoa a redefinir). O encarregado de educação mantém `EE` + código do aluno.
-- **Recodificação:** `sincronizar_todos_codigos_oficiais()` converte os códigos antigos (`GD…`, `DP…`, `SECR…`, `PR…`, `….cg.NN`) para o formato novo. Quem já redefiniu a palavra-passe mantém-na e só muda o código de entrada; quem ainda usava a palavra-passe inicial passa a usar o código novo. É idempotente.
+- O código já não serve de palavra-passe (só na falta de telefone/data de nascimento). O encarregado de educação mantém `EE` + código do aluno.
+- **Recodificação:** `sincronizar_todos_codigos_oficiais()` converte os códigos antigos (`GD…`, `DP…`, `SECR…`, `PR…`, `escola-ano-seq-Luhn`) para `escola.ordem`. Quem já redefiniu a palavra-passe mantém-na e só muda o código de entrada; quem ainda usava a palavra-passe inicial passa à senha inicial nova (data de nascimento / telefone). É idempotente.
 - As contas da direcção (Director, DAP, Chefe da Secretaria) deixam de ter códigos derivados do cargo: cada uma tem o seu código sequencial; os campos `codigo_gabinete_director`, `codigo_direccao_pedagogica` e `codigo_secretaria` da escola devolvem esses códigos reais.
 - Testes: `backend/tests/test_codigo_utilizador.py`.
 
@@ -289,7 +287,7 @@ Formato único: `{CodigoEscola}-{Ano}-{Seq:05d}-{Luhn}`, por exemplo `0808S0001-
 No ecrã de login (`POST /api/v1/auth/login`), o campo de identificação aceita indistintamente:
 1. **Endereço de E-mail** (ex.: `director@massinga.edu.mz`);
 2. **Nome de Utilizador (`username`)**;
-3. **Código Oficial de Acesso Permanente** (`escola-ano-sequencial-Luhn`, igual para alunos, professores e funcionários; ver 4.3);
+3. **Código Oficial de Acesso Permanente** (`escola.ordem`, ex.: `03029924.1`, igual para alunos, professores e funcionários; ver 4.3);
 4. **Cargos DT/DC/DD:** já não há código de função. O professor nomeado e homologado entra com o seu próprio código e os cargos aparecem automaticamente no seu painel.
 
 ### 4.3 Matriz de Tarefas, Permissões e Regras de Separação de Funções
@@ -595,7 +593,7 @@ Acessível diretamente a partir do ecrã inicial de Login, sem necessidade de au
 - **Sub-aba 1 — Pauta Geral Oficial da Turma:**
   - Consolida num único mapa todas as disciplinas oficiais da secção/área da turma, apresentando para cada aluno:
     - **Nº de Ordem:** Número sequencial do aluno na turma.
-    - **Código do aluno (`codigo_escola-ano-sequencial-Luhn`):** ver secção 4.3. É permanente (não muda com a classe, turma ou área) e nunca coincide com o de outro aluno, professor, utilizador ou turma. A identificação por Nº manuscrito na correcção óptica usa agora a ordem alfabética do aluno na lista da turma (a mesma que a folha imprime).
+    - **Código do aluno (`codigo_escola.ordem`):** ver secção 4.3. É permanente (não muda com a classe, turma ou área) e nunca coincide com o de outro aluno, professor, utilizador ou turma. A identificação por Nº manuscrito na correcção óptica usa agora a ordem alfabética do aluno na lista da turma (a mesma que a folha imprime).
     - **Nome Completo do Aluno:** Nome próprio e apelido completos sem qualquer omissão ou truncamento em todos os formatos (XLSX, PDF e DOCX), garantido universalmente pela função obter_nome_completo_aluno.
     - **Género (Gén):** Distinção visual padronizada (M / F).
     - **Classificações por Disciplina:** 4 sub-colunas dedicadas por disciplina curricular (1º, 2º, 3º e MFD).
@@ -861,7 +859,7 @@ Acessível apenas a Administradores, Director da Escola, DAP e Chefe de Secretar
 ### Módulo 17-B: Funcionários da Secretaria (`#view-funcionarios-secretaria`)
 Painel **exclusivo da Direcção da Escola** (Director da Escola, Director Pedagógico e Gabinete do Director); a Secretaria, o Financeiro, os professores e o Super Admin não o vêem e a API devolve `403`.
 - **Cadastro:** a Direcção regista os funcionários da Secretaria (um ou mais) com nome, função, telefone e e-mail opcional. Funções sugeridas: Chefe da Secretaria, Chefe Adjunto, Administrativo, Escriturário, Arquivista, Atendimento ao Público, Auxiliar Administrativo, ou outra função escrita livremente.
-- **Perfis e códigos:** a função «Chefe da Secretaria» cria o perfil `CHEFE_SECRETARIA`; todas as outras criam `SECRETARIA`. Cada funcionário recebe o código de acesso oficial com prefixo `SECR` e a senha inicial é o próprio código. Só pode existir **um Chefe da Secretaria activo** por escola; o seu nome passa para `Escola.chefe_secretaria_nome` (documentos oficiais).
+- **Perfis e códigos:** a função «Chefe da Secretaria» cria o perfil `CHEFE_SECRETARIA`; todas as outras criam `SECRETARIA`. Cada funcionário recebe o código de acesso oficial `codigo_escola.ordem` (ver «Código de utilizador e senha inicial») e a senha inicial é o seu telefone. Só pode existir **um Chefe da Secretaria activo** por escola; o seu nome passa para `Escola.chefe_secretaria_nome` (documentos oficiais).
 - **Ficha pessoal completa:** *obrigatórios* — nome, género, data de nascimento, **naturalidade (escolhe-se a província e o sistema carrega automaticamente os distritos dessa província)**, filiação (pai e mãe), **documento de identificação (Bilhete de Identidade, Passaporte, Certidão de Nascimento, Cédula Pessoal, Carta de Condução, Cartão de Eleitor, DIRE ou Outro) e o número do documento**, categoria (do catálogo da escola), área de formação e NUIT (9 dígitos). *Opcionais* — deficiência (do catálogo; «Nenhuma» por omissão), fotografia (reduzida no navegador, até ~300 KB), validade e local de emissão do documento, estado civil, habilitações literárias, data de admissão, nº de segurança social (INSS), morada e contacto de emergência. Componente partilhado: `frontend/js/ficha-pessoal.js`; validação: `backend/common/utils/ficha_pessoal.py`. Campos no modelo `Usuario` (migrações `accounts.0010` e `0011`). A lista só indica `tem_foto`; a imagem vem de `GET .../funcionarios-secretaria/<id>`.
 - **Exportação (PDF e Excel):** os botões **PDF** e **Excel** do topo da página exportam a lista de funcionários com os **mesmos filtros do ecrã** (função, estado e pesquisa por nome). Endpoint `GET /api/v1/escola-admin/funcionarios-secretaria/exportar?formato=pdf|xlsx&funcao=&estado=1|0&q=&carimbo=sim|nao` (só a Direcção; os restantes perfis recebem `403`). Colunas do PDF (A4 horizontal): N.º, nome, função, género, data de nascimento, naturalidade (distrito, província), documento de identificação e número, categoria, área de formação, NUIT, telefone e estado; o Excel acrescenta nome do pai e da mãe, deficiência, data de admissão e e-mail. **O código de acesso (senha inicial) e a fotografia nunca saem no documento.** Sem funcionários, o documento mostra o estado vazio real. Exige o logótipo da escola (`409` sem ele) e a decisão do carimbo. Gerador: `apps/documentos/services/funcionarios_docs.py` (regras de `docs/REGRAS_EXCEL_E_PDF.md`: Times New Roman, cabeçalhos centrados, palavras inteiras, Excel por `salvar_xlsx_padronizado`).
 
@@ -876,7 +874,7 @@ Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagóg
 ### Módulo 17-C: Cadastro de Todos os Professores (`#view-cadastro-professores`, painel da Secretaria)
 - Página da **Secretaria** (Chefe da Secretaria e Secretaria) para registar e manter a ficha completa de cada professor, com a mesma lógica e o mesmo formulário dos funcionários (documento de identificação e número, naturalidade província → distrito, filiação, categoria = carreira docente tirada do catálogo da escola, área de formação copiada para a especialidade, NUIT, deficiência e fotografia opcionais, dados adicionais opcionais), mais e-mail e telefone. Campos novos em `Professor`: migração `professores.0007`.
 - Usa a API existente `/api/v1/professores/` (escrita já permitida à Secretaria e à Direcção Pedagógica); a fotografia vem de `GET /api/v1/professores/<id>/foto/` (a lista só traz `tem_foto`). Campos novos em `Professor` (migração `professores.0006`).
-- O código de acesso é gerado pelo sistema (fixo) e a senha inicial é o próprio código. **Desactivar** um professor bloqueia também a sua conta de acesso; reactivar volta a abri-la.
+- O código de acesso é gerado pelo sistema (fixo, `codigo_escola.ordem`) e a senha inicial é o telefone do professor. **Desactivar** um professor bloqueia também a sua conta de acesso; reactivar volta a abri-la.
 - Filtros em cascata Categoria → Estado e pesquisa por nome, código, NUIT ou área de formação; professores sem ficha completa mostram o selo «Ficha incompleta».
 - **API** (`/api/v1/escola-admin/funcionarios-secretaria[/<id>]`): `GET` lista, `POST` regista, `PATCH` edita ou muda `ativo`. Campo novo `Usuario.funcao` (migração `accounts.0009`).
 
@@ -1091,7 +1089,7 @@ Todas as respostas seguem o envelope JSON padronizado por `common/responses/api_
 ### 9.2 Autenticação, Geografia, Cofre de Senhas e Auditoria (`apps.accounts`)
 | Método | Endpoint | Permissão | Descrição |
 | :---: | :--- | :---: | :--- |
-| `POST` | `/api/v1/auth/login` | Pública | Autentica por e-mail, username ou código oficial (`escola-ano-sequencial-Luhn`, com prefixo `GD`/`DP`/`SECR` nos três cargos da direcção). |
+| `POST` | `/api/v1/auth/login` | Pública | Autentica por e-mail, username ou código oficial (`escola.ordem`; a senha é a inicial (aluno: data de nascimento dd.mm.aaaa; restantes: telefone) até ser mudada). |
 | `POST` | `/api/v1/auth/refresh` | Pública | Renova o Access Token JWT a partir do Refresh Token. |
 | `GET` | `/api/v1/auth/me` | Autenticado | Retorna os dados do utilizador logado e os dados completos da sua `Escola` (`tenant`). |
 | `GET` | `/api/v1/auth/geografia` | Pública | Retorna as 11 províncias e 161 distritos oficiais de Moçambique. |

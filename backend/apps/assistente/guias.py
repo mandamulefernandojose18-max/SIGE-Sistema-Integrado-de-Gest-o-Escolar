@@ -96,7 +96,7 @@ GUIAS = [
     {'id': 'funcionarios_secretaria_guia', 'destino': 'funcionarios-secretaria', 'rotulo': 'Abrir Funcionários da Secretaria',
      'chaves': [' funcionarios da secretaria', ' funcionario da secretaria', ' cadastrar funcionario', ' chefe da secretaria', ' administrativo da secretaria', ' funcoes da secretaria'],
      'texto': 'Em Funcionários da Secretaria (exclusivo da Direcção da Escola: Director da Escola e Director Pedagógico) cadastra os funcionários da Secretaria e a função de cada um '
-              '(Chefe da Secretaria, Administrativo, Escriturário, Arquivista, etc.); a Secretaria pode ter um ou mais funcionários. Cada funcionário recebe um código de acesso (prefixo SECR) e a senha inicial é o próprio código. '
+              '(Chefe da Secretaria, Administrativo, Escriturário, Arquivista, etc.); a Secretaria pode ter um ou mais funcionários. Cada funcionário recebe um código de acesso no formato «código da escola.nº de ordem» (ex.: 03029924.1) e a senha inicial é o seu número de telefone (pode mudá-la depois de entrar). '
               'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado. '
               'O formulário pede a ficha completa: nome, género, data de nascimento, naturalidade, filiação (pai e mãe), categoria, área de formação, NUIT (9 dígitos), deficiência e fotografia (opcional). '
               'Os botões PDF e Excel, no topo da página, exportam a lista de funcionários com os filtros que estiver a usar (função, estado e pesquisa); o código de acesso e a fotografia nunca saem no documento.'},
@@ -108,7 +108,7 @@ GUIAS = [
     {'id': 'cadastro_professores_guia', 'destino': 'cadastro-professores', 'rotulo': 'Abrir Cadastro de Todos os Professores',
      'chaves': [' cadastro de professores', ' cadastrar professor', ' ficha do professor', ' registar professor', ' cadastro de todos os professores'],
      'texto': 'Em Cadastro de Todos os Professores (Secretaria) regista e edita a ficha completa de cada professor: nome, género, data de nascimento, naturalidade, filiação, categoria (carreira), área de formação, NUIT, deficiência e fotografia (opcional). '
-              'O código de acesso do professor é gerado pelo sistema e a senha inicial é o próprio código. Filtre por categoria e estado, ou pesquise por nome, código ou NUIT. A atribuição de turmas e disciplinas é da Direcção Pedagógica.'},
+              'O código de acesso do professor é gerado pelo sistema («código da escola.nº de ordem», ex.: 03029924.2, onde o número depois do ponto é a ordem de cadastramento) e a senha inicial é o seu número de telefone, que ele pode mudar. Filtre por categoria e estado, ou pesquise por nome, código ou NUIT. A atribuição de turmas e disciplinas é da Direcção Pedagógica.'},
     {'id': 'auditoria', 'destino': 'auditoria', 'rotulo': 'Abrir a Auditoria',
      'chaves': [' auditoria', ' quem alterou', ' quem lancou', ' trilha', ' log de acesso', ' registo de acessos'],
      'texto': 'A Auditoria de Operações (Direcção da Escola) regista notas lançadas ou alteradas, pagamentos, transferências e alterações cadastrais, com filtros por data, utilizador e acção e o antes/depois. '

@@ -32,6 +32,12 @@ def _incrementar_falhas(chave):
         return 1
 
 
+def _e_senha_inicial(user, senha) -> bool:
+    """True se a «nova» senha é a própria senha inicial (então a conta continua em 1.º acesso)."""
+    from common.utils.senha_inicial import confere_senha_inicial
+    return confere_senha_inicial(user, senha)
+
+
 def _ip_cliente(request):
     return request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR', '127.0.0.1')
 
@@ -267,20 +273,23 @@ class RedefinirSenhaView(APIView):
             cod_padrao = (user.codigo_acesso or '').strip()
             if not cod_padrao:
                 return Response({'success': False, 'message': 'Este utilizador não possui código oficial atribuído.'}, status=status.HTTP_400_BAD_REQUEST)
-            user.set_password(cod_padrao)
+            from common.utils.senha_inicial import definir_senha_inicial, senha_inicial_de
+            definir_senha_inicial(user)
             user.senha_redefinida = False
             user.save(update_fields=['password', 'senha_redefinida'])
-            _auditar('REPOR_SENHA', f'{request.user.nome or request.user.email} repôs a senha de {user.nome} ({user.codigo_acesso}) para o código oficial.')
+            _auditar('REPOR_SENHA', f'{request.user.nome or request.user.email} repôs a senha de {user.nome} ({user.codigo_acesso}) para a senha inicial.')
+            origem = ('data de nascimento (dd.mm.aaaa)' if user.role == 'ALUNO' else 'número de telefone') \
+                if senha_inicial_de(user) else 'código de acesso'
             return Response({
                 'success': True,
-                'message': f'Senha de {user.nome} reposta para o código oficial ({cod_padrao}) com sucesso!'
+                'message': f'Senha de {user.nome} reposta para a senha inicial ({origem}) com sucesso!'
             })
 
         if not nova_senha or len(nova_senha) < settings.MIN_SENHA_UTILIZADOR:
             return Response({'success': False, 'message': f'Informe uma nova palavra-passe (mínimo {settings.MIN_SENHA_UTILIZADOR} caracteres).'}, status=status.HTTP_400_BAD_REQUEST)
 
         user.set_password(nova_senha)
-        user.senha_redefinida = (nova_senha.lower() != (user.codigo_acesso or '').strip().lower())
+        user.senha_redefinida = not _e_senha_inicial(user, nova_senha)
         user.save(update_fields=['password', 'senha_redefinida'])
         _auditar('REDEFINIR_SENHA', f'{request.user.nome or request.user.email} redefiniu a senha de {user.nome} ({user.codigo_acesso}).')
 
@@ -318,7 +327,7 @@ class AlterarMinhaSenhaView(APIView):
         if not senha_atual:
             return Response({
                 'success': False,
-                'message': 'Informe a senha actual (no 1.º acesso é a repetição do seu código de acesso).'
+                'message': 'Informe a senha actual (no 1.º acesso: aluno, a data de nascimento dd.mm.aaaa; restantes, o número de telefone).'
             }, status=status.HTTP_400_BAD_REQUEST)
 
         chave_falhas = f'troca_senha_falhas:{user.pk}'
@@ -333,12 +342,12 @@ class AlterarMinhaSenhaView(APIView):
             _incrementar_falhas(chave_falhas)
             return Response({
                 'success': False,
-                'message': 'A senha actual informada está incorrecta (se ainda não redefiniu, introduza o seu código de acesso).'
+                'message': 'A senha actual informada está incorrecta (se ainda não a mudou, é a data de nascimento dd.mm.aaaa no aluno ou o número de telefone nos restantes).'
             }, status=status.HTTP_400_BAD_REQUEST)
         cache.delete(chave_falhas)
 
         user.set_password(nova_senha)
-        user.senha_redefinida = (nova_senha.lower() != (user.codigo_acesso or '').strip().lower())
+        user.senha_redefinida = not _e_senha_inicial(user, nova_senha)
         user.save(update_fields=['password', 'senha_redefinida'])
 
         return Response({

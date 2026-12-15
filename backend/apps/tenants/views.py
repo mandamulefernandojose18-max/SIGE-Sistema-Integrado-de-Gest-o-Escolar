@@ -93,7 +93,8 @@ def garantir_contas_institucionais_escola(escola, data=None):
         if not codigo_valido(user.codigo_acesso, cod_escola, prefixo):
             user.codigo_acesso = gerar_codigo_utilizador(escola, exclude_usuario_id=user.id, prefixo=prefixo)
             if not user.senha_redefinida and not senha:
-                user.set_password(user.codigo_acesso)
+                from common.utils.senha_inicial import definir_senha_inicial
+                definir_senha_inicial(user)
             changed = True
         if nome_informado:
             user.nome = nome

@@ -553,7 +553,8 @@ def _atribuir_codigo_a_conta(usuario, codigo):
     tinha_codigo = bool(usuario.codigo_acesso)
     usuario.codigo_acesso = codigo
     if tinha_codigo and not usuario.senha_redefinida:
-        usuario.set_password(codigo)
+        from common.utils.senha_inicial import definir_senha_inicial
+        definir_senha_inicial(usuario)
         Usuario.objects.filter(pk=usuario.pk).update(codigo_acesso=codigo, password=usuario.password)
     else:
         Usuario.objects.filter(pk=usuario.pk).update(codigo_acesso=codigo)
