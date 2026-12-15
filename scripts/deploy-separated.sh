@@ -222,6 +222,19 @@ done
 # ------------------------------------------------------------------------------
 # 4. LIGAR A API DA WEB (Conexão e validação integrada Web HTTPS -> API)
 # ------------------------------------------------------------------------------
+# Limpeza do disco (a VM é pequena): cache de build e imagens Docker sem uso, e journal do sistema limitado.
+# Nunca toca em contentores, volumes, backups nem na pasta media.
+log_info "Limpeza do disco: cache de build e imagens Docker sem uso..."
+docker builder prune -f >/dev/null 2>&1 || log_warn "Não foi possível limpar a cache de build."
+docker image prune -a -f >/dev/null 2>&1 || log_warn "Não foi possível limpar as imagens sem uso."
+if [ ! -f /etc/systemd/journald.conf.d/sige.conf ]; then
+    mkdir -p /etc/systemd/journald.conf.d \
+      && printf '[Journal]\nSystemMaxUse=200M\nMaxRetentionSec=1month\n' > /etc/systemd/journald.conf.d/sige.conf \
+      && systemctl restart systemd-journald || log_warn "Não foi possível limitar o journal."
+fi
+journalctl --vacuum-size=200M >/dev/null 2>&1 || true
+log_info "Disco depois da limpeza: $(df -h / | tail -1 | awk '{print $3" usados, "$4" livres ("$5")"}')"
+
 log_info "[4/5] === LIGANDO E VALIDANDO API DA WEB (PROXY REVERSO HTTPS) ==="
 
 INTEGRATED_OK=false

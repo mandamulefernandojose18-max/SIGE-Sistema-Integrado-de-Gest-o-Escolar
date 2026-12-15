@@ -6,7 +6,7 @@
 #   bash scripts/backup-supabase.sh --so-local # apenas a cópia local (usado antes das migrações do deploy)
 #
 # 1. pg_dump do esquema public da base local -> /var/backups/sige/sige_<data>.dump
-#    (guarda as últimas BACKUP_MANTER cópias, por omissão 14);
+#    (guarda as últimas BACKUP_MANTER cópias, por omissão 8);
 # 2. pg_restore --clean no Supabase numa ÚNICA transacção: ou o Supabase fica com a
 #    cópia nova inteira, ou mantém a anterior intacta.
 # Corre pelo cron de 6 em 6 horas (instalado pelo deploy-separated.sh).
@@ -19,7 +19,7 @@ source "${SCRIPT_DIR}/sige-bd-comum.sh"
 
 SO_LOCAL=false
 [ "${1:-}" = "--so-local" ] && SO_LOCAL=true
-MANTER="${BACKUP_MANTER:-14}"
+MANTER="${BACKUP_MANTER:-8}"   # 8 cópias de ~44 MB; cada deploy também faz uma (o disco da VM é pequeno)
 
 cd "${PROJECT_DIR}"
 mkdir -p "${BACKUP_DIR}"; chmod 700 "${BACKUP_DIR}"
