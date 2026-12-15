@@ -45,37 +45,38 @@
     vazio.textContent = planos.length ? 'Nenhum plano corresponde à pesquisa.' : 'Ainda não há planos definidos. Use «Novo plano» para criar o primeiro.';
   }
 
-  function linhaPlano(html, classe) { return '<li class="' + (classe || '') + '"><i class="bi bi-check-circle-fill"></i><span>' + html + '</span></li>'; }
-
   function cartao(p) {
     var per = (document.querySelector('input[name="gpPeriodo"]:checked') || {}).value || 'mensal';
     var pr = (p.precos || {})[per] || { preco: p.preco_mensal, meses: 1, desconto_percentual: 0, preco_mensal_equivalente: p.preco_mensal };
     var SUF = { mensal: '/mês', trimestral: '/trimestre', semestral: '/semestre', anual: '/ano' };
     var incl = p.funcionalidades || [];
     var id = esc(p.id);
-    var num = function (n) { return '<strong>' + Number(n).toLocaleString('pt-PT') + '</strong>'; };
-    var limites = linhaPlano('Até ' + num(p.limite_alunos) + ' alunos', 'gp-lim') +
-      linhaPlano('Até ' + num(p.limite_professores) + ' professores', 'gp-lim') +
-      (p.limites || []).map(function (l) { return linhaPlano('Até ' + num(l.valor) + ' ' + esc(String(l.rotulo).toLowerCase()), 'gp-lim'); }).join('');
-    var perms = catalogo.filter(function (c) { return incl.indexOf(c.chave) >= 0; }).map(function (c) { return linhaPlano(esc(c.rotulo)); }).join('');
-    var desc = pr.desconto_percentual > 0 ? ' <span class="badge rounded-pill bg-success-subtle text-success-emphasis">poupa ' + Number(pr.desconto_percentual).toLocaleString('pt-PT') + '%</span>' : '';
-    var equivale = per !== 'mensal' ? '<div class="gp-equivale">equivale a <strong>' + mts(pr.preco_mensal_equivalente) + '</strong>/mês' + desc + '</div>' : '<div class="gp-equivale">&nbsp;</div>';
+    var quadro = function (n, rotulo) { return '<div class="gp-quadro"><b>' + Number(n).toLocaleString('pt-PT') + '</b><span>' + esc(rotulo) + '</span></div>'; };
+    var limites = quadro(p.limite_alunos, 'alunos') + quadro(p.limite_professores, 'professores') +
+      (p.limites || []).map(function (l) { return quadro(l.valor, String(l.rotulo).toLowerCase()); }).join('');
+    var perms = catalogo.filter(function (c) { return incl.indexOf(c.chave) >= 0; }).map(function (c) {
+      return '<div class="gp-recurso"><i class="bi bi-check-circle-fill"></i><span>' + esc(c.rotulo) + '</span></div>';
+    }).join('');
+    var desc = pr.desconto_percentual > 0 ? ' <span class="badge rounded-pill" style="background:#d5f0e3;color:#0c6850">poupa ' + Number(pr.desconto_percentual).toLocaleString('pt-PT') + '%</span>' : '';
+    var equivale = per !== 'mensal' ? '<div class="gp-equivale">equivale a <strong>' + mts(pr.preco_mensal_equivalente) + '</strong>/mês' + desc + '</div>' : '';
     return '<div class="col-12 col-md-6 col-xl-4"><div class="gp-cartao' + (p.recomendado ? ' gp-recomendado' : '') + (p.ativo ? '' : ' gp-inactivo') + '">' +
-      (p.recomendado ? '<div class="gp-fita">Recomendado</div>' : '') +
-      '<div class="gp-corpo">' +
-        '<div class="d-flex align-items-center gap-2"><span class="badge ' + (p.ativo ? 'bg-success' : 'bg-secondary') + '">' + (p.ativo ? 'Activo' : 'Inactivo') + '</span>' +
-        '<span class="text-muted small">' + esc(p.codigo) + '</span></div>' +
+      '<div class="gp-topo"><div class="gp-linha-topo"><span class="gp-pilula">' + (p.ativo ? 'Activo' : 'Inactivo') + '</span>' +
+        (p.recomendado ? '<span class="gp-pilula gp-rec"><i class="bi bi-star-fill me-1"></i>Recomendado</span>' : '') +
+        '<span class="gp-codigo ms-auto">' + esc(p.codigo) + '</span></div>' +
         '<div class="gp-nome">' + esc(p.nome) + '</div>' +
-        '<p class="gp-desc">' + esc(p.descricao || 'Sem descrição.') + '</p>' +
-        '<div class="gp-preco">' + mts(pr.preco).replace(' Mts', '') + ' <small>Mts' + SUF[per] + '</small></div>' + equivale +
-        '<ul class="gp-lista">' + limites + perms + '</ul>' +
+        (p.descricao ? '<p class="gp-desc">' + esc(p.descricao) + '</p>' : '') + '</div>' +
+      '<div class="gp-conteudo">' +
+        '<div class="gp-caixa-preco"><div class="gp-preco">' + mts(pr.preco).replace(' Mts', '') + ' <small>Mts' + SUF[per] + '</small></div>' + equivale + '</div>' +
+        '<div class="gp-titulo-sec">Limites</div><div class="gp-grelha">' + limites + '</div>' +
+        '<div class="gp-titulo-sec">Recursos inclusos</div>' +
+        (perms ? '<div class="gp-recursos">' + perms + '</div>' : '<div class="gp-vazio">Núcleo oficial do MEC</div>') +
       '</div>' +
-      '<div class="gp-rodape"><div class="gp-escolas"><i class="bi bi-buildings me-1"></i>' + (p.total_escolas || 0) + ' escola(s) neste plano</div>' +
+      '<div class="gp-rodape"><div class="gp-escolas"><i class="bi bi-buildings"></i>' + (p.total_escolas || 0) + ' escola(s) neste plano</div>' +
         '<div class="gp-accoes">' +
-        '<button class="btn btn-primary" onclick="gpEditar(\'' + id + '\')"><i class="bi bi-pencil me-1"></i>Editar</button>' +
-        '<button class="btn btn-outline-dark" onclick="gpPermissoes(\'' + id + '\')"><i class="bi bi-shield-lock me-1"></i>Permissões</button>' +
-        '<button class="btn btn-outline-' + (p.ativo ? 'warning' : 'success') + '" onclick="gpAlternar(\'' + id + '\')"><i class="bi ' + (p.ativo ? 'bi-pause-circle' : 'bi-play-circle') + ' me-1"></i>' + (p.ativo ? 'Desactivar' : 'Activar') + '</button>' +
-        '<button class="btn btn-outline-danger" onclick="gpEliminar(\'' + id + '\')"><i class="bi bi-trash me-1"></i>Eliminar</button>' +
+        '<button class="btn gp-btn-verde" onclick="gpEditar(\'' + id + '\')"><i class="bi bi-pencil me-1"></i>Editar</button>' +
+        '<button class="btn gp-btn-azul" onclick="gpPermissoes(\'' + id + '\')"><i class="bi bi-shield-lock me-1"></i>Permissões</button>' +
+        '<button class="btn ' + (p.ativo ? 'gp-btn-ambar' : 'gp-btn-activar') + '" onclick="gpAlternar(\'' + id + '\')"><i class="bi ' + (p.ativo ? 'bi-pause-circle' : 'bi-play-circle') + ' me-1"></i>' + (p.ativo ? 'Desactivar' : 'Activar') + '</button>' +
+        '<button class="btn gp-btn-vermelho" onclick="gpEliminar(\'' + id + '\')"><i class="bi bi-trash me-1"></i>Eliminar</button>' +
         '</div></div>' +
       '</div></div>';
   }

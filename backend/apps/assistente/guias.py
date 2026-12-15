@@ -100,6 +100,10 @@ GUIAS = [
      'texto': 'Em Utilizadores & Permissões (só a Direcção: Administrador e Director) o sistema gera as contas em falta (direcção, professores, directores de turma e alunos), '
               'mostra os códigos de acesso, redefine palavras-passe esquecidas e bloqueia ou desbloqueia utilizadores. Os códigos de acesso não são visíveis à Secretaria, ao DAP nem aos professores: '
               'quem esqueceu a senha deve pedir a redefinição à Direcção. Os dados de contratação da escola (plano, pacote, estado e bloqueio) só o Super Admin altera.'},
+    {'id': 'plano_da_escola', 'destino': 'assinatura-escola', 'rotulo': 'Abrir Assinatura do Sistema',
+     'chaves': [' nao esta incluida no plano', ' nao esta incluido no plano', ' plano da escola', ' o meu plano', ' pagina nao aparece no menu', ' porque nao aparece no menu', ' falta no menu', ' mudar de plano', ' funcionalidade bloqueada'],
+     'texto': 'Tudo o que a escola vê e usa depende do plano (pacote) que subscreveu: o menu só mostra as páginas incluídas e, se alguém tentar abrir uma página fora do plano, o sistema avisa e leva-o a outra página permitida. '
+              'O núcleo oficial do MEC (alunos, turmas, caderneta, pautas e certificados) está sempre incluído. Para ter mais páginas, a Direcção vê o plano em Assinatura do Sistema e pede ao Engenheiro do Sistema a mudança de plano.'},
     {'id': 'quem_ve_o_que', 'destino': None,
      'chaves': [' quem ve ', ' nao consigo ver as notas', ' nao vejo a turma', ' acesso negado', ' o meu perfil nao tem acesso', ' nao tenho acesso a pauta', ' porque nao vejo'],
      'texto': 'O que cada perfil vê dentro da escola: o professor só vê alunos, notas, boletins e pautas das turmas onde está alocado ou é director de turma, '

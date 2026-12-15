@@ -74,6 +74,13 @@ PREFIXOS_API_FUNCIONALIDADE = [
     ('/api/v1/documentos/folha-resposta', 'folha_resposta'),
     ('/api/v1/impressao/folha-resposta', 'folha_resposta'),
     ('/api/v1/assistente', 'assistente'),
+    # Páginas que dependem do plano e ainda não tinham a API protegida (o menu e a API seguem a mesma chave).
+    ('/api/v1/alunos/estatistica-inicio-ano', 'mapas_estatistica'),
+    ('/api/v1/pautas/estatisticas-gerais', 'estatisticas'),
+    ('/api/v1/pedagogico/estatisticas', 'estatisticas'),
+    ('/api/v1/pedagogico/coordenadores', 'pedagogia'),
+    ('/api/v1/atribuicoes', 'pedagogia'),
+    ('/api/v1/crm', 'comunicacao'),
 ]
 
 PERIODOS_MESES = {'mensal': 1, 'trimestral': 3, 'semestral': 6, 'anual': 12}
@@ -173,7 +180,12 @@ PERMISSAO_POR_PERFIL = {
 ROTAS_LIVRES_PERFIL = ('/api/v1/auth/',)
 
 # Rotas usadas pelo núcleo MEC (ex.: caderneta) que ficam sempre acessíveis.
-EXCECOES_NUCLEO = ('/api/v1/alunos/presencas/faltas-trimestre',)
+EXCECOES_NUCLEO = (
+    '/api/v1/alunos/presencas/faltas-trimestre',
+    # Lidos no arranque de qualquer professor para saber que páginas de cargo mostrar (nunca bloqueiam a entrada).
+    '/api/v1/atribuicoes/meus-cargos',
+    '/api/v1/pedagogico/meus-cargos',
+)
 
 
 def mensagem_limite_excedido(escola, tipo):

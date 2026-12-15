@@ -5,31 +5,56 @@
 <!-- Moeda Oficial: MZN (Metical) | Fuso Horário: Africa/Maputo             -->
 <!-- ===================================================================== -->
 <style>
-  #view-gestor-planos .gp-segmento { display:inline-flex; background:var(--bs-tertiary-bg,#f1f3f5); border-radius:999px; padding:3px; gap:2px; }
-  #view-gestor-planos .gp-segmento .btn { border:0; border-radius:999px; padding:.35rem .9rem; font-weight:600; font-size:.85rem; color:#495057; }
-  #view-gestor-planos .gp-segmento .btn-check:checked + .btn { background:#198754; color:#fff; box-shadow:0 2px 6px rgba(25,135,84,.35); }
-  #view-gestor-planos .gp-segmento.gp-estado .btn-check:checked + .btn { background:#343a40; box-shadow:0 2px 6px rgba(52,58,64,.3); }
-  #view-gestor-planos .gp-cartao { position:relative; display:flex; flex-direction:column; border:1px solid rgba(0,0,0,.09); border-top:4px solid #198754; border-radius:16px; background:var(--bs-body-bg,#fff); box-shadow:0 2px 10px rgba(0,0,0,.05); transition:transform .15s ease, box-shadow .15s ease; overflow:hidden; }
-  #view-gestor-planos .gp-cartao:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(0,0,0,.12); }
-  #view-gestor-planos .gp-cartao.gp-recomendado { border-color:#ffc107; border-top-color:#ffc107; box-shadow:0 6px 22px rgba(255,193,7,.30); }
-  #view-gestor-planos .gp-cartao.gp-inactivo { border-top-color:#adb5bd; }
-  #view-gestor-planos .gp-cartao.gp-inactivo .gp-corpo { opacity:.62; filter:grayscale(.5); }
-  #view-gestor-planos .gp-fita { position:absolute; top:14px; right:14px; background:#ffc107; color:#412f00; font-size:.7rem; font-weight:800; letter-spacing:.03em; text-transform:uppercase; padding:.25rem .7rem; border-radius:999px; box-shadow:0 2px 6px rgba(255,193,7,.45); }
-  #view-gestor-planos .gp-corpo { padding:1.25rem 1.25rem .5rem; flex:1 1 auto; }
-  #view-gestor-planos .gp-nome { font-size:1.25rem; font-weight:800; margin:.15rem 0 .3rem; }
-  #view-gestor-planos .gp-desc { color:#6c757d; font-size:.85rem; line-height:1.35; margin:0 0 .9rem; }
-  #view-gestor-planos .gp-preco { font-size:2rem; font-weight:800; line-height:1.05; letter-spacing:-.02em; }
-  #view-gestor-planos .gp-preco small { font-size:.85rem; font-weight:500; color:#6c757d; letter-spacing:0; }
-  #view-gestor-planos .gp-equivale { font-size:.8rem; color:#6c757d; margin-top:.25rem; }
-  #view-gestor-planos .gp-lista { list-style:none; margin:1rem 0 .5rem; padding:1rem 0 0; border-top:1px dashed rgba(0,0,0,.15); }
-  #view-gestor-planos .gp-lista li { display:flex; align-items:flex-start; gap:.55rem; font-size:.88rem; margin-bottom:.5rem; line-height:1.3; }
-  #view-gestor-planos .gp-lista li i { color:#198754; font-size:1rem; line-height:1.2; flex:0 0 auto; }
-  #view-gestor-planos .gp-lista li.gp-lim i { color:#0d6efd; }
-  #view-gestor-planos .gp-rodape { padding:.75rem 1.25rem 1.1rem; background:rgba(0,0,0,.025); border-top:1px solid rgba(0,0,0,.07); }
-  #view-gestor-planos .gp-escolas { font-size:.8rem; color:#6c757d; margin-bottom:.6rem; }
+  #view-gestor-planos { --gp-verde:#0f7a5f; --gp-verde-2:#2fa37f; --gp-claro:#eaf6f1; --gp-borda:#cfe7dc; --gp-texto:#24443a; --gp-suave:#5f7a70; }
+  #view-gestor-planos .gp-segmento { display:inline-flex; background:#eef4f1; border:1px solid var(--gp-borda); border-radius:12px; padding:4px; gap:3px; }
+  #view-gestor-planos .gp-segmento .btn { border:0; border-radius:9px; padding:.38rem .95rem; font-weight:600; font-size:.85rem; color:var(--gp-suave); }
+  #view-gestor-planos .gp-segmento .btn-check:checked + .btn { background:var(--gp-verde); color:#fff; box-shadow:0 2px 6px rgba(15,122,95,.35); }
+  #view-gestor-planos .gp-segmento.gp-estado .btn-check:checked + .btn { background:#2f6fd0; box-shadow:0 2px 6px rgba(47,111,208,.35); }
+
+  #view-gestor-planos .gp-cartao { display:flex; flex-direction:column; height:auto; background:#fff; border:1px solid var(--gp-borda); border-radius:16px; box-shadow:0 3px 14px rgba(15,122,95,.10); overflow:hidden; transition:transform .15s ease, box-shadow .15s ease; color:var(--gp-texto); }
+  #view-gestor-planos .gp-cartao:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(15,122,95,.18); }
+  #view-gestor-planos .gp-topo { background:linear-gradient(135deg,var(--gp-verde),var(--gp-verde-2)); color:#fff; padding:1rem 1.15rem .95rem; }
+  #view-gestor-planos .gp-cartao.gp-recomendado { border:2px solid #f2b01e; box-shadow:0 8px 24px rgba(242,176,30,.28); }
+  #view-gestor-planos .gp-cartao.gp-recomendado .gp-topo { background:linear-gradient(135deg,#e8920a,#f6c443); color:#4a3000; }
+  #view-gestor-planos .gp-cartao.gp-inactivo .gp-topo { background:linear-gradient(135deg,#7f93a3,#a8b8c4); }
+  #view-gestor-planos .gp-cartao.gp-inactivo .gp-conteudo { opacity:.7; }
+  #view-gestor-planos .gp-linha-topo { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-bottom:.35rem; }
+  #view-gestor-planos .gp-pilula { display:inline-block; background:rgba(255,255,255,.88); color:var(--gp-texto); font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; padding:.18rem .6rem; border-radius:999px; }
+  #view-gestor-planos .gp-pilula.gp-rec { background:#fff7e0; color:#8a5a00; }
+  #view-gestor-planos .gp-codigo { font-size:.75rem; opacity:.9; }
+  #view-gestor-planos .gp-nome { font-size:1.3rem; font-weight:800; line-height:1.15; }
+  #view-gestor-planos .gp-desc { font-size:.82rem; opacity:.95; margin:.3rem 0 0; line-height:1.3; }
+
+  #view-gestor-planos .gp-conteudo { padding:1rem 1.1rem .4rem; flex:1 1 auto; }
+  #view-gestor-planos .gp-caixa-preco { background:var(--gp-claro); border:1px solid var(--gp-borda); border-radius:12px; text-align:center; padding:.8rem .6rem; }
+  #view-gestor-planos .gp-preco { font-size:2rem; font-weight:800; line-height:1.05; letter-spacing:-.02em; color:var(--gp-verde); }
+  #view-gestor-planos .gp-preco small { font-size:.85rem; font-weight:600; color:var(--gp-suave); letter-spacing:0; }
+  #view-gestor-planos .gp-equivale { font-size:.8rem; color:var(--gp-suave); margin-top:.3rem; }
+  #view-gestor-planos .gp-titulo-sec { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--gp-suave); margin:1rem 0 .45rem; }
+  #view-gestor-planos .gp-grelha { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:.5rem; }
+  #view-gestor-planos .gp-quadro { background:#fff; border:1px solid var(--gp-borda); border-radius:10px; padding:.55rem .4rem; text-align:center; }
+  #view-gestor-planos .gp-quadro b { display:block; font-size:1.2rem; line-height:1.1; color:var(--gp-verde); }
+  #view-gestor-planos .gp-quadro span { font-size:.72rem; color:var(--gp-suave); }
+  #view-gestor-planos .gp-recursos { display:flex; flex-direction:column; gap:.4rem; }
+  #view-gestor-planos .gp-recurso { display:flex; align-items:flex-start; gap:.5rem; background:#f4faf7; border:1px solid var(--gp-borda); border-radius:9px; padding:.45rem .6rem; font-size:.84rem; line-height:1.28; }
+  #view-gestor-planos .gp-recurso i { color:var(--gp-verde-2); font-size:1rem; line-height:1.2; flex:0 0 auto; }
+  #view-gestor-planos .gp-vazio { background:#f4faf7; border:1px dashed var(--gp-borda); border-radius:9px; padding:.5rem .6rem; font-size:.82rem; color:var(--gp-suave); text-align:center; }
+
+  #view-gestor-planos .gp-rodape { padding:.7rem 1.1rem 1.05rem; }
+  #view-gestor-planos .gp-escolas { display:flex; align-items:center; gap:.4rem; background:#eef4fb; border:1px solid #d3e1f3; color:#3a5a86; border-radius:9px; padding:.4rem .6rem; font-size:.8rem; font-weight:600; margin-bottom:.6rem; }
   #view-gestor-planos .gp-accoes { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
-  #view-gestor-planos .gp-accoes .btn { font-weight:600; font-size:.85rem; white-space:nowrap; }
-  @media (max-width:575.98px) { #view-gestor-planos .gp-segmento { width:100%; } #view-gestor-planos .gp-segmento .btn { flex:1 1 auto; padding:.35rem .4rem; } }
+  #view-gestor-planos .gp-accoes .btn { font-weight:600; font-size:.84rem; white-space:nowrap; border-radius:9px; }
+  #view-gestor-planos .gp-btn-verde { background:var(--gp-verde); border-color:var(--gp-verde); color:#fff; }
+  #view-gestor-planos .gp-btn-verde:hover { background:#0c6850; border-color:#0c6850; color:#fff; }
+  #view-gestor-planos .gp-btn-azul { background:#eaf1fc; border-color:#c5d8f4; color:#2f6fd0; }
+  #view-gestor-planos .gp-btn-azul:hover { background:#d9e7fb; color:#2559ab; }
+  #view-gestor-planos .gp-btn-ambar { background:#fff6df; border-color:#f3d98e; color:#9a6400; }
+  #view-gestor-planos .gp-btn-ambar:hover { background:#ffedbd; color:#7d5000; }
+  #view-gestor-planos .gp-btn-activar { background:#e6f6ee; border-color:#b8e2cd; color:#0f7a5f; }
+  #view-gestor-planos .gp-btn-activar:hover { background:#d3efe2; color:#0c6850; }
+  #view-gestor-planos .gp-btn-vermelho { background:#fdecec; border-color:#f5c2c2; color:#c0392b; }
+  #view-gestor-planos .gp-btn-vermelho:hover { background:#fadada; color:#a02d22; }
+  @media (max-width:575.98px) { #view-gestor-planos .gp-segmento { width:100%; } #view-gestor-planos .gp-segmento .btn { flex:1 1 auto; padding:.38rem .4rem; } }
 </style><section id="view-gestor-planos" class="modulo-view" style="display: none;">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>

@@ -140,6 +140,7 @@ O sistema aplica uma distinção arquitetural e de negócio estrita e inquebráv
      - **Refinamento de alarmes, pacotes e modais (v2.9.4):**
        - **Alarmes:** o distintivo e o resumo contam **escolas distintas** com alertas críticos/de aviso (os alarmes informativos, como excepções de suspensão, ficam fora); alarmes críticos abrem expandidos; cada item tem acção directa (Confirmar/Rejeitar comprovativo via `pagamento_id`, Abrir escola, Adiar suspensão) e "Ver todos" liga a Assinaturas & Pagamentos.
        - **Menu lateral expansivo (v2.9.178):** em ecrãs de computador com rato o menu lateral fica retraído (68 px, só ícones) e expande para 270 px, por cima do conteúdo, quando o cursor se aproxima (ou o menu recebe foco), retraindo ao afastar; em telemóvel/tablet mantém-se o menu deslizante. CSS em `frontend/painel.html`.
+       - **Cartões em caixas (v2.9.179):** sem preto; cabeçalho colorido (verde; âmbar se recomendado; cinzento-azulado se inactivo), preço numa caixa, limites em quadrinhos, cada recurso numa caixa e botões em tons suaves.
        - **Cartões redesenhados (v2.9.178):** cada plano é um cartão com preço em destaque (do período escolhido), lista de recursos com vistos, fita «Recomendado», estado Activo/Inactivo (esbatido quando inactivo) e botões Editar, Permissões, Desactivar/Activar e Eliminar; a periodicidade e o estado são selectores em segmentos.
        - **Eliminar plano (v2.9.177):** `DELETE /api/v1/saas-admin/pacotes/{id}/` elimina um pacote só se nenhuma escola o usar (409 caso contrário, para as escolas não ficarem sem pacote e com acesso total); fica na auditoria (`PACOTE`/`ELIMINAR`). O cartão tem o botão de eliminar, com confirmação.
        - **Cartões ajustados ao conteúdo (v2.9.176):** no Gestor de planos cada cartão tem a altura da sua própria informação (sem esticar ao do maior).
@@ -2349,6 +2350,16 @@ Fonte: «Sugestões de melhoria 2». Backend em `backend/apps/pedagogico/` (mode
 ### 29.10 Notificação ao Director da Escola
 - Enquanto houver itens por homologar ou aprovar, o Director/Administrador é avisado de quatro formas: **janela de aviso ao entrar no sistema** (e sempre que a quantidade aumenta), **faixa no topo de todas as páginas** com o total por sector e o botão «Ver e homologar», **número no menu** «Homologação» e **número no título do separador** do navegador. Chegada de novos itens durante a sessão mostra também um aviso rápido. A verificação repete-se de minuto a minuto.
 - A página junta agora três sectores: Pedagógico, Secretaria e **Finanças** (receitas/despesas pendentes, vencimentos processados e património registado, aprovados pelos endpoints próprios de cada um).
+
+## O sistema e todas as páginas dependem do plano da escola (v2.9.180)
+
+- **Regra:** o que a escola vê e usa é decidido pelo plano (pacote) que subscreveu, definido pelo Super Admin no Gestor de plano SaaS. Escola sem pacote atribuído mantém acesso total; o núcleo MEC (alunos, turmas, caderneta, pautas, certificados) nunca é bloqueado; a Direcção nunca perde o acesso aos painéis (`painel_*` sempre incluídos).
+- **Duas camadas com a mesma chave de funcionalidade:**
+  1. **API** (`apps/tenants/pacotes.py`, `PREFIXOS_API_FUNCIONALIDADE`, aplicada por `VerificarFuncionalidadeMiddleware`): fora do plano responde `403` com `codigo: FUNCIONALIDADE_NAO_INCLUIDA` e a mensagem para o utilizador.
+  2. **Frontend** (`js/app.js`, `FUNCIONALIDADE_POR_MENU`): a entrada some do menu e `navegarPara()` recusa abrir a página por endereço, atalho ou Assistente, avisa com a funcionalidade em falta e leva o utilizador à primeira página que o plano inclui.
+- **Páginas e rotas acrescentadas nesta versão:** Folha de Resposta (`folha_resposta`), Correcção de Provas (`correcao_provas`), Estatística início do ano Turma/Classe/Escola (`mapas_estatistica`, `/api/v1/alunos/estatistica-inicio-ano`), Estatística do Aproveitamento Pedagógico (`estatisticas`, `/api/v1/pautas/estatisticas-gerais` e `/api/v1/pedagogico/estatisticas`), Coordenadores, Cadastro de cargos, Director de Turma/Classe e Minhas Actividades (`pedagogia`, `/api/v1/pedagogico/coordenadores` e `/api/v1/atribuicoes`), CRM Escolar (`comunicacao`, `/api/v1/crm`) e Assistente Virtual (`assistente`).
+- **Excepções (nunca bloqueiam a entrada):** `GET /api/v1/atribuicoes/meus-cargos/` e `GET /api/v1/pedagogico/meus-cargos/`, lidas no arranque de qualquer professor.
+- **Testes:** `backend/tests/test_pacotes_funcionalidades.py` (Essencial bloqueia, Completo deixa passar, `meus-cargos` livre).
 
 ## Lixeira do sistema
 

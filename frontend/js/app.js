@@ -3120,17 +3120,45 @@ const FUNCIONALIDADE_POR_MENU = {
   'aluno-pagamentos': 'financas',
   'auditoria': 'auditoria',
   'provas-anti-ia': 'ia_anti_ia',
-  'prompt-gateway': 'gateway'
+  'prompt-gateway': 'gateway',
+  'folha-resposta': 'folha_resposta',
+  'correcao-provas': 'correcao_provas',
+  'estatistica-inicio-turma': 'mapas_estatistica',
+  'estatistica-inicio-classe': 'mapas_estatistica',
+  'estatistica-inicio-escola': 'mapas_estatistica',
+  'estatistica-pedagogica': 'estatisticas',
+  'coordenadores-pedagogicos': 'pedagogia',
+  'atribuicoes-cargos': 'pedagogia',
+  'director-turma': 'pedagogia',
+  'director-classe': 'pedagogia',
+  'minhas-atividades': 'pedagogia',
+  'crm': 'comunicacao',
+  'assistente': 'assistente'
 };
+
+const ROTULO_FUNCIONALIDADE_PLANO = {
+  exames: 'Exames', estatisticas: 'Estatísticas de aproveitamento', rotina: 'Horários, sumários, presenças e ocorrências',
+  pedagogia: 'Direcção de turma e área pedagógica', comunicacao: 'Calendário, transferências e comunicados',
+  material_escolar: 'Material escolar', portal_aluno: 'Painel do Aluno', financas: 'Finanças escolares',
+  auditoria: 'Auditoria avançada', ia_anti_ia: 'Provas Anti-IA', gateway: 'Gateway SMS e pagamentos',
+  folha_resposta: 'Folhas de resposta personalizadas', correcao_provas: 'Correcção automática de provas',
+  mapas_estatistica: 'Mapas de Estatística', assistente: 'Assistente do sistema'
+};
+
+// O plano da escola em inspecção ou em uso inclui esta página? (sem pacote ou SuperAdmin sem escola = acesso total)
+function funcionalidadeEmFaltaNoPlano(viewId) {
+  const func = FUNCIONALIDADE_POR_MENU[viewId];
+  const lista = state.tenant?.funcionalidades;
+  if (!func || !Array.isArray(lista)) return null;
+  const isSuperAdminMaster = state.user?.role === 'SUPERADMIN' && !localStorage.getItem('sige_selected_tenant');
+  if (isSuperAdminMaster) return null;
+  return lista.includes(func) ? null : func;
+}
 
 // Esconde do menu as funcionalidades que não fazem parte do pacote da escola (sem pacote = acesso total).
 function aplicarFuncionalidadesPacoteNoMenu() {
-  const lista = state.tenant?.funcionalidades;
-  if (!Array.isArray(lista)) return;
-  const isSuperAdminMaster = state.user?.role === 'SUPERADMIN' && !localStorage.getItem('sige_selected_tenant');
-  if (isSuperAdminMaster) return;
-  Object.entries(FUNCIONALIDADE_POR_MENU).forEach(([menuId, func]) => {
-    if (lista.includes(func)) return;
+  Object.keys(FUNCIONALIDADE_POR_MENU).forEach(menuId => {
+    if (!funcionalidadeEmFaltaNoPlano(menuId)) return;
     ['nav-', 'subnav-'].forEach(prefixo => {
       const el = document.getElementById(prefixo + menuId);
       if (el) el.style.display = 'none';
@@ -3830,6 +3858,17 @@ async function navegarPara(viewId) {
     console.warn(`[SEGURANÇA] Bloqueio de ligação inter-painel: Utilizador com role '${role}' tentou aceder a view '${viewId}'.`);
     mostrarToast('Acesso negado: Este painel não pertence ao seu nível de acesso.', 'danger');
     viewId = menusPermitidos[0] || 'dashboard';
+  }
+
+  // Plano da escola: uma página fora do plano não abre (nem por endereço, atalho ou Assistente); vai para a primeira que o plano inclui.
+  const funcEmFalta = funcionalidadeEmFaltaNoPlano(viewId);
+  if (funcEmFalta) {
+    const destino = [VIEW_INICIAL_POR_ROLE[role], ...menusPermitidos].find(id => id && menusPermitidos.includes(id) && !funcionalidadeEmFaltaNoPlano(id) && paginaDeCargoPermitida(id));
+    if (viewId !== VIEW_INICIAL_POR_ROLE[role]) {
+      mostrarToast(`«${ROTULO_FUNCIONALIDADE_PLANO[funcEmFalta] || 'Esta funcionalidade'}» não está incluída no plano contratado pela sua instituição.`, 'warning');
+    }
+    if (!destino || destino === viewId) return;
+    viewId = destino;
   }
 
   // Se o SuperAdmin está acedendo a um módulo escolar sem escola selecionada, selecionar a primeira escola disponível

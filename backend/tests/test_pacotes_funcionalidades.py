@@ -63,6 +63,36 @@ class TestFuncionalidadesPorPacote:
             assert res.status_code == 403, url
             assert res.json().get('codigo') == 'FUNCIONALIDADE_NAO_INCLUIDA'
 
+    ROTAS_DO_PLANO = (
+        '/api/v1/alunos/estatistica-inicio-ano/escola',
+        '/api/v1/pautas/estatisticas-gerais',
+        '/api/v1/pedagogico/estatisticas/classe/',
+        '/api/v1/pedagogico/coordenadores/',
+        '/api/v1/atribuicoes/',
+        '/api/v1/crm/atendimentos/',
+    )
+
+    def test_essencial_bloqueia_paginas_fora_do_plano(self):
+        self._login('admin.pac@sige.edu.mz', 'PassPacote123!')
+        for url in self.ROTAS_DO_PLANO:
+            res = self.client.get(url)
+            assert res.status_code == 403, url
+            assert res.json().get('codigo') == 'FUNCIONALIDADE_NAO_INCLUIDA', url
+
+    def test_completo_deixa_passar_paginas_do_plano(self):
+        self.escola.pacote = self.completo
+        self.escola.save()
+        self._login('admin.pac@sige.edu.mz', 'PassPacote123!')
+        for url in self.ROTAS_DO_PLANO:
+            res = self.client.get(url)
+            assert not (res.status_code == 403 and res.json().get('codigo') == 'FUNCIONALIDADE_NAO_INCLUIDA'), url
+
+    def test_meus_cargos_nunca_bloqueia_a_entrada_no_essencial(self):
+        self._login('admin.pac@sige.edu.mz', 'PassPacote123!')
+        for url in ('/api/v1/atribuicoes/meus-cargos/', '/api/v1/pedagogico/meus-cargos/'):
+            res = self.client.get(url)
+            assert not (res.status_code == 403 and res.json().get('codigo') == 'FUNCIONALIDADE_NAO_INCLUIDA'), url
+
     def test_nucleo_mec_nunca_e_bloqueado(self):
         self._login('admin.pac@sige.edu.mz', 'PassPacote123!')
         res = self.client.get('/api/v1/alunos/')
