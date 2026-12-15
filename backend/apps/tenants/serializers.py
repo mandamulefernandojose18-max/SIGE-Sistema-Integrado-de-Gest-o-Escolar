@@ -107,6 +107,7 @@ class EscolaListSerializer(serializers.ModelSerializer):
     funcionalidades = serializers.SerializerMethodField()
     menu_funcionalidades = serializers.SerializerMethodField()
     suspensao_adiada = serializers.SerializerMethodField()
+    validade = serializers.SerializerMethodField()
 
     def get_funcionalidades(self, obj):
         """Funcionalidades efectivas: sem pacote = acesso total."""
@@ -117,6 +118,21 @@ class EscolaListSerializer(serializers.ModelSerializer):
     def get_menu_funcionalidades(self, obj):
         """Página (id do menu) -> funcionalidade do plano: o frontend usa-o para esconder e recusar páginas fora do plano."""
         return dict(FUNCIONALIDADE_POR_MENU)
+
+    def get_validade(self, obj):
+        """
+        Validade mostrada na lista de escolas: a da FACTURAÇÃO (próxima fatura da assinatura SaaS = fim do período pago),
+        que é a que decide o acesso; só sem assinatura SaaS cai para o fim do contrato antigo.
+        {'origem': 'saas'|'legado', 'data': 'AAAA-MM-DD', 'estado': str} ou None.
+        """
+        todas = sorted(obj.saas_assinaturas.all(), key=lambda a: a.created_at, reverse=True)
+        ass = todas[0] if todas else None
+        if ass and ass.proxima_fatura_em:
+            return {'origem': 'saas', 'data': str(ass.proxima_fatura_em), 'estado': ass.estado}
+        antigas = sorted(obj.assinaturas.all(), key=lambda a: a.data_fim or a.created_at, reverse=True)
+        if antigas and antigas[0].data_fim:
+            return {'origem': 'legado', 'data': str(antigas[0].data_fim.date()), 'estado': str(antigas[0].status).lower()}
+        return None
 
     def get_suspensao_adiada(self, obj):
         """Excepção activa 'não suspender até' da assinatura mais recente (None se não existir)."""
@@ -131,6 +147,7 @@ class EscolaListSerializer(serializers.ModelSerializer):
         model = Escola
         fields = [
             'pacote', 'pacote_nome', 'pacote_codigo', 'funcionalidades', 'menu_funcionalidades', 'facturar_por_pacote', 'suspensao_adiada',
+            'validade',
             'id', 'nome', 'nif_cnpj', 'email', 'telefone', 'provincia', 'distrito',
             'tipo_escola', 'director_nome', 'director_carreira', 'dap_nome', 'chefe_secretaria_nome',
             'usar_emblema_nacional', 'codigo_escola', 'status', 'ano_letivo_ativo', 'trimestre_ativo',

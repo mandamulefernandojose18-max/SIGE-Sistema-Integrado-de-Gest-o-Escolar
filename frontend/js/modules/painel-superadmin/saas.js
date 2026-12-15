@@ -8,11 +8,21 @@
 // Altura da tabela constante: no máximo `tamanho` linhas por página, qualquer que seja n.
 const saasFiltros = { q: '', provincia: '', distrito: '', estado: '', plano: '', validade: '', ordem: 'nome', pagina: 1, tamanho: 10 };
 
+// Validade da escola: a da FACTURAÇÃO (e.validade, vinda do servidor) e só sem ela o fim do contrato antigo.
 function dataFimEscolaSaaS(e) {
+  if (e.validade?.data) {
+    const v = new Date(String(e.validade.data).slice(0, 10) + 'T00:00:00');
+    return isNaN(v) ? null : v;
+  }
   const ass = (e.assinaturas && e.assinaturas[0]) || e.assinatura_ativa || null;
   if (!ass?.data_fim) return null;
   const d = new Date(ass.data_fim);
   return isNaN(d) ? null : d;
+}
+
+function textoDataFimEscolaSaaS(e) {
+  const d = dataFimEscolaSaaS(e);
+  return d ? d.toLocaleDateString('pt-PT') : '-';
 }
 
 function diasRestantesEscolaSaaS(e) {
@@ -448,11 +458,11 @@ async function carregarPainelSaaS() {
         {
           window._linhaEscolaSaaS = (e) => {
             const ass = (e.assinaturas && e.assinaturas[0]) || e.assinatura_ativa || null;
-            const dataFim = ass?.data_fim ? new Date(ass.data_fim).toLocaleDateString('pt-PT') : '-';
+            const dataFim = textoDataFimEscolaSaaS(e);
             const statusUpper = (e.status || 'ATIVA').toUpperCase();
             const isAtiva = statusUpper === 'ATIVA';
-            const emblemaIcon = e.usar_emblema_nacional 
-              ? '<span class="badge bg-warning text-dark me-1" title="Emblema Nacional">🇲🇿 Emblema</span>' 
+            const emblemaIcon = e.usar_emblema_nacional
+              ? '<span class="badge bg-warning text-dark me-1" title="Emblema Nacional">🇲🇿 Emblema</span>'
               : '';
             const valorContratoNum = Number(ass?.valor_pago ?? ass?.valor ?? e.plano?.preco ?? 0);
             const valorContrato = formatarMoeda(valorContratoNum);
@@ -492,7 +502,7 @@ async function carregarPainelSaaS() {
                   <span class="badge bg-primary-subtle text-primary border border-primary-subtle" title="Pacote de funcionalidades">${escapeHtml(e.pacote_nome || 'Acesso total')}</span>
                   <br><strong class="small text-success">${valorContrato}</strong>
                 </td>
-                <td><small>${escapeHtml(dataFim)}</small><br>${badgeDiasRestantesSaaS(e)}</td>
+                <td><small title="${e.validade?.origem === 'saas' ? 'Validade da facturação (próxima fatura)' : 'Fim do contrato'}">${escapeHtml(dataFim)}</small><br>${badgeDiasRestantesSaaS(e)}</td>
                 <td><span class="badge ${badgeClasse}">${escapeHtml(statusUpper)}</span></td>
                 <td><small>${totalAlunos} alunos<br>${totalProfs} profs</small></td>
                 <td class="text-end">

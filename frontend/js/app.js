@@ -4422,11 +4422,13 @@ async function carregarPainelSaaS() {
         } else {
           tbodyEscolas.innerHTML = listaEscolas.map(e => {
             const ass = (e.assinaturas && e.assinaturas[0]) || e.assinatura_ativa || null;
-            const dataFim = ass?.data_fim ? new Date(ass.data_fim).toLocaleDateString('pt-PT') : '-';
+            const dataFim = e.validade?.data
+              ? new Date(String(e.validade.data).slice(0, 10) + 'T00:00:00').toLocaleDateString('pt-PT')   // validade da facturação
+              : (ass?.data_fim ? new Date(ass.data_fim).toLocaleDateString('pt-PT') : '-');
             const statusUpper = (e.status || 'ATIVA').toUpperCase();
             const isAtiva = statusUpper === 'ATIVA';
-            const emblemaIcon = e.usar_emblema_nacional 
-              ? '<span class="badge bg-warning text-dark me-1" title="Emblema Nacional">🇲🇿 Emblema</span>' 
+            const emblemaIcon = e.usar_emblema_nacional
+              ? '<span class="badge bg-warning text-dark me-1" title="Emblema Nacional">🇲🇿 Emblema</span>'
               : '';
             const valorContratoNum = Number(ass?.valor_pago ?? ass?.valor ?? e.plano?.preco ?? 0);
             const valorContrato = formatarMoeda(valorContratoNum);

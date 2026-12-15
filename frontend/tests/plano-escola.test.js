@@ -179,6 +179,22 @@ test('faixa: aviso leve fecha-se por sessão; aviso grave nunca se fecha', () =>
   assert.ok(!/btn-close/.test(f2.innerHTML));
 });
 
+test('lista de escolas do Super Admin: a validade é a da facturação; sem ela, o fim do contrato antigo', () => {
+  const saas = fs.readFileSync(path.join(__dirname, '..', 'js', 'modules', 'painel-superadmin', 'saas.js'), 'utf8');
+  const codigo = saas.slice(saas.indexOf('function dataFimEscolaSaaS'), saas.indexOf('function badgeDiasRestantesSaaS'));
+  assert.ok(codigo.includes('function textoDataFimEscolaSaaS'), 'funções da validade não encontradas');
+  const ctx = vm.createContext({ Date, isNaN, String, Math });
+  vm.runInContext(codigo, ctx);
+  const dia = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const f = (e) => vm.runInContext('dataFimEscolaSaaS(' + JSON.stringify(e) + ')', ctx);
+  const comFacturacao = { validade: { origem: 'saas', data: '2027-01-20' }, assinaturas: [{ data_fim: '2026-10-25T00:00:00Z' }] };
+  assert.equal(dia(f(comFacturacao)), '2027-01-20', 'a facturação manda sobre o contrato antigo');
+  assert.equal(dia(f({ validade: { origem: 'legado', data: '2026-10-25' } })), '2026-10-25');
+  assert.equal(dia(f({ assinaturas: [{ data_fim: '2026-10-25T12:00:00Z' }] })), '2026-10-25');
+  assert.equal(f({}), null);
+  assert.equal(vm.runInContext('textoDataFimEscolaSaaS({})', ctx), '-');
+});
+
 test('o texto dos avisos é escapado (sem HTML injectado)', () => {
   const t = dir({ limites: [{ chave: 'a', rotulo: '<img src=x onerror=alert(1)>', atual: 9, limite: 10, percentagem: 90, nivel: 'critico' }] });
   vm.runInContext('renderizarAvisosDoPlano()', t.ctx);

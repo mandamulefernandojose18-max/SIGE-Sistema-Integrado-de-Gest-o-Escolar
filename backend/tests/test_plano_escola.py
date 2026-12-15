@@ -201,6 +201,28 @@ class TestPlanoDaEscola:
         escolas = self.client.get('/api/v1/saas-admin/escolas').json()['data']
         assert next(e for e in escolas if e['id'] == str(self.escola.id))['status'] == 'EXPIRADA'
 
+    def test_lista_mostra_a_validade_da_facturacao_e_nao_a_do_contrato_antigo(self):
+        # contrato antigo vencido há 51 dias, mas a facturação está paga até daqui a 20 dias: a lista mostra a da facturação
+        self._contrato_antigo(-51)
+        hoje = timezone.localdate()
+        self._assinatura(dias=20)
+        self._login('root.plano@sige.co.mz', 'SuperPassword123!')
+        escola = next(e for e in self.client.get('/api/v1/saas-admin/escolas').json()['data'] if e['id'] == str(self.escola.id))
+        assert escola['validade'] == {'origem': 'saas', 'data': str(hoje + timedelta(days=20)), 'estado': 'activa'}
+        assert escola['status'] == 'ATIVA', 'com assinatura SaaS decide a facturação: o contrato antigo vencido não expira a escola'
+
+    def test_lista_sem_assinatura_saas_usa_o_fim_do_contrato_antigo(self):
+        self._contrato_antigo(-51)
+        self._login('root.plano@sige.co.mz', 'SuperPassword123!')
+        escola = next(e for e in self.client.get('/api/v1/saas-admin/escolas').json()['data'] if e['id'] == str(self.escola.id))
+        assert escola['validade']['origem'] == 'legado'
+        assert escola['validade']['data'] == str((timezone.now() - timedelta(days=51)).date())
+
+    def test_lista_sem_nenhuma_assinatura_nao_tem_validade(self):
+        self._login('root.plano@sige.co.mz', 'SuperPassword123!')
+        escola = next(e for e in self.client.get('/api/v1/saas-admin/escolas').json()['data'] if e['id'] == str(self.escola.id))
+        assert escola['validade'] is None
+
     def test_escola_expirada_so_visualiza(self):
         c = self._login('admin.plano@sige.edu.mz', 'PassPlano123!')
         self._contrato_antigo(-51)
