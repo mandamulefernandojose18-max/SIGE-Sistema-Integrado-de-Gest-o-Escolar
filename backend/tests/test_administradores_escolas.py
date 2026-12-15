@@ -69,6 +69,27 @@ class TestAdministradores:
         assert Usuario.objects.filter(id=cenario['adm_u'].id).exists()
         assert cenario['super'].delete(f"{URL}/{cenario['adm_b'].id}").status_code == 400  # único da escola B
 
+    def test_contacto_da_instituicao_nao_passa_para_os_directores(self, db):
+        from apps.tenants.models import Plano
+        Plano.objects.create(nome='MENSAL', preco=1500, duracao_dias=30)
+        sa = Usuario.objects.create_user(email='sa.cont@sige.mz', password='SchoolPass2026!', role='SUPERADMIN', nome='Super')
+        c = APIClient()
+        c.force_authenticate(sa)
+        base = {'nome': 'Escola Contactos', 'nif_cnpj': '400999111', 'email': 'inst@sige.edu.mz', 'telefone': '+258 21 000 000',
+                'provincia': 'Gaza', 'distrito': 'Chibuto'}
+        r = c.post('/api/v1/saas-admin/escolas', {**base, 'adminTelefone': '841111111', 'secretariaTelefone': '842222222'}, format='json')
+        assert r.status_code == 201, r.content
+        e = Escola.objects.get(nif_cnpj='400999111')
+        assert e.telefone == '+258 21 000 000'
+        assert Usuario.objects.get(escola=e, role='ADMIN_ESCOLA').telefone == '841111111'
+        assert Usuario.objects.get(escola=e, role='CHEFE_SECRETARIA').telefone == '842222222'
+        assert (Usuario.objects.get(escola=e, role='DAP').telefone or '') == ''   # sem contacto próprio: nunca o da instituição
+        # sem telefone do director: a conta fica sem contacto, não herda o da instituição
+        r = c.post('/api/v1/saas-admin/escolas', {**base, 'nome': 'Escola Sem Contacto', 'nif_cnpj': '400999222', 'email': 'i2@sige.edu.mz'}, format='json')
+        assert r.status_code == 201, r.content
+        e2 = Escola.objects.get(nif_cnpj='400999222')
+        assert (Usuario.objects.get(escola=e2, role='ADMIN_ESCOLA').telefone or '') == ''
+
     def test_nao_toca_noutros_perfis(self, cenario):
         prof = Usuario.objects.create_user(email='prof.adm@sige.mz', password='SchoolPass2026!', role='PROFESSOR', nome='Prof', escola=cenario['a'])
         assert cenario['super'].delete(f'{URL}/{prof.id}').status_code == 404

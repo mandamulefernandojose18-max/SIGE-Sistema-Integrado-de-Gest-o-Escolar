@@ -99,6 +99,9 @@ def garantir_contas_institucionais_escola(escola, data=None):
         if nome_informado:
             user.nome = nome
             changed = True
+        if telefone and (user.telefone or '') != telefone:
+            user.telefone = telefone
+            changed = True
         if senha:
             user.set_password(senha)
             user.senha_redefinida = (senha != user.codigo_acesso)
@@ -118,7 +121,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
         ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'], 'ADMIN_ESCOLA', 'gd', admin_nome,
         bool(data.get('adminNome') or data.get('director_nome')),
         (data.get('adminEmail') or '').strip().lower(), (data.get('adminSenha') or '').strip(),
-        data.get('telefone') or escola.telefone or '',
+        (data.get('adminTelefone') or '').strip(),   # contacto do Director: nunca o da instituição
     )
 
     # 2. Direcção Pedagógica / Director Pedagógico (Sub-Admin)
@@ -132,7 +135,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
         ['DAP'], 'DAP', 'dp', dp_nome,
         bool(data.get('dapNome') or data.get('dap_nome')),
         (data.get('dapEmail') or '').strip().lower(), (data.get('dapSenha') or '').strip(),
-        escola.telefone or '',
+        (data.get('dapTelefone') or '').strip(),
     )
 
     # 3. Chefe da Secretaria (Secretaria)
@@ -146,7 +149,7 @@ def garantir_contas_institucionais_escola(escola, data=None):
         ['CHEFE_SECRETARIA'], 'CHEFE_SECRETARIA', 'secr', secr_nome,
         bool(data.get('secretariaNome') or data.get('chefe_secretaria_nome')),
         (data.get('secretariaEmail') or '').strip().lower(), (data.get('secretariaSenha') or '').strip(),
-        escola.telefone or '',
+        (data.get('secretariaTelefone') or '').strip(),
     )
 
     if hasattr(escola, '_codigos_orgaos_cache'):
@@ -177,7 +180,7 @@ def sincronizar_directores_pedagogicos(escola, daps):
                 email = f"dp{i + 1}.{slug_cod}.{str(escola.id)[:4]}@sige.edu.mz"
             user = Usuario.objects.create_user(
                 email=email, password=codigo, nome=nome, role='DAP', escola=escola,
-                telefone=escola.telefone or '', codigo_acesso=codigo, senha_redefinida=False,
+                telefone='', codigo_acesso=codigo, senha_redefinida=False,
             )
             contas.append(user)
         elif d['nome'] and user.nome != nome:

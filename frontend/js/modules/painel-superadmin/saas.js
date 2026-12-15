@@ -931,11 +931,11 @@ async function modalCadastrarEscolaSuperAdmin() {
           </div>
 
           <div class="col-md-6">
-            <label class="form-label small fw-semibold">E-mail Administrativo</label>
+            <label class="form-label small fw-semibold">E-mail da Instituição</label>
             <input type="email" id="cadEscolaEmail" class="form-control" required placeholder="secretaria@escola.edu.mz">
           </div>
           <div class="col-md-6">
-            <label class="form-label small fw-semibold">Telefone (+258 Padrão)</label>
+            <label class="form-label small fw-semibold">Contacto da Instituição (telefone, +258)</label>
             <input type="text" id="cadEscolaTelefone" class="form-control" value="" required>
           </div>
 
@@ -994,6 +994,15 @@ async function modalCadastrarEscolaSuperAdmin() {
           <div class="col-md-6">
             <label class="form-label small fw-semibold">Chefe da Secretaria (SECR)</label>
             <input type="text" id="cadEscolaChefeSecNome" class="form-control" placeholder="Nome do Chefe da Secretaria">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Telefone do Director (próprio)</label>
+            <input type="text" id="cadEscolaAdminTelefone" class="form-control" inputmode="tel" placeholder="+258 ...">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Telefone do Chefe da Secretaria (próprio)</label>
+            <input type="text" id="cadEscolaChefeSecTelefone" class="form-control" inputmode="tel" placeholder="+258 ...">
           </div>
 
           <div class="col-md-6">
@@ -1121,6 +1130,8 @@ async function submeterCadastroEscolaSuperAdmin(e) {
     const adminNome = document.getElementById('cadEscolaAdminNome')?.value?.trim();
     const secrNome = document.getElementById('cadEscolaChefeSecNome')?.value?.trim();
     const adminEmail = document.getElementById('cadEscolaAdminEmail')?.value?.trim();
+    const adminTelefone = document.getElementById('cadEscolaAdminTelefone')?.value?.trim();
+    const secrTelefone = document.getElementById('cadEscolaChefeSecTelefone')?.value?.trim();
     const adminSenha = document.getElementById('cadEscolaAdminSenha')?.value?.trim() || '123456';
     const usarEmblema = document.getElementById('cadEscolaEmblema')?.checked !== false;
     const logoUrl = document.getElementById('cadEscolaLogoFinal')?.value || null;
@@ -1146,6 +1157,8 @@ async function submeterCadastroEscolaSuperAdmin(e) {
       ...academico,
       chefe_secretaria_nome: secrNome || undefined,
       adminEmail: adminEmail || undefined,
+      adminTelefone: adminTelefone || undefined,
+      secretariaTelefone: secrTelefone || undefined,
       adminSenha: adminSenha || undefined,
       usar_emblema_nacional: usarEmblema,
       logo_url: logoUrl
@@ -1262,7 +1275,7 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
                 <input type="email" id="editEscolaEmail" class="form-control" value="${escapeHtml(escola.email)}" required>
               </div>
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Telefone</label>
+                <label class="form-label small fw-semibold">Contacto da Instituição (telefone)</label>
                 <input type="text" id="editEscolaTelefone" class="form-control" value="${escapeHtml(escola.telefone || '+258 ')}">
               </div>
               <div class="col-md-6">
