@@ -1324,7 +1324,7 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
             </div>
           </div>
 
-          <div class="tab-pane fade" id="paneEdDireccao" role="tabpanel">${typeof window.htmlBlocoDireccao === 'function' ? window.htmlBlocoDireccao() : ''}</div>
+          <div class="tab-pane fade" id="paneEdDireccao" role="tabpanel"></div>
 
           <div class="tab-pane fade" id="paneEdContrato" role="tabpanel">
             <div class="row g-3">
@@ -1370,7 +1370,7 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
     atualizarDistritosEdicaoEscola(escola.provincia || 'Maputo Cidade', escola.distrito);
     acadRender('edit');
     atualizarPreviewPacoteEdicao(escola.funcionalidades);
-    document.getElementById('tabEdDireccao')?.addEventListener('shown.bs.tab', () => { window.direccaoEscolaId = escolaId; window.carregarDireccao?.(); });
+    document.getElementById('tabEdDireccao')?.addEventListener('shown.bs.tab', () => { window.direccaoEscolaId = escolaId; window.sigeCarregarDireccao().then(() => window.htmlBlocoDireccao && (document.getElementById('paneEdDireccao').innerHTML = window.htmlBlocoDireccao(), window.carregarDireccao())); });
     document.getElementById('editEscolaPacote')?.addEventListener('change', () => atualizarPreviewPacoteEdicao(escola.funcionalidades));
     if (aba === 'acesso' && typeof bootstrap !== 'undefined') bootstrap.Tab.getOrCreateInstance(document.getElementById('tabEdAcesso')).show();
 

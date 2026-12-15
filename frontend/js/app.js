@@ -3636,6 +3636,21 @@ async function carregarScriptModulo(painel, viewId) {
     document.body.appendChild(s);
   });
 }
+// Módulo «Direcção da Escola» (js/modules/painel-escola/direccao.js): carregado uma só vez, a pedido (Definições da escola e Editar Escola do Super Admin).
+window.sigeCarregarDireccao = function() {
+  if (window.carregarDireccao) return Promise.resolve();
+  if (window._sigeDireccaoJs) return window._sigeDireccaoJs;
+  const build = (typeof sigeCurrentBuild === 'function' && sigeCurrentBuild()) || Date.now();
+  window._sigeDireccaoJs = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = `/js/modules/painel-escola/direccao.js?v=${encodeURIComponent(build)}`;
+    s.onload = () => resolve();
+    s.onerror = () => { window._sigeDireccaoJs = null; resolve(); };
+    document.body.appendChild(s);
+  });
+  return window._sigeDireccaoJs;
+};
+
 function atualizarFaixaAlertaSaaS(estado) {
   const faixa = document.getElementById('faixaAlertaAssinaturaGlobal');
   if (faixa) {
@@ -4898,7 +4913,7 @@ async function carregarEscolaETurmas() {
       document.getElementById('confEscolaDirector').value = e.director_nome || '';
       document.getElementById('confEscolaDAP').value = e.dap_nome || '';
       document.getElementById('confEscolaChefeSec').value = e.chefe_secretaria_nome || '';
-      if (typeof window.carregarDireccao === 'function') window.carregarDireccao();
+      window.sigeCarregarDireccao().then(() => window.carregarDireccao && window.carregarDireccao());
       document.getElementById('confEscolaEmblema').checked = !!e.usar_emblema_nacional;
 
       const selTipo = document.getElementById('confEscolaTipo');
