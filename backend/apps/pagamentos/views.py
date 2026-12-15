@@ -1,3 +1,5 @@
+from apps.lixeira.services import enviar_para_lixeira
+from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework import permissions
 import uuid
 from rest_framework import viewsets, status
@@ -93,10 +95,10 @@ class PlanoPagamentoEscolaViewSet(viewsets.ModelViewSet):
             instance.ativo = False
             instance.save()
         else:
-            instance.delete()
+            enviar_para_lixeira(instance, self.request)
 
 
-class PagamentoViewSet(viewsets.ModelViewSet):
+class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = PagamentoSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = FINANCAS
@@ -383,7 +385,7 @@ from .models import TransacaoFinanceira, FolhaSalario, ItemPatrimonio
 from .serializers import TransacaoFinanceiraSerializer, FolhaSalarioSerializer, ItemPatrimonioSerializer
 from apps.accounts.audit import registrar_auditoria
 
-class TransacaoFinanceiraViewSet(viewsets.ModelViewSet):
+class TransacaoFinanceiraViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = TransacaoFinanceira.objects.all()
     serializer_class = TransacaoFinanceiraSerializer
     permission_classes = [permissions.IsAuthenticated, PorPerfil]
@@ -438,7 +440,7 @@ class TransacaoFinanceiraViewSet(viewsets.ModelViewSet):
         registrar_auditoria(request.user, obj.escola, 'DESPESA', 'APROVACAO', obj.id, f'Aprovação de {obj.tipo} de {obj.valor} MT pelo Director')
         return Response({'success': True, 'message': 'Transacção aprovada oficialmente com sucesso!', 'data': self.get_serializer(obj).data})
 
-class FolhaSalarioViewSet(viewsets.ModelViewSet):
+class FolhaSalarioViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = FolhaSalario.objects.all()
     serializer_class = FolhaSalarioSerializer
     permission_classes = [permissions.IsAuthenticated, PorPerfil]
@@ -487,7 +489,7 @@ class FolhaSalarioViewSet(viewsets.ModelViewSet):
         registrar_auditoria(request.user, obj.escola, 'PAGAMENTO', 'APROVACAO', obj.id, f'Aprovação de vencimento de {obj.funcionario_nome} pelo Director')
         return Response({'success': True, 'message': 'Folha salarial aprovada com sucesso!', 'data': self.get_serializer(obj).data})
 
-class ItemPatrimonioViewSet(viewsets.ModelViewSet):
+class ItemPatrimonioViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = ItemPatrimonio.objects.all()
     serializer_class = ItemPatrimonioSerializer
     permission_classes = [permissions.IsAuthenticated, PorPerfil]

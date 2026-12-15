@@ -1,3 +1,4 @@
+from apps.lixeira.services import LixeiraDestroyMixin
 import io
 import base64
 from rest_framework import viewsets, status, serializers
@@ -163,7 +164,7 @@ def _restringir_ao_aluno(request, qs):
     return qs.none()
 
 
-class MaterialEscolarViewSet(viewsets.ModelViewSet):
+class MaterialEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = MaterialEscolarSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = PEDAGOGICA | {'PROFESSOR'}

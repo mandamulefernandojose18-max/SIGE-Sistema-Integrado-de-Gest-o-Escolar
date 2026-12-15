@@ -1,3 +1,4 @@
+from apps.lixeira.services import LixeiraDestroyMixin
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -17,7 +18,7 @@ from .serializers import AtendimentoSerializer, ComunicacaoSerializer, VinculoEn
 LIMITE_MAX = 200
 
 
-class AtendimentoViewSet(viewsets.ModelViewSet):
+class AtendimentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = AtendimentoSerializer
     permission_classes = [IsEscolaAdmin]
 

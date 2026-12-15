@@ -1,3 +1,5 @@
+from apps.lixeira.services import enviar_para_lixeira
+from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework import permissions
 from rest_framework import viewsets, status
 from rest_framework.views import APIView
@@ -15,7 +17,7 @@ from apps.turmas.models import Turma
 from apps.notas.models import Nota
 from apps.pagamentos.models import Pagamento
 
-class AlunoViewSet(viewsets.ModelViewSet):
+class AlunoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = AlunoSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = SECRETARIA
@@ -668,7 +670,8 @@ class PresencaAlunoViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, instance):
         self._exigir_escrita()
-        self._exigir_alocacao(instance.turma_id, instance.disciplina_id)
+
+
         instance.delete()
 
     @action(detail=False, methods=['post'], url_path='lote')

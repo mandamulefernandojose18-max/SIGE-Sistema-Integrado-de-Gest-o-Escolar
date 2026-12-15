@@ -2341,3 +2341,10 @@ Fonte: «Sugestões de melhoria 2». Backend em `backend/apps/pedagogico/` (mode
 ### 29.10 Notificação ao Director da Escola
 - Enquanto houver itens por homologar ou aprovar, o Director/Administrador é avisado de quatro formas: **janela de aviso ao entrar no sistema** (e sempre que a quantidade aumenta), **faixa no topo de todas as páginas** com o total por sector e o botão «Ver e homologar», **número no menu** «Homologação» e **número no título do separador** do navegador. Chegada de novos itens durante a sessão mostra também um aviso rápido. A verificação repete-se de minuto a minuto.
 - A página junta agora três sectores: Pedagógico, Secretaria e **Finanças** (receitas/despesas pendentes, vencimentos processados e património registado, aprovados pelos endpoints próprios de cada um).
+
+## Lixeira do sistema
+
+- **O que faz:** apagar passa a ser reversível. Ao apagar um registo (aluno, turma, professor, disciplina, prova, pagamento, comunicado, etc.), o sistema fotografa-o com tudo o que caía com ele em cascata (tabela `ItemLixeira`, app `apps.lixeira`) e só depois o apaga. Fica 30 dias; depois é eliminado de vez (`manage.py purgar_lixeira` ou purga automática ao abrir a lixeira).
+- **Quem acede:** só a Direcção (Administrador, Director, Super Admin). Cada escola vê apenas a sua lixeira (isolamento por tenant). Menu lateral -> **Lixeira**: filtro por módulo, pesquisa por nome e paginação (altura constante para qualquer número de itens).
+- **API:** `GET /api/v1/lixeira/?modulo=&q=&pagina=`; `POST /api/v1/lixeira/<id>/restaurar/` (409 se já existir um registo igual); `DELETE /api/v1/lixeira/<id>/` (eliminar de vez); `DELETE /api/v1/lixeira/` (esvaziar).
+- **Para programadores:** em vez de `obj.delete()` usar `enviar_para_lixeira(obj, request)` ou o mixin `LixeiraDestroyMixin` nos ModelViewSet. Limites: ficheiros em disco e referências `SET_NULL` de outros registos não são repostos. A lixeira de escolas do Super Admin (Escola eliminada) mantém o seu mecanismo próprio.

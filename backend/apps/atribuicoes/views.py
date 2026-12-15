@@ -1,3 +1,4 @@
+from apps.lixeira.services import enviar_para_lixeira
 from datetime import date
 
 from django.db.models import Q
@@ -122,7 +123,7 @@ class ModeloDetalheView(APIView):
         m = AtividadeModelo.objects.filter(id=pk, escola=escola).first() if escola else None
         if not m:
             return _erro('Actividade não encontrada.', status.HTTP_404_NOT_FOUND)
-        m.delete()
+        enviar_para_lixeira(m, request)
         return Response({'success': True})
 
 
@@ -254,5 +255,5 @@ class AtribuicaoDetalheView(APIView):
         a = self._obter(request, pk)
         if not a:
             return _erro('Actividade não encontrada.', status.HTTP_404_NOT_FOUND)
-        a.delete()
+        enviar_para_lixeira(a, request)
         return Response({'success': True, 'message': 'Actividade removida.'})

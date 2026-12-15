@@ -1,3 +1,4 @@
+from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework import permissions
 from .services.regras_medias import limite_positiva, definir_limiar_positiva
 import os
@@ -1617,7 +1618,7 @@ class PermissaoCalendario(permissions.BasePermission):
         return getattr(request.user, 'role', '') in self.ESCRITA.get(view.action, frozenset())
 
 
-class CalendarioEscolarViewSet(viewsets.ModelViewSet):
+class CalendarioEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = CalendarioEscolar.objects.all()
     serializer_class = CalendarioEscolarSerializer
     permission_classes = [permissions.IsAuthenticated, PermissaoCalendario]
@@ -1983,7 +1984,7 @@ class CalendarioEscolarViewSet(viewsets.ModelViewSet):
         from common.utils.uploads import resposta_ficheiro_segura
         return resposta_ficheiro_segura(raw_bytes, _sanitizar_para_nome_arquivo(nome) or 'anexo.pdf', obj.documento_tipo)
 
-class ComunicadoEscolarViewSet(viewsets.ModelViewSet):
+class ComunicadoEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = ComunicadoEscolar.objects.all()
     serializer_class = ComunicadoEscolarSerializer
     permission_classes = [permissions.IsAuthenticated, PorPerfil]

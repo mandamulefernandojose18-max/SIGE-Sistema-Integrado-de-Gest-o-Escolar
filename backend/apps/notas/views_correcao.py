@@ -1,3 +1,4 @@
+from apps.lixeira.services import enviar_para_lixeira
 """
 SIGE — API da Correcção Assistida de Provas Físicas.
 
@@ -220,7 +221,7 @@ class ProvaFisicaDetalheView(APIView):
         registrar_auditoria(request.user, escola, 'PROVA_FISICA', 'ELIMINACAO', prova.id,
                             f'Prova física "{prova.titulo}" eliminada' + (f' ({lancadas} nota(s) já lançada(s) mantida(s) na caderneta)' if lancadas else ''),
                             ip=_ip_do_pedido(request))
-        prova.delete()
+        enviar_para_lixeira(prova, request)
         return Response({'success': True, 'lancadas_mantidas': lancadas,
                          'message': 'Prova eliminada.' + (f' As {lancadas} nota(s) já lançada(s) mantêm-se na caderneta.' if lancadas else '')})
 

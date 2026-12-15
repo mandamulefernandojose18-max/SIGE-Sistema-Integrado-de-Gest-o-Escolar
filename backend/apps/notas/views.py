@@ -1,3 +1,4 @@
+from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework.decorators import action
 from rest_framework import permissions
 from rest_framework import viewsets, status
@@ -573,7 +574,7 @@ from .models import PlanoAulaSumario, OcorrenciaDisciplinar
 from .serializers import PlanoAulaSumarioSerializer, OcorrenciaDisciplinarSerializer
 from apps.accounts.audit import registrar_auditoria
 
-class PlanoAulaSumarioViewSet(viewsets.ModelViewSet):
+class PlanoAulaSumarioViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = PlanoAulaSumario.objects.all()
     serializer_class = PlanoAulaSumarioSerializer
     permission_classes = [permissions.IsAuthenticated, PorPerfil]
@@ -633,7 +634,7 @@ class PlanoAulaSumarioViewSet(viewsets.ModelViewSet):
         registrar_auditoria(request.user, obj.escola, 'SUMARIO', 'VALIDACAO', obj.id, f'Validação de sumário #{obj.numero_aula} pelo DAP')
         return Response({'success': True, 'message': 'Sumário validado pedagogicamente com sucesso!', 'data': self.get_serializer(obj).data})
 
-class OcorrenciaDisciplinarViewSet(viewsets.ModelViewSet):
+class OcorrenciaDisciplinarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = OcorrenciaDisciplinar.objects.all()
     serializer_class = OcorrenciaDisciplinarSerializer
     permission_classes = [permissions.IsAuthenticated, PorPerfil]

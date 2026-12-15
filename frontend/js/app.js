@@ -3024,6 +3024,10 @@ function renderizarSidebarPorNivel(role) {
 
   html += `
     <div class="mt-4 pt-3 border-top px-2">
+      ${['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'SUPERADMIN'].includes(state.user?.role) ? `
+      <a class="nav-link text-light py-2 rounded d-flex align-items-center gap-2 mb-1" href="javascript:void(0)" onclick="sigeAbrirLixeira()" title="Ver e restaurar o que foi apagado">
+        <i class="bi bi-trash3 text-secondary fs-5"></i> <span>Lixeira</span>
+      </a>` : ''}
       <a class="nav-link text-light py-2 rounded d-flex align-items-center gap-2 mb-1" href="javascript:void(0)" onclick="modalRedefinirMinhaSenha()" title="Ver o meu perfil de utilizador e alterar palavra-passe">
         <i class="bi bi-person-gear text-warning fs-5"></i> <span>Meu Perfil & Alterar Senha</span>
       </a>
@@ -3650,6 +3654,22 @@ window.sigeCarregarDireccao = function() {
     document.body.appendChild(s);
   });
   return window._sigeDireccaoJs;
+};
+
+// Módulo «Lixeira» (js/modules/painel-escola/lixeira.js): carregado uma só vez, a pedido (só a Direcção).
+window.sigeAbrirLixeira = async function() {
+  if (!window.abrirLixeira) {
+    const build = (typeof sigeCurrentBuild === 'function' && sigeCurrentBuild()) || Date.now();
+    await new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = `/js/modules/painel-escola/lixeira.js?v=${encodeURIComponent(build)}`;
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.body.appendChild(s);
+    });
+  }
+  if (window.abrirLixeira) window.abrirLixeira();
+  else mostrarToast('Não foi possível abrir a lixeira.', 'danger');
 };
 
 function atualizarFaixaAlertaSaaS(estado) {

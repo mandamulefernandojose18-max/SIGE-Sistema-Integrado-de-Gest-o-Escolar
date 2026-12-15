@@ -1,3 +1,4 @@
+from apps.lixeira.services import enviar_para_lixeira
 """
 SIGE — API da Correcção Automática (gabarito importado + leitura óptica das folhas).
 
@@ -273,7 +274,7 @@ class GabaritosGuardadosView(APIView):
         g = GabaritoGuardado.objects.filter(pk=pk, escola=escola, criado_por=request.user).first()
         if not g:
             return _erro('Gabarito não encontrado.', 404)
-        g.delete()
+        enviar_para_lixeira(g, request)
         return Response({'success': True, 'message': 'Gabarito eliminado.'})
 
 

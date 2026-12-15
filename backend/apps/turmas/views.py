@@ -1,3 +1,4 @@
+from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import permissions
 from rest_framework import viewsets, status
@@ -11,7 +12,7 @@ from common.permissions.rbac import IsEscolaAdmin
 from common.permissions.perfis import EQUIPA, PEDAGOGICA, PorPerfil, so_do_portal, turmas_dos
 from common.utils.tenant import get_tenant_escola
 
-class TurmaViewSet(viewsets.ModelViewSet):
+class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = TurmaSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = PEDAGOGICA
@@ -1019,7 +1020,7 @@ from .models import HorarioEscolar
 from .serializers import HorarioEscolarSerializer
 from apps.accounts.audit import registrar_auditoria
 
-class HorarioEscolarViewSet(viewsets.ModelViewSet):
+class HorarioEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = HorarioEscolar.objects.all()
     serializer_class = HorarioEscolarSerializer
     permission_classes = [permissions.IsAuthenticated, PorPerfil]

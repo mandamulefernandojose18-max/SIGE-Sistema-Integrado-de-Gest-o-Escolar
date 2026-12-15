@@ -6,6 +6,11 @@ Cada guia: id, chaves (palavras-chave já normalizadas, com espaço à volta), t
 """
 
 GUIAS = [
+    {'id': 'lixeira', 'destino': None,
+     'chaves': [' lixeira', ' recuperar', ' restaurar', ' apaguei', ' apagado sem querer', ' eliminei sem querer', ' desfazer eliminacao'],
+     'texto': 'O que se apaga no sistema (alunos, turmas, professores, disciplinas, provas, pagamentos, etc.) vai para a Lixeira durante 30 dias. '
+              'A Direcção (Administrador e Director) abre-a no menu lateral, em Lixeira: filtre por módulo, pesquise pelo nome e carregue em Restaurar para devolver o item com os registos que dependiam dele, ou em Eliminar de vez. '
+              'Passados 30 dias os itens são eliminados definitivamente.'},
     {'id': 'ano_lectivo', 'destino': None,
      'chaves': [' pagina vazia', ' em branco', ' nao aparece', ' nao carrega', ' buscar ', ' escolher o ano', ' escolha o ano'],
      'texto': 'Na maioria dos módulos a página só mostra dados depois de escolher o Ano Lectivo e carregar em "Buscar". '

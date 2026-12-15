@@ -1,3 +1,4 @@
+from apps.lixeira.services import enviar_para_lixeira
 """
 SIGE — Registo das correcções automáticas concluídas («Provas corrigidas»).
 
@@ -173,5 +174,5 @@ class RegistoDetalheView(APIView):
                     os.remove(ab)
                 except OSError:
                     pass
-        reg.delete()
+        enviar_para_lixeira(reg, request)
         return Response({'success': True, 'message': 'Registo eliminado. As notas e as cadernetas não foram alteradas.'})

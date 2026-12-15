@@ -57,6 +57,7 @@ api_v1_patterns = [
     re_path(r'^crm/', include('apps.crm.urls')),
     re_path(r'^assistente/', include('apps.assistente.urls')),
     re_path(r'^site/', include('apps.site_publico.urls')),
+    re_path(r'^lixeira/', include('apps.lixeira.urls')),
     path('', include('apps.tenants.urls')),
 ]
 

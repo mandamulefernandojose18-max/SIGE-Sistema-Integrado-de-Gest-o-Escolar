@@ -1,3 +1,4 @@
+from apps.lixeira.services import enviar_para_lixeira
 from django.db import transaction
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -112,7 +113,7 @@ class PlanoCatalogoDetalheView(_PlanoBase):
         usos = item.disciplinas_classe.count()
         if usos:
             return self.erro(f'Não é possível eliminar: "{item.nome}" está em {usos} classe(s). Retire-a primeiro das classes.', status.HTTP_409_CONFLICT)
-        item.delete()
+        enviar_para_lixeira(item, request)
         return Response({'success': True, 'message': 'Disciplina eliminada do catálogo.'})
 
 
@@ -234,7 +235,7 @@ class PlanoAreaDetalheView(_PlanoBase):
             return self.erro(f"Não é possível eliminar: {em_uso} turma(s) usam a área '{area.nome}'.", status.HTTP_409_CONFLICT)
         discs = [v.disciplina for v in area.vinculos.select_related('disciplina')]
         with transaction.atomic():
-            area.delete()
+            enviar_para_lixeira(area, request)
             for d in discs:
                 plano.sincronizar_disciplina(d)
         return Response({'success': True, 'message': 'Área/Secção eliminada.'})

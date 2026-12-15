@@ -1,3 +1,4 @@
+from apps.lixeira.services import LixeiraDestroyMixin
 import base64
 import io
 import os
@@ -13,7 +14,7 @@ from .models import Certificado, DocumentoCarimbado
 from .serializers import CertificadoSerializer
 from .carimbo import NIVEIS, gerar_previa_base64, nome_abreviado, verificar_assinatura
 
-class CertificadoViewSet(viewsets.ModelViewSet):
+class CertificadoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = CertificadoSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = SECRETARIA

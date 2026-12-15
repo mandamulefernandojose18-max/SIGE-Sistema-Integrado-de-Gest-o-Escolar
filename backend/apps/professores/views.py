@@ -1,3 +1,5 @@
+from apps.lixeira.services import enviar_para_lixeira
+from apps.lixeira.services import LixeiraDestroyMixin
 from common.utils.avaliacoes_mocambique import obter_nome_completo_aluno
 from rest_framework import viewsets, status
 from rest_framework.views import APIView
@@ -16,7 +18,7 @@ from apps.notas.models import Nota
 from common.permissions.rbac import IsEscolaAdmin, IsProfessor
 from common.permissions.perfis import PEDAGOGICA, SECRETARIA, DireccaoOuPedagogica, PorPerfil, so_do_portal
 
-class ProfessorViewSet(viewsets.ModelViewSet):
+class ProfessorViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = ProfessorSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = SECRETARIA | PEDAGOGICA
@@ -173,7 +175,7 @@ class AlocarProfessorView(APIView):
         if not aloc:
             from django.http import Http404
             raise Http404('Alocação não encontrada.')
-        aloc.delete()
+        enviar_para_lixeira(aloc, request)
         return Response({'success': True, 'message': 'Alocação removida com sucesso.'})
 
 def _filtrar_alocacoes_da_escola(request, qs):

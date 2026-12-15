@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     'apps.crm',
     'apps.assistente',
     'apps.site_publico',
+    'apps.lixeira',
 ]
 
 MIDDLEWARE = [

@@ -1,3 +1,4 @@
+from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework import viewsets, status
 from common.permissions.perfis import PEDAGOGICA, PorPerfil
 from rest_framework.decorators import action
@@ -8,7 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from .models import Disciplina
 from .serializers import DisciplinaSerializer
 
-class DisciplinaViewSet(viewsets.ModelViewSet):
+class DisciplinaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = DisciplinaSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = PEDAGOGICA

@@ -1,3 +1,4 @@
+from apps.lixeira.services import enviar_para_lixeira
 """
 SIGE — Módulo de Ferramentas: Gateway SMS, USSD e Pagamentos Móveis
 Central Operacional de Maximização: Envio de SMS, Pagamentos Móveis (M-Pesa / e-Mola),
@@ -1959,7 +1960,7 @@ def api_provas_anti_ia_eliminar(request, prova_id):
         return _aplicar_cabecalhos_seguranca(JsonResponse(
             {'success': False, 'message': 'Só pode eliminar as provas que codificou.'}, status=403))
     codigo, id_prova = prova.codigo_autenticidade, str(prova.id)
-    prova.delete()
+    enviar_para_lixeira(prova, request)
     return _aplicar_cabecalhos_seguranca(JsonResponse({
         'success': True, 'message': 'Prova eliminada.', 'data': {'id': id_prova, 'codigo_autenticidade': codigo}}))
 
