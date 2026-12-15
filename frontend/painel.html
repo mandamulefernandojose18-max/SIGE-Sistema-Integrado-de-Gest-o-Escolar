@@ -211,7 +211,12 @@
         box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
       }
       #sidebar:not(:hover):not(:focus-within) .nav-link { padding-left: 0; padding-right: 0; justify-content: center; }
-      #sidebar:not(:hover):not(:focus-within) .nav-link > :not(i),
+      #sidebar:not(:hover):not(:focus-within) .nav-link { padding-left: 0 !important; padding-right: 0 !important; justify-content: center !important; }
+      #sidebar:not(:hover):not(:focus-within) .nav-link i { margin: 0 !important; }
+      #sidebar:not(:hover):not(:focus-within) .nav-link span:not(:has(i)),
+      #sidebar:not(:hover):not(:focus-within) .nav-link .badge,
+      #sidebar:not(:hover):not(:focus-within) .nav-link i[class*="bi-chevron"],
+      #sidebar:not(:hover):not(:focus-within) .nav-link i[class*="bi-caret"],
       #sidebar:not(:hover):not(:focus-within) .nav-category,
       #sidebar:not(:hover):not(:focus-within) #sidebarTenantCard,
       #sidebar:not(:hover):not(:focus-within) .brand > div > div { display: none !important; }
