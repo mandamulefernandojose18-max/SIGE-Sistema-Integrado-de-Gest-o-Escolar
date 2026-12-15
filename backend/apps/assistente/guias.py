@@ -96,7 +96,8 @@ GUIAS = [
     {'id': 'parametros_gerais_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
      'chaves': [' parametros gerais', ' prazo de alerta', ' prazo das transferencias', ' alerta de transferencias', ' tamanho dos anexos', ' anexos da transferencia', ' maximo de anexos', ' limite de anexos'],
      'texto': 'Em Definições da escola, no cartão «Parâmetros gerais», a Direcção define valores que antes eram fixos: o prazo em dias para alertar transferências pendentes (por omissão 7), '
-              'o tamanho máximo de cada anexo de transferência em MB (por omissão 5) e o máximo de anexos por processo (por omissão 5). Deixe o campo vazio para voltar ao padrão e use «Guardar parâmetros». '
+              'o tamanho máximo de cada anexo de transferência em MB (por omissão 5), o máximo de anexos por processo (por omissão 5) e a faixa de idades das estatísticas (mínima 11 e máxima 25 por omissão: '
+              'idades abaixo da mínima agrupam-se em «≤ mínima» e acima da máxima em «≥ máxima» nos mapas de início do ano). Deixe o campo vazio para voltar ao padrão e use «Guardar parâmetros». '
               'A nota mínima de aprovação e o máximo de disciplinas negativas definem-se em Regras Pedagógicas.'},
     {'id': 'administradores_escolas_guia', 'destino': 'administradores-escolas', 'rotulo': 'Abrir Administradores das Instituições',
      'chaves': [' administradores das instituicoes', ' administrador da escola', ' administradores das escolas', ' cadastrar administrador', ' eliminar administrador', ' editar administrador'],

@@ -28,7 +28,10 @@ ROTULO_TEMPO = [
     ('ATE_30', 'Até 30 minutos'), ('DE_30_A_60', 'De 30 a 60 minutos'),
     ('DE_60_A_90', 'De 60 a 90 minutos'), ('MAIS_90', 'Mais de 90 minutos'),
 ]
-IDADE_MIN, IDADE_MAX = 11, 25  # idades fora deste intervalo agrupam-se em «≤11» e «≥25»
+def _faixa_idades(escola):
+    """(mínima, máxima) definidas pela escola em Definições; idades fora do intervalo agrupam-se em «≤mín» e «≥máx»."""
+    from apps.tenants.parametros_gerais import valor
+    return valor(escola, 'estatistica_idade_min'), valor(escola, 'estatistica_idade_max')
 
 TITULO_CICLO = {
     'CICLO1': '1º Ciclo (7ª a 9ª Classes)',
@@ -91,14 +94,15 @@ def _idade(aluno, ano):
         return None
 
 
-def _bruto_de_alunos(alunos, ano):
+def _bruto_de_alunos(alunos, ano, escola=None):
+    imin, imax = _faixa_idades(escola)
     b = _novo()
     for a in alunos:
         s = _sexo(a)
         b['mat'][s] += 1
         idade = _idade(a, ano)
         if idade is not None:
-            chave = min(max(idade, IDADE_MIN), IDADE_MAX)
+            chave = min(max(idade, imin), imax)
             b['idades'][chave][s] += 1
         if a.necessidade_especial:
             b['nee'][a.necessidade_especial][s] += 1
@@ -120,15 +124,17 @@ def _linha(rotulo, hm, **extra):
     return d
 
 
-def _rotulo_idade(chave):
-    if chave <= IDADE_MIN:
-        return f'≤{IDADE_MIN}'
-    if chave >= IDADE_MAX:
-        return f'≥{IDADE_MAX}'
+def _rotulo_idade(chave, faixa):
+    imin, imax = faixa
+    if chave <= imin:
+        return f'≤{imin}'
+    if chave >= imax:
+        return f'≥{imax}'
     return str(chave)
 
 
-def _finalizar(b):
+def _finalizar(b, escola=None):
+    faixa = _faixa_idades(escola)
     mat = b['mat']
     locais = {
         k: ', '.join(f'{nome} ({n})' for nome, n in sorted(v.items(), key=lambda x: (-x[1], x[0])))
@@ -136,7 +142,7 @@ def _finalizar(b):
     }
     return {
         'matriculados': {'h': mat['h'], 'm': mat['m'], 't': mat['h'] + mat['m']},
-        'idades': [_linha(_rotulo_idade(k), v) for k, v in sorted(b['idades'].items())],
+        'idades': [_linha(_rotulo_idade(k, faixa), v) for k, v in sorted(b['idades'].items())],
         'nee': [_linha(r, b['nee'].get(c, _hm()), codigo=c) for c, r in ROTULO_NEE],
         'orfaos': [_linha(r, b['orfaos'].get(c, _hm()), codigo=c) for c, r in ROTULO_ORFANDADE],
         'transporte': [_linha(r, b['transporte'].get(c, _hm()), codigo=c) for c, r in ROTULO_TRANSPORTE],
@@ -244,7 +250,7 @@ def _nome_prof(p):
 def compilar_turma(escola, turma):
     ano = turma.ano_letivo
     alunos = _alunos_por_turma(escola, [turma]).get(turma.id, [])
-    bruto = _bruto_de_alunos(alunos, ano)
+    bruto = _bruto_de_alunos(alunos, ano, escola)
     ciclo = ciclo_da_classe(turma.grau_ano)
     disciplinas = []
     if ciclo == 2:
@@ -255,13 +261,13 @@ def compilar_turma(escola, turma):
             'id': str(turma.id), 'nome': turma.nome, 'classe': turma.grau_ano, 'area': turma.area or 'Geral',
             'turno': turma.turno, 'director_turma': _nome_prof(turma.director_turma),
         },
-        'mapa': _finalizar(bruto), 'disciplinas': disciplinas,
+        'mapa': _finalizar(bruto, escola), 'disciplinas': disciplinas,
     }
 
 
 def _brutos_turmas(escola, turmas, ano):
     por_turma = _alunos_por_turma(escola, turmas)
-    return {t.id: _bruto_de_alunos(por_turma.get(t.id, []), ano) for t in turmas}
+    return {t.id: _bruto_de_alunos(por_turma.get(t.id, []), ano, escola) for t in turmas}
 
 
 def compilar_classe(escola, classe, ano):
@@ -288,7 +294,7 @@ def compilar_classe(escola, classe, ano):
     dc = next((t.director_classe for t in turmas if t.director_classe_id), None)
     return {
         'tipo': 'classe', 'ano': str(ano), 'classe': nome, 'ciclo': ciclo, 'escola': _escola_info(escola),
-        'director_classe': _nome_prof(dc), 'turmas': linhas_turmas, 'mapa': _finalizar(total), 'disciplinas': disciplinas,
+        'director_classe': _nome_prof(dc), 'turmas': linhas_turmas, 'mapa': _finalizar(total, escola), 'disciplinas': disciplinas,
     }
 
 
@@ -330,7 +336,7 @@ def compilar_escola(escola, ano, ciclo_pedido=None):
     for k in chaves:
         g = grupos[k]
         saida.append({
-            'chave': k, 'titulo': g['titulo'], 'classes': g['classes'], 'mapa': _finalizar(g['bruto']),
+            'chave': k, 'titulo': g['titulo'], 'classes': g['classes'], 'mapa': _finalizar(g['bruto'], escola),
             'disciplinas': _agrupar_disciplinas(g['linhas_disc'], por_area=False) if k == 'CICLO2' else [],
         })
     return {

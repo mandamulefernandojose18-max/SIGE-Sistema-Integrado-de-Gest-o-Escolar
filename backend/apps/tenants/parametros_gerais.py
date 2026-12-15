@@ -10,6 +10,8 @@ CATALOGO = {
     'transferencia_prazo_alerta_dias': (7, 1, 90, 'Prazo para alertar transferências pendentes', 'dias'),
     'transferencia_anexo_max_mb': (5, 1, 20, 'Tamanho máximo de cada anexo de transferência', 'MB'),
     'transferencia_anexos_max': (5, 1, 20, 'Máximo de anexos por processo de transferência', 'anexos'),
+    'estatistica_idade_min': (11, 3, 30, 'Idade mínima nas estatísticas (abaixo agrupa em «≤ idade»)', 'anos'),
+    'estatistica_idade_max': (25, 10, 60, 'Idade máxima nas estatísticas (acima agrupa em «≥ idade»)', 'anos'),
 }
 
 
@@ -49,4 +51,8 @@ def validar(dados):
         if not mn <= v <= mx:
             raise ParametroInvalido(f'{rotulo}: o valor tem de estar entre {mn} e {mx}.')
         limpo[chave] = v
+    imin = limpo.get('estatistica_idade_min', CATALOGO['estatistica_idade_min'][0])
+    imax = limpo.get('estatistica_idade_max', CATALOGO['estatistica_idade_max'][0])
+    if imin >= imax:
+        raise ParametroInvalido('A idade mínima das estatísticas tem de ser menor do que a idade máxima.')
     return limpo

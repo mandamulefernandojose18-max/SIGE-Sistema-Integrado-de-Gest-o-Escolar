@@ -286,3 +286,4 @@ A Pauta de Exames no SIGE materializa fielmente o modelo do MEC para publicaçã
 
 7. **Parâmetros gerais por escola (Definições da escola > Parâmetros gerais):**
    - Prazo de alerta de transferências pendentes (por omissão 7 dias), tamanho máximo de cada anexo (5 MB) e máximo de anexos por processo (5). Ficam em `Escola.parametros_gerais` (JSON), com catálogo, intervalos e padrões em `apps/tenants/parametros_gerais.py`; endpoint `GET/PUT /api/v1/escola-admin/parametros-gerais` (Direcção). Campo vazio = padrão.
+   - Faixa de idades das estatísticas de início do ano (padrão 11 a 25): `estatistica_idade_min` e `estatistica_idade_max` (a mínima tem de ser menor que a máxima); idades fora da faixa agrupam-se em «≤ mín» e «≥ máx» nos mapas da turma, classe e escola.

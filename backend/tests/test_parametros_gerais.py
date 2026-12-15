@@ -31,6 +31,21 @@ def test_validar_rejeita_fora_do_intervalo(dados):
         validar(dados)
 
 
+def test_faixa_de_idades_padrao_e_da_escola():
+    from apps.alunos.estatistica_inicio_ano import _faixa_idades, _rotulo_idade
+    assert _faixa_idades(None) == (11, 25)
+    faixa = _faixa_idades(_Escola({'estatistica_idade_min': 12, 'estatistica_idade_max': 22}))
+    assert faixa == (12, 22)
+    assert _rotulo_idade(12, faixa) == '≤12' and _rotulo_idade(22, faixa) == '≥22' and _rotulo_idade(15, faixa) == '15'
+
+
+def test_idade_minima_tem_de_ser_menor_que_a_maxima():
+    with pytest.raises(ParametroInvalido):
+        validar({'estatistica_idade_min': 20, 'estatistica_idade_max': 15})
+    with pytest.raises(ParametroInvalido):
+        validar({'estatistica_idade_min': 28})  # com a máxima por omissão (25)
+
+
 def test_todos_lista_o_catalogo():
     lista = todos(_Escola({'transferencia_anexos_max': 8}))
     assert {p['chave'] for p in lista} == set(CATALOGO)
