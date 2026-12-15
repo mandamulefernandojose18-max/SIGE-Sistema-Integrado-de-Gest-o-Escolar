@@ -1234,10 +1234,16 @@ class UsuariosCredenciaisView(APIView):
                 total = qs.count()
                 paginas = max(1, -(-total // tamanho))
                 pagina = min(pagina, paginas)
-                usuarios = qs[(pagina - 1) * tamanho: pagina * tamanho]
+                usuarios = list(qs[(pagina - 1) * tamanho: pagina * tamanho])
+                dados = UsuarioSerializer(usuarios, many=True).data
+                # Só o Super Admin vê a senha inicial, e só enquanto o utilizador não a mudou: depois disso
+                # a senha existe apenas cifrada (irreversível) e repõe-se em «Gerir Senha».
+                from common.utils.senha_inicial import senha_inicial_efectiva
+                for item, u in zip(dados, usuarios):
+                    item['senha_inicial'] = '' if u.senha_redefinida else senha_inicial_efectiva(u)
                 return Response({
                     'success': True,
-                    'data': UsuarioSerializer(usuarios, many=True).data,
+                    'data': dados,
                     'meta': {'total': total, 'pagina': pagina, 'paginas': paginas, 'tamanho': tamanho},
                 })
             return Response({'success': True, 'data': []})

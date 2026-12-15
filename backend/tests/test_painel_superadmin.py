@@ -74,6 +74,20 @@ class TestCofreSuperAdmin:
         r = c.get('/api/v1/escola-admin/usuarios-credenciais?q=prof.b')
         assert r.data['meta']['total'] == 1
 
+    def test_superadmin_ve_senha_inicial_so_ate_o_utilizador_a_mudar(self, cenario):
+        from apps.accounts.models import Usuario
+        c = cenario['client']
+        alvo = Usuario.objects.filter(role='PROFESSOR').first()
+        alvo.telefone = '841234567'
+        alvo.senha_redefinida = False
+        alvo.save()
+        r = c.get('/api/v1/escola-admin/usuarios-credenciais?role=PROFESSOR')
+        assert r.data['data'][0]['senha_inicial'] == '841234567'
+        alvo.senha_redefinida = True
+        alvo.save()
+        r = c.get('/api/v1/escola-admin/usuarios-credenciais?role=PROFESSOR')
+        assert r.data['data'][0]['senha_inicial'] == ''
+
     def test_escola_invalida_devolve_400(self, cenario):
         assert cenario['client'].get('/api/v1/escola-admin/usuarios-credenciais?escola=xx').status_code == 400
 

@@ -225,8 +225,10 @@ GUIAS = [
               'Se foi nomeado Director de Classe tem o mapa da classe (feito com o aproveitamento de cada turma) e, se foi nomeado Delegado de Disciplina, o mapa de todos os professores da disciplina; ambos descarregam em PDF e Excel.'},
     {'id': 'codigo_utilizador_guia', 'destino': 'usuarios-senhas', 'rotulo': 'Abrir Utilizadores e Senhas',
      'chaves': [' formato do codigo', ' como e o codigo', ' codigo do utilizador', ' digito de controlo', ' luhn', ' codigo do professor', ' codigo do aluno', ' codigo do director'],
-     'texto': 'Todos os utilizadores (alunos, professores e funcionários) têm o mesmo formato de código: código da escola, ano do primeiro registo, número sequencial e dígito de controlo (Luhn), '
-              'por exemplo 0101S0001-2026-00001-7. Só o Director da Escola leva o prefixo GD, o Director Pedagógico DP e a Secretaria SECR (ex.: GD0101S0001-2026-00001-7). O número sequencial é contínuo na escola e o código é permanente: não muda quando o aluno muda de classe ou turma. '
+     'texto': 'Todos os utilizadores (alunos, professores e funcionários) têm o mesmo formato de código: código da escola, ponto e número de ordem de cadastramento, '
+              'por exemplo 03029924.1. A ordem é contínua na escola e o código é permanente: não muda quando o aluno muda de classe ou turma. '
+              'A senha inicial do aluno é a data de nascimento (dd.mm.aaaa) e a dos restantes é o número de telefone; cada um pode mudá-la. '
+              'O Super Administrador vê o código e a senha inicial de cada utilizador em Utilizadores & Permissões, enquanto este não mudar a senha; depois disso a senha fica cifrada e só se repõe em Gerir Senha. '
               'Director de Turma, de Classe e Delegado de Disciplina não têm outro código: o professor entra com o seu e o cargo aparece-lhe automaticamente no painel do professor.'},
     {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' codigo do encarregado', ' acesso do encarregado', ' encarregado de educacao acede', ' profissao do encarregado', ' encarregado e o pai', ' encarregado sou eu'],
