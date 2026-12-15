@@ -465,7 +465,9 @@ def _obter_turma_e_escola(request, turma_id):
     if not turma:
         raise NotFound("Turma não encontrada.")
 
-    # Se a instituição foi resolvida a partir do tenant/usuário e não coincide com a turma, bloquear
+    # Falha fechada: quem não é SUPERADMIN tem de ter escola, e a turma tem de ser dela
+    if not escola and getattr(request.user, 'role', '') != 'SUPERADMIN' and not getattr(request.user, 'is_superuser', False):
+        raise PermissionDenied("Acesso negado: a conta não tem instituição associada.")
     if escola and turma.escola_id and turma.escola_id != escola.id:
         raise PermissionDenied("Acesso negado: a turma pertence a outra instituição.")
 
@@ -1080,7 +1082,7 @@ class PautaExamesView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
-        if escola and turma.escola_id != escola.id:
+        if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
             else:
@@ -1125,7 +1127,7 @@ class PautaExamesView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
-        if escola and turma.escola_id != escola.id:
+        if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
             else:
@@ -1277,7 +1279,7 @@ class PautaExamesXLSXView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
-        if escola and turma.escola_id != escola.id:
+        if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
             else:
@@ -1303,7 +1305,7 @@ class PautaExamesPDFView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
-        if escola and turma.escola_id != escola.id:
+        if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
             else:
@@ -1329,7 +1331,7 @@ class PautaExamesDOCXView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
-        if escola and turma.escola_id != escola.id:
+        if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
             else:

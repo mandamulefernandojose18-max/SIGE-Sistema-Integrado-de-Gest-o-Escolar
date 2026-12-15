@@ -2183,6 +2183,14 @@ A Direcção (Super Admin, Administrador, Director) mantém todas as operações
 - **Isolamento:** a escola de um registo não muda e não se ligam registos de outra escola (`common/isolamento.py`).
 - Correcção incluída: a API dos horários deixou de responder com erro 500.
 - Testes: `backend/tests/test_permissoes_perfis.py` (percorre todas as rotas com os perfis do portal e testa os perfis recurso a recurso).
+
+### 25.3 Reforço do isolamento — fase 1 (auditoria de 15/12/2026)
+- **SMS em lote por turma:** só envia a alunos da escola em contexto; uma turma de outra escola não gera destinatários (`apps/ferramentas/views.py`). O Super Admin sem escola escolhida mantém a visão global.
+- **Dados da escola (`escola-admin/info`):** plano, pacote, estado, facturação por pacote, bloqueio manual e data de adesão deixam de ser graváveis pela escola; só o Super Admin os altera. Nome, contactos, logótipo e restantes dados continuam editáveis pela Direcção.
+- **Códigos de acesso (`escola-admin/usuarios-credenciais`):** consulta só da Direcção (e do Super Admin). A Secretaria, o DAP e as Finanças deixam de ver os códigos, que são a senha inicial.
+- **Conta sem escola (falha fechada):** documentos de alunos, turmas e recibos, pautas, pautas de exames e a geração de propinas por turma recusam (403) quem não é Super Admin e não tem escola associada, em vez de servir qualquer registo.
+- Testes: `backend/tests/test_isolamento_fase1.py`.
+- **Em curso (fase 2):** restrição por professor, turma e setor (notas, alunos, documentos, pautas, ocorrências e finanças).
 - Migração: `pagamentos/0007` (dados da comunicação de pagamento).
 
 ## 25. Aplicação móvel: Android (Google Play) e iPhone (v2.9.128)

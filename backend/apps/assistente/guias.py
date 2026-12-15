@@ -84,8 +84,9 @@ GUIAS = [
               'No portal só se exporta em PDF, e só se a Direcção Pedagógica autorizar (botão «PDF no Portal»: Sim/Não e lista dos documentos permitidos); com «Não» o botão PDF fica oculto.'},
     {'id': 'senhas', 'destino': 'usuarios-senhas', 'rotulo': 'Abrir Utilizadores & Permissões',
      'chaves': [' redefinir senha', ' redefino', ' redefinir', ' palavra passe', ' criar utilizador', ' bloquear utilizador', ' codigo de acesso', ' senha do professor'],
-     'texto': 'Em Utilizadores & Permissões (Administrador, Director, DAP e Chefe de Secretaria) o sistema gera as contas em falta (direcção, professores, directores de turma e alunos), '
-              'mostra os códigos de acesso, redefine palavras-passe esquecidas e bloqueia ou desbloqueia utilizadores. Quem esqueceu a senha deve pedir a redefinição a esses perfis.'},
+     'texto': 'Em Utilizadores & Permissões (só a Direcção: Administrador e Director) o sistema gera as contas em falta (direcção, professores, directores de turma e alunos), '
+              'mostra os códigos de acesso, redefine palavras-passe esquecidas e bloqueia ou desbloqueia utilizadores. Os códigos de acesso não são visíveis à Secretaria, ao DAP nem aos professores: '
+              'quem esqueceu a senha deve pedir a redefinição à Direcção. Os dados de contratação da escola (plano, pacote, estado e bloqueio) só o Super Admin altera.'},
     {'id': 'funcionarios_secretaria_guia', 'destino': 'funcionarios-secretaria', 'rotulo': 'Abrir Funcionários da Secretaria',
      'chaves': [' funcionarios da secretaria', ' funcionario da secretaria', ' cadastrar funcionario', ' chefe da secretaria', ' administrativo da secretaria', ' funcoes da secretaria'],
      'texto': 'Em Funcionários da Secretaria (exclusivo da Direcção da Escola: Director da Escola e Director Pedagógico) cadastra os funcionários da Secretaria e a função de cada um '

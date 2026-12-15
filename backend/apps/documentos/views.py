@@ -151,10 +151,19 @@ def _guarda_exportacao_portal(request, escola):
     exigir_pdf_portal(request, escola, documento)
 
 
+def _exigir_escola_ou_super(request, escola):
+    """Falha fechada: quem não é SUPERADMIN e não tem escola associada não obtém nenhum documento."""
+    from django.core.exceptions import PermissionDenied
+    user = request.user
+    if not escola and getattr(user, 'role', '') != 'SUPERADMIN' and not getattr(user, 'is_superuser', False):
+        raise PermissionDenied("Acesso negado: a conta não tem instituição associada.")
+
+
 def _obter_aluno_e_escola(request, aluno_id):
     from common.utils.tenant import get_tenant_escola
     from django.core.exceptions import PermissionDenied
     escola = get_tenant_escola(request)
+    _exigir_escola_ou_super(request, escola)
     aluno = Aluno.objects.select_related('turma', 'escola').filter(id=aluno_id).first()
     if not aluno:
         aluno = get_object_or_404(Aluno, id=aluno_id)
@@ -168,6 +177,7 @@ def _obter_turma_e_escola(request, turma_id):
     from common.utils.tenant import get_tenant_escola
     from django.core.exceptions import PermissionDenied
     escola = get_tenant_escola(request)
+    _exigir_escola_ou_super(request, escola)
     turma = Turma.objects.select_related('escola', 'director_turma').filter(id=turma_id).first()
     if not turma:
         turma = get_object_or_404(Turma, id=turma_id)
@@ -180,6 +190,7 @@ def _obter_pagamento_e_escola(request, pagamento_id):
     from common.utils.tenant import get_tenant_escola
     from rest_framework.exceptions import PermissionDenied, NotFound
     escola = get_tenant_escola(request)
+    _exigir_escola_ou_super(request, escola)
 
     pagamento = Pagamento.objects.select_related('aluno', 'aluno__turma', 'escola').filter(id=pagamento_id).first()
     if not pagamento:

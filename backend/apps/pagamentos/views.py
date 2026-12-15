@@ -265,6 +265,8 @@ class PagamentoViewSet(viewsets.ModelViewSet):
         turma_id = data.get('turma_id')
         classe = (data.get('classe') or '').strip()
         if turma_id:
+            if not escola and not is_super:
+                return Response({'success': False, 'message': 'Instituição não identificada.'}, status=status.HTTP_403_FORBIDDEN)
             if escola and not is_super:
                 turma = get_object_or_404(Turma, id=turma_id, escola=escola)
             else:

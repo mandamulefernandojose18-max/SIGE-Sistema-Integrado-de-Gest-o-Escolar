@@ -289,7 +289,13 @@ def api_enviar_sms(request):
         turma_id = dados.get('turma_id')
         if not turma_id:
             return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Selecione uma turma para envio em lote.'}, status=400))
+        if not escola and role != 'SUPERADMIN':
+            return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Instituição não identificada.'}, status=400))
+        # Isolamento: só alunos da escola em contexto (uma turma de outra escola dá lista vazia).
+        # O SUPERADMIN, sem escola escolhida, mantém a visão global.
         alunos_qs = Aluno.objects.filter(turma_id=turma_id, status='ATIVO')
+        if escola:
+            alunos_qs = alunos_qs.filter(escola=escola)
         for al in alunos_qs:
             tel = getattr(al, 'contato_responsavel', None) or getattr(al, 'telefone_encarregado', None) or getattr(al, 'telefone', None)
             if tel:

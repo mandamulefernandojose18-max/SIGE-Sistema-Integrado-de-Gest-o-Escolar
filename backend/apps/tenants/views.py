@@ -13,6 +13,11 @@ from django.db.models import Sum, Count, Q, OuterRef, Subquery, IntegerField, fu
 
 logger = logging.getLogger(__name__)
 
+# Campos de contratação (SaaS) que a escola nunca altera sozinha.
+CAMPOS_SAAS_SO_SUPERADMIN = (
+    'status', 'plano', 'pacote', 'facturar_por_pacote', 'bloqueada_manualmente', 'data_adesao',
+)
+
 from .models import Plano, Escola, AssinaturaEscola, AnoLectivo, Pacote
 from .pacotes import CATALOGO_FUNCIONALIDADES, PERIODOS_MESES
 from . import categorias as categorias_escola
@@ -931,6 +936,10 @@ class EscolaAdminInfoView(APIView):
             return Response({'success': False, 'message': 'Nenhuma escola associada.'}, status=status.HTTP_404_NOT_FOUND)
 
         data = request.data.copy()
+        # Plano, pacote, estado, limites e bloqueio são do SaaS: só o Super Admin os altera (nunca a própria escola).
+        if getattr(request.user, 'role', '') != 'SUPERADMIN' and not getattr(request.user, 'is_superuser', False):
+            for campo in CAMPOS_SAAS_SO_SUPERADMIN:
+                data.pop(campo, None)
         if 'email' in data and isinstance(data['email'], str):
             import re
             data['email'] = re.sub(r'\.+@', '@', data['email'].strip()).lower()
@@ -1162,7 +1171,9 @@ class ToggleNotasView(APIView):
         })
 
 class UsuariosCredenciaisView(APIView):
-    permission_classes = [IsAuthenticated, IsEscolaAdmin]
+    # Os códigos de acesso (que são a senha inicial) só se consultam na Direcção; a secretaria redefine senhas, não as lê.
+    permission_classes = [IsAuthenticated, IsEscolaAdmin, PorPerfil]
+    perfis_leitura = frozenset()  # só a Direcção (e o Super Admin)
 
     def get(self, request):
         from common.utils.tenant import get_tenant_escola
