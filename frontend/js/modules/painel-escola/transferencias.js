@@ -246,7 +246,7 @@
           <input id="trNEscola" class="form-control form-control-sm" placeholder="Nome da escola"></div>
         <div class="col-12"><label class="form-label small mb-0">Pormenores do motivo <span class="text-muted" id="trNObrigMotivo"></span></label>
           <textarea id="trNMotivo" class="form-control form-control-sm" rows="2" maxlength="1000"></textarea></div>
-        <div class="col-12"><label class="form-label small mb-0">Anexo (pedido do encarregado ou guia da outra escola — PDF, JPG ou PNG, até 5 MB)</label>
+        <div class="col-12"><label class="form-label small mb-0">Anexo (pedido do encarregado ou guia da outra escola — PDF, JPG ou PNG)</label>
           <input id="trNAnexo" type="file" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png"></div>
       </div>
       <div class="d-flex justify-content-end gap-2 mt-3"><button class="btn btn-light" onclick="fecharModal()">Cancelar</button>

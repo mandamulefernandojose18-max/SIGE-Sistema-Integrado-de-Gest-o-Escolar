@@ -1006,6 +1006,34 @@ class PortalExportacaoView(APIView):
     post = put
 
 
+class ParametrosGeraisView(APIView):
+    """Direcção da escola vê e altera os parâmetros gerais (prazos e limites antes fixos no código)."""
+    permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]
+
+    def get(self, request):
+        from common.utils.tenant import get_tenant_escola
+        from .parametros_gerais import todos
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Escola não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'data': todos(escola)})
+
+    def put(self, request):
+        from common.utils.tenant import get_tenant_escola
+        from .parametros_gerais import todos, validar, ParametroInvalido
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Escola não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            escola.parametros_gerais = validar(request.data)
+        except ParametroInvalido as e:
+            return Response({'success': False, 'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        escola.save(update_fields=['parametros_gerais'])
+        return Response({'success': True, 'message': 'Parâmetros guardados.', 'data': todos(escola)})
+
+    post = put
+
+
 class ToggleNotasView(APIView):
     permission_classes = [IsAuthenticated, IsEscolaAdmin, DireccaoOuPedagogica]
 

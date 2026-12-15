@@ -4034,7 +4034,7 @@ async function carregarDashboardGeral(anoParam = null, forcarBusca = false) {
     if (elReceitaPendente) elReceitaPendente.innerHTML = formatarMoeda(ind.totalPendente || 0);
 
     const elDiasRestantes = document.getElementById('statDiasRestantes');
-    if (elDiasRestantes) elDiasRestantes.textContent = (esc.diasRestantesAssinatura ?? 0) + ' dias';
+    if (elDiasRestantes) elDiasRestantes.textContent = (esc.diasRestantesAssinatura == null ? '—' : esc.diasRestantesAssinatura + ' dias');
 
     const stBadge = document.getElementById('statStatusAssinatura');
     if (stBadge) {
@@ -4913,7 +4913,7 @@ async function carregarEscolaETurmas() {
       document.getElementById('confEscolaDirector').value = e.director_nome || '';
       document.getElementById('confEscolaDAP').value = e.dap_nome || '';
       document.getElementById('confEscolaChefeSec').value = e.chefe_secretaria_nome || '';
-      window.sigeCarregarDireccao().then(() => window.carregarDireccao && window.carregarDireccao());
+      window.sigeCarregarDireccao().then(() => { if (window.carregarDireccao) window.carregarDireccao(); if (window.carregarParametrosGerais) window.carregarParametrosGerais(); });
       document.getElementById('confEscolaEmblema').checked = !!e.usar_emblema_nacional;
 
       const selTipo = document.getElementById('confEscolaTipo');

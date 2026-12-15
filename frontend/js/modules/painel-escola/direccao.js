@@ -113,3 +113,35 @@ window.alternarDireccao = async function(id, ativo) {
     alert(err.message || 'Não foi possível alterar.');
   }
 };
+
+
+// ==================== PARÂMETROS GERAIS DA ESCOLA (prazos e limites antes fixos no código) ====================
+window.carregarParametrosGerais = async function() {
+  const caixa = document.getElementById('listaParametrosGerais');
+  if (!caixa) return;
+  try {
+    const r = await apiFetch('/api/v1/escola-admin/parametros-gerais', { noCache: true });
+    if (!r || !r.success) throw new Error('falha');
+    caixa.innerHTML = (r.data || []).map(p => `
+      <div class="col-12 col-md-6">
+        <label class="form-label small mb-1" for="pg_${dirEsc(p.chave)}">${dirEsc(p.rotulo)} (${dirEsc(p.unidade)})</label>
+        <input type="number" class="form-control form-control-sm" id="pg_${dirEsc(p.chave)}" data-chave="${dirEsc(p.chave)}"
+               min="${p.minimo}" max="${p.maximo}" step="1" value="${p.definido ? p.valor : ''}" placeholder="${p.padrao}">
+      </div>`).join('');
+  } catch (_) {
+    caixa.innerHTML = '<div class="col-12 small text-muted">Não foi possível carregar os parâmetros.</div>';
+  }
+};
+
+window.guardarParametrosGerais = async function() {
+  const corpo = {};
+  document.querySelectorAll('#listaParametrosGerais input[data-chave]').forEach(i => { corpo[i.dataset.chave] = i.value.trim(); });
+  try {
+    const r = await apiFetch('/api/v1/escola-admin/parametros-gerais', { method: 'PUT', body: JSON.stringify(corpo) });
+    if (!r || !r.success) throw new Error(r?.message || 'Não foi possível guardar.');
+    if (typeof mostrarToast === 'function') mostrarToast(r.message || 'Parâmetros guardados.', 'success');
+    await carregarParametrosGerais();
+  } catch (err) {
+    if (typeof mostrarToast === 'function') mostrarToast(err.message || 'Não foi possível guardar.', 'danger'); else alert(err.message || 'Não foi possível guardar.');
+  }
+};

@@ -160,6 +160,8 @@ class Escola(models.Model):
         blank=True,
         help_text="Configuração de pesos e nota mínima dos exames (peso_frequencia, peso_exame, nota_minima_exame)"
     )
+    # Parâmetros gerais definidos pela direcção da escola (ver parametros_gerais.py); vazio = padrão do catálogo
+    parametros_gerais = models.JSONField(default=dict, blank=True)
     regime_curricular = models.CharField(
         max_length=20,
         default='CLASSES',

@@ -14,7 +14,6 @@ from django.utils import timezone
 
 from .models import PresencaAluno, TransferenciaAnulacao
 
-PRAZO_ALERTA_DIAS = 7
 ITENS_QUITACAO_MANUAIS = ('biblioteca', 'material', 'documentos')
 ROTULOS_QUITACAO = {
     'propinas': 'Propinas e pagamentos em dia',

@@ -283,3 +283,6 @@ A Pauta de Exames no SIGE materializa fielmente o modelo do MEC para publicaçã
    - Nota positiva = nota que, arredondada, atinge a nota mínima (nota mínima 10: 9,5 é positiva, 9,4 é negativa). Aplica-se à pauta de exames, ao resultado final do aluno, às cores vermelhas das negativas e ao Aprovado/Reprovado e Transita/Não Transita de boletins, declarações, certificados e pautas em PDF, Word e Excel (`limite_positiva()` em `documentos/services/regras_medias.py`).
    - Enquanto a regra da classe não estiver definida, vale o padrão MEC: nota mínima 10 e nenhuma disciplina negativa.
    - Anos e trimestres deixaram de estar fixos: o ano de ingresso por omissão é o ano lectivo activo da escola (ou o ano corrente) e o dashboard Master não mostra ano, trimestre ou dias de assinatura inventados.
+
+7. **Parâmetros gerais por escola (Definições da escola > Parâmetros gerais):**
+   - Prazo de alerta de transferências pendentes (por omissão 7 dias), tamanho máximo de cada anexo (5 MB) e máximo de anexos por processo (5). Ficam em `Escola.parametros_gerais` (JSON), com catálogo, intervalos e padrões em `apps/tenants/parametros_gerais.py`; endpoint `GET/PUT /api/v1/escola-admin/parametros-gerais` (Direcção). Campo vazio = padrão.

@@ -306,8 +306,9 @@ class TransferenciaAnulacaoSerializer(serializers.ModelSerializer):
         return max(0, (timezone.localdate() - obj.data_solicitacao).days)
 
     def get_atrasado(self, obj):
-        from .services_transferencias import PRAZO_ALERTA_DIAS
-        return obj.status == 'PENDENTE' and self.get_dias_pendente(obj) > PRAZO_ALERTA_DIAS
+        from apps.tenants.parametros_gerais import valor
+        prazo = valor(getattr(obj, 'escola', None), 'transferencia_prazo_alerta_dias')
+        return obj.status == 'PENDENTE' and self.get_dias_pendente(obj) > prazo
 
     def get_quitacao_info(self, obj):
         # Só interessa enquanto o processo está em curso (evita consultas em listas históricas).

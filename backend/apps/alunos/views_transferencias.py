@@ -32,8 +32,6 @@ ACOES_CRIAR = {'create', 'buscar_alunos'}
 ACOES_EDITAR = {'quitacao', 'cancelar', 'anexos'}
 ACOES_APROVAR = {'aprovar', 'aprovar_lote', 'rejeitar'}
 EXT_ANEXO = {'.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png'}
-MAX_ANEXO_BYTES = 5 * 1024 * 1024
-MAX_ANEXOS = 5
 PAGE_SIZE_MAX = 100
 URL_BASE_PUBLICA = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org')
 
@@ -84,6 +82,11 @@ class TransferenciaAnulacaoViewSet(mixins.CreateModelMixin, mixins.ListModelMixi
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     # ---------- consultas ----------
+    def _prazo_alerta(self):
+        """Prazo (dias) a partir do qual um pedido pendente é alertado: definido pela escola nas Definições."""
+        from apps.tenants.parametros_gerais import valor
+        return valor(get_tenant_escola(self.request), 'transferencia_prazo_alerta_dias')
+
     def _base_qs(self):
         user = self.request.user
         escola = get_tenant_escola(self.request)
@@ -118,7 +121,7 @@ class TransferenciaAnulacaoViewSet(mixins.CreateModelMixin, mixins.ListModelMixi
             qs = qs.filter(Q(aluno__nome__icontains=s) | Q(aluno__apelido__icontains=s) | Q(aluno__matricula__icontains=s)
                            | Q(guia_numero__icontains=s))
         if p.get('atrasados') in ('1', 'true'):
-            limite = timezone.localdate() - timedelta(days=svc.PRAZO_ALERTA_DIAS)
+            limite = timezone.localdate() - timedelta(days=self._prazo_alerta())
             qs = qs.filter(status='PENDENTE', data_solicitacao__lt=limite)
         return qs
 
@@ -339,10 +342,13 @@ class TransferenciaAnulacaoViewSet(mixins.CreateModelMixin, mixins.ListModelMixi
         ext = os.path.splitext(f.name)[1].lower()
         if ext not in EXT_ANEXO:
             raise ValidationError({'ficheiro': 'Formato não permitido (use PDF, JPG ou PNG).'})
-        if f.size > MAX_ANEXO_BYTES:
-            raise ValidationError({'ficheiro': 'Ficheiro acima de 5 MB.'})
-        if t.anexos.count() >= MAX_ANEXOS:
-            raise ValidationError({'ficheiro': f'Máximo de {MAX_ANEXOS} anexos por processo.'})
+        from apps.tenants.parametros_gerais import valor
+        max_mb = valor(t.escola, 'transferencia_anexo_max_mb')
+        max_anexos = valor(t.escola, 'transferencia_anexos_max')
+        if f.size > max_mb * 1024 * 1024:
+            raise ValidationError({'ficheiro': f'Ficheiro acima de {max_mb} MB.'})
+        if t.anexos.count() >= max_anexos:
+            raise ValidationError({'ficheiro': f'Máximo de {max_anexos} anexos por processo.'})
         from common.utils.uploads import FicheiroInvalido, nome_seguro, tipo_seguro_por_conteudo
         try:
             mime_seguro = tipo_seguro_por_conteudo(f.read(65536), ext)  # confere os primeiros bytes com a extensão
@@ -405,13 +411,14 @@ class TransferenciaAnulacaoViewSet(mixins.CreateModelMixin, mixins.ListModelMixi
     def resumo(self, request):
         qs = self._base_qs()
         ano = str(timezone.now().year)
-        limite = timezone.localdate() - timedelta(days=svc.PRAZO_ALERTA_DIAS)
+        prazo = self._prazo_alerta()
+        limite = timezone.localdate() - timedelta(days=prazo)
         aprov_ano = qs.filter(status='APROVADO', data_aprovacao__year=ano)
         motivos = {m['motivo_categoria']: m['n'] for m in aprov_ano.values('motivo_categoria').annotate(n=Count('id'))}
         return Response({'success': True, 'data': {
             'pendentes': qs.filter(status='PENDENTE').count(),
             'atrasados': qs.filter(status='PENDENTE', data_solicitacao__lt=limite).count(),
-            'prazo_alerta_dias': svc.PRAZO_ALERTA_DIAS,
+            'prazo_alerta_dias': prazo,
             'aprovados_ano': aprov_ano.count(),
             'saidas_ano': aprov_ano.filter(tipo='TRANSFERENCIA_SAIDA').count(),
             'entradas_ano': aprov_ano.filter(tipo='TRANSFERENCIA_ENTRADA').count(),

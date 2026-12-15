@@ -1,0 +1,37 @@
+import pytest
+
+from apps.tenants.parametros_gerais import CATALOGO, ParametroInvalido, todos, valor, validar
+
+
+class _Escola:
+    def __init__(self, cfg=None):
+        self.parametros_gerais = cfg or {}
+
+
+def test_padrao_quando_a_escola_nao_definiu():
+    assert valor(None, 'transferencia_prazo_alerta_dias') == 7
+    assert valor(_Escola(), 'transferencia_anexo_max_mb') == 5
+
+
+def test_valor_da_escola_e_valor_invalido_guardado():
+    assert valor(_Escola({'transferencia_prazo_alerta_dias': 15}), 'transferencia_prazo_alerta_dias') == 15
+    assert valor(_Escola({'transferencia_prazo_alerta_dias': 9999}), 'transferencia_prazo_alerta_dias') == 7
+    assert valor(_Escola({'transferencia_prazo_alerta_dias': 'x'}), 'transferencia_prazo_alerta_dias') == 7
+
+
+def test_validar_ignora_vazios_e_desconhecidos():
+    assert validar({'transferencia_prazo_alerta_dias': '10', 'transferencia_anexos_max': '', 'outro': 3}) == \
+        {'transferencia_prazo_alerta_dias': 10}
+
+
+@pytest.mark.parametrize('dados', [{'transferencia_prazo_alerta_dias': 0}, {'transferencia_anexo_max_mb': 99},
+                                   {'transferencia_anexos_max': 'abc'}])
+def test_validar_rejeita_fora_do_intervalo(dados):
+    with pytest.raises(ParametroInvalido):
+        validar(dados)
+
+
+def test_todos_lista_o_catalogo():
+    lista = todos(_Escola({'transferencia_anexos_max': 8}))
+    assert {p['chave'] for p in lista} == set(CATALOGO)
+    assert next(p for p in lista if p['chave'] == 'transferencia_anexos_max')['definido'] is True

@@ -93,6 +93,11 @@ GUIAS = [
               'e só os seus sumários, horário e ocorrências; o financeiro vê propinas, recibos e transacções, mas não notas nem pautas; '
               'a secretaria consulta notas e pautas e emite boletins e certificados; os totais financeiros só aparecem à Direcção, à Secretaria e às Finanças. '
               'Se uma turma ou um aluno não aparece, peça à Direcção Pedagógica que confirme a sua alocação em Atribuição & Docentes.'},
+    {'id': 'parametros_gerais_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
+     'chaves': [' parametros gerais', ' prazo de alerta', ' prazo das transferencias', ' alerta de transferencias', ' tamanho dos anexos', ' anexos da transferencia', ' maximo de anexos', ' limite de anexos'],
+     'texto': 'Em Definições da escola, no cartão «Parâmetros gerais», a Direcção define valores que antes eram fixos: o prazo em dias para alertar transferências pendentes (por omissão 7), '
+              'o tamanho máximo de cada anexo de transferência em MB (por omissão 5) e o máximo de anexos por processo (por omissão 5). Deixe o campo vazio para voltar ao padrão e use «Guardar parâmetros». '
+              'A nota mínima de aprovação e o máximo de disciplinas negativas definem-se em Regras Pedagógicas.'},
     {'id': 'direccao_escola_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
      'chaves': [' direccao da escola', ' adicionar director', ' editar director', ' director adjunto', ' outro director', ' director pedagogico', ' adicionar chefe da secretaria'],
      'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '
