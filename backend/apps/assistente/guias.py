@@ -98,7 +98,7 @@ GUIAS = [
      'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '
               'Use o lápis para editar nome, telefone e e-mail; use «Adicionar» para registar outro director (Director Adjunto, Pedagógico ou Chefe da Secretaria) e o botão de pessoa para desactivar ou reactivar. '
               'O Director titular não pode ser desactivado e só pode haver um Chefe da Secretaria activo. O código de acesso é «código da escola.nº de ordem» e a senha inicial é o telefone. '
-              'O nome de cada titular passa automaticamente para os documentos oficiais.'},
+              'O nome de cada titular passa automaticamente para os documentos oficiais. O Super Administrador faz o mesmo em Editar Escola, no separador Direcção.'},
     {'id': 'funcionarios_secretaria_guia', 'destino': 'funcionarios-secretaria', 'rotulo': 'Abrir Funcionários da Secretaria',
      'chaves': [' funcionarios da secretaria', ' funcionario da secretaria', ' cadastrar funcionario', ' chefe da secretaria', ' administrativo da secretaria', ' funcoes da secretaria'],
      'texto': 'Em Funcionários da Secretaria (exclusivo da Direcção da Escola: Director da Escola e Director Pedagógico) cadastra os funcionários da Secretaria e a função de cada um '

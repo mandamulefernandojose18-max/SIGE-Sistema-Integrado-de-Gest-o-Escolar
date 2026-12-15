@@ -16,7 +16,19 @@ from rest_framework.views import APIView
 from apps.accounts.models import Usuario
 from common.utils.tenant import get_tenant_escola
 
-from .secretaria_views import SoDireccaoDaEscola
+from .secretaria_views import SoDireccaoDaEscola as _SoDireccao
+
+
+class SoDireccaoOuSuperAdmin(_SoDireccao):
+    """A Direcção da escola e o Super Admin (este indica a escola com X-Tenant-ID ou escola_id)."""
+    message = 'Este painel é exclusivo da Direcção da Escola e do Super Administrador.'
+
+    def has_permission(self, request, view):
+        u = request.user
+        return bool(u and u.is_authenticated and getattr(u, 'role', '') == 'SUPERADMIN') or super().has_permission(request, view)
+
+
+SoDireccaoDaEscola = SoDireccaoOuSuperAdmin
 
 # cargo -> (perfil, descrição)
 CARGOS = {

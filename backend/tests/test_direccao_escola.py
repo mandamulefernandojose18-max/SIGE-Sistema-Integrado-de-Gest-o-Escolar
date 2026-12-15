@@ -71,3 +71,22 @@ class TestDireccaoEscola:
         assert Usuario.objects.get(id=uid).ativo is False
         assert cenario['admin'].patch(f'{URL}/{uid}', {'ativo': True}, format='json').status_code == 200
         assert Usuario.objects.get(id=uid).ativo is True
+
+
+@pytest.mark.django_db
+def test_superadmin_gere_direccao_de_qualquer_escola(cenario):
+    sa = Usuario.objects.create_user(email='sa.dir@sige.mz', password='SchoolPass2026!', role='SUPERADMIN', nome='Super')
+    c = APIClient()
+    c.force_authenticate(sa)
+    a = cenario['a']
+    r = c.get(f'{URL}?escola_id={a.id}')
+    assert r.status_code == 200 and [d['id'] for d in r.data['data']] == [str(cenario['admin_u'].id)]
+    r = c.post(f'{URL}?escola_id={a.id}', {'nome': 'Adjunto do Super', 'cargo': 'DIRECTOR_ADJUNTO'}, format='json')
+    assert r.status_code == 201 and Usuario.objects.get(id=r.data['data']['id']).escola_id == a.id
+    r = c.patch(f"{URL}/{cenario['admin_u'].id}?escola_id={a.id}", {'nome': 'Titular Renomeado'}, format='json')
+    assert r.status_code == 200
+    a.refresh_from_db()
+    assert a.director_nome == 'Titular Renomeado'
+    # o titular de A não é acessível indicando a escola B
+    assert c.patch(f"{URL}/{cenario['admin_u'].id}?escola_id={cenario['dir_b_u'].escola_id}",
+                   {'nome': 'Intruso Qualquer'}, format='json').status_code == 404

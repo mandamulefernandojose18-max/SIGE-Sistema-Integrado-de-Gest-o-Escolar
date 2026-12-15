@@ -34,15 +34,37 @@ window.atualizarPreviewCodigoEscolaConfig = function() {
 // carregarEscolaETurmas: usa-se a versao do js/app.js.
 
 // ==================== DIRECÇÃO DA ESCOLA (ver, editar, adicionar) ====================
-const DIR_URL = '/api/v1/escola-admin/direccao';
+const DIR_BASE = '/api/v1/escola-admin/direccao';
+// O Super Admin indica a escola (escola_id); a Direcção usa a sua própria.
+window.direccaoEscolaId = null;
+const dirUrl = (id) => DIR_BASE + (id ? '/' + id : '') + (window.direccaoEscolaId && document.getElementById('paneEdDireccao') ? '?escola_id=' + encodeURIComponent(window.direccaoEscolaId) : '');
 let direccaoDados = [];
 const dirEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+
+// Bloco «Direcção» reutilizável (Super Admin, no modal de edição da escola)
+window.htmlBlocoDireccao = function() {
+  return `<div class="d-flex justify-content-end mb-2"><button type="button" class="btn btn-sm btn-outline-primary" onclick="abrirFormDireccao()"><i class="bi bi-plus-lg me-1"></i>Adicionar</button></div>
+  <div id="listaDireccao" class="list-group list-group-flush border rounded"></div>
+  <div id="formDireccao" class="border rounded p-2 mt-2 bg-light" style="display:none;">
+    <input type="hidden" id="dirId">
+    <div class="row g-2">
+      <div class="col-12 col-md-6"><label class="form-label small mb-1">Nome completo</label><input type="text" id="dirNome" class="form-control form-control-sm"></div>
+      <div class="col-12 col-md-6"><label class="form-label small mb-1">Cargo</label><select id="dirCargo" class="form-select form-select-sm"></select></div>
+      <div class="col-6"><label class="form-label small mb-1">Telefone</label><input type="tel" id="dirTelefone" class="form-control form-control-sm" inputmode="tel"></div>
+      <div class="col-6"><label class="form-label small mb-1">E-mail</label><input type="email" id="dirEmail" class="form-control form-control-sm"></div>
+    </div>
+    <div class="d-flex gap-2 justify-content-end mt-2">
+      <button type="button" class="btn btn-sm btn-light border" onclick="fecharFormDireccao()">Cancelar</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="guardarDireccao()">Guardar</button>
+    </div>
+  </div>`;
+};
 window.carregarDireccao = async function() {
   const lista = document.getElementById('listaDireccao');
   if (!lista) return;
   try {
-    const r = await apiFetch(DIR_URL, { noCache: true });
+    const r = await apiFetch(dirUrl(), { noCache: true });
     if (!r || !r.success) throw new Error('falha');
     direccaoDados = r.data || [];
     const sel = document.getElementById('dirCargo');
@@ -103,7 +125,7 @@ window.guardarDireccao = async function() {
     email: document.getElementById('dirEmail').value,
   };
   try {
-    const r = await apiFetch(id ? `${DIR_URL}/${id}` : DIR_URL, { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+    const r = await apiFetch(dirUrl(id), { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
     if (!r || !r.success) throw new Error(r?.message || 'Não foi possível guardar.');
     fecharFormDireccao();
     await carregarDireccao();
@@ -115,7 +137,7 @@ window.guardarDireccao = async function() {
 
 window.alternarDireccao = async function(id, ativo) {
   try {
-    const r = await apiFetch(`${DIR_URL}/${id}`, { method: 'PATCH', body: JSON.stringify({ ativo }) });
+    const r = await apiFetch(dirUrl(id), { method: 'PATCH', body: JSON.stringify({ ativo }) });
     if (!r || !r.success) throw new Error(r?.message || 'Não foi possível alterar.');
     await carregarDireccao();
   } catch (err) {

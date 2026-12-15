@@ -1241,6 +1241,7 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
 
         <ul class="nav nav-tabs mb-3" role="tablist">
           <li class="nav-item"><button class="nav-link active" id="tabEdDados" type="button" data-bs-toggle="tab" data-bs-target="#paneEdDados" role="tab"><i class="bi bi-building me-1"></i>Dados</button></li>
+          <li class="nav-item"><button class="nav-link" id="tabEdDireccao" type="button" data-bs-toggle="tab" data-bs-target="#paneEdDireccao" role="tab"><i class="bi bi-people-fill me-1"></i>Direcção</button></li>
           <li class="nav-item"><button class="nav-link" id="tabEdContrato" type="button" data-bs-toggle="tab" data-bs-target="#paneEdContrato" role="tab"><i class="bi bi-boxes me-1"></i>Contrato &amp; Pacote</button></li>
           <li class="nav-item"><button class="nav-link" id="tabEdAcesso" type="button" data-bs-toggle="tab" data-bs-target="#paneEdAcesso" role="tab"><i class="bi bi-shield-exclamation me-1"></i>Excepções</button></li>
         </ul>
@@ -1323,6 +1324,8 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
             </div>
           </div>
 
+          <div class="tab-pane fade" id="paneEdDireccao" role="tabpanel">${typeof window.htmlBlocoDireccao === 'function' ? window.htmlBlocoDireccao() : ''}</div>
+
           <div class="tab-pane fade" id="paneEdContrato" role="tabpanel">
             <div class="row g-3">
               <div class="col-12">
@@ -1367,6 +1370,7 @@ async function modalEditarEscolaSuperAdmin(escolaId, aba) {
     atualizarDistritosEdicaoEscola(escola.provincia || 'Maputo Cidade', escola.distrito);
     acadRender('edit');
     atualizarPreviewPacoteEdicao(escola.funcionalidades);
+    document.getElementById('tabEdDireccao')?.addEventListener('shown.bs.tab', () => { window.direccaoEscolaId = escolaId; window.carregarDireccao?.(); });
     document.getElementById('editEscolaPacote')?.addEventListener('change', () => atualizarPreviewPacoteEdicao(escola.funcionalidades));
     if (aba === 'acesso' && typeof bootstrap !== 'undefined') bootstrap.Tab.getOrCreateInstance(document.getElementById('tabEdAcesso')).show();
 
