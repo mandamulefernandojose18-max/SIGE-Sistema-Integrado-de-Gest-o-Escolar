@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SIGE">
   <meta name="application-name" content="SIGE">
-  <meta name="sige-build" content="20261215_1514">
+  <meta name="sige-build" content="20261215_1552">
   <title>SIGE — Sistema Integrado de Gestão Escolar</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/img/logo-sige.png">
@@ -209,6 +209,11 @@
         transition: width 0.25s ease, box-shadow 0.25s ease;
         z-index: 1050;
       }
+      #sidebar:not(:hover):not(:focus-within) { scrollbar-width: none; }
+      #sidebar:not(:hover):not(:focus-within)::-webkit-scrollbar { display: none; }
+      #sidebar:not(:hover):not(:focus-within) #sidebarNavItems .mt-4 { margin-top: 0.5rem !important; padding-left: 0 !important; padding-right: 0 !important; }
+      #sidebar:not(:hover):not(:focus-within) #subnav-area-pedagogica,
+      #sidebar:not(:hover):not(:focus-within) [id^="subnav-grupo-"] { padding: 0 !important; margin: 0 !important; border: 0 !important; }
       #sidebar:hover, #sidebar:focus-within {
         width: 270px;
         box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
@@ -222,6 +227,7 @@
       #sidebar:not(:hover):not(:focus-within) .nav-link i[class*="bi-chevron"],
       #sidebar:not(:hover):not(:focus-within) .nav-link i[class*="bi-caret"],
       #sidebar:not(:hover):not(:focus-within) .nav-category,
+      #sidebar:not(:hover):not(:focus-within) #sidebarNavItems > div.mb-3,
       #sidebar:not(:hover):not(:focus-within) #sidebarTenantCard,
       #sidebar:not(:hover):not(:focus-within) .brand > div > div { display: none !important; }
       #sidebar:not(:hover):not(:focus-within) .brand { padding-left: 0; padding-right: 0; justify-content: center !important; }
