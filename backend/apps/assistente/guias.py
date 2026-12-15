@@ -8,8 +8,8 @@ Cada guia: id, chaves (palavras-chave já normalizadas, com espaço à volta), t
 GUIAS = [
     {'id': 'planos_limites', 'destino': 'gestor-planos', 'rotulo': 'Abrir Gestor de planos',
      'chaves': [' limite do plano', ' limites do plano', ' novo limite', ' limites por item', ' editar plano', ' novo plano', ' criar plano', ' plano de pagamento', ' planos de pagamento'],
-     'texto': 'No Gestor de planos o Super Admin edita cada plano (nome, preço, descontos, alunos e professores) e cria planos novos em Novo plano. '
-              'Em Limites adicionais por item, Novo limite acrescenta qualquer limite com nome, valor e unidade (por exemplo, Turmas); o limite Turmas é aplicado já na criação de turmas, os restantes ficam registados no plano. '
+     'texto': 'No Gestor de planos o Super Admin edita cada plano (nome, preço, descontos, máximo de alunos e de professores) e cria planos novos em Novo plano. '
+              'Em Limites adicionais por item, Novo limite acrescenta um limite de Turmas ou de Disciplinas; a escola deixa de poder criar mais quando o atinge. '
               'Os planos nunca se eliminam: desactivam-se.'},
     {'id': 'lixeira', 'destino': None,
      'chaves': [' lixeira', ' recuperar', ' restaurar', ' apaguei', ' apagado sem querer', ' eliminei sem querer', ' desfazer eliminacao'],

@@ -26,8 +26,8 @@ CATALOGO_FUNCIONALIDADES = [
     ('ia_anti_ia', 'Provas Anti-IA e IA do Guião', 'Escudo anti-IA e assistente de IA (com quota).'),
     ('gateway', 'Gateway SMS, WhatsApp e pagamentos móveis', 'Canais digitais com custo por consumo.'),
     # Recursos comerciais adicionais (sem prefixo de API próprio: definem o que o plano promete à escola).
-    ('correcao_provas', 'Correcção automática de provas', 'Leitura óptica das folhas de resposta, lançamento na caderneta e provas corrigidas.'),
-    ('folha_resposta', 'Folhas de resposta personalizadas', 'Folhas por aluno/turma e dos admitidos a exame, com QR e código de barras.'),
+    ('correcao_provas', 'Correcção automática de provas para avaliações de múltipla escolha', 'Leitura óptica das folhas de resposta, lançamento na caderneta e provas corrigidas.'),
+    ('folha_resposta', 'Folhas de resposta personalizadas para provas de múltipla escolha', 'Folhas por aluno/turma e dos admitidos a exame, com QR e código de barras.'),
     ('mapas_estatistica', 'Mapas de Estatística (início do ano)', 'Estatística 03/03 por turma, classe e escola.'),
     ('assistente', 'Assistente do sistema', 'Respostas e relatórios com os dados reais da escola.'),
     ('importacao', 'Importação de Excel/CSV', 'Preencher alunos, professores e notas a partir de ficheiros.'),
@@ -41,6 +41,14 @@ CATALOGO_FUNCIONALIDADES = [
     ('painel_professor', 'Painel do Professor', 'Acesso dos professores: caderneta, sumários, provas e correcção.'),
 ]
 CHAVES_FUNCIONALIDADES = [c[0] for c in CATALOGO_FUNCIONALIDADES]
+
+# Funcionalidades ainda não disponíveis: não aparecem nos planos nem se podem escolher. Os painéis por perfil
+# ficam sempre incluídos (a escola nunca perde o acesso) e as chaves já gravadas num plano mantêm-se.
+FUNCIONALIDADES_OCULTAS = {'painel_secretaria', 'painel_pedagogico', 'painel_professor',
+                           'documentos_pdf', 'gateway', 'ia_anti_ia'}
+PAINEIS_SEMPRE_INCLUIDOS = ['painel_secretaria', 'painel_pedagogico', 'painel_professor']
+# Catálogo mostrado ao Super Admin (sem as ocultas).
+CATALOGO_FUNCIONALIDADES = [c for c in CATALOGO_FUNCIONALIDADES if c[0] not in FUNCIONALIDADES_OCULTAS]
 
 # Prefixos da API protegidos por funcionalidade (o núcleo MEC nunca é bloqueado).
 PREFIXOS_API_FUNCIONALIDADE = [
@@ -150,7 +158,7 @@ def funcionalidades_da_escola(escola):
         valor = None
     else:
         p = Pacote.objects.filter(id=pacote_id).only('funcionalidades').first()
-        valor = None if p is None else list(p.funcionalidades or [])
+        valor = None if p is None else list(dict.fromkeys(list(p.funcionalidades or []) + PAINEIS_SEMPRE_INCLUIDOS))
     _CACHE[chave] = (agora, valor)
     return valor
 
@@ -188,21 +196,32 @@ def mensagem_limite_excedido(escola, tipo):
     return None
 
 
+# Limites adicionais que o sistema realmente aplica (chave -> rótulo). Alunos e professores têm campos próprios.
+# Para acrescentar um novo, juntar aqui a chave e a contagem em _contar_limite e aplicar mensagem_limite_extra ao criar o item.
+LIMITES_CATALOGO = {'turmas': 'Turmas', 'disciplinas': 'Disciplinas'}
+
+
+def _contar_limite(escola, chave):
+    if chave == 'turmas':
+        from apps.turmas.models import Turma
+        return Turma.objects.filter(escola=escola).count()
+    if chave == 'disciplinas':
+        from apps.disciplinas.models import Disciplina
+        return Disciplina.objects.filter(escola=escola).count()
+    return None
+
+
 def mensagem_limite_extra(escola, chave):
-    """Limite adicional (definido no plano) aplicado a um item contável; hoje: 'turmas'."""
-    if escola is None or not getattr(escola, 'pacote_id', None):
+    """Limite adicional (definido no plano) de um item contável; None se não há limite ou ainda cabe."""
+    if escola is None or not getattr(escola, 'pacote_id', None) or chave not in LIMITES_CATALOGO:
         return None
     pacote = escola.pacote
     item = next((x for x in (pacote.limites or []) if x.get('chave') == chave), None)
     if item is None:
         return None
-    if chave == 'turmas':
-        from apps.turmas.models import Turma
-        atual = Turma.objects.filter(escola=escola).count()
-    else:
-        return None
+    atual = _contar_limite(escola, chave)
     if atual >= int(item.get('valor', 0)):
-        return (f"Limite do pacote {pacote.nome} atingido: {atual} de {item['valor']} {item.get('rotulo', chave).lower()}. "
+        return (f"Limite do pacote {pacote.nome} atingido: {atual} de {item['valor']} {LIMITES_CATALOGO[chave].lower()}. "
                 f'Contacte o Engenheiro do Sistema para mudar para um pacote superior.')
     return None
 

@@ -1,18 +1,22 @@
 from rest_framework import serializers
 from common.isolamento import IsolamentoEscolaMixin
 from .models import Plano, Escola, AssinaturaEscola, AnoLectivo, Pacote
-from .pacotes import CHAVES_FUNCIONALIDADES, DESCONTOS_PADRAO, PERIODOS_MESES, tabela_precos
+from .pacotes import FUNCIONALIDADES_OCULTAS, LIMITES_CATALOGO, CHAVES_FUNCIONALIDADES, DESCONTOS_PADRAO, PERIODOS_MESES, tabela_precos
 
 
 class PacoteSerializer(serializers.ModelSerializer):
     preco_mensal = serializers.DecimalField(max_digits=12, decimal_places=2, coerce_to_string=False)
     precos = serializers.SerializerMethodField()
     total_escolas = serializers.SerializerMethodField()
+    limites_disponiveis = serializers.SerializerMethodField()
+
+    def get_limites_disponiveis(self, obj):
+        return [{'chave': k, 'rotulo': r} for k, r in LIMITES_CATALOGO.items()]
 
     class Meta:
         model = Pacote
         fields = ['id', 'codigo', 'nome', 'descricao', 'preco_mensal', 'limite_alunos', 'limite_professores',
-                  'funcionalidades', 'limites', 'descontos', 'recomendado', 'ativo', 'ordem', 'precos', 'total_escolas']
+                  'funcionalidades', 'limites', 'descontos', 'recomendado', 'ativo', 'ordem', 'precos', 'total_escolas', 'limites_disponiveis']
         read_only_fields = ['id']
 
     def get_precos(self, obj):
@@ -27,35 +31,35 @@ class PacoteSerializer(serializers.ModelSerializer):
         invalidas = [v for v in valor if v not in CHAVES_FUNCIONALIDADES]
         if invalidas:
             raise serializers.ValidationError(f'Funcionalidades desconhecidas: {", ".join(map(str, invalidas))}')
+        # As funcionalidades ocultas (ainda indisponíveis) não se escolhem aqui: mantêm-se as que o plano já tinha.
+        if self.instance is not None:
+            valor = [v for v in valor if v not in FUNCIONALIDADES_OCULTAS] + \
+                    [v for v in (self.instance.funcionalidades or []) if v in FUNCIONALIDADES_OCULTAS]
+        else:
+            valor = [v for v in valor if v not in FUNCIONALIDADES_OCULTAS]
         return list(dict.fromkeys(valor))
 
     def validate_limites(self, valor):
-        import re
         if not isinstance(valor, list):
             raise serializers.ValidationError('Deve ser uma lista de limites.')
         limpo, vistas = [], set()
         for it in valor:
             if not isinstance(it, dict):
                 raise serializers.ValidationError('Cada limite deve ser um objecto.')
-            rotulo = str(it.get('rotulo') or '').strip()[:80]
-            if not rotulo:
-                raise serializers.ValidationError('Cada limite precisa de um nome.')
             chave = str(it.get('chave') or '').strip().lower()
-            import unicodedata
-            base = unicodedata.normalize('NFKD', chave or rotulo.lower()).encode('ascii', 'ignore').decode()
-            chave = re.sub(r'[^a-z0-9_]+', '_', base).strip('_')[:40]
-            if not chave or chave in vistas:
-                raise serializers.ValidationError(f'Limite repetido ou sem chave: {rotulo}.')
+            if chave not in LIMITES_CATALOGO:
+                raise serializers.ValidationError(f'Limite não aplicado pelo sistema: {chave or "sem item"}.')
+            if chave in vistas:
+                raise serializers.ValidationError(f'Limite repetido: {LIMITES_CATALOGO[chave]}.')
             try:
                 n = int(it.get('valor'))
             except (TypeError, ValueError):
-                raise serializers.ValidationError(f'Valor inválido no limite «{rotulo}».')
-            if n < 0:
-                raise serializers.ValidationError(f'O limite «{rotulo}» não pode ser negativo.')
+                raise serializers.ValidationError(f'Valor inválido no limite «{LIMITES_CATALOGO[chave]}».')
+            if n < 1:
+                raise serializers.ValidationError(f'O limite «{LIMITES_CATALOGO[chave]}» deve ser pelo menos 1.')
             vistas.add(chave)
-            limpo.append({'chave': chave, 'rotulo': rotulo, 'valor': n, 'unidade': str(it.get('unidade') or '').strip()[:30]})
+            limpo.append({'chave': chave, 'rotulo': LIMITES_CATALOGO[chave], 'valor': n})
         return limpo
-
     def validate_descontos(self, valor):
         if not isinstance(valor, dict):
             raise serializers.ValidationError('Deve ser um objecto {periodo: percentagem}.')

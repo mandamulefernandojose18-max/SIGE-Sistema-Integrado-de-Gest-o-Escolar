@@ -55,6 +55,10 @@ class DisciplinaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             raise drf_serializers.ValidationError({
                 'escola': 'Nenhuma escola seleccionada. Por favor, seleccione uma escola no topo antes de cadastrar a disciplina.'
             })
+        from apps.tenants.pacotes import mensagem_limite_extra
+        msg_limite = mensagem_limite_extra(escola, 'disciplinas')
+        if msg_limite:
+            raise drf_serializers.ValidationError({'limite': msg_limite})
         serializer.save(escola=escola)
 
     def list(self, request, *args, **kwargs):
