@@ -1,4 +1,4 @@
-﻿import uuid
+import uuid
 from django.db import models
 from django.utils import timezone
 from django.core.validators import MinValueValidator
@@ -68,7 +68,9 @@ class Pacote(models.Model):
 
     def delete(self, *args, **kwargs):
         from django.db import IntegrityError
-        raise IntegrityError('Eliminação não permitida: desactive o pacote em vez de o apagar.')
+        if self.escolas.exists():
+            raise IntegrityError('Eliminação não permitida: há escolas neste pacote. Mude-as para outro pacote ou desactive este.')
+        return super().delete(*args, **kwargs)
 
     def __str__(self):
         return f'{self.nome} ({self.preco_mensal} MZN/mês)'

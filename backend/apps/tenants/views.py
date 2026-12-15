@@ -328,7 +328,7 @@ class PacoteViewSet(viewsets.ModelViewSet):
     queryset = Pacote.objects.all()
     serializer_class = PacoteSerializer
     permission_classes = [IsAuthenticated, IsSuperAdmin]
-    http_method_names = ['get', 'post', 'put', 'patch', 'head', 'options']
+    http_method_names = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options']
 
     def get_queryset(self):
         return Pacote.objects.annotate(total_escolas_count=Count('escolas')).order_by('ordem', 'nome')
@@ -373,6 +373,22 @@ class PacoteViewSet(viewsets.ModelViewSet):
         resp = super().create(request, *args, **kwargs)
         return Response({'success': True, 'data': resp.data}, status=status.HTTP_201_CREATED)
 
+    def destroy(self, request, *args, **kwargs):
+        """Elimina um pacote só se nenhuma escola o usar (senão as escolas ficariam sem pacote, com acesso total)."""
+        from apps.accounts.audit import registrar_auditoria
+        pacote = self.get_object()
+        n = pacote.escolas.count()
+        if n:
+            return Response({'success': False, 'message': f'O pacote «{pacote.nome}» está a ser usado por {n} escola(s). '
+                             'Mude-as para outro pacote antes de eliminar, ou desactive o pacote.'}, status=status.HTTP_409_CONFLICT)
+        nome, pid = pacote.nome, pacote.id
+        antes = self._snapshot(pacote)
+        pacote.delete()
+        registrar_auditoria(
+            usuario=request.user, escola=None, entidade='PACOTE', acao='ELIMINAR', objeto_id=pid,
+            descricao=f'SuperAdmin eliminou o pacote {nome}.', antes=antes, depois={}, ip=EscolaViewSet._ip_pedido(request),
+        )
+        return Response({'success': True})
     @action(detail=True, methods=['post'], url_path='impacto')
     def impacto(self, request, pk=None):
         """Pré-visualização (sem gravar) do efeito de alterar um pacote nas escolas que o usam."""

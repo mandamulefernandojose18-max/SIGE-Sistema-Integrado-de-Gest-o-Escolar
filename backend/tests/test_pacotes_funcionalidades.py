@@ -174,7 +174,14 @@ class TestFuncionalidadesPorPacote:
         res = self.client.patch(f'/api/v1/saas-admin/pacotes/{self.essencial.id}/',
                                 {'descontos': {'anual': 99}}, format='json')
         assert res.status_code == 400
-        assert self.client.delete(f'/api/v1/saas-admin/pacotes/{self.essencial.id}/').status_code == 405
+        # Eliminar: só se nenhuma escola usar o pacote.
+        livre = Pacote.objects.create(codigo='livre-teste', nome='Livre', preco_mensal=Decimal('100'))
+        em_uso = Pacote.objects.create(codigo='em-uso-teste', nome='Em uso', preco_mensal=Decimal('100'))
+        Escola.objects.filter(id=self.escola.id).update(pacote=em_uso)
+        res = self.client.delete(f'/api/v1/saas-admin/pacotes/{em_uso.id}/')
+        assert res.status_code == 409 and Pacote.objects.filter(id=em_uso.id).exists()
+        assert self.client.delete(f'/api/v1/saas-admin/pacotes/{livre.id}/').status_code == 200
+        assert not Pacote.objects.filter(id=livre.id).exists()
 
     def test_limites_adicionais_por_item_editaveis(self):
         self._login('root@sige.co.mz', 'SuperPassword123!')

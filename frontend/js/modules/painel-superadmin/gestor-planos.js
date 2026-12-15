@@ -71,6 +71,7 @@
       '<span class="small text-muted"><i class="bi bi-buildings me-1"></i>' + (p.total_escolas || 0) + ' escola(s)</span><div class="btn-group btn-group-sm">' +
       '<button class="btn btn-outline-' + (p.ativo ? 'danger' : 'success') + '" onclick="gpAlternar(\'' + esc(p.id) + '\')">' + (p.ativo ? 'Desativar' : 'Ativar') + '</button>' +
       '<button class="btn btn-outline-dark" onclick="gpPermissoes(\'' + esc(p.id) + '\')"><i class="bi bi-shield-lock"></i> Permissões</button>' +
+      '<button class="btn btn-outline-danger" title="Eliminar plano" onclick="gpEliminar(\'' + esc(p.id) + '\')"><i class="bi bi-trash"></i></button>' +
       '<button class="btn btn-outline-primary" onclick="gpEditar(\'' + esc(p.id) + '\')"><i class="bi bi-pencil"></i> Editar</button></div></div>' +
       '</div></div></div>';
   }
@@ -242,6 +243,15 @@
       bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModalPerm')).hide();
       aviso('Permissões do plano actualizadas.', 'success'); carregar();
     } catch (e) { aviso(e.message || 'Erro ao guardar as permissões.', 'danger'); }
+  };  window.gpEliminar = async function (id) {
+    var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    if (p.total_escolas > 0) return aviso('O plano «' + p.nome + '» é usado por ' + p.total_escolas + ' escola(s). Mude-as para outro plano antes de eliminar, ou desative o plano.', 'warning');
+    if (!confirm('Eliminar o plano «' + p.nome + '»? Esta acção não pode ser desfeita.')) return;
+    try {
+      var res = await apiFetch('/api/v1/saas-admin/pacotes/' + id, { method: 'DELETE' });
+      if (!res || !res.success) throw new Error((res && res.message) || 'Não foi possível eliminar.');
+      aviso('Plano eliminado.', 'success'); carregar();
+    } catch (e) { aviso(e.message || 'Erro ao eliminar o plano.', 'danger'); }
   };  window.gpAlternar = async function (id) {
     var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
     var acao = p.ativo ? 'desativar' : 'ativar';
