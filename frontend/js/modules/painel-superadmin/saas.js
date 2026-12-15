@@ -243,13 +243,6 @@ function iniciarMonitorAlarmesSaaS() {
 }
 
 // ==================== 0.1 PACOTES DE FUNCIONALIDADES ====================
-const PERIODOS_PACOTE = [['mensal', 'Mensal', 1], ['trimestral', 'Trimestral', 3], ['semestral', 'Semestral', 6], ['anual', 'Anual', 12]];
-
-function precoPeriodoPacote(mensal, meses, descontoPct) {
-  const liquido = Number(mensal || 0) * meses * (100 - Number(descontoPct || 0)) / 100;
-  return Math.floor(liquido / 50 + 0.5) * 50;
-}
-
 // Opções <option> dos pacotes para os modais de escola. `selecionado` = id ou código do pacote.
 function opcoesPacotesSaaS(selecionado, porCodigo) {
   const lista = (state.pacotesSaaS || []).filter(p => p.ativo !== false);
@@ -261,135 +254,15 @@ function opcoesPacotesSaaS(selecionado, porCodigo) {
   return html || '<option value="">Acesso total (sem restrições)</option>';
 }
 
+// Carrega só em memória os pacotes (usados nos modais de criar/editar escola).
+// A gestão dos pacotes (preços, limites, descontos, funcionalidades) fica na página «Planos».
 async function carregarPacotesSaaS() {
-  const tabela = document.getElementById('tabelaPacotesSaas');
-  if (!tabela) return;
   try {
     const res = await apiFetch('/api/v1/saas-admin/pacotes');
-    if (!res || !res.success || !Array.isArray(res.data)) throw new Error((res && res.message) || 'Resposta inválida');
+    if (!res || !res.success || !Array.isArray(res.data)) return;
     state.pacotesSaaS = res.data;
     state.catalogoPacotesSaaS = res.catalogo || [];
-    const catalogo = res.catalogo || [];
-    if (res.data.length === 0) {
-      tabela.innerHTML = '<tbody><tr><td class="text-center py-4 text-muted">Nenhum pacote configurado.</td></tr></tbody>';
-      return;
-    }
-    const cols = res.data;
-    let html = '<thead class="table-light"><tr><th style="min-width:230px">Pacote</th>';
-    cols.forEach(p => {
-      html += `<th class="text-center" style="min-width:190px">${escapeHtml(p.nome)}
-        ${p.recomendado ? '<span class="badge bg-success ms-1">Recomendado</span>' : ''}
-        <div class="small fw-normal text-muted">${Number(p.total_escolas || 0)} escola(s)</div></th>`;
-    });
-    html += '</tr></thead><tbody>';
-
-    html += '<tr><th class="table-light">Preço mensal base (MZN)</th>' + cols.map(p =>
-      `<td><input type="number" min="0" step="50" class="form-control form-control-sm text-center fw-bold" id="pac-${p.id}-preco" value="${Number(p.preco_mensal)}" oninput="recalcularPrecosPacote('${p.id}')" aria-label="Preço mensal de ${escapeHtml(p.nome)}"></td>`).join('') + '</tr>';
-
-    html += '<tr><th class="table-light">Limite de alunos / professores</th>' + cols.map(p =>
-      `<td><div class="d-flex gap-1"><input type="number" min="1" class="form-control form-control-sm text-center" id="pac-${p.id}-alunos" value="${p.limite_alunos}" title="Alunos"><input type="number" min="1" class="form-control form-control-sm text-center" id="pac-${p.id}-profs" value="${p.limite_professores}" title="Professores"></div></td>`).join('') + '</tr>';
-
-    html += `<tr class="table-light"><th colspan="${cols.length + 1}" class="small text-uppercase text-muted">Funcionalidades incluídas <span class="fw-normal">(o núcleo MEC — alunos, turmas, caderneta, pautas, certificados — está sempre incluído)</span></th></tr>`;
-    catalogo.forEach(f => {
-      html += `<tr><td><span class="fw-semibold">${escapeHtml(f.rotulo)}</span><br><small class="text-muted">${escapeHtml(f.descricao)}</small></td>` + cols.map(p =>
-        `<td class="text-center"><input type="checkbox" class="form-check-input" id="pac-${p.id}-f-${f.chave}" ${(p.funcionalidades || []).includes(f.chave) ? 'checked' : ''} aria-label="${escapeHtml(f.rotulo)} no pacote ${escapeHtml(p.nome)}"></td>`).join('') + '</tr>';
-    });
-
-    html += '<tr><th class="table-light">Desconto por período (%)</th>' + cols.map(p => {
-      const d = (p.precos || {});
-      return `<td>${PERIODOS_PACOTE.filter(x => x[0] !== 'mensal').map(([k, rot]) =>
-        `<div class="input-group input-group-sm mb-1"><span class="input-group-text" style="width:92px">${rot}</span><input type="number" min="0" max="90" step="0.01" class="form-control text-center" id="pac-${p.id}-d-${k}" value="${d[k]?.desconto_percentual ?? 0}" oninput="recalcularPrecosPacote('${p.id}')"></div>`).join('')}</td>`;
-    }).join('') + '</tr>';
-
-    html += '<tr><th class="table-light">Preço por período (calculado)</th>' + cols.map(p =>
-      `<td class="small" id="pac-${p.id}-precos"></td>`).join('') + '</tr>';
-
-    html += '<tr><th class="table-light"></th>' + cols.map(p =>
-      `<td class="text-center"><button class="btn btn-primary btn-sm" onclick="guardarPacoteSaaS('${p.id}')"><i class="bi bi-save me-1"></i>Guardar</button></td>`).join('') + '</tr></tbody>';
-
-    tabela.innerHTML = html;
-    cols.forEach(p => recalcularPrecosPacote(p.id));
-  } catch (err) {
-    tabela.innerHTML = `<tbody><tr><td class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Falha ao carregar pacotes (${escapeHtml(err.message || 'erro')}). <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarPacotesSaaS()">Tentar novamente</button></td></tr></tbody>`;
-  }
-}
-
-function recalcularPrecosPacote(id) {
-  const mensal = Number(document.getElementById(`pac-${id}-preco`)?.value || 0);
-  const el = document.getElementById(`pac-${id}-precos`);
-  if (!el) return;
-  el.innerHTML = PERIODOS_PACOTE.map(([k, rot, meses]) => {
-    const d = k === 'mensal' ? 0 : Number(document.getElementById(`pac-${id}-d-${k}`)?.value || 0);
-    const preco = precoPeriodoPacote(mensal, meses, d);
-    return `<div class="d-flex justify-content-between"><span>${rot}</span><strong>${formatarMoeda(preco)}</strong></div>`;
-  }).join('');
-}
-
-async function guardarPacoteSaaS(id) {
-  const pacote = (state.pacotesSaaS || []).find(p => p.id === id);
-  if (!pacote) return;
-  const funcionalidades = [...document.querySelectorAll(`[id^="pac-${id}-f-"]`)]
-    .filter(c => c.checked).map(c => c.id.replace(`pac-${id}-f-`, ''));
-  const descontos = {};
-  PERIODOS_PACOTE.filter(x => x[0] !== 'mensal').forEach(([k]) => {
-    descontos[k] = Number(document.getElementById(`pac-${id}-d-${k}`)?.value || 0);
-  });
-  const payload = {
-    preco_mensal: Number(document.getElementById(`pac-${id}-preco`)?.value || 0),
-    limite_alunos: Number(document.getElementById(`pac-${id}-alunos`)?.value || 1),
-    limite_professores: Number(document.getElementById(`pac-${id}-profs`)?.value || 1),
-    funcionalidades,
-    descontos
-  };
-  // Pré-visualização do impacto (não grava nada) antes de confirmar
-  let imp = null;
-  try {
-    const r = await apiFetch(`/api/v1/saas-admin/pacotes/${id}/impacto`, { method: 'POST', body: JSON.stringify(payload) });
-    imp = r && r.success ? r.data : null;
-  } catch (err) {
-    return alert('Não foi possível calcular o impacto: ' + (err.message || 'erro'));
-  }
-  if (!imp) return alert('Não foi possível calcular o impacto da alteração.');
-
-  window._pacotePendente = { id, payload, nome: pacote.nome };
-  const lista = (arr, cls) => arr.length ? `<ul class="mb-0 ${cls}">${arr.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '<span class="text-muted">Nenhuma</span>';
-  const delta = imp.variacao_receita_mensal;
-  const acima = imp.total_acima_do_limite
-    ? `<div class="alert alert-warning py-2 small mb-2"><strong>${imp.total_acima_do_limite} escola(s)</strong> já ultrapassam os novos limites (não perdem dados, mas não poderão adicionar mais):
-        <ul class="mb-0">${imp.escolas_acima_do_limite.map(e => `<li>${escapeHtml(e.nome)} — ${e.alunos} alunos, ${e.professores} professores</li>`).join('')}</ul></div>` : '';
-  const perigo = imp.funcionalidades_removidas.length && imp.total_escolas
-    ? `<div class="alert alert-danger py-2 small mb-2"><i class="bi bi-exclamation-octagon-fill me-1"></i>Retirar funcionalidades <strong>bloqueia de imediato</strong> o acesso de ${imp.total_escolas} escola(s) a estas áreas.</div>` : '';
-  abrirModal(`Confirmar alterações: ${pacote.nome}`, `
-    ${perigo}${acima}
-    <div class="row g-2 small mb-3">
-      <div class="col-6"><div class="border rounded p-2 h-100"><div class="text-muted">Escolas neste pacote</div><div class="fs-5 fw-bold">${imp.total_escolas}</div><div class="text-muted">${imp.escolas_facturadas_por_pacote} facturadas pelo pacote</div></div></div>
-      <div class="col-6"><div class="border rounded p-2 h-100"><div class="text-muted">Preço mensal</div><div class="fs-5 fw-bold">${formatarMoeda(imp.preco_mensal_anterior)} → ${formatarMoeda(imp.preco_mensal_novo)}</div>
-        <div class="${delta > 0 ? 'text-success' : delta < 0 ? 'text-danger' : 'text-muted'}">Receita mensal ${delta >= 0 ? '+' : ''}${formatarMoeda(delta)} (só próximas faturas)</div></div></div>
-      <div class="col-6"><div class="fw-semibold">Funcionalidades retiradas</div>${lista(imp.funcionalidades_removidas, 'text-danger')}</div>
-      <div class="col-6"><div class="fw-semibold">Funcionalidades adicionadas</div>${lista(imp.funcionalidades_adicionadas, 'text-success')}</div>
-    </div>
-    <div class="d-flex justify-content-end gap-2">
-      <button class="btn btn-outline-secondary" onclick="fecharModal()">Cancelar</button>
-      <button class="btn btn-primary" onclick="confirmarGuardarPacoteSaaS()"><i class="bi bi-save me-1"></i>Confirmar e guardar</button>
-    </div>`);
-}
-
-async function confirmarGuardarPacoteSaaS() {
-  const p = window._pacotePendente;
-  if (!p) return;
-  try {
-    const res = await apiFetch(`/api/v1/saas-admin/pacotes/${p.id}`, { method: 'PATCH', body: JSON.stringify(p.payload) });
-    if (res && res.success) {
-      window._pacotePendente = null;
-      fecharModal();
-      mostrarNotificacao(`Pacote ${p.nome} actualizado e registado na auditoria.`, 'success');
-      carregarPacotesSaaS();
-    } else {
-      alert((res && res.message) || 'Não foi possível guardar o pacote.');
-    }
-  } catch (err) {
-    alert(err.message || 'Erro ao guardar o pacote.');
-  }
+  } catch (_) { /* os modais voltam a tentar ao abrir */ }
 }
 
 // ==================== 1. CARREGAMENTO DO PAINEL SAAS ====================
