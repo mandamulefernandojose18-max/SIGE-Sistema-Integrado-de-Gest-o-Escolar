@@ -23037,7 +23037,10 @@ window.aoClicarBuscarAnoMestreView = async function(viewId) {
   const ano = selLocal ? selLocal.value : '';
 
   if (!ano) {
-    if (typeof mostrarToast === 'function') {
+    // Reorienta junto do campo em falta (destaque + foco no Ano Lectivo); sem o módulo, mantém o aviso antigo.
+    if (selLocal && window.SIGE_DEP) {
+      window.SIGE_DEP.orientar(selLocal, 'Seleccione primeiro o Ano Lectivo e só depois clique em Buscar.');
+    } else if (typeof mostrarToast === 'function') {
       mostrarToast('Por favor, selecione primeiro um Ano Lectivo antes de clicar em Buscar.', 'warning');
     }
     return;

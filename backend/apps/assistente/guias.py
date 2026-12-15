@@ -27,6 +27,16 @@ GUIAS = [
      'chaves': [' pagina vazia', ' em branco', ' nao aparece', ' nao carrega', ' buscar ', ' escolher o ano', ' escolha o ano'],
      'texto': 'Na maioria dos módulos a página só mostra dados depois de escolher o Ano Lectivo e carregar em "Buscar". '
               'Se a página está vazia, escolha o Ano Lectivo no topo da página e clique em Buscar.'},
+    {'id': 'campos_dependentes', 'destino': None,
+     'chaves': [' seleccione primeiro', ' selecione primeiro', ' escolha primeiro', ' preencha primeiro', ' aguarde o cadastro', ' aguarde a atribuicao',
+                ' campo bloqueado', ' campo esbatido', ' nao consigo escolher a turma', ' nao consigo escolher a classe', ' nao consigo escolher a disciplina',
+                ' nao deixa escolher', ' ainda nao ha turmas', ' ainda nao ha classes', ' campos em cascata', ' campo cinzento'],
+     'texto': 'Um campo que depende de outro (por exemplo Turma depende de Classe, Disciplina depende de Turma, Distrito depende de Província) fica esbatido e não aceita cliques nem teclas enquanto o campo anterior estiver vazio. '
+              'Ao tentar usá-lo aparece um aviso junto dele («Seleccione primeiro a Classe.») e o campo em falta fica em destaque e com o cursor, pronto a preencher. '
+              'Se a lista está vazia porque ainda não foi cadastrada, o aviso diz o que falta: quem pode cadastrar vê «Cadastre primeiro as Turmas» com um botão que abre a página certa; '
+              'quem depende de outro portal vê «Aguarde o cadastro das Turmas pelo Sector Pedagógico» (o professor vê «Aguarde a atribuição das Turmas e Disciplinas pelo Sector Pedagógico»). '
+              'Quem cadastra: Classes e Disciplinas, o Plano Curricular (Direcção e Sector Pedagógico); Turmas, o Sector Pedagógico ou a Direcção; Alunos, a Secretaria; Professores, a Secretaria. '
+              'Assim que o campo anterior é escolhido, o campo seguinte abre sozinho.'},
     {'id': 'matricula', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' matricula', ' matricular', ' inscrever', ' inscricao', ' cadastrar aluno', ' ficha do aluno', ' registar aluno'],
      'texto': 'Em Alunos & Matrículas faz-se o registo biográfico completo (filiação, NUIT, identificação, província, distrito e local de residência (bairro/povoado), contactos e turma). '
