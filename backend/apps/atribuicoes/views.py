@@ -77,6 +77,27 @@ def _meu_professor_id(request):
     return getattr(request.user, 'professor_id', None)
 
 
+class MeusCargosView(APIView):
+    """Cargos realmente atribuídos ao docente autenticado: decidem que páginas de cargo o seu portal mostra."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        escola = get_tenant_escola_from_request(request)
+        pid = _meu_professor_id(request)
+        vazio = {'director_turma': False, 'director_classe': False, 'delegado_disciplina': False, 'actividades': False}
+        if not escola or not pid:
+            return Response({'success': True, 'data': vazio})
+        turmas = Turma.objects.filter(escola=escola)
+        cargos = set(AtribuicaoCargo.objects.filter(escola=escola, professor_id=pid).values_list('cargo', flat=True))
+        dt = turmas.filter(director_turma_id=pid).exists() or 'DIRECTOR_TURMA' in cargos
+        dc = turmas.filter(director_classe_id=pid).exists() or 'DIRECTOR_CLASSE' in cargos
+        dd = 'DELEGADO_DISCIPLINA' in cargos
+        return Response({'success': True, 'data': {
+            'director_turma': dt, 'director_classe': dc, 'delegado_disciplina': dd,
+            'actividades': bool(dt or dc or dd or cargos),
+        }})
+
+
 class SugestoesView(APIView):
     permission_classes = [IsAuthenticated]
 

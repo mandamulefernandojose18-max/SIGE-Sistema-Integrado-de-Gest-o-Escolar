@@ -17,7 +17,8 @@ from apps.alunos.models import Aluno
 from apps.professores.models import Professor, AlocacaoDocente
 from common.utils.avaliacoes_mocambique import calcular_media_trimestral
 from common.permissions.rbac import IsEscolaAdmin
-from common.permissions.perfis import EQUIPA, PEDAGOGICA, SECRETARIA, DireccaoOuPedagogica, PorPerfil
+from common.permissions.perfis import EQUIPA, PEDAGOGICA, SECRETARIA, DireccaoOuPedagogica, PorPerfil, so_do_professor
+from django.db.models import Q
 from common.utils.tenant import get_tenant_escola
 
 _CAMPOS_AUDITADOS_NOTA = (
@@ -68,6 +69,7 @@ class NotaViewSet(viewsets.ModelViewSet):
         return Response({'success': False, 'message': 'A eliminação de notas não é permitida.'},
                         status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
+    @so_do_professor('turma_id')
     def get_queryset(self):
         escola = get_tenant_escola(self.request)
         if not escola:
@@ -513,11 +515,15 @@ class AutorizacaoEdicaoView(APIView):
         prof = None
         if prof_id:
             prof = Professor.objects.filter(id=prof_id, escola=escola).first()
+            if prof is None:  # id inválido nunca alarga a autorização a todos os professores
+                return Response({'success': False, 'message': 'Professor não encontrado nesta escola.'}, status=status.HTTP_400_BAD_REQUEST)
 
         disc_id = request.data.get('disciplina_id')
         disc = None
         if disc_id:
             disc = Disciplina.objects.filter(id=disc_id, escola=escola).first()
+            if disc is None:  # id inválido nunca alarga a autorização a todas as disciplinas
+                return Response({'success': False, 'message': 'Disciplina não encontrada nesta escola.'}, status=status.HTTP_400_BAD_REQUEST)
 
         periodo = request.data.get('periodo', '1_TRIMESTRE')
         horas = int(request.data.get('duracao_horas') or 48)
@@ -595,10 +601,11 @@ class PlanoAulaSumarioViewSet(viewsets.ModelViewSet):
         if disciplina_id:
             qs = qs.filter(disciplina_id=disciplina_id)
         professor_id = self.request.query_params.get('professor_id')
-        if professor_id:
+        if role == 'PROFESSOR':
+            # O professor nunca escolhe de quem são os sumários: ignora ?professor_id= e vê só os seus.
+            qs = qs.filter(professor_id=getattr(user, 'professor_id', None))
+        elif professor_id:
             qs = qs.filter(professor_id=professor_id)
-        elif role == 'PROFESSOR' and getattr(user, 'professor_id', None):
-            qs = qs.filter(professor_id=user.professor_id)
 
         return qs.select_related('turma', 'disciplina', 'professor').order_by('-data', 'numero_aula')
 
@@ -646,6 +653,11 @@ class OcorrenciaDisciplinarViewSet(viewsets.ModelViewSet):
             qs = qs.filter(escola=user.escola)
         elif role != 'SUPERADMIN':
             return OcorrenciaDisciplinar.objects.none()
+
+        if role == 'PROFESSOR':
+            # O professor vê as ocorrências que registou e as das turmas onde lecciona.
+            from common.permissions.perfis import turmas_do_professor
+            qs = qs.filter(Q(autor_id=user.id) | Q(turma_id__in=turmas_do_professor(user)))
 
         aluno_id = self.request.query_params.get('aluno_id')
         if aluno_id:

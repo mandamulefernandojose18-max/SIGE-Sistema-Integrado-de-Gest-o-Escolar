@@ -39,6 +39,8 @@ class PlanoPagamentoEscolaViewSet(viewsets.ModelViewSet):
         escola = get_tenant_escola(self.request)
         if not escola:
             return PlanoPagamentoEscola.objects.none()
+        if getattr(self.request.user, 'role', '') in ('PROFESSOR', 'DAP'):  # tabelas de propinas: sem acesso (matriz)
+            return PlanoPagamentoEscola.objects.none()
         qs = PlanoPagamentoEscola.objects.filter(escola=escola)
 
         ativo = self.request.query_params.get('ativo')
@@ -336,6 +338,9 @@ class PagamentoStatsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        # Totais de propinas: Direcção, Secretaria e Finanças (matriz: propinas_pagamentos). O professor e o DAP não os vêem.
+        if getattr(request.user, 'role', '') in ('PROFESSOR', 'DAP'):
+            return Response({'success': False, 'message': 'O seu perfil não tem acesso aos totais financeiros.'}, status=403)
         escola = getattr(request, 'tenant', None) or getattr(request.user, 'escola', None)
         if not escola and getattr(request.user, 'role', '') == 'SUPERADMIN':
             qs = Pagamento.objects.all()

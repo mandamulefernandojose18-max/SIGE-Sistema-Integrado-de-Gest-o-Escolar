@@ -1745,6 +1745,7 @@ O QR de cada folha abre `https://sigesaas.duckdns.org/verificar-folha.html?d=<da
 - **Lista paginada** (10 por página) com filtros por cargo, classe, estado e pesquisa; edição, remoção e indicação de prazos em atraso.
 - **Professor:** *As Minhas Actividades de Cargo* (`#view-minhas-atividades`) mostra apenas as suas actividades; pode mudar o estado (Pendente / Em curso / Concluída) e deixar uma nota. Sem atribuições mostra o estado vazio.
 - **API** (`/api/v1/atribuicoes/`): `GET /` (filtros `ano`, `cargo`, `classe`, `estado`, `search`, `page`), `POST /` (vários `atividades` de uma vez), `PATCH|DELETE /<id>/`, `GET /sugestoes/?cargo=`, `DELETE /modelos/<id>/`. Isolamento por escola; só a gestão atribui, o professor só vê e actualiza as suas.
+- **Páginas de cargo só para quem as recebeu:** `GET /api/v1/atribuicoes/meus-cargos/` devolve `director_turma`, `director_classe`, `delegado_disciplina` e `actividades` do docente autenticado (nomeação na turma ou atribuição de cargo, sempre na sua escola). O portal do professor só mostra `director-turma`, `director-classe` e `minhas-atividades` se o cargo correspondente é verdadeiro; abrir essas páginas por endereço sem o cargo devolve o docente à Caderneta.
 - **Dados:** tabelas `sige_atribuicoes_cargos` e `sige_atividades_modelo` (migração `atribuicoes.0001`); sem dados fictícios — o catálogo contém apenas modelos de trabalho.
 
 
@@ -2190,7 +2191,19 @@ A Direcção (Super Admin, Administrador, Director) mantém todas as operações
 - **Códigos de acesso (`escola-admin/usuarios-credenciais`):** consulta só da Direcção (e do Super Admin). A Secretaria, o DAP e as Finanças deixam de ver os códigos, que são a senha inicial.
 - **Conta sem escola (falha fechada):** documentos de alunos, turmas e recibos, pautas, pautas de exames e a geração de propinas por turma recusam (403) quem não é Super Admin e não tem escola associada, em vez de servir qualquer registo.
 - Testes: `backend/tests/test_isolamento_fase1.py`.
-- **Em curso (fase 2):** restrição por professor, turma e setor (notas, alunos, documentos, pautas, ocorrências e finanças).
+### 25.4 Reforço do isolamento — fase 2: âmbito por perfil dentro da escola
+Segue a matriz oficial (`common/permissions/matriz.py`); as funções centrais estão em `common/permissions/perfis.py` (`turmas_do_professor`, `pode_ver_turma`, `pode_ver_aluno`, `so_do_professor`).
+- **Professor (`V_TURMA`):** só vê notas, alunos, boletins, fichas, declarações, pautas e actas das turmas onde está alocado ou é director de turma. Turma ou aluno alheio: 403 nos documentos e pautas; nas listas simplesmente não aparece.
+- **Financeiro:** deixa de ver notas, alunos, boletins, fichas, pautas e actas (a matriz não lhe dá acesso pedagógico). Mantém propinas, recibos e transacções.
+- **Secretaria:** mantém notas (consulta), pautas, boletins e certificados, como na matriz. Consolidar pautas: só Direcção, DAP e Secretaria.
+- **Totais financeiros** (estatísticas de propinas, tabelas de propinas, painel inicial): não chegam ao professor nem ao DAP. O painel inicial devolve `financeiroOculto`.
+- **Recibos:** o professor e o DAP não os emitem.
+- **Professores:** o professor vê os dados pessoais (NUIT, documento, telefone, morada…) só da sua ficha; nas dos colegas esses campos não são enviados.
+- **Ocorrências disciplinares:** o professor vê as que registou e as das turmas onde lecciona.
+- **`?professor_id=`:** o professor ignora o parâmetro nos sumários de aula e nos horários; vê sempre os seus.
+- **Desbloqueio de notas:** um professor ou disciplina inexistentes na escola dão erro (antes alargavam a autorização a todos).
+- Testes: `backend/tests/test_isolamento_fase2.py`.
+- **Ainda por tratar:** políticas `public_read_*` do Supabase e cópia de segurança da pasta `media`.
 - Migração: `pagamentos/0007` (dados da comunicação de pagamento).
 
 ## 25. Aplicação móvel: Android (Google Play) e iPhone (v2.9.128)

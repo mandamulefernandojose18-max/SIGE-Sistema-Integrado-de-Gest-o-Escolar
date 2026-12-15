@@ -37,6 +37,69 @@ def turmas_dos(ids):
     return Aluno.objects.filter(id__in=ids).values('turma_id')
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Âmbito dentro da escola (matriz oficial: 'V_TURMA' do professor; o Financeiro não vê dados pedagógicos)
+# ---------------------------------------------------------------------------------------------------------
+PERFIS_FINANCEIROS = DIRECCAO | SECRETARIA | FINANCAS   # propinas e totais financeiros (matriz: propinas_pagamentos)
+
+
+def _sem_ambito_pedagogico(user):
+    """O Financeiro não vê notas, pautas, boletins nem fichas (matriz: notas_medias e pautas_boletins sem acesso)."""
+    return _perfil(user) in FINANCAS
+
+
+def turmas_do_professor(user):
+    """Ids das turmas onde o professor está alocado ou é director de turma/de classe."""
+    pid = getattr(user, 'professor_id', None)
+    if not pid:
+        return set()
+    from apps.professores.models import AlocacaoDocente
+    from apps.turmas.models import Turma
+    ids = set(AlocacaoDocente.objects.filter(professor_id=pid).values_list('turma_id', flat=True))
+    ids |= set(Turma.objects.filter(director_turma_id=pid).values_list('id', flat=True))
+    return ids
+
+
+def pode_ver_turma(user, turma_id):
+    """Dentro da escola: o Financeiro não vê turmas pedagógicas; o professor só as suas; os restantes perfis da equipa vêem todas."""
+    if getattr(user, 'is_superuser', False):
+        return True
+    perfil = _perfil(user)
+    if perfil in FINANCAS:
+        return False
+    if perfil == 'PROFESSOR':
+        return turma_id is not None and str(turma_id) in {str(t) for t in turmas_do_professor(user)}
+    return True
+
+
+def pode_ver_aluno(user, aluno):
+    """Mesma regra de `pode_ver_turma`, aplicada à turma do aluno (aluno sem turma: só o que não é de professor/financeiro)."""
+    if getattr(user, 'is_superuser', False):
+        return True
+    perfil = _perfil(user)
+    if perfil in FINANCAS:
+        return False
+    if perfil == 'PROFESSOR':
+        return aluno.turma_id is not None and pode_ver_turma(user, aluno.turma_id)
+    return True
+
+
+def so_do_professor(campo_turma):
+    """Decora um get_queryset: o PROFESSOR só vê os registos das suas turmas; o FINANCEIRO não vê nenhum."""
+    def decorar(metodo):
+        @wraps(metodo)
+        def get_queryset(self):
+            qs = metodo(self)
+            perfil = _perfil(self.request.user)
+            if perfil in FINANCAS:
+                return qs.none()
+            if perfil == 'PROFESSOR':
+                return qs.filter(**{f'{campo_turma}__in': turmas_do_professor(self.request.user)})
+            return qs
+        return get_queryset
+    return decorar
+
+
 class PorPerfil(BasePermission):
     """Atributos da vista:
 

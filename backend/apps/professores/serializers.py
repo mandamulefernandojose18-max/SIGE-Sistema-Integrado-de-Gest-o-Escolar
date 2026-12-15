@@ -97,6 +97,21 @@ class ProfessorSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 
+    # Dados pessoais e administrativos: o professor só os vê na sua própria ficha, não nas dos colegas.
+    CAMPOS_PESSOAIS = ('numero_documento', 'tipo_documento', 'nuit', 'telefone', 'email', 'data_nascimento', 'naturalidade',
+                       'naturalidade_provincia', 'nome_pai', 'nome_mae', 'estado_civil', 'documento_validade',
+                       'documento_local_emissao', 'habilitacoes', 'data_admissao', 'morada', 'numero_inss',
+                       'contacto_emergencia', 'deficiencia')
+
+    def to_representation(self, instance):
+        dados = super().to_representation(instance)
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        if user is not None and getattr(user, 'role', '') == 'PROFESSOR' and str(getattr(user, 'professor_id', '') or '') != str(instance.id):
+            for campo in self.CAMPOS_PESSOAIS:
+                dados.pop(campo, None)
+        return dados
+
     def get_tem_foto(self, obj):
         return bool(obj.foto_base64)
 

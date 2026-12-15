@@ -70,6 +70,9 @@ class DashboardOverviewView(APIView):
         p_pagos = Pagamento.objects.filter(escola=escola, status='PAGO').aggregate(s=Sum('valor_pago'))['s'] or 0
         p_pendentes = Pagamento.objects.filter(escola=escola, status='PENDENTE').aggregate(s=Sum('valor'))['s'] or 0
 
+        # Totais financeiros só para Direcção, Secretaria e Finanças; o professor e o DAP não os recebem.
+        financeiro_oculto = getattr(request.user, 'role', '') in ('PROFESSOR', 'DAP')
+
         dias_restantes = 0
         ass_ativa = escola.assinaturas.order_by('-data_fim').first()
         if ass_ativa and ass_ativa.data_fim:
@@ -84,24 +87,28 @@ class DashboardOverviewView(APIView):
             'totalPendente': float(p_pendentes),
         }
 
-        return Response({
-            'success': True,
-            'data': {
-                'escola': {
-                    'nome': escola.nome,
-                    'anoLetivo': escola.ano_letivo_ativo,
-                    'trimestre': escola.trimestre_ativo,
-                    'status': escola.status,
-                    'diasRestantesAssinatura': dias_restantes
-                },
-                'indicadores': indicadores,
-                'totalAlunos': total_alunos_todos,
-                'alunosAtivos': total_alunos_ativos,
-                'totalProfessores': total_professores,
-                'totalTurmas': total_turmas,
-                'totalDisciplinas': total_disciplinas,
-                'propinasRecebidas': float(p_pagos),
-                'propinasPendentes': float(p_pendentes),
-            }
-        })
+        data = {
+            'escola': {
+                'nome': escola.nome,
+                'anoLetivo': escola.ano_letivo_ativo,
+                'trimestre': escola.trimestre_ativo,
+                'status': escola.status,
+                'diasRestantesAssinatura': dias_restantes
+            },
+            'indicadores': indicadores,
+            'totalAlunos': total_alunos_todos,
+            'alunosAtivos': total_alunos_ativos,
+            'totalProfessores': total_professores,
+            'totalTurmas': total_turmas,
+            'totalDisciplinas': total_disciplinas,
+            'propinasRecebidas': float(p_pagos),
+            'propinasPendentes': float(p_pendentes),
+        }
+        if financeiro_oculto:
+            for chave in ('totalRecebido', 'totalPendente'):
+                indicadores.pop(chave, None)
+            data.pop('propinasRecebidas', None)
+            data.pop('propinasPendentes', None)
+            data['financeiroOculto'] = True
+        return Response({'success': True, 'data': data})
 

@@ -1,6 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from common.permissions.perfis import DIRECCAO, PEDAGOGICA, SECRETARIA
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse, JsonResponse
 import json
@@ -470,6 +471,9 @@ def _obter_turma_e_escola(request, turma_id):
         raise PermissionDenied("Acesso negado: a conta não tem instituição associada.")
     if escola and turma.escola_id and turma.escola_id != escola.id:
         raise PermissionDenied("Acesso negado: a turma pertence a outra instituição.")
+    from common.permissions.perfis import pode_ver_turma
+    if not pode_ver_turma(request.user, turma.id):  # financeiro: nunca; professor: só as suas turmas
+        raise PermissionDenied("Acesso negado: o seu perfil não tem acesso à pauta desta turma.")
 
     escola_final = turma.escola or escola
     return turma, escola_final
@@ -478,6 +482,9 @@ class PautaGerarView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        # Consolidar a pauta altera o seu estado: só Direcção, DAP e Secretaria (matriz: pautas_boletins C/E/A).
+        if getattr(request.user, 'role', '') not in (DIRECCAO | PEDAGOGICA | SECRETARIA) and not getattr(request.user, 'is_superuser', False):
+            return Response({'success': False, 'message': 'O seu perfil não pode consolidar pautas.'}, status=403)
         turma_id = request.data.get('turma_id')
         periodo = request.data.get('periodo', '1_TRIMESTRE')
         ano_letivo = request.data.get('ano_letivo', '2026')
@@ -1082,6 +1089,9 @@ class PautaExamesView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
+        from common.permissions.perfis import pode_ver_turma
+        if not pode_ver_turma(request.user, turma.id):  # financeiro: nunca; professor: só as suas turmas
+            return Response({'success': False, 'message': 'Acesso negado: o seu perfil não tem acesso a esta turma.'}, status=403)
         if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
@@ -1127,6 +1137,9 @@ class PautaExamesView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
+        from common.permissions.perfis import pode_ver_turma
+        if not pode_ver_turma(request.user, turma.id):  # financeiro: nunca; professor: só as suas turmas
+            return Response({'success': False, 'message': 'Acesso negado: o seu perfil não tem acesso a esta turma.'}, status=403)
         if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
@@ -1279,6 +1292,9 @@ class PautaExamesXLSXView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
+        from common.permissions.perfis import pode_ver_turma
+        if not pode_ver_turma(request.user, turma.id):  # financeiro: nunca; professor: só as suas turmas
+            return Response({'success': False, 'message': 'Acesso negado: o seu perfil não tem acesso a esta turma.'}, status=403)
         if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
@@ -1305,6 +1321,9 @@ class PautaExamesPDFView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
+        from common.permissions.perfis import pode_ver_turma
+        if not pode_ver_turma(request.user, turma.id):  # financeiro: nunca; professor: só as suas turmas
+            return Response({'success': False, 'message': 'Acesso negado: o seu perfil não tem acesso a esta turma.'}, status=403)
         if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola
@@ -1331,6 +1350,9 @@ class PautaExamesDOCXView(APIView):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         turma = get_object_or_404(Turma, id=turma_id)
+        from common.permissions.perfis import pode_ver_turma
+        if not pode_ver_turma(request.user, turma.id):  # financeiro: nunca; professor: só as suas turmas
+            return Response({'success': False, 'message': 'Acesso negado: o seu perfil não tem acesso a esta turma.'}, status=403)
         if not escola or turma.escola_id != escola.id:
             if getattr(request.user, 'role', '') == 'SUPERADMIN':
                 escola = turma.escola

@@ -52,11 +52,11 @@ class ProfessorViewSet(viewsets.ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
-        return Response({'success': True, 'data': ProfessorSerializer(qs, many=True).data})
+        return Response({'success': True, 'data': ProfessorSerializer(qs, many=True, context={'request': request}).data})
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
-        return Response({'success': True, 'data': ProfessorSerializer(instance).data})
+        return Response({'success': True, 'data': ProfessorSerializer(instance, context={'request': request}).data})
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

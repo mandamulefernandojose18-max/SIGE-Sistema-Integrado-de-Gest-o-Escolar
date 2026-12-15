@@ -3034,6 +3034,34 @@ function renderizarSidebarPorNivel(role) {
 
   navContainer.innerHTML = html;
   aplicarFuncionalidadesPacoteNoMenu();
+  aplicarCargosDocenteNoMenu();
+}
+
+// Páginas de cargo do docente: só aparecem se o cargo lhe foi realmente atribuído (Director de Turma/Classe, actividades).
+const PAGINAS_DE_CARGO_DOCENTE = { 'director-turma': 'director_turma', 'director-classe': 'director_classe', 'minhas-atividades': 'actividades' };
+
+function paginaDeCargoPermitida(viewId) {
+  if (state.user?.role !== 'PROFESSOR' || !PAGINAS_DE_CARGO_DOCENTE[viewId]) return true;
+  const c = state.cargosDocente;
+  return !!(c && c[PAGINAS_DE_CARGO_DOCENTE[viewId]]);
+}
+
+function ocultarPaginasDeCargoNoMenu() {
+  Object.keys(PAGINAS_DE_CARGO_DOCENTE).forEach(id => {
+    const el = document.getElementById('nav-' + id);
+    if (el) el.style.display = paginaDeCargoPermitida(id) ? '' : 'none';
+  });
+}
+
+async function aplicarCargosDocenteNoMenu() {
+  if (state.user?.role !== 'PROFESSOR') return;
+  ocultarPaginasDeCargoNoMenu();   // até à resposta da API, nada de cargo aparece
+  try {
+    const res = await apiFetch('/api/v1/atribuicoes/meus-cargos/', { noCache: true });
+    state.cargosDocente = (res && res.success && res.data) ? res.data : {};
+  } catch (_) { state.cargosDocente = {}; }
+  ocultarPaginasDeCargoNoMenu();
+  if (!paginaDeCargoPermitida(state.currentView)) navegarPara(VIEW_INICIAL_POR_ROLE.PROFESSOR);
 }
 
 // Painel do perfil incluído no plano? (a Direcção nunca é bloqueada; sem pacote = acesso total)
@@ -3758,6 +3786,10 @@ async function navegarPara(viewId) {
 
   // Isolamento estrito entre painéis para utilizadores comuns:
   // O Super Admin / Engenheiro do Sistema tem acesso total e irrestrito a todos os módulos
+  if (!isSuperAdmin && state.cargosDocente && !paginaDeCargoPermitida(viewId)) {
+    mostrarToast('Esta página só está disponível para quem tem o cargo atribuído.', 'warning');
+    viewId = VIEW_INICIAL_POR_ROLE.PROFESSOR;
+  }
   if (!isSuperAdmin && !menusPermitidos.includes(viewId)) {
     console.warn(`[SEGURANÇA] Bloqueio de ligação inter-painel: Utilizador com role '${role}' tentou aceder a view '${viewId}'.`);
     mostrarToast('Acesso negado: Este painel não pertence ao seu nível de acesso.', 'danger');

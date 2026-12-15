@@ -1046,10 +1046,11 @@ class HorarioEscolarViewSet(viewsets.ModelViewSet):
         if dia_semana:
             qs = qs.filter(dia_semana=dia_semana)
         professor_id = self.request.query_params.get('professor_id')
-        if professor_id:
+        if role == 'PROFESSOR':
+            # O professor nunca escolhe de quem é o horário: ignora ?professor_id= e vê só o seu.
+            qs = qs.filter(professor_id=getattr(user, 'professor_id', None))
+        elif professor_id:
             qs = qs.filter(professor_id=professor_id)
-        elif role == 'PROFESSOR' and getattr(user, 'professor_id', None):
-            qs = qs.filter(professor_id=user.professor_id)
 
         return qs.select_related('turma', 'disciplina', 'professor').order_by('dia_semana', 'tempo')
 

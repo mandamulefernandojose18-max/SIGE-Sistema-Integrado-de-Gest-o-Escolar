@@ -8,7 +8,7 @@ from django.db.models import Q, Count
 from django.utils import timezone
 
 from .educando import aluno_alvo_id, educandos_ids
-from common.permissions.perfis import PEDAGOGICA, SECRETARIA, PorPerfil, so_do_portal
+from common.permissions.perfis import PEDAGOGICA, SECRETARIA, PorPerfil, so_do_portal, so_do_professor, pode_ver_aluno
 from .models import Aluno
 from .serializers import AlunoSerializer, TransferirAlunoSerializer
 from apps.turmas.models import Turma
@@ -22,6 +22,7 @@ class AlunoViewSet(viewsets.ModelViewSet):
     perfis_por_accao = {'transferir': SECRETARIA | PEDAGOGICA}
 
     @so_do_portal(lambda qs, ids: qs.filter(id__in=ids))
+    @so_do_professor('turma_id')
     def get_queryset(self):
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(self.request)
@@ -222,6 +223,8 @@ class AlunoMeNotasView(APIView):
         # Isolamento entre escolas: só o SuperAdmin consulta alunos de qualquer escola
         if aluno and role != 'SUPERADMIN' and aluno.escola_id != getattr(request.user, 'escola_id', None):
             aluno = None
+        if aluno and role not in ('ALUNO', 'ENCARREGADO') and not pode_ver_aluno(request.user, aluno):
+            aluno = None  # professor fora das suas turmas e financeiro: o aluno "não existe" para eles
         if not aluno:
             return Response({'success': False, 'message': 'Aluno não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
 

@@ -159,6 +159,17 @@ def _exigir_escola_ou_super(request, escola):
         raise PermissionDenied("Acesso negado: a conta não tem instituição associada.")
 
 
+def _exigir_ambito_aluno(request, aluno):
+    """Aluno/encarregado têm a sua própria barreira (middleware); na equipa, o professor só vê alunos das suas turmas
+    e o Financeiro não vê documentos pedagógicos."""
+    from django.core.exceptions import PermissionDenied
+    from common.permissions.perfis import pode_ver_aluno
+    if getattr(request.user, 'role', '') in ('ALUNO', 'ENCARREGADO'):
+        return
+    if not pode_ver_aluno(request.user, aluno):
+        raise PermissionDenied("Acesso negado: o seu perfil não tem acesso a este aluno.")
+
+
 def _obter_aluno_e_escola(request, aluno_id):
     from common.utils.tenant import get_tenant_escola
     from django.core.exceptions import PermissionDenied
@@ -169,6 +180,7 @@ def _obter_aluno_e_escola(request, aluno_id):
         aluno = get_object_or_404(Aluno, id=aluno_id)
     if escola and aluno.escola_id != escola.id:
         raise PermissionDenied("Acesso negado: o estudante pertence a outra instituição de ensino.")
+    _exigir_ambito_aluno(request, aluno)
     _guarda_exportacao_portal(request, escola or aluno.escola)
     return aluno, (escola or aluno.escola)
 
@@ -183,6 +195,9 @@ def _obter_turma_e_escola(request, turma_id):
         turma = get_object_or_404(Turma, id=turma_id)
     if escola and turma.escola_id != escola.id:
         raise PermissionDenied("Acesso negado: a turma pertence a outra instituição de ensino.")
+    from common.permissions.perfis import pode_ver_turma
+    if not pode_ver_turma(request.user, turma.id):
+        raise PermissionDenied("Acesso negado: o seu perfil não tem acesso a esta turma.")
     return turma, (escola or turma.escola)
 
 
@@ -191,6 +206,8 @@ def _obter_pagamento_e_escola(request, pagamento_id):
     from rest_framework.exceptions import PermissionDenied, NotFound
     escola = get_tenant_escola(request)
     _exigir_escola_ou_super(request, escola)
+    if getattr(request.user, 'role', '') in ('PROFESSOR', 'DAP'):  # matriz: propinas e recibos sem acesso
+        raise PermissionDenied("Acesso negado: o seu perfil não tem acesso a recibos de propinas.")
 
     pagamento = Pagamento.objects.select_related('aluno', 'aluno__turma', 'escola').filter(id=pagamento_id).first()
     if not pagamento:

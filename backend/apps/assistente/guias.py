@@ -87,6 +87,12 @@ GUIAS = [
      'texto': 'Em Utilizadores & Permissões (só a Direcção: Administrador e Director) o sistema gera as contas em falta (direcção, professores, directores de turma e alunos), '
               'mostra os códigos de acesso, redefine palavras-passe esquecidas e bloqueia ou desbloqueia utilizadores. Os códigos de acesso não são visíveis à Secretaria, ao DAP nem aos professores: '
               'quem esqueceu a senha deve pedir a redefinição à Direcção. Os dados de contratação da escola (plano, pacote, estado e bloqueio) só o Super Admin altera.'},
+    {'id': 'quem_ve_o_que', 'destino': None,
+     'chaves': [' quem ve ', ' nao consigo ver as notas', ' nao vejo a turma', ' acesso negado', ' o meu perfil nao tem acesso', ' nao tenho acesso a pauta', ' porque nao vejo'],
+     'texto': 'O que cada perfil vê dentro da escola: o professor só vê alunos, notas, boletins e pautas das turmas onde está alocado ou é director de turma, '
+              'e só os seus sumários, horário e ocorrências; o financeiro vê propinas, recibos e transacções, mas não notas nem pautas; '
+              'a secretaria consulta notas e pautas e emite boletins e certificados; os totais financeiros só aparecem à Direcção, à Secretaria e às Finanças. '
+              'Se uma turma ou um aluno não aparece, peça à Direcção Pedagógica que confirme a sua alocação em Atribuição & Docentes.'},
     {'id': 'funcionarios_secretaria_guia', 'destino': 'funcionarios-secretaria', 'rotulo': 'Abrir Funcionários da Secretaria',
      'chaves': [' funcionarios da secretaria', ' funcionario da secretaria', ' cadastrar funcionario', ' chefe da secretaria', ' administrativo da secretaria', ' funcoes da secretaria'],
      'texto': 'Em Funcionários da Secretaria (exclusivo da Direcção da Escola: Director da Escola e Director Pedagógico) cadastra os funcionários da Secretaria e a função de cada um '
@@ -154,7 +160,8 @@ GUIAS = [
     {'id': 'cargos_guia', 'destino': 'minhas-atividades', 'rotulo': 'Abrir As Minhas Actividades',
      'chaves': [' director de turma', ' director de classe', ' delegado da disciplina', ' atividades do cargo', ' actividades do cargo', ' o que faz o delegado'],
      'texto': 'O Director Pedagógico nomeia os Directores de Classe e de Turma e os Delegados em Coordenadores de Classes, Turmas e Disciplinas, e atribui-lhes as actividades em "Cadastro de (DT, DC, Delegado) e suas Actividades" (sub-menu dos Coordenadores, com catálogo de sugestões, prazo e prioridade). '
-              'O professor vê só as suas em "As Minhas Actividades de Cargo" e pode marcar Pendente, Em curso ou Concluída com uma nota.'},
+              'O professor vê só as suas em "As Minhas Actividades de Cargo" e pode marcar Pendente, Em curso ou Concluída com uma nota. '
+              'As páginas de Director de Turma, Director de Classe e As Minhas Actividades só aparecem no portal do professor a quem recebeu o cargo.'},
     {'id': 'crm_guia', 'destino': 'crm', 'rotulo': 'Abrir o CRM Escolar',
      'chaves': [' crm', ' registar contacto', ' registar um contacto', ' registo um contacto', ' contacto com o encarregado', ' atendimento ao encarregado'],
      'texto': 'No CRM Escolar (Direcção, DAP e Secretaria), "Alertas de evasão" lista alunos com muitas faltas efectivas ou propinas em atraso, filtrando por Classe e Turma; a Ficha mostra o encarregado, as faltas, as propinas e permite registar contactos. '
