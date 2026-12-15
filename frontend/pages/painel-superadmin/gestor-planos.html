@@ -4,7 +4,33 @@
 <!-- API /api/v1/saas-admin/pacotes (dados reais; sem eliminação de planos) -->
 <!-- Moeda Oficial: MZN (Metical) | Fuso Horário: Africa/Maputo             -->
 <!-- ===================================================================== -->
-<section id="view-gestor-planos" class="modulo-view" style="display: none;">
+<style>
+  #view-gestor-planos .gp-segmento { display:inline-flex; background:var(--bs-tertiary-bg,#f1f3f5); border-radius:999px; padding:3px; gap:2px; }
+  #view-gestor-planos .gp-segmento .btn { border:0; border-radius:999px; padding:.35rem .9rem; font-weight:600; font-size:.85rem; color:#495057; }
+  #view-gestor-planos .gp-segmento .btn-check:checked + .btn { background:#198754; color:#fff; box-shadow:0 2px 6px rgba(25,135,84,.35); }
+  #view-gestor-planos .gp-segmento.gp-estado .btn-check:checked + .btn { background:#343a40; box-shadow:0 2px 6px rgba(52,58,64,.3); }
+  #view-gestor-planos .gp-cartao { position:relative; display:flex; flex-direction:column; border:1px solid rgba(0,0,0,.09); border-top:4px solid #198754; border-radius:16px; background:var(--bs-body-bg,#fff); box-shadow:0 2px 10px rgba(0,0,0,.05); transition:transform .15s ease, box-shadow .15s ease; overflow:hidden; }
+  #view-gestor-planos .gp-cartao:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(0,0,0,.12); }
+  #view-gestor-planos .gp-cartao.gp-recomendado { border-color:#ffc107; border-top-color:#ffc107; box-shadow:0 6px 22px rgba(255,193,7,.30); }
+  #view-gestor-planos .gp-cartao.gp-inactivo { border-top-color:#adb5bd; }
+  #view-gestor-planos .gp-cartao.gp-inactivo .gp-corpo { opacity:.62; filter:grayscale(.5); }
+  #view-gestor-planos .gp-fita { position:absolute; top:12px; right:-34px; transform:rotate(38deg); background:#ffc107; color:#412f00; font-size:.68rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:3px 40px; }
+  #view-gestor-planos .gp-corpo { padding:1.25rem 1.25rem .5rem; flex:1 1 auto; }
+  #view-gestor-planos .gp-nome { font-size:1.25rem; font-weight:800; margin:.15rem 0 .3rem; }
+  #view-gestor-planos .gp-desc { color:#6c757d; font-size:.85rem; line-height:1.35; margin:0 0 .9rem; }
+  #view-gestor-planos .gp-preco { font-size:2rem; font-weight:800; line-height:1.05; letter-spacing:-.02em; }
+  #view-gestor-planos .gp-preco small { font-size:.85rem; font-weight:500; color:#6c757d; letter-spacing:0; }
+  #view-gestor-planos .gp-equivale { font-size:.8rem; color:#6c757d; margin-top:.25rem; }
+  #view-gestor-planos .gp-lista { list-style:none; margin:1rem 0 .5rem; padding:1rem 0 0; border-top:1px dashed rgba(0,0,0,.15); }
+  #view-gestor-planos .gp-lista li { display:flex; align-items:flex-start; gap:.55rem; font-size:.88rem; margin-bottom:.5rem; line-height:1.3; }
+  #view-gestor-planos .gp-lista li i { color:#198754; font-size:1rem; line-height:1.2; flex:0 0 auto; }
+  #view-gestor-planos .gp-lista li.gp-lim i { color:#0d6efd; }
+  #view-gestor-planos .gp-rodape { padding:.75rem 1.25rem 1.1rem; background:rgba(0,0,0,.025); border-top:1px solid rgba(0,0,0,.07); }
+  #view-gestor-planos .gp-escolas { font-size:.8rem; color:#6c757d; margin-bottom:.6rem; }
+  #view-gestor-planos .gp-accoes { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+  #view-gestor-planos .gp-accoes .btn { font-weight:600; font-size:.85rem; white-space:nowrap; }
+  @media (max-width:575.98px) { #view-gestor-planos .gp-segmento { width:100%; } #view-gestor-planos .gp-segmento .btn { flex:1 1 auto; padding:.35rem .4rem; } }
+</style><section id="view-gestor-planos" class="modulo-view" style="display: none;">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
       <h4 class="fw-bold mb-0"><i class="bi bi-layers-fill text-warning me-2"></i>Gestor de Planos SaaS</h4>
@@ -23,25 +49,25 @@
     <div class="col-md-4"><div class="stat-card"><div><span class="text-muted small text-uppercase fw-semibold">Moeda oficial</span><h3 class="mb-0">Mts <small class="text-muted fs-6">(Meticais)</small></h3></div><i class="bi bi-cash-coin fs-2 text-success"></i></div></div>
   </div>
 
-  <div class="row g-2 align-items-center mb-3">
-    <div class="col-md-6">
-      <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span>
-        <input type="search" id="gpPesquisa" class="form-control" placeholder="Pesquisar plano por nome ou descrição" oninput="gpRender()"></div>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="input-group" style="max-width:360px">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input type="search" id="gpPesquisa" class="form-control" placeholder="Pesquisar plano" oninput="gpRender()">
     </div>
-    <div class="col-md-6">
-      <div class="btn-group" role="group" aria-label="Periodicidade dos preços">
-        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerMensal" value="mensal" checked onchange="gpRender()"><label class="btn btn-outline-success" for="gpPerMensal">Mensal</label>
-        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerTri" value="trimestral" onchange="gpRender()"><label class="btn btn-outline-success" for="gpPerTri">Trimestral</label>
-        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerSem" value="semestral" onchange="gpRender()"><label class="btn btn-outline-success" for="gpPerSem">Semestral</label>
-        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerAnu" value="anual" onchange="gpRender()"><label class="btn btn-outline-success" for="gpPerAnu">Anual</label>
-      </div>      <div class="btn-group" role="group" aria-label="Estado do plano">
-        <input type="radio" class="btn-check" name="gpEstado" id="gpEstTodos" value="todos" checked onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstTodos">Todos</label>
-        <input type="radio" class="btn-check" name="gpEstado" id="gpEstAtivos" value="ativos" onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstAtivos">Ativos</label>
-        <input type="radio" class="btn-check" name="gpEstado" id="gpEstInativos" value="inativos" onchange="gpRender()"><label class="btn btn-outline-secondary" for="gpEstInativos">Inativos</label>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div class="gp-segmento" role="group" aria-label="Periodicidade dos preços">
+        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerMensal" value="mensal" checked onchange="gpRender()"><label class="btn" for="gpPerMensal">Mensal</label>
+        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerTri" value="trimestral" onchange="gpRender()"><label class="btn" for="gpPerTri">Trimestral</label>
+        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerSem" value="semestral" onchange="gpRender()"><label class="btn" for="gpPerSem">Semestral</label>
+        <input type="radio" class="btn-check" name="gpPeriodo" id="gpPerAnu" value="anual" onchange="gpRender()"><label class="btn" for="gpPerAnu">Anual</label>
+      </div>
+      <div class="gp-segmento gp-estado" role="group" aria-label="Estado do plano">
+        <input type="radio" class="btn-check" name="gpEstado" id="gpEstTodos" value="todos" checked onchange="gpRender()"><label class="btn" for="gpEstTodos">Todos</label>
+        <input type="radio" class="btn-check" name="gpEstado" id="gpEstAtivos" value="ativos" onchange="gpRender()"><label class="btn" for="gpEstAtivos">Activos</label>
+        <input type="radio" class="btn-check" name="gpEstado" id="gpEstInativos" value="inativos" onchange="gpRender()"><label class="btn" for="gpEstInativos">Inactivos</label>
       </div>
     </div>
   </div>
-
   <div class="card mb-3">
     <div class="card-body py-2">
       <div class="fw-semibold small text-uppercase text-muted"><i class="bi bi-graph-up-arrow me-1"></i>Interesse em upgrades · últimos 30 dias</div>

@@ -198,6 +198,27 @@
         display: none !important;
       }
     }
+    /* Menu lateral retraído (só ícones) que expande ao aproximar o cursor */
+    @media (min-width: 992px) and (hover: hover) {
+      :root { --sidebar-width: 68px; }
+      #sidebar {
+        overflow-x: hidden;
+        transition: width 0.25s ease, box-shadow 0.25s ease;
+        z-index: 1050;
+      }
+      #sidebar:hover, #sidebar:focus-within {
+        width: 270px;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+      }
+      #sidebar:not(:hover):not(:focus-within) .nav-link { padding-left: 0; padding-right: 0; justify-content: center; }
+      #sidebar:not(:hover):not(:focus-within) .nav-link > :not(i),
+      #sidebar:not(:hover):not(:focus-within) .nav-category,
+      #sidebar:not(:hover):not(:focus-within) #sidebarTenantCard,
+      #sidebar:not(:hover):not(:focus-within) .brand > div > div { display: none !important; }
+      #sidebar:not(:hover):not(:focus-within) .brand { padding-left: 0; padding-right: 0; justify-content: center !important; }
+      #sidebar .nav-link { white-space: nowrap; }
+      #sidebar .nav-link > i { flex: 0 0 auto; font-size: 1.1rem; }
+    }
     /* Marca de Água Oficial SIGE no Sistema (Visível e Não Invasiva) */
     .marca-dagua-sistema {
       position: fixed;

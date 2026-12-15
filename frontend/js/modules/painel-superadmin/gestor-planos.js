@@ -45,37 +45,40 @@
     vazio.textContent = planos.length ? 'Nenhum plano corresponde à pesquisa.' : 'Ainda não há planos definidos. Use «Novo plano» para criar o primeiro.';
   }
 
-  function linhaPlano(html) { return '<li class="mb-1"><i class="bi bi-check2 text-success me-2"></i>' + html + '</li>'; }
+  function linhaPlano(html, classe) { return '<li class="' + (classe || '') + '"><i class="bi bi-check-circle-fill"></i><span>' + html + '</span></li>'; }
 
   function cartao(p) {
     var per = (document.querySelector('input[name="gpPeriodo"]:checked') || {}).value || 'mensal';
     var pr = (p.precos || {})[per] || { preco: p.preco_mensal, meses: 1, desconto_percentual: 0, preco_mensal_equivalente: p.preco_mensal };
     var SUF = { mensal: '/mês', trimestral: '/trimestre', semestral: '/semestre', anual: '/ano' };
     var incl = p.funcionalidades || [];
-    var perms = catalogo.filter(function (c) { return incl.indexOf(c.chave) >= 0; }).map(function (c) {
-      return linhaPlano(esc(c.rotulo));
-    }).join('');    var destaque = p.recomendado ? ' border-warning border-2 shadow' : '';
-    return '<div class="col-md-6 col-xl-4"><div class="card' + destaque + '"><div class="card-body d-flex flex-column">' +
-      '<div class="d-flex justify-content-between align-items-start mb-1"><div>' +
-      (p.recomendado ? '<span class="badge bg-warning text-dark me-1">Recomendado</span>' : '') +
-      '<span class="badge ' + (p.ativo ? 'bg-success' : 'bg-secondary') + '">' + (p.ativo ? 'Ativo' : 'Inativo') + '</span></div>' +
-      '<span class="text-muted small">' + esc(p.codigo) + '</span></div>' +
-      '<h5 class="fw-bold mb-1">' + esc(p.nome) + '</h5><p class="text-muted small mb-2">' + esc(p.descricao || '') + '</p>' +
-      '<div class="mb-2"><span class="fs-4 fw-bold">' + mts(pr.preco) + '</span><span class="text-muted small">' + SUF[per] + '</span>' +
-      (per !== 'mensal' ? '<div class="small text-muted">equivale a ' + mts(pr.preco_mensal_equivalente) + '/mês' + (pr.desconto_percentual > 0 ? ' <span class="badge bg-success">-' + Number(pr.desconto_percentual).toLocaleString('pt-PT') + '%</span>' : '') + '</div>' : '') + '</div>' +
-      '<ul class="list-unstyled small mb-3 border-top pt-3">' +
-      linhaPlano('Até <strong>' + Number(p.limite_alunos).toLocaleString('pt-PT') + '</strong> alunos') +
-      linhaPlano('Até <strong>' + Number(p.limite_professores).toLocaleString('pt-PT') + '</strong> professores') +
-      (p.limites || []).map(function (l) { return linhaPlano('Até <strong>' + Number(l.valor).toLocaleString('pt-PT') + '</strong> ' + esc(String(l.rotulo).toLowerCase())); }).join('') +
-      perms + '</ul>' +      '<div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-2">' +
-      '<span class="small text-muted"><i class="bi bi-buildings me-1"></i>' + (p.total_escolas || 0) + ' escola(s)</span><div class="btn-group btn-group-sm">' +
-      '<button class="btn btn-outline-' + (p.ativo ? 'danger' : 'success') + '" onclick="gpAlternar(\'' + esc(p.id) + '\')">' + (p.ativo ? 'Desativar' : 'Ativar') + '</button>' +
-      '<button class="btn btn-outline-dark" onclick="gpPermissoes(\'' + esc(p.id) + '\')"><i class="bi bi-shield-lock"></i> Permissões</button>' +
-      '<button class="btn btn-outline-danger" title="Eliminar plano" onclick="gpEliminar(\'' + esc(p.id) + '\')"><i class="bi bi-trash"></i></button>' +
-      '<button class="btn btn-outline-primary" onclick="gpEditar(\'' + esc(p.id) + '\')"><i class="bi bi-pencil"></i> Editar</button></div></div>' +
-      '</div></div></div>';
+    var id = esc(p.id);
+    var num = function (n) { return '<strong>' + Number(n).toLocaleString('pt-PT') + '</strong>'; };
+    var limites = linhaPlano('Até ' + num(p.limite_alunos) + ' alunos', 'gp-lim') +
+      linhaPlano('Até ' + num(p.limite_professores) + ' professores', 'gp-lim') +
+      (p.limites || []).map(function (l) { return linhaPlano('Até ' + num(l.valor) + ' ' + esc(String(l.rotulo).toLowerCase()), 'gp-lim'); }).join('');
+    var perms = catalogo.filter(function (c) { return incl.indexOf(c.chave) >= 0; }).map(function (c) { return linhaPlano(esc(c.rotulo)); }).join('');
+    var desc = pr.desconto_percentual > 0 ? ' <span class="badge rounded-pill bg-success-subtle text-success-emphasis">poupa ' + Number(pr.desconto_percentual).toLocaleString('pt-PT') + '%</span>' : '';
+    var equivale = per !== 'mensal' ? '<div class="gp-equivale">equivale a <strong>' + mts(pr.preco_mensal_equivalente) + '</strong>/mês' + desc + '</div>' : '<div class="gp-equivale">&nbsp;</div>';
+    return '<div class="col-12 col-md-6 col-xl-4"><div class="gp-cartao' + (p.recomendado ? ' gp-recomendado' : '') + (p.ativo ? '' : ' gp-inactivo') + '">' +
+      (p.recomendado ? '<div class="gp-fita">Recomendado</div>' : '') +
+      '<div class="gp-corpo">' +
+        '<div class="d-flex align-items-center gap-2"><span class="badge ' + (p.ativo ? 'bg-success' : 'bg-secondary') + '">' + (p.ativo ? 'Activo' : 'Inactivo') + '</span>' +
+        '<span class="text-muted small">' + esc(p.codigo) + '</span></div>' +
+        '<div class="gp-nome">' + esc(p.nome) + '</div>' +
+        '<p class="gp-desc">' + esc(p.descricao || 'Sem descrição.') + '</p>' +
+        '<div class="gp-preco">' + mts(pr.preco).replace(' Mts', '') + ' <small>Mts' + SUF[per] + '</small></div>' + equivale +
+        '<ul class="gp-lista">' + limites + perms + '</ul>' +
+      '</div>' +
+      '<div class="gp-rodape"><div class="gp-escolas"><i class="bi bi-buildings me-1"></i>' + (p.total_escolas || 0) + ' escola(s) neste plano</div>' +
+        '<div class="gp-accoes">' +
+        '<button class="btn btn-primary" onclick="gpEditar(\'' + id + '\')"><i class="bi bi-pencil me-1"></i>Editar</button>' +
+        '<button class="btn btn-outline-dark" onclick="gpPermissoes(\'' + id + '\')"><i class="bi bi-shield-lock me-1"></i>Permissões</button>' +
+        '<button class="btn btn-outline-' + (p.ativo ? 'warning' : 'success') + '" onclick="gpAlternar(\'' + id + '\')"><i class="bi ' + (p.ativo ? 'bi-pause-circle' : 'bi-play-circle') + ' me-1"></i>' + (p.ativo ? 'Desactivar' : 'Activar') + '</button>' +
+        '<button class="btn btn-outline-danger" onclick="gpEliminar(\'' + id + '\')"><i class="bi bi-trash me-1"></i>Eliminar</button>' +
+        '</div></div>' +
+      '</div></div>';
   }
-
   // Sugestões de permissões (iguais aos pacotes de origem do sistema).
   var SUGESTOES = {
     essencial: [],
@@ -254,8 +257,8 @@
     } catch (e) { aviso(e.message || 'Erro ao eliminar o plano.', 'danger'); }
   };  window.gpAlternar = async function (id) {
     var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
-    var acao = p.ativo ? 'desativar' : 'ativar';
-    if (p.ativo && p.total_escolas > 0 && !confirm('O plano «' + p.nome + '» tem ' + p.total_escolas + ' escola(s). Desativar impede novas atribuições. Continuar?')) return;
+    var acao = p.ativo ? 'desactivar' : 'activar';
+    if (p.ativo && p.total_escolas > 0 && !confirm('O plano «' + p.nome + '» tem ' + p.total_escolas + ' escola(s). Desactivar impede novas atribuições. Continuar?')) return;
     if (!p.ativo || p.total_escolas === 0) { if (!confirm('Pretende ' + acao + ' o plano «' + p.nome + '»?')) return; }
     try {
       var res = await apiFetch('/api/v1/saas-admin/pacotes/' + id, { method: 'PATCH', body: JSON.stringify({ ativo: !p.ativo }) });

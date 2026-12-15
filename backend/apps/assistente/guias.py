@@ -11,6 +11,9 @@ GUIAS = [
      'texto': 'No Gestor de planos o Super Admin edita cada plano (nome, preço, descontos, máximo de alunos e de professores) e cria planos novos em Novo plano. '
               'Em Limites adicionais por item, Novo limite acrescenta um limite de Turmas ou de Disciplinas; a escola deixa de poder criar mais quando o atinge. '
               'Os botões Mensal, Trimestral, Semestral e Anual mudam o preço mostrado nos cartões. O botão do caixote do lixo elimina um plano que nenhuma escola use; se houver escolas nele, mude-as para outro plano ou desactive-o.'},
+    {'id': 'menu_expansivo', 'destino': None,
+     'chaves': [' menu lateral', ' menu retraido', ' menu expansivo', ' menu pequeno', ' so icones', ' expandir menu', ' menu some'],
+     'texto': 'No computador o menu lateral fica retraído, só com ícones. Aproxime o cursor do menu para o expandir e mostrar os nomes; ao afastar o cursor, volta a retrair. No telemóvel abre e fecha pelo botão do menu.'},
     {'id': 'lixeira', 'destino': None,
      'chaves': [' lixeira', ' recuperar', ' restaurar', ' apaguei', ' apagado sem querer', ' eliminei sem querer', ' desfazer eliminacao'],
      'texto': 'O que se apaga no sistema (alunos, turmas, professores, disciplinas, provas, pagamentos, etc.) vai para a Lixeira durante 30 dias. '
