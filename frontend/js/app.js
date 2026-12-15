@@ -4360,20 +4360,15 @@ function renderizarGraficoDashboardGenero(genero) {
 // ==================== 2. SUPERADMIN SAAS ====================
 async function carregarPainelSaaS() {
   const tbodyEscolas = document.getElementById('tabelaSaasEscolas');
-  const tbodyPlanos = document.getElementById('tabelaSaasPlanos');
 
   if (tbodyEscolas && !tbodyEscolas.innerHTML.includes('spinner-border')) {
     tbodyEscolas.innerHTML = '<tr><td colspan="8" class="text-center py-4"><span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>A carregar escolas...</td></tr>';
   }
-  if (tbodyPlanos && !tbodyPlanos.innerHTML.includes('spinner-border')) {
-    tbodyPlanos.innerHTML = '<tr><td colspan="5" class="text-center py-4"><span class="spinner-border spinner-border-sm text-warning me-2" role="status"></span>A carregar planos...</td></tr>';
-  }
 
   try {
-    const [settledMetrics, settledEscolas, settledPlanos] = await Promise.allSettled([
+    const [settledMetrics, settledEscolas] = await Promise.allSettled([
       apiFetch('/api/v1/saas-admin/metrics'),
-      apiFetch('/api/v1/saas-admin/escolas'),
-      apiFetch('/api/v1/saas-admin/planos')
+      apiFetch('/api/v1/saas-admin/escolas')
     ]);
 
     // 1. Métricas do SaaS
@@ -4502,42 +4497,10 @@ async function carregarPainelSaaS() {
       }
     }
 
-    // 3. Tabela de Preços dos Planos
-    if (tbodyPlanos) {
-      if (settledPlanos.status === 'fulfilled' && settledPlanos.value && settledPlanos.value.success && Array.isArray(settledPlanos.value.data)) {
-        const listaPlanos = settledPlanos.value.data;
-        if (listaPlanos.length === 0) {
-          tbodyPlanos.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Nenhum plano cadastrado.</td></tr>';
-        } else {
-          tbodyPlanos.innerHTML = listaPlanos.map(p => {
-            const precoNum = Number(p.preco || 0);
-            return `
-              <tr>
-                <td><strong>${escapeHtml(p.nome)}</strong></td>
-                <td>${p.duracao_dias} dias</td>
-                <td><strong class="text-primary">${formatarMoeda(precoNum)}</strong></td>
-                <td><small class="text-muted">${escapeHtml(p.descricao || 'Plano de subscrição SIGE')}</small></td>
-                <td class="text-end">
-                  <button class="btn btn-outline-primary btn-sm" onclick="modalEditarPrecoPlano('${escapeHtml(p.id)}', '${escapeHtml(p.nome)}', ${precoNum})">
-                    <i class="bi bi-currency-exchange me-1"></i> Alterar Preço
-                  </button>
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
-      } else {
-        const errMsgPlanos = settledPlanos.reason?.message || (settledPlanos.value && settledPlanos.value.message) || 'Erro de comunicação ao carregar planos';
-        tbodyPlanos.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Falha ao carregar planos (${escapeHtml(errMsgPlanos)}). <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarPainelSaaS()"><i class="bi bi-arrow-clockwise me-1"></i> Recarregar</button></td></tr>`;
-      }
-    }
   } catch (err) {
     console.error('Erro ao carregar Painel SaaS:', err);
     if (tbodyEscolas) {
       tbodyEscolas.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Erro ao carregar escolas. <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarPainelSaaS()"><i class="bi bi-arrow-clockwise me-1"></i> Tentar Novamente</button></td></tr>`;
-    }
-    if (tbodyPlanos) {
-      tbodyPlanos.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Erro ao carregar planos. <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarPainelSaaS()"><i class="bi bi-arrow-clockwise me-1"></i> Tentar Novamente</button></td></tr>`;
     }
   }
 }
@@ -4994,40 +4957,6 @@ function atualizarDistritosEdicaoEscola(provincia, distritoSelecionado = '') {
       `<option value="${escapeHtml(d)}" ${d === distritoSelecionado ? 'selected' : ''}>${escapeHtml(d)}</option>`
     ).join('');
   }
-}
-
-function modalEditarPrecoPlano(planoId, nome, precoAtual) {
-  abrirModal(`Alterar Preço do Plano: ${nome}`, `
-    <form id="formModalPrecoPlano">
-      <div class="mb-3">
-        <label class="form-label small fw-semibold">Novo Valor do Contrato em Meticais (MZN)</label>
-        <div class="input-group">
-          <input type="number" step="100" id="mppValor" class="form-control" value="${precoAtual}" required>
-          <span class="input-group-text fw-bold">MZN</span>
-        </div>
-        <small class="text-muted">Este novo valor será aplicado para todas as novas adesões e renovações deste plano.</small>
-      </div>
-      <button type="submit" class="btn btn-primary w-100">Guardar Novo Preço</button>
-    </form>
-  `);
-
-  document.getElementById('formModalPrecoPlano').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try {
-      const preco = Number(document.getElementById('mppValor').value);
-      const res = await apiFetch(`/api/v1/saas-admin/planos/${planoId}/preco`, {
-        method: 'PUT',
-        body: JSON.stringify({ preco })
-      });
-      if (res.success) {
-        alert('Preço do plano atualizado com sucesso!');
-        fecharModal();
-        carregarPainelSaaS();
-      }
-    } catch (err) {
-      alert(err.message || 'Erro ao alterar preço');
-    }
-  });
 }
 
 async function verComprovativoContrato(escolaId) {

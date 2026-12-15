@@ -268,20 +268,15 @@ async function carregarPacotesSaaS() {
 // ==================== 1. CARREGAMENTO DO PAINEL SAAS ====================
 async function carregarPainelSaaS() {
   const tbodyEscolas = document.getElementById('tabelaSaasEscolas');
-  const tbodyPlanos = document.getElementById('tabelaSaasPlanos');
 
   if (tbodyEscolas && !tbodyEscolas.innerHTML.includes('spinner-border')) {
     tbodyEscolas.innerHTML = '<tr><td colspan="8" class="text-center py-4"><span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>A carregar escolas...</td></tr>';
   }
-  if (tbodyPlanos && !tbodyPlanos.innerHTML.includes('spinner-border')) {
-    tbodyPlanos.innerHTML = '<tr><td colspan="5" class="text-center py-4"><span class="spinner-border spinner-border-sm text-warning me-2" role="status"></span>A carregar planos...</td></tr>';
-  }
 
   try {
-    const [settledMetrics, settledEscolas, settledPlanos] = await Promise.allSettled([
+    const [settledMetrics, settledEscolas] = await Promise.allSettled([
       apiFetch('/api/v1/saas-admin/metrics'),
-      apiFetch('/api/v1/saas-admin/escolas'),
-      apiFetch('/api/v1/saas-admin/planos')
+      apiFetch('/api/v1/saas-admin/escolas')
     ]);
 
     // 1. Métricas do SaaS
@@ -417,42 +412,10 @@ async function carregarPainelSaaS() {
     carregarAlarmesSaaS();
     iniciarMonitorAlarmesSaaS();
 
-    // 3. Tabela de Preços dos Planos
-    if (tbodyPlanos) {
-      if (settledPlanos.status === 'fulfilled' && settledPlanos.value && settledPlanos.value.success && Array.isArray(settledPlanos.value.data)) {
-        const listaPlanos = settledPlanos.value.data;
-        if (listaPlanos.length === 0) {
-          tbodyPlanos.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Nenhum plano cadastrado.</td></tr>';
-        } else {
-          tbodyPlanos.innerHTML = listaPlanos.map(p => {
-            const precoNum = Number(p.preco || 0);
-            return `
-              <tr>
-                <td><strong>${escapeHtml(p.nome)}</strong></td>
-                <td>${p.duracao_dias} dias</td>
-                <td><strong class="text-primary">${formatarMoeda(precoNum)}</strong></td>
-                <td><small class="text-muted">${escapeHtml(p.descricao || 'Plano de subscrição SIGE')}</small></td>
-                <td class="text-end">
-                  <button class="btn btn-outline-primary btn-sm" onclick="modalEditarPrecoPlano('${escapeHtml(p.id)}', '${escapeHtml(p.nome)}', ${precoNum})">
-                    <i class="bi bi-currency-exchange me-1"></i> Alterar Preço
-                  </button>
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
-      } else {
-        const errMsgPlanos = settledPlanos.reason?.message || (settledPlanos.value && settledPlanos.value.message) || 'Erro de comunicação ao carregar planos';
-        tbodyPlanos.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Falha ao carregar planos (${escapeHtml(errMsgPlanos)}). <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarPainelSaaS()"><i class="bi bi-arrow-clockwise me-1"></i> Recarregar</button></td></tr>`;
-      }
-    }
   } catch (err) {
     console.error('Erro ao carregar Painel SaaS:', err);
     if (tbodyEscolas) {
       tbodyEscolas.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Erro ao carregar escolas. <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarPainelSaaS()"><i class="bi bi-arrow-clockwise me-1"></i> Tentar Novamente</button></td></tr>`;
-    }
-    if (tbodyPlanos) {
-      tbodyPlanos.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Erro ao carregar planos. <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarPainelSaaS()"><i class="bi bi-arrow-clockwise me-1"></i> Tentar Novamente</button></td></tr>`;
     }
   }
 }
@@ -1370,31 +1333,6 @@ window.alternarModoCodigoEdicaoEscola = alternarModoCodigoEdicaoEscola;
 
 // atualizarDistritosEdicaoEscola: usa-se a versao do js/app.js.
 
-// ==================== 6. PREÇO DO PLANO ====================
-function modalEditarPrecoPlano(planoId, nome, precoAtual) {
-  const precoStr = prompt(`Defina o novo preço mensal para o plano [${nome}] em Meticais (MZN):`, precoAtual);
-  if (precoStr === null) return;
-  const novoPreco = parseFloat(precoStr);
-  if (isNaN(novoPreco) || novoPreco < 0) {
-    alert('Por favor insira um valor monetário válido.');
-    return;
-  }
-
-  apiFetch(`/api/v1/saas-admin/planos/${planoId}/preco`, {
-    method: 'PATCH',
-    body: JSON.stringify({ preco: novoPreco })
-  }).then(res => {
-    if (res && res.success) {
-      alert(`Preço do plano [${nome}] actualizado com sucesso para ${novoPreco.toLocaleString('pt-PT')} MZN.`);
-      carregarPainelSaaS();
-    } else {
-      alert((res && res.message) || 'Erro ao actualizar preço.');
-    }
-  }).catch(err => {
-    alert('Erro de comunicação: ' + err.message);
-  });
-}
-
 // ==================== 7. EXTRATO / CONTRATO EM PDF ====================
 async function descarregarExtratoEscolaSuperAdmin(escolaId) {
   try {
@@ -1650,7 +1588,6 @@ window.atualizarPreviewModalCadastroEscola = atualizarPreviewModalCadastroEscola
 window.submeterCadastroEscolaSuperAdmin = submeterCadastroEscolaSuperAdmin;
 window.modalEditarEscolaSuperAdmin = modalEditarEscolaSuperAdmin;
 window.atualizarDistritosEdicaoEscola = atualizarDistritosEdicaoEscola;
-window.modalEditarPrecoPlano = modalEditarPrecoPlano;
 window.descarregarExtratoEscolaSuperAdmin = descarregarExtratoEscolaSuperAdmin;
 window.eliminarEscolaSuperAdmin = eliminarEscolaSuperAdmin;
 window.processarLogoCadastroLocal = processarLogoCadastroLocal;
