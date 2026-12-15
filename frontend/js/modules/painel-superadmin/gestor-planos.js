@@ -55,7 +55,7 @@
     var perms = catalogo.filter(function (c) { return incl.indexOf(c.chave) >= 0; }).map(function (c) {
       return linhaPlano(esc(c.rotulo));
     }).join('');    var destaque = p.recomendado ? ' border-warning border-2 shadow' : '';
-    return '<div class="col-md-6 col-xl-4"><div class="card h-100' + destaque + '"><div class="card-body d-flex flex-column">' +
+    return '<div class="col-md-6 col-xl-4"><div class="card' + destaque + '"><div class="card-body d-flex flex-column">' +
       '<div class="d-flex justify-content-between align-items-start mb-1"><div>' +
       (p.recomendado ? '<span class="badge bg-warning text-dark me-1">Recomendado</span>' : '') +
       '<span class="badge ' + (p.ativo ? 'bg-success' : 'bg-secondary') + '">' + (p.ativo ? 'Ativo' : 'Inativo') + '</span></div>' +
