@@ -199,9 +199,12 @@
       }
     }
     /* Menu lateral retraído (só ícones) que expande ao aproximar o cursor */
-    @media (min-width: 992px) and (hover: hover) {
+    @media (min-width: 768px) {
       :root { --sidebar-width: 68px; }
       #sidebar {
+        transform: none !important;
+        width: 68px;
+        max-width: none;
         overflow-x: hidden;
         transition: width 0.25s ease, box-shadow 0.25s ease;
         z-index: 1050;
@@ -221,6 +224,8 @@
       #sidebar:not(:hover):not(:focus-within) #sidebarTenantCard,
       #sidebar:not(:hover):not(:focus-within) .brand > div > div { display: none !important; }
       #sidebar:not(:hover):not(:focus-within) .brand { padding-left: 0; padding-right: 0; justify-content: center !important; }
+      #main-wrapper { margin-left: 68px !important; max-width: calc(100vw - 68px) !important; width: auto !important; }
+      body.sidebar-mobile-open #sidebarMobileBackdrop { display: none; }
       #sidebar .nav-link { white-space: nowrap; }
       #sidebar .nav-link > i { flex: 0 0 auto; font-size: 1.1rem; }
     }
