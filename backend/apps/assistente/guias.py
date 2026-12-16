@@ -12,8 +12,9 @@ GUIAS = [
               'Em Limites adicionais por item, Novo limite acrescenta um limite de Turmas ou de Disciplinas; a escola deixa de poder criar mais quando o atinge. '
               'Os botões Mensal, Trimestral, Semestral e Anual mudam o preço mostrado nos cartões. O botão do caixote do lixo elimina um plano que nenhuma escola use; se houver escolas nele, mude-as para outro plano ou desactive-o.'},
     {'id': 'menu_expansivo', 'destino': None,
-     'chaves': [' menu lateral', ' menu retraido', ' menu expansivo', ' menu pequeno', ' so icones', ' expandir menu', ' menu some'],
-     'texto': 'No computador o menu lateral fica retraído, só com ícones. Aproxime o cursor do menu para o expandir e mostrar os nomes; ao afastar o cursor, volta a retrair. No telemóvel abre e fecha pelo botão do menu.'},
+     'chaves': [' menu lateral', ' menu retraido', ' menu expansivo', ' menu pequeno', ' so icones', ' expandir menu', ' menu some',
+                ' icones do menu', ' cores do menu', ' cor do menu', ' ponto vermelho'],
+     'texto': 'No computador o menu lateral fica retraído, só com ícones. Aproxime o cursor do menu para o expandir e mostrar os nomes; ao afastar o cursor, volta a retrair. No telemóvel abre e fecha pelo botão do menu. A cor de cada ícone indica a família: azul para gestão, violeta para organização pedagógica, verde para notas e resultados, laranja para exames e provas, turquesa para alunos e secretaria, amarelo para finanças e rosa para comunicação. No menu retraído, um ponto vermelho num ícone indica pendentes (homologação ou alertas).'},
     {'id': 'sistema_manutencao', 'destino': None,
      'chaves': [' em manutencao', ' manutencao', ' 404', ' not found', ' pagina nao encontrada', ' sistema indisponivel', ' nao abre o sistema', ' site em baixo'],
      'texto': 'Se aparecer a mensagem «O sistema está temporariamente em manutenção para melhorias e atualizações», o SIGE está a ser actualizado. '

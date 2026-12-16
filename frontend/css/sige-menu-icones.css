@@ -1,0 +1,62 @@
+/* SIGE — Ícones coloridos do menu lateral (catálogo em js/sige-menu-icones.js). */
+.sige-fam-gestao      { --sige-ic: #38bdf8; --sige-ic-bg: rgba(56, 189, 248, .14); }
+.sige-fam-pedagogico  { --sige-ic: #a78bfa; --sige-ic-bg: rgba(167, 139, 250, .14); }
+.sige-fam-notas       { --sige-ic: #4ade80; --sige-ic-bg: rgba(74, 222, 128, .14); }
+.sige-fam-exames      { --sige-ic: #fb923c; --sige-ic-bg: rgba(251, 146, 60, .14); }
+.sige-fam-alunos      { --sige-ic: #2dd4bf; --sige-ic-bg: rgba(45, 212, 191, .14); }
+.sige-fam-financas    { --sige-ic: #facc15; --sige-ic-bg: rgba(250, 204, 21, .14); }
+.sige-fam-comunicacao { --sige-ic: #f472b6; --sige-ic-bg: rgba(244, 114, 182, .14); }
+.sige-fam-neutro      { --sige-ic: #cbd5e1; --sige-ic-bg: rgba(203, 213, 225, .12); }
+.sige-fam-sair        { --sige-ic: #f87171; --sige-ic-bg: rgba(248, 113, 113, .16); }
+
+/* O .nav do Bootstrap permite quebra: em coluna, isso alargava os itens para além do menu. */
+#sidebar #sidebarNavItems { flex-wrap: nowrap; }
+#sidebar #sidebarNavItems .nav-link { position: relative; min-width: 0; padding: 6px 10px; gap: 10px; }
+/* Nomes compridos terminam em reticências, sem empurrar o contador para fora do menu. */
+#sidebar #sidebarNavItems .nav-link > span:not(.badge) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#sidebar #sidebarNavItems .nav-link > .badge { flex: 0 0 auto; }
+
+#sidebar .nav-link i.sige-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: .95rem;
+  line-height: 1;
+  vertical-align: middle;
+  color: var(--sige-ic);
+  background: var(--sige-ic-bg);
+  transition: background .2s, color .2s;
+}
+#sidebar .nav-link.small i.sige-ic { flex-basis: 24px; width: 24px; height: 24px; font-size: .82rem; }
+#sidebar .nav-link span > i.sige-ic { margin-right: 8px; }
+#sidebar .nav-link.active i.sige-ic { color: #fff; background: rgba(255, 255, 255, .2); }
+
+@media (min-width: 768px) {
+  #sidebar:not(:hover):not(:focus-within) .nav-link i.sige-ic {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+    font-size: 1rem !important;
+  }
+  /* Sem texto visível não há espaçamento: os ícones ficam centrados. */
+  #sidebar:not(:hover):not(:focus-within) #sidebarNavItems .nav-link,
+  #sidebar:not(:hover):not(:focus-within) .nav-link > div { gap: 0 !important; }
+  /* Menu recolhido: os contadores (homologação, alertas) passam a ponto vermelho em vez de desaparecer. */
+  #sidebar:not(:hover):not(:focus-within) #sidebarNavItems .nav-link .badge.rounded-pill {
+    display: block !important;
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    min-width: 0;
+    padding: 0;
+    font-size: 0 !important;
+    background: #ef4444 !important;
+    border: 2px solid var(--sidebar-bg);
+  }
+}
