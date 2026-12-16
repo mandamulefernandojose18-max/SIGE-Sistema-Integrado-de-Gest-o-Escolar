@@ -669,7 +669,8 @@ def inserir_conteudo_certificado_docx(doc, aluno, escola, ano_letivo, notas_disc
     p_corp.paragraph_format.line_spacing = 1.25
 
     corpo = (
-        f"Certifica-se que {aluno_nome}, nascido(a) a {nasc}, natural de {dist}, província de {prov}, "
+        f"Certifica-se que {aluno_nome}, nascido(a) a {nasc}, natural de {getattr(aluno, 'distrito', '') or '______'}, "
+        f"província de {getattr(aluno, 'provincia', '') or '______'}, "
         f"concluiu com aproveitamento neste estabelecimento de ensino no ano lectivo de {ano_letivo or 2026} "
         f"a {grau_classe} (Área de {area}), com as seguintes classificações:"
     )
@@ -1240,7 +1241,7 @@ def inserir_conteudo_ficha_docx(doc, aluno, escola):
     ano_letivo_str = getattr(aluno.turma, 'ano_letivo', None) if getattr(aluno, 'turma', None) else (getattr(aluno, 'ano_ingresso', None) or '2026')
     nome_completo = f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip().upper()
     doc_ident = f"{getattr(aluno, 'tipo_documento', 'BI') or 'BI'} nº {getattr(aluno, 'numero_documento', None) or getattr(aluno, 'bi_numero', '---')}"
-    naturalidade = f"{getattr(aluno, 'distrito', '---')} / {getattr(aluno, 'provincia', '---')}"
+    naturalidade = f"{getattr(aluno, 'distrito', '') or '---'} / {getattr(aluno, 'provincia', '') or '---'}"
     resp_nome = getattr(aluno, 'nome_responsavel', '---') or '---'
     resp_cont = getattr(aluno, 'contato_responsavel', '---') or '---'
 

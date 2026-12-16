@@ -1782,8 +1782,8 @@ def construir_elementos_certificado(aluno, escola, ano_letivo, notas_disciplinas
 
     aluno_nome = f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip().upper()
     sexo = 'Feminino' if (getattr(aluno, 'genero', 'M') or '').upper().startswith('F') else 'Masculino'
-    nat_dist = getattr(aluno, 'distrito', '') or '---'
-    nat_prov = getattr(aluno, 'provincia', '') or '---'
+    nat_dist = getattr(aluno, 'distrito', '') or '______'
+    nat_prov = getattr(aluno, 'provincia', '') or '______'
     pai = (getattr(aluno, 'pai', '') or '').strip() or '---'
     mae = (getattr(aluno, 'mae', '') or '').strip() or '---'
     grau_classe = (aluno.turma.grau_ano if (hasattr(aluno, 'turma') and aluno.turma and aluno.turma.grau_ano) else getattr(aluno, 'classe', None)) or '---'
@@ -2555,7 +2555,7 @@ def construir_elementos_ficha(aluno, escola, orientacao='portrait'):
     ano_letivo_str = getattr(aluno.turma, 'ano_letivo', None) if getattr(aluno, 'turma', None) else (getattr(aluno, 'ano_ingresso', None) or '2026')
     nome_completo = f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip().upper()
     doc_ident = f"{getattr(aluno, 'tipo_documento', 'BI') or 'BI'} nº {getattr(aluno, 'numero_documento', None) or getattr(aluno, 'bi_numero', '---')}"
-    naturalidade = f"{getattr(aluno, 'distrito', '---')} / {getattr(aluno, 'provincia', '---')}"
+    naturalidade = f"{getattr(aluno, 'distrito', '') or '---'} / {getattr(aluno, 'provincia', '') or '---'}"
     resp_nome = getattr(aluno, 'nome_responsavel', '---') or '---'
     resp_cont = getattr(aluno, 'contato_responsavel', '---') or '---'
 

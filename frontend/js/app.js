@@ -9246,7 +9246,7 @@ async function modalEditarAluno(id) {
       `<option value="${p}" ${p === a.provincia ? 'selected' : ''}>${p}</option>`
     ).join('');
     const distritos = state.geografia.distritos[a.provincia] || [];
-    const optDistritos = distritos.map(d => 
+    const optDistritos = (distritos.length ? '<option value="">Seleccione o Distrito</option>' : '') + distritos.map(d => 
       `<option value="${d}" ${d === a.distrito ? 'selected' : ''}>${d}</option>`
     ).join('');
 
@@ -9392,8 +9392,8 @@ async function modalEditarAluno(id) {
           tipo_documento: document.getElementById('meTipoDoc').value,
           numero_documento: document.getElementById('meNumDoc').value || null,
           nuit: document.getElementById('meNUIT').value || null,
-          provincia: document.getElementById('meProvincia').value || null,
-          distrito: document.getElementById('meDistrito').value || null,
+          provincia: document.getElementById('meProvincia').value || '',
+          distrito: document.getElementById('meDistrito').value || '',
           pai: document.getElementById('mePai').value || null,
           mae: document.getElementById('meMae').value || null,
           nome_responsavel: document.getElementById('meResp').value || null,
@@ -9555,7 +9555,7 @@ function atualizarDistritosEditarAluno(provincia) {
   const distritos = state.geografia.distritos[provincia] || [];
   const select = document.getElementById('meDistrito');
   if (select) {
-    select.innerHTML = distritos.map(d => `<option value="${d}">${d}</option>`).join('');
+    select.innerHTML = '<option value="">Seleccione o Distrito</option>' + distritos.map(d => `<option value="${d}">${d}</option>`).join('');
   }
 }
 
@@ -10019,7 +10019,7 @@ function atualizarDistritosAluno(provincia) {
   const distritos = state.geografia.distritos[provincia] || [];
   const select = document.getElementById('maDistrito');
   if (select) {
-    select.innerHTML = distritos.map(d => `<option value="${d}">${d}</option>`).join('');
+    select.innerHTML = '<option value="">Seleccione o Distrito</option>' + distritos.map(d => `<option value="${d}">${d}</option>`).join('');
   }
 }
 
@@ -16891,8 +16891,8 @@ function obterHtmlCertificadoOficial(d) {
   const sexo = ((d.aluno?.genero || '').toUpperCase().startsWith('F')) ? 'Feminino' : 'Masculino';
   const pai = d.aluno?.pai || '---';
   const mae = d.aluno?.mae || '---';
-  const alunoDistrito = d.aluno?.distrito || '---';
-  const alunoProvincia = d.aluno?.provincia || '---';
+  const alunoDistrito = d.aluno?.distrito || '______';
+  const alunoProvincia = d.aluno?.provincia || '______';
   const anoLectivo = d.anoLectivo || d.anoLetivo || state.tenant?.ano_letivo_ativo || '2026';
   const grauClasse = d.grauAno || d.aluno?.turma?.grau_ano || d.aluno?.classe || '---';
   const area = d.area || d.aluno?.turma?.area || d.aluno?.area || '---';

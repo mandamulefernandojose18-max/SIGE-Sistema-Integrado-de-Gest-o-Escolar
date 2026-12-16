@@ -98,7 +98,8 @@ GUIAS = [
               'alunos reprovados ou com avaliações pendentes não têm certificado (o sistema recusa a emissão individual, em lote e o registo). '
               'O número do livro de Termo de Exames impresso na declaração e no certificado é o do Termo de Exame do aluno nesse ano lectivo (o da folha é o mesmo): '
               'emita primeiro o Termo; enquanto não for emitido, o documento sai com o espaço em branco para preencher à mão. '
-              'Os nomes e as categorias de quem assina vêm das contas do Director e do Chefe da Secretaria (Definições, Direcção da Escola); sem registo ficam em branco, tal como o número da pauta.'},
+              'Os nomes e as categorias de quem assina vêm das contas do Director e do Chefe da Secretaria (Definições, Direcção da Escola); sem registo ficam em branco, tal como o número da pauta. '
+              'A naturalidade no certificado é a da ficha do aluno (Província e Distrito); se não estiver registada, fica em branco: preencha-a na ficha antes de emitir.'},
     {'id': 'pagar_propina', 'destino': 'aluno-pagamentos', 'rotulo': 'Abrir As Minhas Propinas',
      'chaves': [' como pago', ' pagar propina', ' pagar a propina', ' pagamento por', ' m pesa', ' mpesa', ' e mola', ' emola', ' recibo'],
      'texto': 'Pode pagar a propina por carteira móvel (M-Pesa ou e-Mola), POS, transferência bancária ou numerário. No Espaço do Aluno → As Minhas Propinas vê as faturas pendentes e pagas e, depois de transferir, comunica a referência para a escola confirmar; '

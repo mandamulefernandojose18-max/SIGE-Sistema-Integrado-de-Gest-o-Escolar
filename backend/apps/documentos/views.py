@@ -422,8 +422,8 @@ def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao
             'tipo_documento': aluno.tipo_documento or 'B.I.',
             'numero_documento': aluno.numero_documento or getattr(aluno, 'bi_numero', None) or aluno.matricula or '---',
             'data_nascimento': str(aluno.data_nascimento) if aluno.data_nascimento else None,
-            'distrito': aluno.distrito or escola.distrito or 'Massinga',
-            'provincia': aluno.provincia or escola.provincia or 'Inhambane',
+            'distrito': aluno.distrito or '',
+            'provincia': aluno.provincia or '',
             'turma': {
                 'nome': aluno.turma.nome if aluno.turma else '',
                 'grau_ano': grau_ano_str,
@@ -508,8 +508,8 @@ def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliaca
             'tipo_documento': aluno.tipo_documento or 'BI',
             'numero_documento': aluno.numero_documento or getattr(aluno, 'bi_numero', None) or '',
             'data_nascimento': str(aluno.data_nascimento) if aluno.data_nascimento else None,
-            'distrito': aluno.distrito or escola.distrito or 'Massinga',
-            'provincia': aluno.provincia or escola.provincia or 'Inhambane',
+            'distrito': aluno.distrito or '',
+            'provincia': aluno.provincia or '',
             'turma': {
                 'nome': aluno.turma.nome if aluno.turma else '',
                 'grau_ano': grau_ano_str,

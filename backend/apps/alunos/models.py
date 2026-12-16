@@ -35,8 +35,8 @@ class Aluno(models.Model):
     numero_documento = models.CharField(max_length=100, blank=True, null=True)
     nuit = models.CharField(max_length=50, blank=True, null=True)
     nacionalidade = models.CharField(max_length=100, default='Moçambicana')
-    provincia = models.CharField(max_length=100, default='Maputo')
-    distrito = models.CharField(max_length=100, default='Cidade de Maputo')
+    provincia = models.CharField(max_length=100, default='', blank=True)          # vazio = não registada
+    distrito = models.CharField(max_length=100, default='', blank=True)
     pai = models.CharField(max_length=255, blank=True, null=True)
     mae = models.CharField(max_length=255, blank=True, null=True)
     nome_responsavel = models.CharField(max_length=255, blank=True, null=True)
