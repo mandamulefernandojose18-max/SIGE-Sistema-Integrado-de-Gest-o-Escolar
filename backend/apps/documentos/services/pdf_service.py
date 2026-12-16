@@ -9,6 +9,7 @@ pontilhado de preenchimento milimétrico e suporte dinâmico a Portrait/Landscap
 """
 from .area_aluno import sufixo_area
 from .regras_medias import limite_positiva
+from .assinantes import assinantes_da_escola
 from common.utils.avaliacoes_mocambique import obter_disciplinas_plano_curricular
 import io
 import os
@@ -1521,8 +1522,9 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
     escola_nome = _obter_campo_escola(escola, 'nome', 'Escola Secundária').upper()
     if not escola_nome.startswith('ESCOLA'):
         escola_nome = f"ESCOLA SECUNDÁRIA DE {escola_nome}"
-    dir_nome = director_nome or getattr(escola, 'director_nome', '') or ''
-    dir_carreira = director_carreira or getattr(escola, 'director_carreira', '') or ''
+    assinantes = assinantes_da_escola(escola)
+    dir_nome = director_nome or assinantes['director_nome']
+    dir_carreira = director_carreira or assinantes['director_carreira']
 
     style_country = ParagraphStyle('Country', parent=styles['Normal'], alignment=1, fontSize=11, leading=13, fontName='Times-Bold')
     style_gov = ParagraphStyle('Gov', parent=styles['Normal'], alignment=1, fontSize=10, leading=12, fontName='Times-Bold')
@@ -1681,7 +1683,7 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
     sig_data = [
         ["O Director da Escola"],
         ["___________________________________"],
-        [dir_nome if dir_nome else "A Direcção"],
+        [dir_nome],
         [f"/{dir_carreira}/" if dir_carreira else ""]
     ]
     t_sig = Table(sig_data, colWidths=[18.0 * cm])
@@ -1758,10 +1760,11 @@ def construir_elementos_certificado(aluno, escola, ano_letivo, notas_disciplinas
     escola_nome = _obter_campo_escola(escola, 'nome', 'Escola Secundária').upper()
     if not escola_nome.startswith('ESCOLA'):
         escola_nome = f"ESCOLA SECUNDÁRIA DE {escola_nome}"
-    dir_nome = kwargs.get('director_nome') or getattr(escola, 'director_nome', '') or ''
-    dir_carreira = kwargs.get('director_carreira') or getattr(escola, 'director_carreira', '') or ''
-    chefe_nome = kwargs.get('chefe_secretaria_nome') or getattr(escola, 'chefe_secretaria_nome', '') or ''
-    chefe_carreira = kwargs.get('chefe_secretaria_carreira') or getattr(escola, 'chefe_secretaria_carreira', '') or ''
+    assinantes = assinantes_da_escola(escola)
+    dir_nome = kwargs.get('director_nome') or assinantes['director_nome']
+    dir_carreira = kwargs.get('director_carreira') or assinantes['director_carreira']
+    chefe_nome = kwargs.get('chefe_secretaria_nome') or assinantes['chefe_nome']
+    chefe_carreira = kwargs.get('chefe_secretaria_carreira') or assinantes['chefe_carreira']
 
     style_country = ParagraphStyle('Country', parent=styles['Normal'], alignment=1, fontSize=11, leading=13, fontName='Times-Bold')
     style_mec = ParagraphStyle('Mec', parent=styles['Normal'], alignment=1, fontSize=10, leading=12, fontName='Times-Bold')
@@ -1803,7 +1806,7 @@ def construir_elementos_certificado(aluno, escola, ano_letivo, notas_disciplinas
         except Exception:
             pass
 
-    chefe_ident = f"<b>{chefe_nome}</b>" + (f", <i>/{chefe_carreira}/</i>" if chefe_carreira else "") + ", " if chefe_nome else ""
+    chefe_ident = f"<b>{chefe_nome}</b>" + (f", <i>/{chefe_carreira}/</i>" if chefe_carreira else "") + ", " if chefe_nome else "______________________________, "
     corpo = (
         f"b) {chefe_ident}Chefe da secretaria da <b>{escola_nome}</b>, "
         f"distrito de <b>{dist}</b>, província de <b>{prov}</b>, CERTIFICO em cumprimento do despacho exarado em requerimento "
@@ -1907,7 +1910,7 @@ def construir_elementos_certificado(aluno, escola, ano_letivo, notas_disciplinas
     bottom_elements = []
 
     # Texto de Encerramento Oficial
-    pauta_num = kwargs.get('pauta_num', '01')
+    pauta_num = kwargs.get('pauta_num') or '______'
     from apps.notas.termos_servico import referencia_no_livro
     termo_num = referencia_no_livro(escola, aluno, ano_letivo or 2026)[0] or '______'
     matricula = getattr(aluno, 'matricula', 'MAT-2026-1006')

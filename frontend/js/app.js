@@ -16709,8 +16709,8 @@ function obterHtmlDeclaracaoOficial(d) {
   const escolaNome = (d.escola?.nome || 'Escola Secundária').toUpperCase();
   const provincia = (d.escola?.provincia || 'Inhambane').toUpperCase();
   const distrito = (d.escola?.distrito || 'Massinga');
-  const directorNome = d.directorNome || 'Pero Chitofo Murrombe';
-  const directorCarreira = d.directorCarreira || 'Especialista de Educação';
+  const directorNome = d.directorNome || '';
+  const directorCarreira = d.directorCarreira || '';
   
   const alunoNome = (d.aluno?.nomeCompleto || d.aluno?.nome || 'ALUNO NÃO IDENTIFICADO').toUpperCase();
   const pai = d.aluno?.pai || '...........................................';
@@ -16837,8 +16837,8 @@ function obterHtmlDeclaracaoOficial(d) {
             <div style="text-align: right; margin-bottom: 6px; font-size: 10pt;">${distrito}, aos ${agora.getDate()} de ${meses[agora.getMonth()]} de ${agora.getFullYear()}</div>
             <div style="font-weight: bold;">O Director da Escola</div>
             <div style="border-bottom: 1px solid #111; margin: 22px auto 4px; width: 45%;"></div>
-            <div style="font-weight: bold;">${directorNome}</div>
-            <div style="font-size: 8.5pt; font-style: italic;">/${directorCarreira}/</div>
+            <div style="font-weight: bold;">${directorNome || '&nbsp;'}</div>
+            <div style="font-size: 8.5pt; font-style: italic;">${directorCarreira ? `/${directorCarreira}/` : '&nbsp;'}</div>
           </div>
         </div>
       </div>
@@ -16958,7 +16958,7 @@ function obterHtmlCertificadoOficial(d) {
     mediaGlobalVal = Math.round(Number(d.mediaGeral));
   }
   const mediaGlobalStr = mediaGlobalVal !== null ? `( ${mediaGlobalVal} ) Valores` : `( --- )`;
-  const pautaNum = d.pautaNumero || '01';
+  const pautaNum = d.pautaNumero || '______';
   const termoExames = d.termoExames || '______';
 
   const agora = new Date();
@@ -16994,7 +16994,7 @@ function obterHtmlCertificadoOficial(d) {
         <!-- Texto Declarativo Oficial do Chefe de Secretaria -->
         <div style="position: relative; z-index: 1; flex: 1; width: 100%; max-width: 100%; box-sizing: border-box;">
           <p style="text-align: justify; font-size: 10.5pt; line-height: 1.45; margin: 0 0 8px 0; text-indent: 20px;">
-            b) <strong>${chefeNome}</strong>, <em>/${chefeCarreira}/</em>, Chefe da secretaria da <strong>${escolaNomeFormatado}</strong>, distrito de <strong>${distrito}</strong>, província de <strong>${provincia}</strong>, CERTIFICO em cumprimento do despacho exarado em requerimento que fica arquivado nesta secretaria que <strong>${alunoNome}</strong>, do Sexo <strong>${sexo}</strong>, natural de <strong>${alunoDistrito}</strong>, distrito de <strong>${alunoDistrito}</strong>, província de <strong>${alunoProvincia}</strong>, nascido no dia <strong>${diaNasc} de ${mesNasc} de ${anoNasc}</strong>, filho/a de <strong>${pai}</strong> e de <strong>${mae}</strong>, concluiu nesta escola como aluno c) <strong>Interno</strong>, em <strong>Dezembro de ${anoLectivo}</strong>, a <strong>${grauClasse}</strong> na área de <strong>${area}</strong>, tendo obtido os seguintes resultados:
+            b) ${chefeNome ? `<strong>${chefeNome}</strong>, ${chefeCarreira ? `<em>/${chefeCarreira}/</em>, ` : ''}` : '______________________________, '}Chefe da secretaria da <strong>${escolaNomeFormatado}</strong>, distrito de <strong>${distrito}</strong>, província de <strong>${provincia}</strong>, CERTIFICO em cumprimento do despacho exarado em requerimento que fica arquivado nesta secretaria que <strong>${alunoNome}</strong>, do Sexo <strong>${sexo}</strong>, natural de <strong>${alunoDistrito}</strong>, distrito de <strong>${alunoDistrito}</strong>, província de <strong>${alunoProvincia}</strong>, nascido no dia <strong>${diaNasc} de ${mesNasc} de ${anoNasc}</strong>, filho/a de <strong>${pai}</strong> e de <strong>${mae}</strong>, concluiu nesta escola como aluno c) <strong>Interno</strong>, em <strong>Dezembro de ${anoLectivo}</strong>, a <strong>${grauClasse}</strong> na área de <strong>${area}</strong>, tendo obtido os seguintes resultados:
           </p>
 
           <!-- Grelha de Disciplinas contida rigorosamente dentro das bordas duplas -->
@@ -17029,8 +17029,8 @@ function obterHtmlCertificadoOficial(d) {
               <div style="margin-top: 6px; text-align: center;">
                 <div style="font-weight: bold;">O Chefe da Secretaria</div>
                 <div style="border-bottom: 1px solid #111; margin: 14px auto 3px; width: 85%;"></div>
-                <div style="font-weight: bold;">${chefeNome}</div>
-                <div style="font-size: 8.5pt; font-style: italic;">/${chefeCarreira}/</div>
+                <div style="font-weight: bold;">${chefeNome || '&nbsp;'}</div>
+                <div style="font-size: 8.5pt; font-style: italic;">${chefeCarreira ? `/${chefeCarreira}/` : '&nbsp;'}</div>
               </div>
             </div>
 
@@ -17046,8 +17046,8 @@ function obterHtmlCertificadoOficial(d) {
             <div style="width: 34%; text-align: center;">
               <div style="font-weight: bold;">O Director da Escola</div>
               <div style="border-bottom: 1px solid #111; margin: 24px auto 3px; width: 85%;"></div>
-              <div style="font-weight: bold;">${directorNome}</div>
-              <div style="font-size: 8.5pt; font-style: italic;">/${directorCarreira}/</div>
+              <div style="font-weight: bold;">${directorNome || '&nbsp;'}</div>
+              <div style="font-size: 8.5pt; font-style: italic;">${directorCarreira ? `/${directorCarreira}/` : '&nbsp;'}</div>
             </div>
           </div>
         </div>

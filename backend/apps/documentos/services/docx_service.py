@@ -490,7 +490,7 @@ def inserir_conteudo_declaracao_docx(doc, aluno, escola, ano_letivo, notas_disci
     prov = (getattr(escola, 'provincia', 'Inhambane') or 'Inhambane').upper()
     dist = (getattr(escola, 'distrito', 'Massinga') or 'Massinga').title()
     escola_nome = _obter_campo_escola(escola, 'nome', 'Escola Secundária').upper()
-    dir_nome = director_nome or getattr(escola, 'director_nome', None) or 'Pero Chitofo Murrombe'
+    dir_nome = director_nome or getattr(escola, 'director_nome', None) or ''
 
     # Logótipo Oficial Escolhido pela Instituição
     inserir_logo_cabecalho_docx(doc, escola, largura_pol=0.9)
@@ -629,7 +629,7 @@ def inserir_conteudo_certificado_docx(doc, aluno, escola, ano_letivo, notas_disc
     prov = (getattr(escola, 'provincia', 'Inhambane') or 'Inhambane').upper()
     dist = (getattr(escola, 'distrito', 'Massinga') or 'Massinga').title()
     escola_nome = _obter_campo_escola(escola, 'nome', 'Escola Secundária').upper()
-    dir_nome = getattr(escola, 'director_nome', None) or 'Pero Chitofo Murrombe'
+    dir_nome = getattr(escola, 'director_nome', None) or ''
 
     # Logótipo Oficial Escolhido pela Instituição
     inserir_logo_cabecalho_docx(doc, escola, largura_pol=0.9)

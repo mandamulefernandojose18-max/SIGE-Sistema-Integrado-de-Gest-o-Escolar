@@ -1079,7 +1079,7 @@ def gerar_declaracao_xlsx(aluno, escola, ano_letivo, notas_disciplinas, media_gl
     row_idx += 1
 
     row_idx += 2
-    dir_nome = director_nome or getattr(escola, 'director_nome', None) or 'Pero Chitofo Murrombe'
+    dir_nome = director_nome or getattr(escola, 'director_nome', None) or '____________________'
     ws.merge_cells(f'A{row_idx}:B{row_idx}')
     ws[f'A{row_idx}'] = f"O Director da Escola: {dir_nome}"
     ws[f'A{row_idx}'].font = FONT_REGULAR_BOLD

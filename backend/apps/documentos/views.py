@@ -1,6 +1,7 @@
 from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework import permissions
 from .services.regras_medias import limite_positiva, definir_limiar_positiva
+from .services.assinantes import assinantes_da_escola
 import os
 import json
 import uuid
@@ -401,7 +402,8 @@ def _campos_do_termo(aluno, escola, termos=None):
     return {'termoExames': texto, 'folha': texto, 'temExame': com_exame}
 
 
-def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao, termos=None):
+def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao, termos=None, assinantes=None):
+    assinantes = assinantes or assinantes_da_escola(escola)
     codigo_inst = getattr(escola, 'codigo_escola', None) or f"ESC-{str(escola.id)[:4].upper()}"
     grau_ano_str = (aluno.turma.grau_ano if aluno.turma else aluno.classe) or '10ª Classe'
 
@@ -444,8 +446,8 @@ def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao
         'resultadoOficial': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
         'resultadoFinal': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
         'situacaoGlobal': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
-        'directorNome': escola.director_nome or 'Pero Chitofo Murrombe',
-        'directorCarreira': getattr(escola, 'director_carreira', 'Especialista de Educação'),
+        'directorNome': assinantes['director_nome'],
+        'directorCarreira': assinantes['director_carreira'],
         'declaracao': {
             'aluno': aluno.nome,
             'matricula': aluno.matricula,
@@ -457,7 +459,8 @@ def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao
     }
 
 def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliacao, usuario=None, cert_prefetched=None,
-                               termos=None):
+                               termos=None, assinantes=None):
+    assinantes = assinantes or assinantes_da_escola(escola)
     codigo_inst = getattr(escola, 'codigo_escola', None) or f"ESC-{str(escola.id)[:4].upper()}"
     grau_ano_str = (aluno.turma.grau_ano if aluno.turma else aluno.classe) or '12ª Classe'
     area_str = (aluno.turma.area if aluno.turma else aluno.area) or 'Ciências e Letras'
@@ -543,10 +546,10 @@ def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliaca
         'situacaoGlobal': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
         'anoLectivo': escola.ano_letivo_ativo or '2026',
         'anoLetivo': escola.ano_letivo_ativo or '2026',
-        'directorNome': escola.director_nome or 'Pero Chitofo Murrombe',
-        'directorCarreira': getattr(escola, 'director_carreira', 'Especialista de Educação'),
-        'chefeSecretariaNome': getattr(escola, 'chefe_secretaria_nome', 'Glória João Zunguze'),
-        'chefeSecretariaCarreira': getattr(escola, 'chefe_secretaria_carreira', 'Técnica Profissional'),
+        'directorNome': assinantes['director_nome'],
+        'directorCarreira': assinantes['director_carreira'],
+        'chefeSecretariaNome': assinantes['chefe_nome'],
+        'chefeSecretariaCarreira': assinantes['chefe_carreira'],
         'codigo_autenticidade': cert.codigo_autenticidade,
         'codigoAutenticidade': cert.codigo_autenticidade,
         'qrcode_data': qr_img_b64,
@@ -1019,6 +1022,7 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
     if tipo in ('DECLARACAO', 'CERTIFICADO'):
         from apps.notas.termos_servico import numeros_existentes
         termos = numeros_existentes(escola, escola.ano_letivo_ativo or '2026', [a.id for a in alunos])
+    assinantes = assinantes_da_escola(escola) if tipo in ('DECLARACAO', 'CERTIFICADO') else None
 
     pagamentos_por_aluno = {}
     if tipo == 'RECIBO' and alunos:
@@ -1070,11 +1074,12 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         if tipo == 'CERTIFICADO' and motivo_sem_certificado(dados_disc, turma.grau_ano, avaliacao):
             continue  # reprovado ou pendente: sem certificado
         if tipo == 'DECLARACAO':
-            doc = montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao, termos=termos)
+            doc = montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao, termos=termos, assinantes=assinantes)
         elif tipo == 'CERTIFICADO':
             doc = montar_payload_certificado(
                 aluno, escola, dados_disc, media_global, avaliacao,
-                getattr(request, 'user', None), cert_prefetched=certs_por_aluno.get(aluno.id), termos=termos
+                getattr(request, 'user', None), cert_prefetched=certs_por_aluno.get(aluno.id), termos=termos,
+                assinantes=assinantes
             )
         elif tipo == 'FICHA':
             doc = {
