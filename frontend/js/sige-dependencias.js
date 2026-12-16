@@ -104,6 +104,20 @@
   reg('mcertTipo', [dep('mcertAluno', 'o Aluno')]);
   reg('mpagAluno', [], 'alunos');
   reg('mlotTurma', [], 'turmas');
+  // Exames, desbloqueio, cargos pedagógicos, gateway e pagamentos
+  reg('exameClasseFilter', [], 'turmas');
+  reg('exameTurmaSelect', [dep('exameClasseFilter', 'a Classe')], 'turmas');
+  reg('desbloqueioTurma', [], 'turmas');
+  reg('atrClasse', [dep('atrCargo', 'o Cargo')], 'classes');
+  reg('atrLocal', [dep('atrCargo', 'o Cargo'), dep('atrClasse', 'a Classe')],
+    () => (document.getElementById('atrCargo')?.value === 'DELEGADO_DISCIPLINA' ? 'disciplinas' : 'turmas'));
+  reg('atrProfessor', [], 'professores');
+  reg('coordProf', [], 'professores');
+  reg('smsTurmaId', [], 'turmas');
+  reg('pagManualAlunoSelect', [], 'alunos');
+  reg('eiaClasseClasse', [], 'turmas');
+  // Superadmin: a escola de destino escolhe-se antes de tudo o que dela depende
+  REGISTO.maClasse.depende.unshift(dep('maEscola', 'a Escola'));
   // Localização (Província → Distrito)
   reg('cadEscolaDistrito', [dep('cadEscolaProvincia', 'a Província')]);
   reg('editEscolaDistrito', [dep('editEscolaProvincia', 'a Província')]);
@@ -116,6 +130,17 @@
   // ---------------------------------------------------------------------------------------------
   // 3. Utilitários de estado
   // ---------------------------------------------------------------------------------------------
+  // Ids gerados com prefixo (fichas pessoais: <prefixo>_naturalidade depende de <prefixo>_naturalidade_provincia).
+  const PADROES = [
+    { seletor: '[id$="_naturalidade"]', re: /^(.+)_naturalidade$/,
+      fazer: (m) => ({ depende: [dep(m[1] + '_naturalidade_provincia', 'a Província')], fonte: null, nome: null }) }
+  ];
+  function entradaPorPadrao(id) {
+    if (!id) return null;
+    for (const p of PADROES) { const m = p.re.exec(id); if (m) return p.fazer(m); }
+    return null;
+  }
+
   const TODAS = new Set(['', 'TODAS', 'TODOS']);
   const ehCampo = (el) => !!el && /^(SELECT|INPUT|TEXTAREA)$/.test(el.tagName);
   const porId = (id) => (id ? document.getElementById(id) : null);
@@ -194,6 +219,8 @@
   function entradaDe(el) {
     if (!el) return null;
     if (el.id && REGISTO[el.id]) return REGISTO[el.id];
+    const porPadrao = entradaPorPadrao(el.id);
+    if (porPadrao) return porPadrao;
     const attr = el.getAttribute && el.getAttribute('data-sige-depende');
     if (!attr) return null;
     const nomes = (el.getAttribute('data-sige-depende-nome') || '').split('|');
@@ -204,10 +231,17 @@
     };
   }
   function fonteEfectiva(chave) {
+    if (typeof chave === 'function') { try { chave = chave(); } catch (_) { chave = null; } }
     if (!chave) return null;
     const role = appState()?.user?.role;
     const k = role === 'PROFESSOR' && FONTE_DO_PROFESSOR[chave] ? FONTE_DO_PROFESSOR[chave] : chave;
     return FONTES[k] ? { chave: k, ...FONTES[k] } : null;
+  }
+  // «Para esta selecção» só faz sentido quando a lista é filtrada pelo campo-pai (turmas, disciplinas, alunos).
+  function listaFiltradaPeloPai(fonte) {
+    let k = fonte;
+    if (typeof k === 'function') { try { k = k(); } catch (_) { k = null; } }
+    return ['turmas', 'disciplinas', 'alunos'].includes(k);
   }
   function podeCadastrar(f) {
     const p = painelActual();
@@ -252,7 +286,7 @@
       if (pai.tagName === 'SELECT' && opcoesReais(pai) === 0) {
         if (!listaEstavel(pai)) return null;               // ainda a carregar: não bloquear
         const ep = entradaDe(pai);
-        const sd = semDados(pai, ep && ep.fonte ? ep : entrada, ep && ep.fonte ? 'geral' : 'selecao');
+        const sd = semDados(pai, ep && ep.fonte ? ep : entrada, ep && ep.fonte ? 'geral' : (listaFiltradaPeloPai(entrada.fonte) ? 'selecao' : 'geral'));
         if (sd) return sd;
       }
       const verbo = pai.tagName === 'SELECT' || pai.type === 'checkbox' || pai.type === 'radio' ? 'Seleccione' : 'Preencha';
@@ -260,7 +294,7 @@
     }
     // Pais satisfeitos: o próprio campo não tem nada para escolher?
     if (el.tagName === 'SELECT' && entrada.fonte && opcoesReais(el) === 0 && listaEstavel(el)) {
-      return semDados(el, entrada, entrada.depende.length ? 'selecao' : 'geral');
+      return semDados(el, entrada, entrada.depende.length && listaFiltradaPeloPai(entrada.fonte) ? 'selecao' : 'geral');
     }
     return null;
   }
@@ -397,9 +431,10 @@
   function refrescar() {
     agendado = 0;
     const ids = Object.keys(REGISTO);
-    const extra = document.querySelectorAll('[data-sige-depende]');
+    const extra = document.querySelectorAll('[data-sige-depende],' + PADROES.map((p) => p.seletor).join(','));
     const marcar = (el) => {
       if (!ehCampo(el)) return;
+      if (el.tagName === 'SELECT') actualizarMarca(el); // regista quando o campo apareceu e quando a lista mudou
       let b = null;
       try { b = avaliar(el); } catch (_) { b = null; }
       const ja = el.classList.contains('sige-dep-bloqueado');

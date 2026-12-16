@@ -9165,7 +9165,10 @@ function aoMudarParentescoEncarregado(p) {
   if (!nomes[par]) {
     resp.value = '';
     resp.readOnly = false;
-    if (typeof mostrarToast === 'function') mostrarToast(par === 'PAI' ? 'Preencha primeiro o nome do pai.' : par === 'MAE' ? 'Preencha primeiro o nome da mãe.' : 'Preencha primeiro o nome do aluno.', 'warning');
+    const textoFalta = par === 'PAI' ? 'Preencha primeiro o nome do pai.' : par === 'MAE' ? 'Preencha primeiro o nome da mãe.' : 'Preencha primeiro o nome do aluno.';
+    const campoFalta = document.getElementById(par === 'PAI' ? `${p}Pai` : par === 'MAE' ? `${p}Mae` : `${p}Nome`);
+    if (campoFalta && window.SIGE_DEP) window.SIGE_DEP.orientar(campoFalta, textoFalta, { ancora: resp });
+    else if (typeof mostrarToast === 'function') mostrarToast(textoFalta, 'warning');
     return;
   }
   resp.value = nomes[par];

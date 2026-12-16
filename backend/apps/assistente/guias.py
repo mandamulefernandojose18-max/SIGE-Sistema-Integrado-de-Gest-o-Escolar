@@ -36,6 +36,8 @@ GUIAS = [
               'Se a lista está vazia porque ainda não foi cadastrada, o aviso diz o que falta: quem pode cadastrar vê «Cadastre primeiro as Turmas» com um botão que abre a página certa; '
               'quem depende de outro portal vê «Aguarde o cadastro das Turmas pelo Sector Pedagógico» (o professor vê «Aguarde a atribuição das Turmas e Disciplinas pelo Sector Pedagógico»). '
               'Quem cadastra: Classes e Disciplinas, o Plano Curricular (Direcção e Sector Pedagógico); Turmas, o Sector Pedagógico ou a Direcção; Alunos, a Secretaria; Professores, a Secretaria. '
+              'O mesmo vale para o cargo pedagógico (Cargo → Classe → Turma ou Disciplina), os exames (Classe → Turma), a naturalidade (Província → Distrito), a matrícula feita pelo Super Admin (Escola → Classe → Turma) e o Nome do Encarregado (preencha primeiro o nome do pai, da mãe ou do aluno). '
+              'Os filtros que têm a opção «Todas» (Alunos, Turmas, Transferências, Pautas) nunca ficam bloqueados. '
               'Assim que o campo anterior é escolhido, o campo seguinte abre sozinho.'},
     {'id': 'matricula', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' matricula', ' matricular', ' inscrever', ' inscricao', ' cadastrar aluno', ' ficha do aluno', ' registar aluno'],
