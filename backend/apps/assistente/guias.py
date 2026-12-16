@@ -157,7 +157,8 @@ GUIAS = [
     {'id': 'guias_marcha_guia', 'destino': 'guias-marcha', 'rotulo': 'Abrir Guias de Marcha',
      'chaves': [' guia de marcha', ' guias de marcha', ' guia de ferias', ' guia de orientacao', ' guia de servico', ' emitir guia de marcha'],
      'texto': 'Em Guias de Marcha (portal da Secretaria) emite em PDF as guias dos funcionários (docentes, Secretaria e Direcção). '
-              'Escolha o tipo (Férias, Transferência, Orientação, Missão de serviço, Formação, Consulta médica, Licença, Apresentação ou Outro), ajuste a finalidade e preencha destino, datas, transporte e observações; o que ficar vazio sai em branco para preencher à mão. '
+              'Escolha o tipo (Férias, Transferência, Orientação, Missão de serviço, Formação, Consulta médica, Licença, Apresentação ou Outro), ajuste o motivo (o texto a seguir a «Segue») e preencha as datas; destino, transporte e observações são opcionais; datas vazias saem em branco para preencher à mão. '
+              'A guia segue o modelo oficial: «Guia de Marcha nº___/SIGLA/___/ano», texto da licença ou motivo, datas de partida e regresso, e a assinatura com a categoria por baixo do nome (=Técnico=). A categoria da Chefe da Secretaria regista-a o Director em Definições da escola, no cartão Direcção da Escola. '
               'Em «Grupo» e «Para quem» indique se as guias são para todos ou só para funcionários escolhidos (pesquise o nome e assinale). '
               'Em «Guias por página» escolha 1, 2, 3, 4 ou 6 (com 1, cada guia ocupa uma página A4; há tracejado de corte). «N.º da 1.ª guia» numera as guias em sequência; vazio deixa o número para preencher à mão. '
               'A única assinatura é a da Chefe da Secretaria e, ao exportar, escolhe-se se saem com o carimbo da escola. '

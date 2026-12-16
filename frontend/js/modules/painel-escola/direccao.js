@@ -20,8 +20,9 @@ window.htmlBlocoDireccao = function() {
     <div class="row g-2">
       <div class="col-12 col-md-6"><label class="form-label small mb-1">Nome completo</label><input type="text" id="dirNome" class="form-control form-control-sm"></div>
       <div class="col-12 col-md-6"><label class="form-label small mb-1">Cargo</label><select id="dirCargo" class="form-select form-select-sm"></select></div>
-      <div class="col-6"><label class="form-label small mb-1">Telefone</label><input type="tel" id="dirTelefone" class="form-control form-control-sm" inputmode="tel"></div>
-      <div class="col-6"><label class="form-label small mb-1">E-mail</label><input type="email" id="dirEmail" class="form-control form-control-sm"></div>
+      <div class="col-12 col-md-4"><label class="form-label small mb-1">Categoria</label><input type="text" id="dirCategoria" class="form-control form-control-sm" maxlength="100"></div>
+      <div class="col-6 col-md-4"><label class="form-label small mb-1">Telefone</label><input type="tel" id="dirTelefone" class="form-control form-control-sm" inputmode="tel"></div>
+      <div class="col-6 col-md-4"><label class="form-label small mb-1">E-mail</label><input type="email" id="dirEmail" class="form-control form-control-sm"></div>
     </div>
     <div class="d-flex gap-2 justify-content-end mt-2">
       <button type="button" class="btn btn-sm btn-light border" onclick="fecharFormDireccao()">Cancelar</button>
@@ -63,6 +64,7 @@ window.abrirFormDireccao = function(id) {
   document.getElementById('dirId').value = d ? d.id : '';
   document.getElementById('dirNome').value = d ? d.nome : '';
   document.getElementById('dirTelefone').value = d ? d.telefone : '';
+  document.getElementById('dirCategoria').value = d ? (d.categoria || '') : '';
   document.getElementById('dirEmail').value = d && !/@sige\.edu\.mz$/i.test(d.email) ? d.email : '';
   if (d) {
     // O titular com perfil de administração mantém o cargo de Director
@@ -90,6 +92,7 @@ window.guardarDireccao = async function() {
   const body = {
     nome: document.getElementById('dirNome').value,
     cargo: document.getElementById('dirCargo').value,
+    categoria: document.getElementById('dirCategoria').value,
     telefone: document.getElementById('dirTelefone').value,
     email: document.getElementById('dirEmail').value,
   };

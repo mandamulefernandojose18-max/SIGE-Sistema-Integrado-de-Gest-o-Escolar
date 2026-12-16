@@ -906,7 +906,9 @@ Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagóg
 
 ### Módulo 17-E: Guias de Marcha (`#view-guias-marcha`, painel da Secretaria) — v2.9.190
 - Página **exclusiva da Secretaria** (Chefe da Secretaria e Secretaria) para emitir em **PDF** as Guias de Marcha dos funcionários activos da escola: docentes, Secretaria e Direcção (sem repetir quem tenha o mesmo NUIT ou documento).
-- **Tipos:** Férias, Transferência, Orientação, Missão de serviço, Formação / Capacitação, Consulta / Junta Médica, Licença, Apresentação e Outro motivo (finalidade editável). Campos: destino, datas, meio de transporte, observações, local e data de emissão e número da 1.ª guia (numeração sequencial no documento). Campo vazio sai em branco para preencher à mão.
+- **Modelo:** emblema e «República de Moçambique / Província / Governo do Distrito / Escola»; «Guia de Marcha nº___/SIGLA/___/ano» (sigla = iniciais do nome da escola); «Segue em gozo de licença anual, o senhor (a) …, funcionário afecto na escola acima, devendo partir em … e regressa em …»; local e data; «O Chefe da secretaria», linha, nome e =Categoria=.
+- **Tipos:** Férias, Transferência, Orientação, Missão de serviço, Formação / Capacitação, Consulta / Junta Médica, Licença, Apresentação e Outro motivo (o motivo, texto a seguir a «Segue», é editável). Destino, meio de transporte e observações são opcionais; datas e número vazios saem em branco para preencher à mão.
+- **Categoria de quem assina:** campo «Categoria» no cartão Direcção da Escola (`/api/v1/escola-admin/direccao`, chave `categoria`).
 - **Para quem:** filtros em cascata Grupo → Todos ou Escolher funcionários (pesquisa por nome e lista de altura fixa).
 - **Guias por página:** 1 (uma guia por página A4), 2, 3, 4 ou 6, com tracejado de corte; o texto ajusta-se ao espaço sem cortes nem sobreposições.
 - **Assinatura:** só a da **Chefe da Secretaria** (conta activa; sem ela, o nome registado nos dados da escola). Pergunta sempre «com ou sem carimbo»; com carimbo, é desenhado junto da assinatura de cada guia.

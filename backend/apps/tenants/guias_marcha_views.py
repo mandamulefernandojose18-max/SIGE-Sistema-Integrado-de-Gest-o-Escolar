@@ -47,7 +47,7 @@ def funcionarios_da_escola(escola):
     lista, vistos = [], set()
 
     def juntar(item):
-        chaves = {(k, item[k].strip().upper()) for k in ('nuit', 'numero_documento') if item[k]}
+        chaves = {(k, v.strip().upper()) for k, v in item.pop('identificacao').items() if v}
         if chaves & vistos:
             return
         vistos.update(chaves)
@@ -55,17 +55,15 @@ def funcionarios_da_escola(escola):
 
     for u in Usuario.objects.filter(escola=escola, ativo=True, role__in=PERFIS_DIRECCAO + PERFIS_SECRETARIA):
         juntar({
-            'id': str(u.id), 'nome': u.nome, 'genero': u.genero or '', 'funcao': _funcao_do_usuario(u),
-            'grupo': 'DIRECCAO' if u.role in PERFIS_DIRECCAO else 'SECRETARIA', 'categoria': u.categoria or '',
-            'tipo_documento': u.tipo_documento or '', 'numero_documento': u.numero_documento or '', 'nuit': u.nuit or '',
+            'id': str(u.id), 'nome': u.nome, 'funcao': _funcao_do_usuario(u),
+            'grupo': 'DIRECCAO' if u.role in PERFIS_DIRECCAO else 'SECRETARIA',
+            'identificacao': {'nuit': u.nuit, 'documento': u.numero_documento},
         })
     for p in Professor.objects.filter(escola=escola, ativo=True):
-        genero = str(p.genero or '').strip().upper()[:1]
         juntar({
-            'id': str(p.id), 'nome': f"{p.nome} {p.apelido or ''}".strip(), 'genero': genero,
-            'funcao': {'M': 'Professor', 'F': 'Professora'}.get(genero, 'Docente'), 'grupo': 'DOCENTE',
-            'categoria': p.carreira or '', 'tipo_documento': p.tipo_documento or '',
-            'numero_documento': p.numero_documento or '', 'nuit': p.nuit or '',
+            'id': str(p.id), 'nome': f"{p.nome} {p.apelido or ''}".strip(),
+            'funcao': {'M': 'Professor', 'F': 'Professora'}.get(str(p.genero or '').upper()[:1], 'Docente'),
+            'grupo': 'DOCENTE', 'identificacao': {'nuit': p.nuit, 'documento': p.numero_documento},
         })
     return sorted(lista, key=lambda f: f['nome'].casefold())
 
@@ -74,8 +72,8 @@ def chefe_da_secretaria(escola):
     """A conta activa de Chefe da Secretaria; sem conta, o nome registado nos dados da escola."""
     u = Usuario.objects.filter(escola=escola, role='CHEFE_SECRETARIA', ativo=True).order_by('date_joined').first()
     if u:
-        return {'nome': u.nome, 'genero': u.genero or ''}
-    return {'nome': (escola.chefe_secretaria_nome or '').strip(), 'genero': ''}
+        return {'nome': u.nome, 'genero': u.genero or '', 'categoria': (u.categoria or '').strip()}
+    return {'nome': (escola.chefe_secretaria_nome or '').strip(), 'genero': '', 'categoria': ''}
 
 
 class GuiasMarchaView(APIView):
@@ -85,13 +83,14 @@ class GuiasMarchaView(APIView):
         escola = get_tenant_escola(request)
         if not escola:
             return Response({'success': False, 'message': 'Escola não identificada.'}, status=status.HTTP_400_BAD_REQUEST)
+        chefe = chefe_da_secretaria(escola)
         return Response({
             'success': True,
-            'funcionarios': [{k: f[k] for k in ('id', 'nome', 'funcao', 'grupo')} for f in funcionarios_da_escola(escola)],
+            'funcionarios': funcionarios_da_escola(escola),
             'grupos': [{'chave': k, 'nome': v} for k, v in GRUPOS.items()],
-            'tipos': [{'chave': k, 'nome': n, 'finalidade': f, 'rotulo_fim': r} for k, (n, f, r) in guias.TIPOS.items()],
+            'tipos': [{'chave': k, 'nome': n, 'finalidade': f, 'rotulo_fim': r} for k, (n, f, r, _) in guias.TIPOS.items()],
             'por_pagina': sorted(guias.DISPOSICOES),
-            'chefe_nome': chefe_da_secretaria(escola)['nome'],
+            'chefe_nome': chefe['nome'], 'chefe_categoria': chefe['categoria'],
             'local': escola.distrito or '',
         })
 
@@ -117,7 +116,7 @@ def _validar(d):
         return None, 'A segunda data não pode ser anterior à data de partida.'
     finalidade = _texto(d, 'finalidade', 300)
     if tipo == 'OUTRO' and not finalidade:
-        return None, 'Indique a finalidade da guia.'
+        return None, 'Indique o motivo da guia.'
     numero = str(d.get('numero_inicial') or '').strip()
     if numero and (not numero.isdigit() or not 0 < int(numero) < 1_000_000):
         return None, 'O número da guia tem de ser um número inteiro positivo.'

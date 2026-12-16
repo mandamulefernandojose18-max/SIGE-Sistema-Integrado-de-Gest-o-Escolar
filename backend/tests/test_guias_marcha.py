@@ -24,7 +24,7 @@ def cenario(db):
         c.force_authenticate(u)
         return u, c
 
-    chefe, c_chefe = conta('CHEFE_SECRETARIA', a, 'chefe.gm@sige.mz', 'Chefe Teste Um', genero='F')
+    chefe, c_chefe = conta('CHEFE_SECRETARIA', a, 'chefe.gm@sige.mz', 'Chefe Teste Um', genero='F', categoria='Técnico')
     secr, c_secr = conta('SECRETARIA', a, 'secr.gm@sige.mz', 'Tecnico Teste Dois', genero='M', funcao='Administrativo')
     _, c_dir = conta('DIRECTOR_ESCOLA', a, 'dir.gm@sige.mz', 'Director Teste Tres')
     outro, _ = conta('SECRETARIA', b, 'secr.b.gm@sige.mz', 'Funcionario Escola B')
@@ -54,10 +54,21 @@ class TestGuiasMarcha:
                                           'data_regresso': '2027-01-20', 'numero_inicial': '7'}, format='json')
         assert r.status_code == 200, r.content[:300]
         leitor, texto = _ler(r)
+        texto = ' '.join(texto.split())
         assert len(leitor.pages) == paginas
-        assert texto.count('GUIA DE MARCHA') >= 3 and '007/' in texto and '009/' in texto
-        assert texto.count('A Chefe da Secretaria') == 3
-        assert 'Director da Escola' not in texto.replace('Director da Escola, ', '')
+        assert texto.count('Guia de Marcha nº') == 3 and '/EAT/0007/' in texto and '/EAT/0009/' in texto
+        assert texto.count('A Chefe da secretaria') == 3 and texto.count('=Técnico=') == 3
+        assert 'Segue em gozo de licença anual, o senhor (a)' in texto and '20/12/2026' in texto
+        assert 'O Director' not in texto
+
+    def test_categoria_de_quem_assina_e_registada_na_direccao(self, cenario):
+        c = cenario['c_dir']
+        url = f"/api/v1/escola-admin/direccao/{cenario['chefe'].id}"
+        r = c.patch(url, {'nome': 'Chefe Teste Um', 'cargo': 'CHEFE_SECRETARIA', 'categoria': 'Assistente Técnico'}, format='json')
+        assert r.status_code == 200 and r.data['data']['categoria'] == 'Assistente Técnico'
+        # um pedido sem o campo não apaga a categoria
+        assert c.patch(url, {'nome': 'Chefe Teste Um', 'cargo': 'CHEFE_SECRETARIA'}, format='json').data['data']['categoria'] == 'Assistente Técnico'
+        assert cenario['c_secr'].get(URL).data['chefe_categoria'] == 'Assistente Técnico'
 
     def test_funcionario_escolhido_e_isolamento(self, cenario):
         c = cenario['c_secr']

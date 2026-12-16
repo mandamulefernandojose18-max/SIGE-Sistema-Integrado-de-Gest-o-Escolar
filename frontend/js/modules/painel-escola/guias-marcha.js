@@ -34,7 +34,7 @@ async function carregarGuiasMarcha() {
     return;
   }
   gmEl('gmChefe').textContent = gmDados.chefe_nome
-    ? `Assina: ${gmDados.chefe_nome} (Chefe da Secretaria)`
+    ? `Assina: ${gmDados.chefe_nome} (Chefe da Secretaria) · ${gmDados.chefe_categoria || 'sem categoria registada'}`
     : 'Sem Chefe da Secretaria registada';
   if (!gmDados.funcionarios.length) {
     gmEl('gmFormulario').style.display = 'none';
@@ -124,7 +124,7 @@ async function gmExportarPDF() {
   const finalidade = gmEl('gmFinalidade').value.trim();
   const partida = gmEl('gmPartida').value;
   const regresso = gmEl('gmRegresso').value;
-  if (tipo === 'OUTRO' && !finalidade) return gmAviso('Indique a finalidade da guia.', 'warning');
+  if (tipo === 'OUTRO' && !finalidade) return gmAviso('Indique o motivo da guia.', 'warning');
   if (partida && regresso && regresso < partida) return gmAviso('A segunda data não pode ser anterior à data de partida.', 'warning');
 
   const logo = validarLogoInstituicaoParaDownload();

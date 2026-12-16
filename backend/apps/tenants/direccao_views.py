@@ -82,7 +82,7 @@ def _dados(u, titulares):
     chave = 'DIRECTOR' if cargo == 'DIRECTOR' else u.role
     return {
         'id': str(u.id), 'nome': u.nome, 'cargo': cargo, 'cargo_nome': CARGOS[cargo][1],
-        'funcao': u.funcao or '', 'role': u.role, 'email': u.email, 'telefone': u.telefone or '',
+        'funcao': u.funcao or '', 'categoria': u.categoria or '', 'role': u.role, 'email': u.email, 'telefone': u.telefone or '',
         'codigo_acesso': u.codigo_acesso, 'ativo': u.ativo,
         'titular': titulares.get(chave) == u.id and cargo != 'DIRECTOR_ADJUNTO',
         'ultimo_acesso': u.last_login.isoformat() if u.last_login else None,
@@ -152,7 +152,11 @@ def _validar(request, escola, instancia=None):
             return None, 'Já existe um Chefe da Secretaria activo. Desactive o actual primeiro.'
     funcao = {'DIRECTOR_ADJUNTO': 'Director Adjunto', 'PEDAGOGICO': 'Director Pedagógico',
               'CHEFE_SECRETARIA': 'Chefe da Secretaria', 'DIRECTOR': ''}[cargo]
-    return {'nome': nome, 'telefone': telefone, 'email': email, 'role': role, 'funcao': funcao}, None
+    campos = {'nome': nome, 'telefone': telefone, 'email': email, 'role': role, 'funcao': funcao}
+    # Categoria profissional (ex.: Técnico): sai por baixo do nome nas Guias de Marcha. Só muda quando é enviada.
+    if 'categoria' in d:
+        campos['categoria'] = re.sub(r'\s+', ' ', str(d.get('categoria') or '')).strip()[:100]
+    return campos, None
 
 
 class DireccaoEscolaView(APIView):
@@ -179,6 +183,7 @@ class DireccaoEscolaView(APIView):
         u = Usuario.objects.create_user(
             email=email, nome=campos['nome'], role=campos['role'], escola=escola,
             telefone=campos['telefone'], funcao=campos['funcao'], senha_redefinida=False,
+            categoria=campos.get('categoria', ''),
         )
         from common.utils.senha_inicial import definir_senha_inicial
         definir_senha_inicial(u)
@@ -227,6 +232,7 @@ class DireccaoEscolaDetalheView(APIView):
                 return Response({'success': False, 'message': 'Não pode alterar o cargo da sua própria conta.'},
                                 status=status.HTTP_400_BAD_REQUEST)
             u.nome, u.telefone, u.funcao, u.role = campos['nome'], campos['telefone'], campos['funcao'], campos['role']
+            u.categoria = campos.get('categoria', u.categoria)
             if campos['email']:
                 u.email = campos['email']
                 u.username = campos['email']
