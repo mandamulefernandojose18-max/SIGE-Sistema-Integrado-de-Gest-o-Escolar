@@ -80,6 +80,9 @@
   - **Renumerar Turmas:** Normaliza automaticamente os nomes das turmas (`Turma 1`, `Turma 2`, `Turma 3`...) evitando inconsistências.
 ---
 
+### 🚪 Sair do Sistema (barra de topo)
+O botão **Sair do Sistema** fica no canto superior direito de todos os painéis (no telemóvel mostra só o ícone) e já não está no menu lateral. A opção **Terminar Sessão** do menu do utilizador mantém-se.
+
 ### 🎓 Área Pedagógica no Menu Lateral (Acordeão / Submenu Toggle)
 - **Quem usa:** `DAP`, `DIRECTOR_ESCOLA`, `ADMIN_ESCOLA` e `PROFESSOR`.
 - **Como aceder e funcionar:** No menu lateral, clique em **"Área Pedagógica"**:

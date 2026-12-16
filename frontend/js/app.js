@@ -3040,9 +3040,6 @@ function renderizarSidebarPorNivel(role) {
       <a class="nav-link text-light py-2 rounded d-flex align-items-center gap-2 mb-1" href="javascript:void(0)" onclick="modalRedefinirMinhaSenha()" title="Ver o meu perfil de utilizador e alterar palavra-passe">
         <i class="bi bi-person-gear text-warning fs-5"></i> <span>Meu Perfil & Alterar Senha</span>
       </a>
-      <a class="nav-link text-danger fw-bold py-2 rounded d-flex align-items-center gap-2" href="#" onclick="fazerLogout(event)" id="nav-logout-sidebar" title="Terminar sessão com segurança">
-        <i class="bi bi-box-arrow-right text-danger fs-5"></i> <span>Sair do Sistema</span>
-      </a>
     </div>
   `;
 

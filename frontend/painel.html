@@ -1001,16 +1001,13 @@
       <a class="nav-link saas-only escola-admin-only" href="#/acessos" onclick="navegarPara('acessos'); return false;" id="nav-acessos">
         <i class="bi bi-shield-check"></i> <span>Auditoria & Acessos</span>
       </a>
-      <!-- Perfil & Alteração de Senha do Utilizador e Botão de Sair -->
+      <!-- Perfil & Alteração de Senha do Utilizador (o botão Sair está na barra de topo, à direita) -->
       <div class="mt-4 pt-3 border-top px-2">
         <a class="nav-link text-light py-2 rounded d-flex align-items-center gap-2 mb-1" href="javascript:void(0)" onclick="modalRedefinirMinhaSenha()" title="Ver o meu perfil de utilizador e alterar palavra-passe">
           <i class="bi bi-person-gear text-warning fs-5"></i> <span>Meu Perfil & Alterar Senha</span>
         </a>
         <a class="nav-link text-light py-2 rounded d-flex align-items-center gap-2 mb-1 d-none" href="javascript:void(0)" id="nav-instalar-app" data-pwa-instalar>
           <i class="bi bi-download text-info fs-5"></i> <span>Instalar Aplicação</span>
-        </a>
-        <a class="nav-link text-danger fw-bold py-2 rounded d-flex align-items-center gap-2" href="#" onclick="fazerLogout(event)" id="nav-logout-sidebar" title="Terminar sessão com segurança">
-          <i class="bi bi-box-arrow-right text-danger fs-5"></i> <span>Sair do Sistema</span>
         </a>
       </div>
     </nav>
@@ -1105,6 +1102,11 @@
             </li>
           </ul>
         </div>
+
+        <!-- Sair do Sistema: último botão à direita, sempre visível (ecrãs estreitos mostram só o ícone) -->
+        <button type="button" id="btnSairTopbar" class="btn btn-outline-danger btn-sm fw-bold text-nowrap px-3 py-2" onclick="fazerLogout(event)" title="Terminar sessão com segurança" aria-label="Sair do Sistema">
+          <i class="bi bi-box-arrow-right"></i><span class="d-none d-xl-inline ms-1">Sair do Sistema</span>
+        </button>
       </div>
     </header>
 

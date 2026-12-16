@@ -323,6 +323,10 @@ GUIAS = [
                 ' mudar a senha', ' conta bloqueada'],
      'texto': 'Se não consegue entrar, use "Esqueci a senha" no ecrã de login. Se continuar sem acesso, peça a redefinição da palavra-passe à Direcção ou à Secretaria da escola, '
               'que gerem as contas. Pode alterar a sua própria senha em "Meu Perfil & Alterar Senha", no fundo do menu.'},
+    {'id': 'sair_sistema', 'destino': None,
+     'chaves': [' sair do sistema', ' terminar sessao', ' terminar a sessao', ' botao sair', ' logout'],
+     'texto': 'Para sair, clique em "Sair do Sistema", no canto superior direito do ecrã (no telemóvel aparece só o ícone). '
+              'A mesma opção existe como "Terminar Sessão" no menu do seu nome.'},
     {'id': 'assistente_guia', 'destino': 'assistente', 'rotulo': 'Abrir o Assistente',
      'chaves': [' o que sabes', ' o que podes', ' ajuda ', ' como funcionas', ' para que serves'],
      'texto': 'Sou o assistente do SIGE. Respondo (só em leitura) com dados reais da escola e com os guias dos módulos. Pergunte, por exemplo, por faltas, notas, propinas, horário, calendário, exames, transferências, '
