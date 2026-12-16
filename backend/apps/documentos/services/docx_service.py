@@ -15,6 +15,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.enum.section import WD_ORIENTATION
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from apps.tenants.identidade_visual import documento
 
 def aplicar_fonte_times(run, pt_size=12, bold=False, italic=False, color_rgb=None):
     """
@@ -172,6 +173,7 @@ def inserir_logo_cabecalho_docx(doc, escola, largura_pol=0.85):
 
 # ==================== 1. PAUTA GERAL DA TURMA (HORIZONTAL) ====================
 
+@documento('pauta')
 def gerar_pauta_docx(turma, escola, periodo, ano_letivo, dados_alunos, disciplinas, orientacao='landscape') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.45)
@@ -475,6 +477,7 @@ def inserir_conteudo_boletim_docx(doc, aluno, escola, ano_letivo, notas_discipli
         aplicar_fonte_times(r, pt_size=11)
 
 
+@documento('boletim')
 def gerar_boletim_docx(aluno, escola, ano_letivo, notas_disciplinas, orientacao='portrait') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.6)
@@ -613,6 +616,7 @@ def inserir_conteudo_declaracao_docx(doc, aluno, escola, ano_letivo, notas_disci
     aplicar_fonte_times(r_ass, pt_size=11, bold=True)
 
 
+@documento('declaracao')
 def gerar_declaracao_docx(aluno, escola, ano_letivo, notas_disciplinas, media_global=None, director_nome=None, orientacao='portrait') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.55)
@@ -718,6 +722,7 @@ def inserir_conteudo_certificado_docx(doc, aluno, escola, ano_letivo, notas_disc
     aplicar_fonte_times(r_ass, pt_size=11, bold=True)
 
 
+@documento('certificado')
 def gerar_certificado_docx(aluno, escola, ano_letivo, notas_disciplinas, media_global=None, codigo_autenticidade=None, orientacao='portrait') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.55)
@@ -730,6 +735,7 @@ def gerar_certificado_docx(aluno, escola, ano_letivo, notas_disciplinas, media_g
 
 # ==================== 5. ACTA DE CONSELHO (HORIZONTAL) ====================
 
+@documento('acta')
 def gerar_acta_docx(turma, escola, periodo, ano_letivo, dados_alunos,
                     tabela_efectivo=None, tabela_aproveitamento=None,
                     disciplinas=None, trimestres_com_notas=None,
@@ -1342,6 +1348,7 @@ def inserir_conteudo_ficha_docx(doc, aluno, escola):
     aplicar_fonte_times(r_v1, pt_size=9)
 
 
+@documento('ficha')
 def gerar_ficha_docx(aluno, escola, orientacao='portrait') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.55)
@@ -1529,6 +1536,7 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     aplicar_fonte_times(r_ass, pt_size=9.5)
 
 
+@documento('recibo')
 def gerar_recibo_docx(pagamento, escola, orientacao='portrait') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.65)
@@ -1541,6 +1549,7 @@ def gerar_recibo_docx(pagamento, escola, orientacao='portrait') -> bytes:
 
 # ==================== 8. CADERNETA DO PROFESSOR (DOCX HORIZONTAL) ====================
 
+@documento('caderneta')
 def gerar_caderneta_docx(caderneta_data: dict, orientacao='landscape') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.35)
@@ -1960,6 +1969,7 @@ def inserir_documento_individual_docx(doc, tipo_documento, doc_item, turma, esco
     return True
 
 
+@documento('lista', por_argumento='tipo_documento')
 def gerar_lote_mapa_docx(turma, escola, tipo_documento, alunos_documentos, orientacao='portrait') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.55)
@@ -1980,6 +1990,7 @@ def gerar_documento_individual_docx(tipo_documento, doc_info, turma, escola, ori
     return buffer.getvalue()
 
 
+@documento('lista', por_argumento='tipo_documento')
 def gerar_lote_docx(turma, escola, tipo_documento, alunos_documentos, orientacao='portrait') -> bytes:
     doc = docx.Document()
     configurar_secao_pagina(doc, orientacao=orientacao, margem_pol=0.55)
@@ -2002,6 +2013,7 @@ def gerar_lote_docx(turma, escola, tipo_documento, alunos_documentos, orientacao
 
 # ==================== PAUTA OFICIAL DE EXAMES (WORD / DOCX) ====================
 
+@documento('pauta')
 def gerar_pauta_exames_docx(dados_pauta, escola, ano_letivo='2026', orientacao='landscape') -> bytes:
     """
     Gera o documento oficial da Pauta de Exames em formato Word (.docx)

@@ -32,6 +32,8 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas as rl_canvas
 
 from .pdf_service import resolver_logo_documento_escola
+from apps.tenants import identidade_visual
+from apps.tenants.identidade_visual import documento
 
 # --------------------------------------------------------------------------------------
 # Constantes e configuração
@@ -274,6 +276,9 @@ def logo_proprio_escola(escola):
     """Bytes do logotipo próprio da escola (o carregado nas Configurações), ou None se não existir."""
     from .pdf_service import extrair_bytes_de_imagem
     obj = escola.get('obj') if isinstance(escola, dict) else escola
+    escolhido = identidade_visual.escolha(obj, 'cabecalho', 'folha_resposta')
+    if escolhido:
+        return extrair_bytes_de_imagem(escolhido[1]) if escolhido[1] else None
     for campo in ('logo_url', 'logo_base64', 'logo'):
         ref = getattr(obj, campo, None) if obj is not None else None
         if ref:
@@ -859,6 +864,7 @@ def _cabecalho_continuacao(c, escola, aluno, config, versao, ate_pergunta, inici
     c.drawRightString((PAG_L - MARGEM) * mm, _y(27.8), f'Perguntas {inicio + 1} a {ate_pergunta}')
 
 
+@documento('folha_resposta')
 def gerar_folhas_pdf(escola, alunos, config, ano_letivo=None):
     """
     Gera o PDF com uma folha (1+ páginas) por aluno. `alunos` = lista de dicts (montar_dados_aluno);
@@ -991,6 +997,7 @@ def _contorno_xl(ws, r1, c1, r2, c2, estilo='thick', cor='1E3A8A'):
                                 top=lado if r == r1 else b.top, bottom=lado if r == r2 else b.bottom)
 
 
+@documento('folha_resposta')
 def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
     """Excel com uma folha por aluno (réplica da grelha), mais 'Resumo' e 'Chave' quando aplicável."""
     import openpyxl

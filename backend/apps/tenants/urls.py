@@ -17,6 +17,7 @@ from .views import (
     ClassesExamesConfigView
 )
 
+from .identidade_views import IdentidadeVisualView, IdentidadeImagemView
 from .direccao_views import DireccaoEscolaView, DireccaoEscolaDetalheView
 from .plano_views import MeuPlanoView, PedirMudancaPlanoView
 from .administradores_views import AdministradoresView, AdministradorDetalheView
@@ -80,6 +81,10 @@ saas_admin_urls = [
 escola_admin_urls = [
     path('info', EscolaAdminInfoView.as_view(), name='escola_admin_info_no_slash'),
     path('info/', EscolaAdminInfoView.as_view(), name='escola_admin_info'),
+    path('identidade-visual', IdentidadeVisualView.as_view(), name='escola_identidade_no_slash'),
+    path('identidade-visual/', IdentidadeVisualView.as_view(), name='escola_identidade'),
+    path('identidade-visual/<slug:pk>', IdentidadeImagemView.as_view(), name='escola_identidade_img_no_slash'),
+    path('identidade-visual/<slug:pk>/', IdentidadeImagemView.as_view(), name='escola_identidade_img'),
     path('portal-exportacao', PortalExportacaoView.as_view(), name='escola_portal_exportacao_no_slash'),
     path('portal-exportacao/', PortalExportacaoView.as_view(), name='escola_portal_exportacao'),
     path('parametros-gerais', ParametrosGeraisView.as_view(), name='escola_parametros_gerais_no_slash'),

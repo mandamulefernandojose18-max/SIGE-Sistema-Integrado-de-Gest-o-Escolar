@@ -17,6 +17,7 @@ from apps.documentos.services.pdf_service import (
 from apps.documentos.services.regras_medias import definir_limiar_positiva, limite_positiva
 
 from .termos_servico import extenso_valores
+from apps.tenants.identidade_visual import documento
 
 AZUL = colors.HexColor('#1E3A8A')
 OURO = colors.HexColor('#C9A227')
@@ -151,6 +152,7 @@ def _folha(termo, numero, escola, turma, ano, assinantes, logo_bytes, data_emiss
     return KeepInFrame(LARGURA, ALTURA, el, mode='shrink', hAlign='CENTER')
 
 
+@documento('termo_exame')
 def gerar_termos_exame_pdf(escola, turma, ano, candidatos, numeros, assinantes, data_emissao=None) -> bytes:
     """`candidatos`: saída de termos_servico.candidatos_da_turma; `numeros`: {aluno_id: número do termo};
     `assinantes`: três pares (cargo, nome)."""

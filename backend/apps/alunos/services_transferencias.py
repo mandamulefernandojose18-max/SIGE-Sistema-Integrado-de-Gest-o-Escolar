@@ -13,6 +13,7 @@ from django.db.models import F, Max, Q
 from django.utils import timezone
 
 from .models import PresencaAluno, TransferenciaAnulacao
+from apps.tenants.identidade_visual import documento
 
 ITENS_QUITACAO_MANUAIS = ('biblioteca', 'material', 'documentos')
 ROTULOS_QUITACAO = {
@@ -105,6 +106,7 @@ def _logo_instituicao(escola, Image, lado):
     return img
 
 
+@documento('guia')
 def gerar_pdf_documento(t, url_base):
     """Guia de Transferência (saída/entrada) ou Declaração de Anulação de Matrícula, em Times New Roman."""
     from reportlab.lib import colors
@@ -218,6 +220,7 @@ def gerar_pdf_documento(t, url_base):
     return buf.getvalue()
 
 
+@documento('lista')
 def gerar_xlsx_lista(itens, escola=None):
     from openpyxl import Workbook
     from openpyxl.styles import Font
@@ -249,6 +252,7 @@ def gerar_xlsx_lista(itens, escola=None):
     return guardar_xlsx_seguro(wb)
 
 
+@documento('lista')
 def gerar_pdf_lista(itens, escola):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape

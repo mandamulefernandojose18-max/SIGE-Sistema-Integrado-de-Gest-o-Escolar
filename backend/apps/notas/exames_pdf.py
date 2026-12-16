@@ -11,6 +11,7 @@ from apps.documentos.services.pdf_service import (
     PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle,
     gerar_cabecalho_mec, getSampleStyleSheet,
 )
+from apps.tenants.identidade_visual import documento
 
 AZUL = colors.HexColor('#1E3A8A')
 ZEBRA = colors.HexColor('#F1F5F9')
@@ -72,6 +73,7 @@ def _doc(buf):
                              topMargin=1.0 * cm, bottomMargin=1.2 * cm)
 
 
+@documento('lista')
 def pdf_juris(escola, ano, epoca, juris):
     buf = io.BytesIO()
     el = []
@@ -109,6 +111,7 @@ def pdf_juris(escola, ano, epoca, juris):
     return buf.getvalue()
 
 
+@documento('lista')
 def pdf_excluidos(escola, ano, classe, grupos):
     """grupos: [(disciplina, [dados de aluno excluído...])]."""
     buf = io.BytesIO()
@@ -132,6 +135,7 @@ def pdf_excluidos(escola, ano, classe, grupos):
     return buf.getvalue()
 
 
+@documento('lista')
 def pdf_calendario(escola, ano, grupos):
     """grupos: [(classe, [CalendarioExame ordenados])] — calendário oficial de exames da escola."""
     buf = io.BytesIO()
@@ -155,6 +159,7 @@ def pdf_calendario(escola, ano, grupos):
     return buf.getvalue()
 
 
+@documento('lista')
 def pdf_exames_aluno(escola, nome, ano, classe, itens):
     """Os meus exames: só as disciplinas, horários, júri e sala do próprio aluno."""
     buf = io.BytesIO()

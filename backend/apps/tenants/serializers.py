@@ -4,6 +4,9 @@ from .models import Plano, Escola, AssinaturaEscola, AnoLectivo, Pacote
 from .pacotes import FUNCIONALIDADES_OCULTAS, FUNCIONALIDADE_POR_MENU, LIMITES_CATALOGO, CHAVES_FUNCIONALIDADES, DESCONTOS_PADRAO, PERIODOS_MESES, tabela_precos
 
 
+from . import identidade_visual
+
+
 class PacoteSerializer(serializers.ModelSerializer):
     preco_mensal = serializers.DecimalField(max_digits=12, decimal_places=2, coerce_to_string=False)
     precos = serializers.SerializerMethodField()
@@ -236,6 +239,8 @@ class EscolaSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at', 'updated_at',
                             'carimbo_nivel', 'carimbo_origem', 'carimbo_imagem_base64',
                             'eliminada_em', 'eliminada_por', 'status_antes_eliminacao',
+                            # Só se altera em /escola-admin/identidade-visual/ (valida cada imagem)
+                            'identidade_visual',
                             # Só o Super Admin define a categoria, o regime e as classes (views do Super Admin)
                             'categoria_escola', 'classes_autorizadas', 'directores_pedagogicos',
                             'regime_curricular']
@@ -356,6 +361,10 @@ class EscolaSerializer(serializers.ModelSerializer):
         data['modo_uso_logo'] = instance.modo_uso_logo or 'DOCUMENTOS'
         data['tem_carimbo_imagem'] = bool(instance.carimbo_imagem_base64)
         data.pop('carimbo_imagem_base64', None)  # imagem pesada: não viaja em todas as respostas da escola
+        data.pop('identidade_visual', None)
+        # Exportações de listas feitas no navegador respeitam a escolha para «Listas»
+        escolhido = identidade_visual.escolha(instance, 'cabecalho', 'lista')
+        data['logo_listas'] = (escolhido[1] or 'img/emblema-mocambique.png') if escolhido else None
         data['codigo_gabinete_director'] = instance.codigo_gabinete_director
         data['codigo_direccao_pedagogica'] = instance.codigo_direccao_pedagogica
         data['codigo_secretaria'] = instance.codigo_secretaria

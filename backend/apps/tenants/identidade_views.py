@@ -1,0 +1,82 @@
+"""API de Definições & Logótipo: imagens da própria instituição e os documentos onde cada uma sai."""
+from django.db import transaction
+from drf_spectacular.utils import OpenApiTypes, extend_schema
+from rest_framework import serializers, status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from common.permissions.perfis import SoDireccao
+from common.permissions.rbac import IsEscolaAdmin
+from common.utils.tenant import get_tenant_escola
+
+from . import identidade_visual as iv
+from .models import Escola
+
+
+class ImportarImagemSerializer(serializers.Serializer):
+    nome = serializers.CharField(required=False, max_length=80)
+    dados = serializers.CharField(help_text='data:image/png|jpeg|webp;base64 (máx. 2 MB)')
+
+
+class UsoImagemSerializer(serializers.Serializer):
+    nome = serializers.CharField(required=False, max_length=80)
+    cabecalho = serializers.JSONField(required=False, help_text="'todos', lista de documentos ou null")
+    marca_dagua = serializers.JSONField(required=False, help_text="'todos', lista de documentos ou null")
+
+
+class UsoDocumentoSerializer(serializers.Serializer):
+    documento = serializers.CharField()
+    papel = serializers.ChoiceField(choices=iv.PAPEIS)
+    imagem = serializers.CharField(help_text="id da imagem, 'emblema' ou 'nenhum'")
+
+
+class _Base(APIView):
+    permission_classes = [IsAuthenticated, IsEscolaAdmin, SoDireccao]
+
+    def _executar(self, request, accao=None, mensagem='', codigo=status.HTTP_200_OK):
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Nenhuma escola associada.'}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            with transaction.atomic():
+                if accao:
+                    escola = Escola.objects.select_for_update().get(pk=escola.pk)
+                    accao(escola)
+        except iv.IdentidadeInvalida as e:
+            return Response({'success': False, 'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'success': True, 'message': mensagem, 'data': iv.resumo(escola)}, status=codigo)
+
+
+class IdentidadeVisualView(_Base):
+    @extend_schema(responses=OpenApiTypes.OBJECT, summary='Imagens e usos da própria instituição')
+    def get(self, request):
+        return self._executar(request)
+
+    @extend_schema(request=ImportarImagemSerializer, responses=OpenApiTypes.OBJECT, summary='Importar logótipo/emblema')
+    def post(self, request):
+        return self._executar(request, lambda e: iv.adicionar(e, request.data.get('nome'), request.data.get('dados')),
+                              'Imagem importada.', status.HTTP_201_CREATED)
+
+
+    @extend_schema(request=UsoDocumentoSerializer, responses=OpenApiTypes.OBJECT, summary='Mudar um só documento')
+    def put(self, request):
+        d = request.data
+        return self._executar(request, lambda e: iv.definir_documento(e, d.get('documento'), d.get('papel'), d.get('imagem')),
+                              'Definições guardadas.')
+
+
+class IdentidadeImagemView(_Base):
+    @extend_schema(request=UsoImagemSerializer, responses=OpenApiTypes.OBJECT, summary='Definir onde a imagem sai')
+    def put(self, request, pk):
+        def accao(escola):
+            if 'nome' in request.data:
+                iv.renomear(escola, pk, request.data.get('nome'))
+            for papel in iv.PAPEIS:
+                if papel in request.data:
+                    iv.definir_uso(escola, pk, papel, request.data.get(papel))
+        return self._executar(request, accao, 'Definições guardadas.')
+
+    @extend_schema(responses=OpenApiTypes.OBJECT, summary='Eliminar imagem')
+    def delete(self, request, pk):
+        return self._executar(request, lambda e: iv.eliminar(e, pk), 'Imagem eliminada.')

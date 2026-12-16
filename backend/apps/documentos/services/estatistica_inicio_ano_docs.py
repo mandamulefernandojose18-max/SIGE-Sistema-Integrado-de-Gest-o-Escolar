@@ -7,6 +7,7 @@ cabeçalhos centrados, palavras inteiras, Excel gravado por guardar_xlsx_seguro)
 import datetime
 import io
 import re
+from apps.tenants.identidade_visual import documento
 
 LEGENDA_NEE = (
     'DV – Deficiência visual; DAU – Deficiência auditiva; DFM – Deficiência física/motora; DI – Deficiência intelectual (atraso mental); '
@@ -129,6 +130,7 @@ def montar_paginas(dados):
 # ---------------------------------------------------------------------------
 # PDF
 # ---------------------------------------------------------------------------
+@documento('estatistica')
 def gerar_estatistica_inicio_ano_pdf(escola, dados) -> bytes:
     from reportlab.lib import colors
     from reportlab.lib.units import cm
@@ -239,6 +241,7 @@ def _vazio(dados, pg):
 # ---------------------------------------------------------------------------
 # Excel
 # ---------------------------------------------------------------------------
+@documento('estatistica')
 def gerar_estatistica_inicio_ano_xlsx(escola, dados) -> bytes:
     import openpyxl
     from openpyxl.utils import get_column_letter

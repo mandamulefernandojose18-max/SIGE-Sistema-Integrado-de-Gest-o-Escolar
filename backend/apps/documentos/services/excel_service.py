@@ -15,6 +15,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.pagebreak import RowBreak, ColBreak
 from common.utils.avaliacoes_mocambique import obter_nome_completo_aluno
 from .xlsx_seguro import nome_folha, normalizar_logo_png, guardar_xlsx_seguro
+from apps.tenants.identidade_visual import documento
 
 # Estilos padrão Times New Roman — Rigorosamente Tamanho 12 e Espaçamento 1,5
 FONT_TITLE = Font(name='Times New Roman', size=12, bold=True, color='000000')
@@ -191,6 +192,7 @@ def inserir_logo_cabecalho_xlsx(ws, escola, cell='A1'):
 
 # ==================== 1. PAUTA GERAL DA TURMA (HORIZONTAL) ====================
 
+@documento('pauta')
 def gerar_pauta_xlsx(turma, escola, periodo, ano_letivo, dados_alunos, disciplinas, orientacao='landscape') -> bytes:
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -527,6 +529,7 @@ def gerar_pauta_xlsx(turma, escola, periodo, ano_letivo, dados_alunos, disciplin
 
 # ==================== 1.1 PAUTA DE EXAMES OFICIAIS ====================
 
+@documento('pauta')
 def gerar_pauta_exames_xlsx(dados_pauta, escola, ano_letivo='2026', orientacao='landscape') -> bytes:
     """
     Gera a planilha Excel oficial da Pauta de Exames fiel ao modelo MEC:
@@ -831,6 +834,7 @@ def gerar_pauta_exames_xlsx(dados_pauta, escola, ano_letivo='2026', orientacao='
 
 # ==================== 2. BOLETIM DE APROVEITAMENTO (VERTICAL) ====================
 
+@documento('boletim')
 def gerar_boletim_xlsx(aluno, escola, ano_letivo, notas_disciplinas, orientacao='portrait') -> bytes:
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -989,6 +993,7 @@ def gerar_boletim_xlsx(aluno, escola, ano_letivo, notas_disciplinas, orientacao=
 
 # ==================== 3. DECLARAÇÃO COM NOTAS (VERTICAL) ====================
 
+@documento('declaracao')
 def gerar_declaracao_xlsx(aluno, escola, ano_letivo, notas_disciplinas, media_global=None, director_nome=None, orientacao='portrait') -> bytes:
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -1096,6 +1101,7 @@ def gerar_declaracao_xlsx(aluno, escola, ano_letivo, notas_disciplinas, media_gl
 
 # ==================== 4. CERTIFICADO DE HABILITAÇÕES (VERTICAL) ====================
 
+@documento('certificado')
 def gerar_certificado_xlsx(aluno, escola, ano_letivo, notas_disciplinas, media_global=None, codigo_autenticidade=None, orientacao='portrait') -> bytes:
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -1178,6 +1184,7 @@ def gerar_certificado_xlsx(aluno, escola, ano_letivo, notas_disciplinas, media_g
 
 # ==================== 5. ACTA DE CONSELHO (HORIZONTAL) ====================
 
+@documento('acta')
 def gerar_acta_xlsx(turma, escola, periodo, ano_letivo, dados_alunos,
                     tabela_efectivo=None, tabela_aproveitamento=None,
                     disciplinas=None, trimestres_com_notas=None,
@@ -1867,6 +1874,7 @@ def _adicionar_aba_aluno_lote(wb, idx, doc_item, tipo_documento, turma, escola, 
     ws.column_dimensions['B'].width = 18
 
 
+@documento('lista', por_argumento='tipo_documento')
 def gerar_lote_xlsx(turma, escola, tipo_documento, alunos_documentos, orientacao='portrait') -> bytes:
     wb = openpyxl.Workbook()
     # 1. Página 1: Mapa Oficial de Emissão em Lote
@@ -1947,6 +1955,7 @@ def gerar_lote_xlsx(turma, escola, tipo_documento, alunos_documentos, orientacao
 
 # ==================== 10. ESTATÍSTICAS GERAIS DO APROVEITAMENTO PEDAGÓGICO ====================
 
+@documento('estatistica')
 def gerar_estatisticas_gerais_xlsx(escola, ano_letivo, periodo, stats_data, orientacao='landscape') -> bytes:
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -2206,6 +2215,7 @@ def gerar_estatisticas_gerais_xlsx(escola, ano_letivo, periodo, stats_data, orie
 
 # ==================== 11. CADERNETA DE AVALIAÇÃO CONTÍNUA DO PROFESSOR (XLSX) ====================
 
+@documento('caderneta')
 def gerar_caderneta_xlsx(caderneta_data: dict, orientacao='landscape') -> bytes:
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -2621,6 +2631,7 @@ def gerar_caderneta_xlsx(caderneta_data: dict, orientacao='landscape') -> bytes:
 _RE_COLUNA_NOTA = re.compile(r'(nota|m[eé]dia|\bmt[123]\b|\bmfd\b|\bmec\b|\bacs\b|\bmap\b|\bmas\b|classifica)', re.I)
 
 
+@documento('lista')
 def gerar_lista_tabela_xlsx(escola, titulo, subtitulo, cabecalhos, linhas, orientacao='landscape') -> bytes:
     """
     Excel das listas exportadas pelos painéis (Turmas, Alunos, Professores, Pagamentos...).

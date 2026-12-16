@@ -133,8 +133,9 @@
       const e = obterEscolaActiva() || {};
       const usarEmblema = e.usar_emblema_nacional !== false;
       let fonte = '/img/emblema-mocambique.png';
-      if (!usarEmblema) {
-        const custom = e.logo_base64 || e.logo_url;
+      const daLista = e.logo_listas; // escolha da instituição para «Listas»
+      if (daLista || !usarEmblema) {
+        const custom = daLista === 'img/emblema-mocambique.png' ? fonte : daLista || e.logo_base64 || e.logo_url;
         if (!custom) return null;
         fonte = /^data:|^https?:|^\//.test(custom) ? custom : `data:image/png;base64,${custom}`;
       }

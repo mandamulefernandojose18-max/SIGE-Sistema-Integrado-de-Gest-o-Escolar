@@ -153,234 +153,29 @@
                   </div>
                   <div class="row g-2" id="listaParametrosGerais"></div>
                 </div>
-                <div class="form-check mb-3">
-                  <input class="form-check-input" type="checkbox" id="confEscolaEmblema" onchange="alternarEmblemaCheck(this.checked)">
-                  <label class="form-check-label small fw-semibold" for="confEscolaEmblema">
-                    Usar Emblema Nacional Oficial nos cabeçalhos de documentos
-                  </label>
-                </div>
-
-                <!-- Secção de Logótipo & Marca d'Água da Instituição (Isolada por Escola) -->
-                <div class="card border-primary border-opacity-25 bg-light p-3 mb-3 shadow-sm">
+                <!-- Logótipos e emblemas desta instituição (js/modules/painel-escola/escola.js) -->
+                <div class="card border-primary border-opacity-25 bg-light p-3 mb-3 shadow-sm" id="cardIdentidadeVisual">
                   <div class="d-flex align-items-center justify-content-between mb-2">
-                    <label class="form-label small fw-bold mb-0 text-primary">
-                      <i class="bi bi-image-fill me-1"></i> Logótipo Oficial & Marca d'Água da Instituição
-                    </label>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.72rem;">Identidade Visual Isolada</span>
+                    <span class="small fw-bold text-primary"><i class="bi bi-image-fill me-1"></i> Logótipos e Emblemas</span>
+                    <span class="badge bg-light text-secondary border" id="identidadeContador"></span>
                   </div>
-                  <p class="x-small text-muted mb-3" style="font-size: 0.8rem;">
-                    Configure o logótipo de cabeçalho para <strong>Pautas, Cadernetas, Boletins e Certificados</strong> e defina a imagem de <strong>Marca d'Água</strong> oficial desta escola (100% isolada e independente).
-                  </p>
-
-                  <!-- Aviso Mandatório de Logótipo em Documentos -->
-                  <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center gap-2 border-0 shadow-xs" style="font-size: 0.78rem; background-color: #eff6ff; color: #1e40af; border-left: 4px solid #2563eb !important;">
-                    <i class="bi bi-shield-lock-fill fs-6 flex-shrink-0"></i>
-                    <div>
-                      <strong>Regra Mandatória de Documentação Oficial:</strong> Nenhum documento (Pautas, Boletins, Certificados, Declarações, Actas, Fichas, Recibos ou Cadernetas) pode ser descarregado sem o logótipo oficial que a instituição tiver escolhido para uso em documentos.
-                    </div>
+                  <div class="input-group input-group-sm mb-2">
+                    <input type="file" id="identidadeFicheiro" class="form-control" accept="image/png,image/jpeg,image/webp" multiple aria-label="Importar logótipos ou emblemas">
+                    <button type="button" class="btn btn-primary fw-semibold" id="btnImportarIdentidade" onclick="importarImagensIdentidade()"><i class="bi bi-upload me-1"></i>Importar</button>
                   </div>
-
-                  <!-- 1. PAINEL DE STATUS: LOGÓTIPO DE DOCUMENTOS & MARCA D'ÁGUA EM USO (LARGURA TOTAL SEM SOBREPOSIÇÃO) -->
-                  <div class="d-flex flex-column gap-2 mb-3">
-                    <!-- Logótipo dos Documentos (Cabeçalho Oficial) -->
-                    <div class="p-2 bg-white rounded-3 border border-primary shadow-xs">
-                      <div class="d-flex align-items-center gap-3">
-                        <div id="previewLogoDocsContainer" class="border rounded bg-light p-1 text-center d-flex align-items-center justify-content-center shadow-xs flex-shrink-0" style="width: 54px; height: 54px; overflow: hidden;">
-                          <img id="confEscolaLogoPreview" src="img/emblema-mocambique.png" alt="Logótipo Documentos" style="max-width: 100%; max-height: 100%; object-fit: contain;">
-                        </div>
-                        <div class="flex-grow-1 min-w-0">
-                          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                            <span class="badge bg-primary text-white px-2 py-1" style="font-size: 0.72rem;"><i class="bi bi-file-earmark-text-fill me-1"></i>Cabeçalho de Documentos</span>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size: 0.68rem;"><i class="bi bi-check-circle-fill me-1"></i>Em Uso</span>
-                          </div>
-                          <div class="fw-bold text-dark text-break mb-1" id="confEscolaLogoStatus" style="font-size: 0.85rem; line-height: 1.25;">Emblema Nacional (Oficial)</div>
-                          <div>
-                            <span class="badge bg-light text-secondary border fw-medium px-2 py-1" id="confEscolaModoLogoBadge" style="font-size: 0.72rem;">Apenas Cabeçalho dos Documentos</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Marca d'Água de Fundo -->
-                    <div class="p-2 bg-white rounded-3 border border-info shadow-xs">
-                      <div class="d-flex align-items-center gap-3">
-                        <div id="previewMarcaDaguaContainer" class="border rounded bg-light p-1 text-center d-flex align-items-center justify-content-center shadow-xs flex-shrink-0" style="width: 54px; height: 54px; overflow: hidden;">
-                          <img id="confEscolaMarcaDaguaPreview" src="img/emblema-mocambique.png" alt="Marca d'Água" style="max-width: 100%; max-height: 100%; object-fit: contain; opacity: 0.6;">
-                        </div>
-                        <div class="flex-grow-1 min-w-0">
-                          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                            <span class="badge bg-info text-dark px-2 py-1" style="font-size: 0.72rem;"><i class="bi bi-droplet-half me-1"></i>Marca d'Água Oficial</span>
-                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1" style="font-size: 0.68rem;"><i class="bi bi-check-circle-fill me-1"></i>Activa</span>
-                          </div>
-                          <div class="fw-bold text-dark text-break mb-1" id="confEscolaMarcaDaguaStatus" style="font-size: 0.85rem; line-height: 1.25;">Emblema Nacional (Oficial)</div>
-                          <div>
-                            <span class="badge bg-light text-secondary border fw-medium px-2 py-1" id="confEscolaMarcaDaguaModoBadge" style="font-size: 0.72rem;">Fundo de Segurança em Documentos</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                  <div id="identidadeImagens" class="row g-2 mb-2" style="max-height: 340px; overflow-y: auto;"></div>
+                  <div id="identidadeEscolha" class="border border-primary rounded bg-white p-2 mb-2 d-none"></div>
+                  <div class="table-responsive bg-white border rounded" style="max-height: 360px; overflow-y: auto;">
+                    <table class="table table-sm align-middle mb-0" style="font-size: .78rem;">
+                      <thead class="table-light">
+                        <tr><th>Documento</th><th>Cabeçalho</th><th>Marca de água (PDF)</th></tr>
+                      </thead>
+                      <tbody id="identidadeDocumentos"></tbody>
+                    </table>
                   </div>
-
-                  <!-- 2. GALERIA DE LOGÓTIPOS & IMAGENS DA INSTITUIÇÃO -->
-                  <div class="mb-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                      <span class="x-small fw-bold text-dark text-uppercase" style="font-size: 0.75rem;">
-                        <i class="bi bi-grid-fill text-primary me-1"></i> Imagens & Logótipos desta Instituição:
-                      </span>
-                      <small class="text-muted fw-semibold" id="contadorGaleriaLogos">1 disponível</small>
-                    </div>
-                    <div class="alert alert-primary py-1 px-2 mb-2 d-flex align-items-center gap-2" style="font-size: 0.74rem;">
-                      <i class="bi bi-info-circle-fill text-primary"></i>
-                      <span>Escolha a finalidade de cada imagem: <strong>Documentos</strong>, <strong>Docs + Marca d'Água</strong> ou <strong>Só Marca d'Água</strong>.</span>
-                    </div>
-                    <div id="galeriaLogosContainer" class="row g-2 mb-2" style="max-height: 320px; overflow-y: auto;">
-                      <!-- Itens gerados dinamicamente via JS -->
-                    </div>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="retirarMarcaDaguaDeTodos()"><i class="bi bi-slash-circle me-1"></i>Sem marca de água em nenhum documento</button>
                   </div>
-
-                  <!-- 3. CARREGAR / IMPORTAR LOGÓTIPO EM FUNÇÃO DE CADA OPÇÃO -->
-                  <div class="p-3 rounded-3 bg-white border shadow-xs">
-                    <div class="fw-bold text-primary small mb-1 d-flex align-items-center justify-content-between">
-                      <span><i class="bi bi-cloud-arrow-up-fill me-1"></i> Carregador de Logótipo por Opção</span>
-                      <span class="badge bg-light text-muted border" style="font-size: 0.65rem;">PNG, JPG, WebP</span>
-                    </div>
-                    <p class="x-small text-muted mb-2" style="font-size: 0.75rem;">
-                      Carregue o logótipo diretamente na função desejada da instituição:
-                    </p>
-
-                    <!-- Abas de Opções Dedicadas -->
-                    <ul class="nav nav-pills nav-fill mb-3 gap-1 p-1 bg-light rounded border" id="pillsLogotipoTabs" role="tablist">
-                      <li class="nav-item" role="presentation">
-                        <button class="nav-link active py-1 px-2 fw-semibold" id="tab-upload-docs" data-bs-toggle="pill" data-bs-target="#pane-upload-docs" type="button" role="tab" style="font-size: 0.73rem;">
-                          <i class="bi bi-file-earmark-text me-1"></i>1. Documentos
-                        </button>
-                      </li>
-                      <li class="nav-item" role="presentation">
-                        <button class="nav-link py-1 px-2 fw-semibold" id="tab-upload-ambos" data-bs-toggle="pill" data-bs-target="#pane-upload-ambos" type="button" role="tab" style="font-size: 0.73rem;">
-                          <i class="bi bi-layers me-1"></i>2. Docs + Marca d'Água
-                        </button>
-                      </li>
-                      <li class="nav-item" role="presentation">
-                        <button class="nav-link py-1 px-2 fw-semibold" id="tab-upload-md" data-bs-toggle="pill" data-bs-target="#pane-upload-md" type="button" role="tab" style="font-size: 0.73rem;">
-                          <i class="bi bi-droplet me-1"></i>3. Só Marca d'Água
-                        </button>
-                      </li>
-                      <li class="nav-item" role="presentation">
-                        <button class="nav-link py-1 px-2 fw-semibold" id="tab-upload-galeria" data-bs-toggle="pill" data-bs-target="#pane-upload-galeria" type="button" role="tab" style="font-size: 0.73rem;">
-                          <i class="bi bi-images me-1"></i>4. Galeria
-                        </button>
-                      </li>
-                    </ul>
-
-                    <!-- Painéis com Upload Específico para Cada Opção -->
-                    <div class="tab-content" id="pillsLogotipoContent">
-                      <!-- 1. DOCUMENTOS (CABEÇALHO OFICIAL) -->
-                      <div class="tab-pane fade show active" id="pane-upload-docs" role="tabpanel">
-                        <div class="p-2 mb-2 rounded bg-primary-subtle border border-primary-subtle">
-                          <div class="fw-bold text-primary mb-1" style="font-size: 0.75rem;">
-                            <i class="bi bi-file-earmark-text-fill me-1"></i> Opção 1: Carregar para Cabeçalho dos Documentos
-                          </div>
-                          <small class="text-dark d-block" style="font-size: 0.72rem;">
-                            O logótipo será aplicado no topo oficial de <strong>Pautas, Cadernetas, Boletins e Certificados</strong> desta escola.
-                          </small>
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label x-small text-dark mb-1 fw-bold" style="font-size: 0.74rem;">Carregar do Computador (PNG, JPG, WebP)</label>
-                          <input type="file" id="fileUploadDocs" accept="image/*" class="form-control form-control-sm" onchange="processarUploadPorOpcao(this, 'DOCUMENTOS')">
-                        </div>
-                        <div class="mb-1">
-                          <label class="form-label x-small text-dark mb-1 fw-bold" style="font-size: 0.74rem;">Ou Insira o Link / URL da Imagem</label>
-                          <div class="input-group input-group-sm">
-                            <input type="url" id="urlUploadDocs" class="form-control" placeholder="https://escola.edu.mz/logo.png">
-                            <button type="button" class="btn btn-primary fw-semibold" onclick="processarUrlPorOpcao('urlUploadDocs', 'DOCUMENTOS')">
-                              <i class="bi bi-arrow-up-circle me-1"></i> Carregar p/ Docs
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- 2. DOCUMENTOS E MARCA D'ÁGUA (AMBOS) -->
-                      <div class="tab-pane fade" id="pane-upload-ambos" role="tabpanel">
-                        <div class="p-2 mb-2 rounded bg-success-subtle border border-success-subtle">
-                          <div class="fw-bold text-success mb-1" style="font-size: 0.75rem;">
-                            <i class="bi bi-layers-fill me-1"></i> Opção 2: Carregar para Documentos E Marca d'Água (Ambos)
-                          </div>
-                          <small class="text-dark d-block" style="font-size: 0.72rem;">
-                            O logótipo será usado nos <strong>cabeçalhos oficiais</strong> e simultaneamente como <strong>marca d'água semi-transparente</strong> de fundo.
-                          </small>
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label x-small text-dark mb-1 fw-bold" style="font-size: 0.74rem;">Carregar do Computador (PNG, JPG, WebP)</label>
-                          <input type="file" id="fileUploadAmbos" accept="image/*" class="form-control form-control-sm" onchange="processarUploadPorOpcao(this, 'DOCUMENTOS_E_MARCA_DAGUA')">
-                        </div>
-                        <div class="mb-1">
-                          <label class="form-label x-small text-dark mb-1 fw-bold" style="font-size: 0.74rem;">Ou Insira o Link / URL da Imagem</label>
-                          <div class="input-group input-group-sm">
-                            <input type="url" id="urlUploadAmbos" class="form-control" placeholder="https://escola.edu.mz/logo.png">
-                            <button type="button" class="btn btn-success fw-semibold" onclick="processarUrlPorOpcao('urlUploadAmbos', 'DOCUMENTOS_E_MARCA_DAGUA')">
-                              <i class="bi bi-arrow-up-circle me-1"></i> Carregar p/ Ambos
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- 3. SÓ E SÓ COMO MARCA DE ÁGUA (ESPECÍFICO) -->
-                      <div class="tab-pane fade" id="pane-upload-md" role="tabpanel">
-                        <div class="p-2 mb-2 rounded bg-info-subtle border border-info-subtle">
-                          <div class="fw-bold text-info-emphasis mb-1" style="font-size: 0.75rem;">
-                            <i class="bi bi-droplet-half me-1"></i> Opção 3: Carregar Imagem Só e Só como Marca d'Água (Específico)
-                          </div>
-                          <small class="text-dark d-block" style="font-size: 0.72rem;">
-                            Esta imagem atuará <strong>exclusivamente como marca d'água suave de fundo</strong> nos documentos, mantendo o cabeçalho separado e intacto.
-                          </small>
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label x-small text-dark mb-1 fw-bold" style="font-size: 0.74rem;">Carregar do Computador (PNG, JPG, WebP)</label>
-                          <input type="file" id="fileUploadMd" accept="image/*" class="form-control form-control-sm" onchange="processarUploadPorOpcao(this, 'APENAS_MARCA_DAGUA')">
-                        </div>
-                        <div class="mb-1">
-                          <label class="form-label x-small text-dark mb-1 fw-bold" style="font-size: 0.74rem;">Ou Insira o Link / URL da Imagem</label>
-                          <div class="input-group input-group-sm">
-                            <input type="url" id="urlUploadMd" class="form-control" placeholder="https://escola.edu.mz/marca-dagua.png">
-                            <button type="button" class="btn btn-info fw-semibold text-dark" onclick="processarUrlPorOpcao('urlUploadMd', 'APENAS_MARCA_DAGUA')">
-                              <i class="bi bi-arrow-up-circle me-1"></i> Carregar Só p/ Marca d'Água
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- 4. GUARDAR NA GALERIA DA INSTITUIÇÃO -->
-                      <div class="tab-pane fade" id="pane-upload-galeria" role="tabpanel">
-                        <div class="p-2 mb-2 rounded bg-light border">
-                          <div class="fw-bold text-secondary mb-1" style="font-size: 0.75rem;">
-                            <i class="bi bi-images me-1"></i> Opção 4: Guardar Imagem na Galeria da Instituição
-                          </div>
-                          <small class="text-muted d-block" style="font-size: 0.72rem;">
-                            Adicione mais logótipos ou imagens ao catálogo desta escola para permutação ou uso futuro.
-                          </small>
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label x-small text-dark mb-1 fw-bold" style="font-size: 0.74rem;">Carregar do Computador (PNG, JPG, WebP)</label>
-                          <input type="file" id="fileUploadGaleria" accept="image/*" class="form-control form-control-sm" onchange="processarUploadPorOpcao(this, 'APENAS_GALERIA')">
-                        </div>
-                        <div class="mb-1">
-                          <label class="form-label x-small text-dark mb-1 fw-bold" style="font-size: 0.74rem;">Ou Insira o Link / URL da Imagem</label>
-                          <div class="input-group input-group-sm">
-                            <input type="url" id="urlUploadGaleria" class="form-control" placeholder="https://escola.edu.mz/imagem.png">
-                            <button type="button" class="btn btn-outline-secondary fw-semibold" onclick="processarUrlPorOpcao('urlUploadGaleria', 'APENAS_GALERIA')">
-                              <i class="bi bi-plus-lg me-1"></i> Adicionar à Galeria
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Campos Ocultos para Persistência -->
-                  <input type="hidden" id="confEscolaLogoFinalValue" value="">
-                  <input type="hidden" id="confEscolaModoUsoLogo" value="DOCUMENTOS">
-                  <input type="hidden" id="confEscolaMarcaDaguaFinalValue" value="">
-                  <input type="hidden" id="confEscolaMarcaDaguaModo" value="EMBLEMA_NACIONAL">
                 </div>
 
                 <!-- Secção de Tema de Cores da Instituição -->

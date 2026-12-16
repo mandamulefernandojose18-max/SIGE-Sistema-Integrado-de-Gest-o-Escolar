@@ -8,6 +8,7 @@ Excel gravado por salvar_xlsx_padronizado -> guardar_xlsx_seguro).
 import datetime
 import io
 import re
+from apps.tenants.identidade_visual import documento
 
 # (chave, cabeçalho, alinhamento à esquerda?, no PDF?)
 COLUNAS = [
@@ -68,6 +69,7 @@ def montar_tabela(funcionarios, filtros_texto=''):
 # ---------------------------------------------------------------------------
 # PDF
 # ---------------------------------------------------------------------------
+@documento('lista')
 def gerar_funcionarios_pdf(escola, funcionarios, filtros_texto='') -> bytes:
     from reportlab.lib import colors
     from reportlab.lib.units import cm
@@ -147,6 +149,7 @@ def gerar_funcionarios_pdf(escola, funcionarios, filtros_texto='') -> bytes:
 # ---------------------------------------------------------------------------
 # Excel
 # ---------------------------------------------------------------------------
+@documento('lista')
 def gerar_funcionarios_xlsx(escola, funcionarios, filtros_texto='') -> bytes:
     import openpyxl
     from openpyxl.utils import get_column_letter

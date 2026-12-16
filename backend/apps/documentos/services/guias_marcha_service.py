@@ -23,6 +23,7 @@ from reportlab.platypus import Paragraph
 from .pdf_service import (
     MESES_PT, DocumentoSemLogoError, _estilo_denso, _obter_campo_escola, resolver_logo_documento_escola,
 )
+from apps.tenants.identidade_visual import documento
 
 # Guias por página -> (colunas, linhas, maior corpo de letra, escala do carimbo)
 DISPOSICOES = {
@@ -225,6 +226,7 @@ def _desenhar_guia(c, ret, func, dados, escola, chefe, logo, corpo_max, escala_c
     c.restoreState()
 
 
+@documento('guia')
 def gerar_guias_marcha_pdf(escola, funcionarios, dados, chefe, por_pagina=1, carimbo=None) -> bytes:
     """`funcionarios`: dicts com `nome`. `dados`: tipo, finalidade, destino, datas, transporte, observacoes, local,
     data_emissao (None = em branco), numero_inicial. `chefe`: {'nome', 'genero', 'categoria'}.

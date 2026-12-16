@@ -152,6 +152,13 @@ GUIAS = [
      'chaves': [' administradores das instituicoes', ' administrador da escola', ' administradores das escolas', ' cadastrar administrador', ' eliminar administrador', ' editar administrador'],
      'texto': 'Em Administradores das Instituições (exclusivo do Super Administrador) gere os administradores de cada escola: use «Novo administrador» para registar (instituição, nome, telefone e e-mail), o lápis para editar, o botão de pessoa para desactivar ou reactivar e o caixote para eliminar. Filtre por instituição, estado ou pesquisa; a lista é paginada. '
               'O código de acesso é «código da escola.nº de ordem» e a senha inicial é o telefone. Uma instituição nunca fica sem administrador: o último não se elimina nem se desactiva. O nome do administrador passa para os documentos oficiais da escola.'},
+    {'id': 'logotipos_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
+     'chaves': [' logotipo', ' emblema', ' marca de agua', ' marca d agua', ' identidade visual', ' importar logo'],
+     'texto': 'Cada instituição tem os seus próprios logótipos e emblemas; nenhuma vê ou usa os de outra. Em Definições & Logótipo (escolha o Ano Lectivo e Buscar) importe uma ou várias imagens (PNG, JPG ou WebP até 2 MB, '
+              'no máximo 12; prefira PNG de fundo transparente). Em cada imagem, «Utilizar…» permite: em todos os documentos; em documentos específicos (marque quais); só como marca de água; marca de água e documentos (marque quais); '
+              'retirar de todos. A tabela «Documento» mostra o que sai em cada um e deixa mudar um de cada vez, incluindo o Emblema Nacional ou «Sem marca». Tudo fica gravado na hora e vale para os documentos emitidos a seguir. '
+              'A marca de água só sai em PDF; as folhas de resposta nunca a levam, por causa da leitura óptica; em pautas, listas, guias, termos, fichas e mapas só aparece se a escolher. '
+              'Ao eliminar uma imagem, os documentos que a usavam voltam ao Emblema Nacional.'},
     {'id': 'direccao_escola_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
      'chaves': [' direccao da escola', ' adicionar director', ' editar director', ' director adjunto', ' outro director', ' director pedagogico', ' adicionar chefe da secretaria'],
      'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '

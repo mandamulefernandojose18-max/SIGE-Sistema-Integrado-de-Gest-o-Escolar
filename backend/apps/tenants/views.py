@@ -70,7 +70,9 @@ def garantir_contas_institucionais_escola(escola, data=None):
 
     def garantir(papeis, role, prefixo_email, nome, nome_informado, email_req, senha, telefone):
         prefixo = prefixo_do_perfil(role)       # GD (Director), DP (Pedagógico) ou SECR (Secretaria)
-        user = titular(papeis, prefixo) or (Usuario.objects.filter(email__iexact=email_req).first() if email_req else None)
+        # O e-mail só reaproveita contas DESTA escola: nunca se puxa (nem se altera a senha de) uma conta de outra
+        # instituição ou do Super Admin. Se o e-mail já existir fora, cria-se a conta com um e-mail próprio.
+        user = titular(papeis, prefixo) or (Usuario.objects.filter(email__iexact=email_req, escola=escola).first() if email_req else None)
         if not user:
             codigo = gerar_codigo_utilizador(escola, prefixo=prefixo)
             email_cand = email_req or f"{prefixo_email}.{slug_cod}@sige.edu.mz"
@@ -963,6 +965,8 @@ class EscolaAdminInfoView(APIView):
         if getattr(request.user, 'role', '') != 'SUPERADMIN' and not getattr(request.user, 'is_superuser', False):
             for campo in CAMPOS_SAAS_SO_SUPERADMIN:
                 data.pop(campo, None)
+            # O código identifica a escola entre todas: nunca é escolhido por ela (senão podia repetir o de outra).
+            data.pop('codigo_escola', None)
         if 'email' in data and isinstance(data['email'], str):
             import re
             data['email'] = re.sub(r'\.+@', '@', data['email'].strip()).lower()

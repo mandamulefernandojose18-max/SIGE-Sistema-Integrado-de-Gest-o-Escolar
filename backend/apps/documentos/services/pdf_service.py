@@ -19,6 +19,8 @@ import unicodedata
 import base64
 import qrcode
 from PIL import Image
+from apps.tenants import identidade_visual
+from apps.tenants.identidade_visual import documento
 
 
 def _codigo_cert_registado(escola, aluno):
@@ -413,13 +415,7 @@ def resolver_logo_documento_escola(escola):
     Regra Mandatória: Nenhum documento deve ser descarregado sem o logótipo que a instituição terá escolhido para usar em documentos.
     Se não for possível resolver um logótipo válido e carregável, retorna (None, None, None, None).
     """
-    if not escola:
-        try:
-            from apps.tenants.models import Escola
-            escola = Escola.objects.filter(status='ATIVA').first()
-        except Exception:
-            pass
-
+    # Sem escola indicada usa-se o Emblema Nacional: nunca o logótipo de outra instituição.
     if not escola:
         if os.path.exists(EMBLEMA_PATH):
             try:
@@ -434,6 +430,17 @@ def resolver_logo_documento_escola(escola):
         if isinstance(escola, dict):
             return escola.get(chave, padrao)
         return getattr(escola, chave, padrao)
+
+    escolhido = identidade_visual.escolha(escola, 'cabecalho')
+    if escolhido:
+        especie, ref = escolhido
+        if especie == identidade_visual.EMBLEMA and os.path.exists(EMBLEMA_PATH):
+            with open(EMBLEMA_PATH, 'rb') as f:
+                b = f.read()
+            return b, ImageReader(io.BytesIO(b)), 'image/png', 'Emblema Nacional'
+        img_bytes = extrair_bytes_de_imagem(ref) if ref else None
+        if img_bytes:
+            return img_bytes, ImageReader(io.BytesIO(img_bytes)), 'image/png', 'Logótipo da Instituição'
 
     usar_emblema_raw = _obter_val('usar_emblema_nacional', True)
     if isinstance(usar_emblema_raw, str):
@@ -490,6 +497,17 @@ def resolver_marca_dagua_escola(escola):
             return escola.get(chave, padrao)
         return getattr(escola, chave, padrao)
 
+    escolhido = identidade_visual.escolha(escola, 'marca_dagua')
+    if escolhido:
+        especie, ref = escolhido
+        if especie == identidade_visual.NENHUM:
+            return None
+        if especie == identidade_visual.EMBLEMA:
+            return ImageReader(EMBLEMA_PATH) if os.path.exists(EMBLEMA_PATH) else None
+        r = obter_imagereader_para_reportlab(ref)
+        if r:
+            return r
+
     modo_md = _obter_val('marca_dagua_modo', 'EMBLEMA_NACIONAL') or 'EMBLEMA_NACIONAL'
     modo_logo = _obter_val('modo_uso_logo', 'DOCUMENTOS') or 'DOCUMENTOS'
 
@@ -541,6 +559,7 @@ def desenhar_moldura_e_marca_dagua(canvas, doc, moldura='simples', marca_dagua=T
 
     # Marca d'água suave no centro
     if marca_dagua:
+        identidade_visual.marca_tratada()
         img_reader = resolver_marca_dagua_escola(escola)
         if img_reader:
             try:
@@ -652,6 +671,7 @@ def _paragrafo_denso(texto, style):
     return ParagrafoCompacto(texto, style.fontName, style.fontSize, style.leading, style.alignment, style.textColor)
 
 
+@documento('pauta')
 def gerar_pauta_pdf(turma, escola, periodo, ano_letivo, dados_alunos, disciplinas, orientacao='landscape') -> bytes:
     # Pauta densa: texto pequeno real e TableStyle original (sem forçar 12 pt, que partia os cabeçalhos em letras soltas)
     Paragraph = _paragrafo_denso
@@ -1013,6 +1033,7 @@ def gerar_pauta_pdf(turma, escola, periodo, ano_letivo, dados_alunos, disciplina
 
 # ==================== 1.1 PAUTA DE EXAMES OFICIAIS (LANDSCAPE) ====================
 
+@documento('pauta')
 def gerar_pauta_exames_pdf(dados_pauta, escola, ano_letivo='2026', orientacao='landscape') -> bytes:
     """
     Gera o PDF oficial da Pauta de Exames no formato A4 Paisagem (Landscape)
@@ -1477,6 +1498,7 @@ def construir_elementos_boletim(aluno, escola, ano_letivo, notas_disciplinas, or
     return elements
 
 
+@documento('boletim')
 def gerar_boletim_pdf(aluno, escola, ano_letivo, notas_disciplinas, orientacao='portrait') -> bytes:
     buffer = io.BytesIO()
     page_size = obter_tamanho_pagina(orientacao, padrao='portrait')
@@ -1705,6 +1727,7 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
     return elements
 
 
+@documento('declaracao')
 def gerar_declaracao_pdf(aluno, escola, ano_letivo, notas_disciplinas, media_global=None, director_nome=None, director_carreira=None, orientacao='portrait') -> bytes:
     buffer = io.BytesIO()
     page_size = obter_tamanho_pagina(orientacao, padrao='portrait')
@@ -1978,6 +2001,7 @@ def construir_elementos_certificado(aluno, escola, ano_letivo, notas_disciplinas
     return elements
 
 
+@documento('certificado')
 def gerar_certificado_pdf(aluno, escola, ano_letivo, notas_disciplinas, media_global=None, codigo_autenticidade=None, orientacao='portrait', **kwargs) -> bytes:
     buffer = io.BytesIO()
     page_size = obter_tamanho_pagina(orientacao, padrao='portrait')
@@ -2003,8 +2027,8 @@ def gerar_certificado_pdf(aluno, escola, ano_letivo, notas_disciplinas, media_gl
     # Compilação com moldura dupla ornamental e marca d'água
     doc.build(
         elements,
-        onFirstPage=lambda c, d: desenhar_moldura_e_marca_dagua(c, d, 'dupla', True),
-        onLaterPages=lambda c, d: desenhar_moldura_e_marca_dagua(c, d, 'dupla', True)
+        onFirstPage=lambda c, d: desenhar_moldura_e_marca_dagua(c, d, 'dupla', True, escola=escola),
+        onLaterPages=lambda c, d: desenhar_moldura_e_marca_dagua(c, d, 'dupla', True, escola=escola)
     )
     buffer.seek(0)
     return buffer.getvalue()
@@ -2034,6 +2058,7 @@ class ParagrafoCompacto(Flowable):
         self._p.drawOn(self.canv, 0, 0)
 
 
+@documento('acta')
 def gerar_acta_pdf(turma, escola, periodo, ano_letivo, dados_alunos,
                     tabela_efectivo=None, tabela_aproveitamento=None,
                     disciplinas=None, trimestres_com_notas=None,
@@ -2645,6 +2670,7 @@ def construir_elementos_ficha(aluno, escola, orientacao='portrait'):
     return elements
 
 
+@documento('ficha')
 def gerar_ficha_pdf(aluno, escola, orientacao='portrait') -> bytes:
     buffer = io.BytesIO()
     page_size = obter_tamanho_pagina(orientacao, padrao='portrait')
@@ -2840,6 +2866,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
     return elements
 
 
+@documento('recibo')
 def gerar_recibo_pdf(pagamento, escola, orientacao='portrait') -> bytes:
     buffer = io.BytesIO()
     page_size = obter_tamanho_pagina(orientacao, padrao='portrait')
@@ -2885,6 +2912,7 @@ def gerar_recibo_pdf(pagamento, escola, orientacao='portrait') -> bytes:
 
 # ==================== 8. CADERNETA DE AVALIAÇÃO CONTÍNUA DO PROFESSOR (PDF HORIZONTAL) ====================
 
+@documento('estatistica')
 def gerar_estatisticas_gerais_pdf(escola, ano_letivo, periodo, stats_data, orientacao='landscape') -> bytes:
     """Mapa consolidado de rendimento (escola, classes, turmas e disciplinas) em A4."""
     buffer = io.BytesIO()
@@ -3019,6 +3047,7 @@ def gerar_estatisticas_gerais_pdf(escola, ano_letivo, periodo, stats_data, orien
     return buffer.getvalue()
 
 
+@documento('caderneta')
 def gerar_caderneta_pdf(caderneta_data: dict, orientacao='landscape') -> bytes:
     # Cabeçalhos da grelha em texto simples: usar o TableStyle original (a padronização global forçaria 12 pt e sobrepunha colunas)
     TableStyle = _ReportLabTableStyle
@@ -3491,6 +3520,7 @@ def construir_elementos_mapa_lote(turma, escola, tipo_documento, alunos_document
     return elements
 
 
+@documento('lista', por_argumento='tipo_documento')
 def gerar_lote_mapa_pdf(turma, escola, tipo_documento, alunos_documentos, orientacao='portrait') -> bytes:
     """Gera apenas o Mapa / Relação Nominal Oficial de Emissão em Lote (1 Página)."""
     buffer = io.BytesIO()
@@ -3562,6 +3592,7 @@ def gerar_documento_individual_pdf(tipo, doc_item, escola, ano_doc, orientacao='
         )
 
 
+@documento('lista', por_argumento='tipo_documento')
 def gerar_lote_pdf(turma, escola, tipo_documento, alunos_documentos, orientacao='portrait') -> bytes:
     """
     Gera o pacote completo de Emissão em Lote da Turma em PDF:

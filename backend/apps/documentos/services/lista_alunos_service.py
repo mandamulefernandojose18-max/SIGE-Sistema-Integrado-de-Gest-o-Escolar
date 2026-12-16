@@ -16,6 +16,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import Spacer
 
 from .pdf_service import (Paragraph, SimpleDocTemplate, TableStyle, gerar_cabecalho_mec, getSampleStyleSheet)
+from apps.tenants.identidade_visual import documento
 
 AZUL = colors.HexColor('#1E3A8A')
 DOURADO = colors.HexColor('#C9A227')
@@ -144,6 +145,7 @@ def _tabela_estatistica(incluidos, excluidos, estilos, cor):
     return t
 
 
+@documento('lista')
 def lista_pdf(escola, titulo, dados_incluidos, excluidos=(), referencia='', todos=None, cor=None):
     """PDF A4: cabeçalho oficial, totais e UMA tabela com todos os alunos; os excluídos levam letra vermelha e o motivo."""
     cor = cor_valida(cor)

@@ -479,6 +479,7 @@ async function alternarEscolaSuperAdmin(escolaId, escolaNome = '', escolaStatus 
       if (res && res.success && res.data) {
         state.tenant = res.data;
         atualizarBadgeTenant(state.tenant);
+        aplicarTemaEFundoInstituicao(state.tenant);
         if (typeof aplicarFuncionalidadesPacoteNoMenu === 'function') aplicarFuncionalidadesPacoteNoMenu();
       }
       if (typeof carregarDadosGlobaisEscola === 'function') {

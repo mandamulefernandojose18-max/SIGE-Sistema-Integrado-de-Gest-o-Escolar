@@ -14,6 +14,7 @@ from reportlab.lib.units import cm
 from apps.documentos.services.pdf_service import (
     KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, gerar_cabecalho_mec, getSampleStyleSheet,
 )
+from apps.tenants.identidade_visual import documento
 
 AZUL = colors.HexColor('#1E3A8A')
 ZEBRA = colors.HexColor('#F1F5F9')
@@ -63,6 +64,7 @@ def _tabela_versao(chave):
     return t
 
 
+@documento('lista')
 def pdf_gabarito(escola, g, professor_nome=''):
     buf = io.BytesIO()
     styles = getSampleStyleSheet()

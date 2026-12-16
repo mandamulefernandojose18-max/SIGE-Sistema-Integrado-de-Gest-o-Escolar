@@ -22,6 +22,7 @@ from apps.documentos.services.pdf_service import (
 )
 
 from .models import CorrecaoProva, FolhaPendente
+from apps.tenants.identidade_visual import documento
 
 AZUL = colors.HexColor('#1E3A8A')
 AZUL_CLARO = colors.HexColor('#DBEAFE')
@@ -126,6 +127,7 @@ class _NumeradoCanvas(rl_canvas.Canvas):
         self.drawRightString(larg - 1.5 * cm, 0.6 * cm, f'Página {self._pageNumber} de {total}')
 
 
+@documento('lista')
 def pdf_lista(cab, linhas):
     buf = io.BytesIO()
     escola = cab['escola']
