@@ -11,7 +11,8 @@ PREFIXO = 'EE'
 
 
 def codigo_do_encarregado(aluno):
-    return f'{PREFIXO}{aluno.matricula}' if aluno.matricula else ''
+    from common.utils.codigo_utilizador import codigo_de_entrada
+    return f'{PREFIXO}{codigo_de_entrada(aluno.matricula)}' if aluno.matricula else ''
 
 
 def nome_do_encarregado(aluno):

@@ -22,7 +22,7 @@ class Aluno(models.Model):
     classe = models.CharField(max_length=50, blank=True, null=True)  # ex: 10ª Classe
     area = models.CharField(max_length=50, default='Geral', blank=True, null=True)  # ex: Geral, Ciências, Letras
     ano_ingresso = models.CharField(max_length=10, default='2026', blank=True, null=True)
-    matricula = models.CharField(max_length=80, db_index=True)  # ex: 0101S0001-2026-00003-3
+    matricula = models.CharField(max_length=80, db_index=True)  # ex: 0101S0001.2026.00003.3
     nome = models.CharField(max_length=255)
     apelido = models.CharField(max_length=100, blank=True, null=True)
     data_nascimento = models.DateField()
@@ -130,7 +130,7 @@ class Aluno(models.Model):
                 else:
                     self.area = 'Ensino Geral'
 
-        # Código do Aluno: codigo_escola-ano_ingresso-sequencial-Luhn. É permanente (não muda com classe,
+        # Código do Aluno (documentos): codigo_escola.ano_ingresso.sequencial.Luhn. É permanente (não muda com classe,
         # turma ou área): só se gera quando falta, está fora do formato ou pertence a outra escola.
         from common.utils.geografia_mocambique import gerar_codigo_aluno_oficial
         self.matricula = gerar_codigo_aluno_oficial(
@@ -147,24 +147,26 @@ class Aluno(models.Model):
         try:
             from apps.accounts.models import Usuario
             nome_completo = f"{self.nome} {self.apelido or ''}".strip()
+            from common.utils.codigo_utilizador import codigo_de_entrada
+            curto = codigo_de_entrada(self.matricula)   # a entrada usa o código curto
             u = Usuario.objects.filter(aluno_id=self.id, role='ALUNO').first()
             if not u:
                 email_cand = f"aluno.{str(self.id)[:8].lower()}@sige.edu.mz"
                 Usuario.objects.create_user(
                     email=email_cand,
-                    password=self.matricula,
+                    password=curto,
                     nome=nome_completo,
                     role='ALUNO',
                     escola=self.escola,
                     telefone=self.contato_responsavel or '',
                     aluno_id=self.id,
-                    codigo_acesso=self.matricula,
+                    codigo_acesso=curto,
                     senha_redefinida=False,
                 )
             else:
                 changed = False
-                if u.codigo_acesso != self.matricula:
-                    u.codigo_acesso = self.matricula
+                if u.codigo_acesso != curto:
+                    u.codigo_acesso = curto
                     if not u.senha_redefinida:
                         from common.utils.senha_inicial import definir_senha_inicial
                         definir_senha_inicial(u)

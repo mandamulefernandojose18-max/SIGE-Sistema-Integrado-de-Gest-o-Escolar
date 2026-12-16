@@ -3,7 +3,7 @@ import pytest
 from apps.alunos.models import Aluno
 from apps.tenants.models import Escola, Plano
 from apps.turmas.models import Turma
-from common.utils.codigo_utilizador import codigo_valido, partes_do_codigo
+from common.utils.codigo_utilizador import codigo_aluno_valido, partes_do_codigo_aluno
 
 
 @pytest.mark.django_db
@@ -25,6 +25,6 @@ def test_sequencial_do_codigo_nunca_se_repete_entre_turmas_da_mesma_classe_area(
         codigos.append(a.matricula)
 
     assert len(set(codigos)) == len(codigos)
-    assert all(codigo_valido(c, escola.codigo_escola) for c in codigos)
-    sequenciais = [partes_do_codigo(c)['seq'] for c in codigos]
+    assert all(codigo_aluno_valido(c, escola.codigo_escola) for c in codigos)
+    sequenciais = [partes_do_codigo_aluno(c)['seq'] for c in codigos]
     assert len(set(sequenciais)) == len(sequenciais)

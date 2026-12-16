@@ -272,7 +272,7 @@ GUIAS = [
      'chaves': [' formato do codigo', ' como e o codigo', ' codigo do utilizador', ' digito de controlo', ' luhn', ' codigo do professor', ' codigo do aluno', ' codigo do director'],
      'texto': 'Todos os utilizadores (alunos, professores e funcionários) têm o mesmo formato de código: código da escola, ponto e número de ordem de cadastramento, '
               'por exemplo 03029924.1. A ordem é contínua na escola e o código é permanente: não muda quando o aluno muda de classe ou turma. '
-              'A senha inicial do aluno é a data de nascimento (dd.mm.aaaa) e a dos restantes é o número de telefone; cada um pode mudá-la. '
+              'O aluno tem ainda um código longo, o que sai em todos os documentos: escola.ano do primeiro registo.sequencial.dígito de controlo (Luhn), por exemplo 03029924.2026.00006.D (D é o dígito); para entrar pode usar o curto ou o longo. A senha inicial do aluno é a data de nascimento (dd.mm.aaaa) e a dos restantes é o número de telefone; cada um pode mudá-la. '
               'O Super Administrador vê o código e a senha inicial de cada utilizador em Utilizadores & Permissões, enquanto este não mudar a senha; depois disso a senha fica cifrada e só se repõe em Gerir Senha. '
               'Director de Turma, de Classe e Delegado de Disciplina não têm outro código: o professor entra com o seu e o cargo aparece-lhe automaticamente no painel do professor.'},
     {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',

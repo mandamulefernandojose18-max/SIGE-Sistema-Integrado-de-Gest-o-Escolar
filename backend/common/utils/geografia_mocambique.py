@@ -360,19 +360,31 @@ def obter_sigla_area_estudo(area: str, classe: str = '') -> str:
 
 def gerar_codigo_aluno_oficial(escola=None, classe: str = None, turma=None, ano: str = None, area: str = None, aluno_id=None, numero=None, matricula_existente: str = None) -> str:
     """
-    Código oficial e permanente do aluno: ``codigo_escola-ano-sequencial-Luhn`` (ver ``codigo_utilizador``).
-    Exemplo: 0101S0001-2026-00003-3, onde o ano é o do primeiro registo (ingresso).
-    Já não depende da classe, turma, área nem do número na turma (os parâmetros ficam só por compatibilidade):
-    um código válido da própria escola é sempre preservado.
+    Código oficial e permanente do aluno, o que sai em todos os documentos:
+    ``codigo_escola.ano.sequencial.Luhn`` (ex.: 03029924.2026.00006.D), sendo o ano o do primeiro registo.
+    Não depende da classe, turma, área nem do número na turma (parâmetros mantidos por compatibilidade):
+    um código válido da própria escola é sempre preservado e o nº de um código curto é reaproveitado.
     """
-    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador
+    from common.utils.codigo_utilizador import (ano_do_registo, codigo_aluno_valido, codigo_valido,
+                                                montar_codigo_aluno, partes_do_codigo, proxima_sequencia)
     if escola is None:
         raise ValueError('O código do aluno depende da escola.')
-    if matricula_existente and codigo_valido(matricula_existente, getattr(escola, 'codigo_escola', None)):
+    if not getattr(escola, 'codigo_escola', None):
+        escola.save()
+    cod_escola = escola.codigo_escola.strip().upper()
+    if matricula_existente and codigo_aluno_valido(matricula_existente, cod_escola):
         if not codigo_ja_existe_globalmente(matricula_existente, exclude_aluno_id=aluno_id):
             return matricula_existente.strip().upper()
-    ano_str = ano or (getattr(turma, 'ano_letivo', None) if turma and not isinstance(turma, str) else None)
-    return gerar_codigo_utilizador(escola, ano=ano_str, exclude_aluno_id=aluno_id)
+    ano_str = ano_do_registo(ano or (getattr(turma, 'ano_letivo', None) if turma and not isinstance(turma, str) else None))
+    if matricula_existente and codigo_valido(matricula_existente, cod_escola):
+        seq = int(partes_do_codigo(matricula_existente)['seq'])
+    else:
+        seq = proxima_sequencia(cod_escola)
+    while True:
+        cand = montar_codigo_aluno(cod_escola, ano_str, seq)
+        if not codigo_ja_existe_globalmente(cand, exclude_aluno_id=aluno_id):
+            return cand
+        seq = max(seq + 1, proxima_sequencia(cod_escola))
 
 
 def codigo_ja_existe_globalmente(codigo: str, exclude_aluno_id=None, exclude_prof_id=None, exclude_usuario_id=None, exclude_turma_id=None) -> bool:
@@ -465,7 +477,10 @@ def sincronizar_todos_codigos_oficiais() -> dict:
     from apps.professores.models import Professor
     from apps.turmas.models import Turma
     from apps.alunos.models import Aluno
-    from common.utils.codigo_utilizador import codigo_valido, gerar_codigo_utilizador, ano_do_registo, prefixo_do_perfil
+    from common.utils.codigo_utilizador import (
+        codigo_valido, gerar_codigo_utilizador, ano_do_registo, prefixo_do_perfil,
+        codigo_aluno_valido, codigo_de_entrada,
+    )
 
     resumo = {
         'escolas': 0,
@@ -531,13 +546,15 @@ def sincronizar_todos_codigos_oficiais() -> dict:
     # Alunos (o ano do primeiro registo é o ano de ingresso) e respectivo encarregado
     from apps.alunos.encarregado import sincronizar_encarregado
     for a in Aluno.objects.select_related('escola', 'turma').all().order_by('created_at'):
-        if not codigo_valido(a.matricula, a.escola.codigo_escola):
-            novo_cod = gerar_codigo_utilizador(
-                a.escola, ano=ano_do_registo(a.ano_ingresso, a.created_at), exclude_aluno_id=a.id)
+        if not codigo_aluno_valido(a.matricula, a.escola.codigo_escola):
+            novo_cod = gerar_codigo_aluno_oficial(
+                escola=a.escola, ano=ano_do_registo(a.ano_ingresso, a.created_at), aluno_id=a.id,
+                matricula_existente=a.matricula)
             Aluno.objects.filter(id=a.id).update(matricula=novo_cod)
             a.matricula = novo_cod
-        for u in Usuario.objects.filter(aluno_id=a.id).exclude(codigo_acesso=a.matricula):
-            _atribuir_codigo_a_conta(u, a.matricula)
+        curto = codigo_de_entrada(a.matricula)
+        for u in Usuario.objects.filter(aluno_id=a.id).exclude(codigo_acesso=curto):
+            _atribuir_codigo_a_conta(u, curto)
         try:
             sincronizar_encarregado(a)
         except Exception:

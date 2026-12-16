@@ -9,7 +9,8 @@ from apps.professores.models import Professor
 from apps.tenants.models import Escola
 from apps.turmas.models import Turma
 from common.utils.codigo_utilizador import (
-    codigo_valido, montar_codigo, partes_do_codigo, proxima_sequencia,
+    codigo_aluno_valido, codigo_de_entrada, codigo_valido, montar_codigo, montar_codigo_aluno, partes_do_codigo,
+    partes_do_codigo_aluno, proxima_sequencia,
 )
 from common.utils.geografia_mocambique import sincronizar_todos_codigos_oficiais
 
@@ -40,6 +41,27 @@ def test_formato_e_validacao():
     assert not codigo_valido(None)
 
 
+def test_codigo_longo_do_aluno_separado_por_pontos_com_luhn():
+    cod = montar_codigo_aluno('03029924', 2026, 6)
+    assert cod.startswith('03029924.2026.00006.') and len(cod.split('.')) == 4
+    assert codigo_aluno_valido(cod, '03029924') and not codigo_aluno_valido(cod, '0202S0001')
+    errado = cod[:-1] + str((int(cod[-1]) + 1) % 10)
+    assert not codigo_aluno_valido(errado)
+    assert codigo_de_entrada(cod) == '03029924.6'
+
+
+def test_aluno_tem_codigo_longo_nos_documentos_e_curto_para_entrar():
+    escola = _escola('Escola Dois', 'NIF_DOIS', 'dois@sige.mz')
+    a = Aluno.objects.create(escola=escola, matricula='x', nome='Z', data_nascimento='2009-03-05', genero='F',
+                             ano_ingresso='2026')
+    assert codigo_aluno_valido(a.matricula, escola.codigo_escola)
+    conta = Usuario.objects.get(aluno_id=a.id)
+    assert conta.codigo_acesso == f'{escola.codigo_escola}.1'
+    assert a.codigo_encarregado == f'EE{escola.codigo_escola}.1'
+    for entrada in (conta.codigo_acesso, a.matricula):
+        assert _login(entrada, '05.03.2009').pk == conta.pk
+
+
 def test_aluno_professor_e_funcionario_partilham_a_mesma_ordem_da_escola():
     escola = _escola()
     aluno = Aluno.objects.create(escola=escola, matricula='x', nome='A', data_nascimento='2009-01-01',
@@ -47,11 +69,11 @@ def test_aluno_professor_e_funcionario_partilham_a_mesma_ordem_da_escola():
     prof = Professor.objects.create(escola=escola, nome='P', email='p@codu.mz', especialidade='Matemática')
     func = Usuario.objects.create_user(email='sec@codu.mz', password='SchoolPass2026!', role='FINANCEIRO', escola=escola)
 
-    codigos = [aluno.matricula, prof.codigo, func.codigo_acesso]
+    codigos = [codigo_de_entrada(aluno.matricula), prof.codigo, func.codigo_acesso]
     assert all(codigo_valido(c, escola.codigo_escola) for c in codigos)
     ordens = [int(partes_do_codigo(c)['seq']) for c in codigos]
     assert ordens == [1, 2, 3]                       # ordem de cadastramento, sem zeros à esquerda
-    assert aluno.matricula == f'{escola.codigo_escola}.1'
+    assert aluno.matricula == montar_codigo_aluno(escola.codigo_escola, '2025', 1)
     assert proxima_sequencia(escola.codigo_escola) == 4
 
 
@@ -136,9 +158,9 @@ def test_recodificacao_converte_codigos_antigos_e_preserva_palavra_passe_redefin
     prof.refresh_from_db()
     ua.refresh_from_db()
     up.refresh_from_db()
-    assert codigo_valido(aluno.matricula, escola.codigo_escola)
+    assert codigo_aluno_valido(aluno.matricula, escola.codigo_escola)
     assert codigo_valido(prof.codigo, escola.codigo_escola)
-    assert ua.codigo_acesso == aluno.matricula and ua.check_password('01.01.2009')       # senha inicial = nascimento
+    assert ua.codigo_acesso == codigo_de_entrada(aluno.matricula) and ua.check_password('01.01.2009')       # senha inicial = nascimento
     assert up.codigo_acesso == prof.codigo and up.check_password('MinhaSenhaNova2026!')  # senha redefinida mantém-se
 
 

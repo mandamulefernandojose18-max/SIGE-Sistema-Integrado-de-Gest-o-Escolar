@@ -9,6 +9,13 @@ Formato único para todos os utilizadores (alunos, professores, encarregados e f
 * nº de ordem ............... contínuo por escola e partilhado por todos os perfis: 1 é a primeira pessoa
   cadastrada na escola, 2 a segunda, e assim sucessivamente (sem zeros à esquerda e sem limite).
 
+O ALUNO tem além disso o código dos DOCUMENTOS (``Aluno.matricula``), também permanente e todo separado por pontos:
+
+    <código da escola>.<ano do primeiro registo>.<nº sequencial>.<dígito de controlo (Luhn)>
+    exemplo:  03029924.2026.00006.D  (D = dígito calculado sobre escola + ano + sequencial)
+
+O nº sequencial é o mesmo do código curto (``03029924.6``), que continua a ser o de entrada no sistema.
+
 O código é permanente: não depende da classe, turma, área, cargo nem do ano, por isso não muda quando o aluno
 transita ou o funcionário muda de função. A palavra-passe inicial NÃO é o código (ver ``senha_inicial.py``).
 """
@@ -27,6 +34,44 @@ def montar_codigo(codigo_escola, ordem, prefixo='') -> str:
     """Junta o código da escola e o nº de ordem: ``montar_codigo('03029924', 1)`` -> ``'03029924.1'``."""
     escola = str(codigo_escola or '').strip().upper()
     return f'{escola}.{int(ordem)}'
+
+
+FORMATO_ALUNO = re.compile(r'^(?P<escola>\d[0-9A-Z]*)\.(?P<ano>\d{4})\.(?P<seq>\d{5,})\.(?P<dv>\d)$')
+
+
+def digito_luhn(corpo) -> str:
+    """Dígito de controlo de Luhn (mod 10); as letras do código da escola entram como na norma ISIN (A=10 … Z=35)."""
+    digitos = ''.join(str(int(ch, 36)) for ch in str(corpo or '').upper() if ch.isalnum())
+    total = 0
+    for i, d in enumerate(reversed(digitos)):
+        n = int(d) * (2 if i % 2 == 0 else 1)
+        total += n - 9 if n > 9 else n
+    return str((10 - total % 10) % 10)
+
+
+def montar_codigo_aluno(codigo_escola, ano, ordem) -> str:
+    escola = str(codigo_escola or '').strip().upper()
+    ano, seq = str(ano).strip(), f'{int(ordem):05d}'
+    return f'{escola}.{ano}.{seq}.{digito_luhn(escola + ano + seq)}'
+
+
+def partes_do_codigo_aluno(codigo):
+    m = FORMATO_ALUNO.match(str(codigo or '').strip().upper())
+    return m.groupdict() if m else None
+
+
+def codigo_aluno_valido(codigo, codigo_escola=None) -> bool:
+    """True se é o código longo do aluno, com o dígito de Luhn certo e (se indicado) da escola dada."""
+    p = partes_do_codigo_aluno(codigo)
+    if not p or (codigo_escola and p['escola'] != str(codigo_escola).strip().upper()):
+        return False
+    return digito_luhn(p['escola'] + p['ano'] + p['seq']) == p['dv']
+
+
+def codigo_de_entrada(matricula) -> str:
+    """Código curto (de entrada) correspondente à matrícula do aluno: mesma escola e mesmo nº de ordem."""
+    p = partes_do_codigo_aluno(matricula)
+    return montar_codigo(p['escola'], p['seq']) if p else str(matricula or '')
 
 
 def partes_do_codigo(codigo):
@@ -74,7 +119,7 @@ def proxima_sequencia(codigo_escola) -> int:
     escola = str(codigo_escola or '').strip().upper()
     maior = 0
     for cod in _codigos_da_escola(escola):
-        p = partes_do_codigo(cod)
+        p = partes_do_codigo(cod) or partes_do_codigo_aluno(cod)
         if p and p['escola'] == escola:
             maior = max(maior, int(p['seq']))
     return maior + 1

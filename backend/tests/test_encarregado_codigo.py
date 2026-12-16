@@ -6,6 +6,7 @@ from apps.alunos.models import Aluno
 from apps.crm.models import VinculoEncarregado
 from apps.tenants.models import Escola, Plano
 from apps.turmas.models import Turma
+from common.utils.codigo_utilizador import codigo_de_entrada
 
 
 def _escola():
@@ -26,13 +27,13 @@ def test_codigo_do_encarregado_e_conta_do_portal():
     turma = Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='10ª Classe', ano_letivo='2026')
     a = _aluno(escola, turma, pai='Carlos Silva', encarregado_parentesco='PAI')
     a.refresh_from_db()
-    assert a.codigo_encarregado == f'EE{a.matricula}'
+    assert a.codigo_encarregado == f'EE{codigo_de_entrada(a.matricula)}'
     assert a.nome_responsavel == 'Carlos Silva'
     u = Usuario.objects.get(role='ENCARREGADO', vinculos_educandos__aluno=a)
     assert u.codigo_acesso == a.codigo_encarregado
     assert VinculoEncarregado.objects.filter(usuario=u, aluno=a).count() == 1
     # a conta do aluno continua a ser a do aluno
-    assert Usuario.objects.get(role='ALUNO', aluno_id=a.id).codigo_acesso == a.matricula
+    assert Usuario.objects.get(role='ALUNO', aluno_id=a.id).codigo_acesso == codigo_de_entrada(a.matricula)
     # grava de novo: sem duplicados
     a.save()
     assert Usuario.objects.filter(role='ENCARREGADO', vinculos_educandos__aluno=a).count() == 1
