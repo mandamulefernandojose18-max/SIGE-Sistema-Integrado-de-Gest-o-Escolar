@@ -4553,25 +4553,6 @@ window.obterSiglaAreaEstudo = function(areaStr, classeStr = '') {
   return 'eg';
 };
 
-window.gerarPreviewCodigoAluno = function(codigoEscola, classeStr, turmaNome, anoStr, areaStr) {
-  const codEsc = (codigoEscola || state.escolaAtual?.codigo_escola || state.tenant?.codigo_escola || '0101S0001').toUpperCase();
-  const clsNum = parseInt(String(classeStr || '10').replace(/\D/g, '')) || 10;
-  const cls2d = String(clsNum).padStart(2, '0');
-
-  let tNum = 1;
-  if (turmaNome) {
-    const idInfo = typeof window.extrairIdentificadorTurma === 'function'
-      ? window.extrairIdentificadorTurma(turmaNome, classeStr)
-      : { tipo: 'NUMERO', val: 1 };
-    if (idInfo.tipo === 'NUMERO' && idInfo.val > 0) tNum = idInfo.val;
-    else if (idInfo.tipo === 'LETRA' && idInfo.val) tNum = Math.max(1, idInfo.val.charCodeAt(0) - 64);
-  }
-  const turma2d = String(tNum).padStart(2, '0');
-  const ano4d = String(anoStr || state.tenant?.ano_letivo_ativo || '2026').slice(0, 4);
-  const siglaArea = window.obterSiglaAreaEstudo(areaStr, classeStr);
-  return `${codEsc}.${cls2d}.${turma2d}.${ano4d}.${siglaArea}`;
-};
-
 window.atualizarPreviewModalCadastroEscola = function() {
   const prov = document.getElementById('cadEscolaProvincia')?.value || 'Maputo Cidade';
   const dist = document.getElementById('cadEscolaDistrito')?.value || '';
@@ -9275,10 +9256,9 @@ async function modalEditarAluno(id) {
       <form id="formModalEditarAluno">
         <div class="alert alert-primary border-primary bg-primary bg-opacity-10 py-2 px-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
           <div>
-            <small class="fw-bold text-primary d-block"><i class="bi bi-upc-scan me-1"></i> Código Oficial do Aluno (Dinâmico):</small>
-            <small class="text-muted" style="font-size: 0.72rem;">Associa: Código da Escola + Classe + Turma + Ano + Área/Secção</small>
+            <small class="fw-bold text-primary d-block"><i class="bi bi-upc-scan me-1"></i> Código Oficial do Aluno (sai em todos os documentos):</small>
           </div>
-          <code class="fs-6 fw-bold text-primary bg-white border border-primary px-3 py-1 rounded" id="mePreviewCodAluno">${a.matricula || '0101S0001-2026-00001-7'}</code>
+          <code class="fs-6 fw-bold text-primary bg-white border border-primary px-3 py-1 rounded" id="mePreviewCodAluno">${a.matricula || '—'}</code>
         </div>
         <div class="row g-3">
           ${avisoTurmasHtml}
@@ -9292,7 +9272,7 @@ async function modalEditarAluno(id) {
           </div>
           <div class="col-md-3">
             <label class="form-label small fw-bold text-primary"><i class="bi bi-calendar-event me-1"></i> Ano de Ingresso</label>
-            <input type="number" id="meAnoIngresso" class="form-control border-primary fw-semibold" value="${a.ano_ingresso || (a.matricula && a.matricula.length >= 4 && a.matricula.slice(0, 4).match(/^\d{4}$/) ? a.matricula.slice(0, 4) : (state.tenant?.ano_letivo_ativo || new Date().getFullYear()))}" min="2000" max="2099" required title="Ano lectivo de ingresso do aluno" oninput="atualizarPreviewCodigoAlunoEditar()">
+            <input type="number" id="meAnoIngresso" class="form-control border-primary fw-semibold" value="${a.ano_ingresso || (String(a.matricula || '').split('.')[1] || state.tenant?.ano_letivo_ativo || new Date().getFullYear())}" min="2000" max="2099" required title="Ano lectivo de ingresso do aluno" oninput="atualizarPreviewCodigoAlunoEditar()">
             <small class="text-muted" style="font-size: 0.72rem;">Ano de admissão / trabalho anual.</small>
           </div>
           <div class="col-md-3">
@@ -9449,35 +9429,9 @@ async function modalEditarAluno(id) {
   }
 }
 
-window.atualizarPreviewCodigoAlunoEditar = function() {
-  const elPrev = document.getElementById('mePreviewCodAluno');
-  if (!elPrev) return;
-  const cls = document.getElementById('meClasse')?.value || '10ª Classe';
-  const area = document.getElementById('meArea')?.value || 'Geral';
-  const ano = document.getElementById('meAnoIngresso')?.value || '2026';
-  const selTurma = document.getElementById('meTurma');
-  let turmaNome = 'Turma 1';
-  if (selTurma && selTurma.value) {
-    const tObj = (window._modalEditarAlunoTurmasCache || state.todasTurmas || []).find(t => t.id === selTurma.value);
-    if (tObj) turmaNome = tObj.nome;
-  }
-  elPrev.textContent = window.gerarPreviewCodigoAluno(null, cls, turmaNome, ano, area);
-};
-
-window.atualizarPreviewCodigoAlunoNovo = function() {
-  const elPrev = document.getElementById('maPreviewCodAluno');
-  if (!elPrev) return;
-  const cls = document.getElementById('maClasse')?.value || '10ª Classe';
-  const area = document.getElementById('maArea')?.value || 'Geral';
-  const ano = document.getElementById('maAnoIngresso')?.value || '2026';
-  const selTurma = document.getElementById('maTurma');
-  let turmaNome = 'Turma 1';
-  if (selTurma && selTurma.value) {
-    const tObj = (window._modalAlunoTurmasCache || state.todasTurmas || []).find(t => t.id === selTurma.value);
-    if (tObj) turmaNome = tObj.nome;
-  }
-  elPrev.textContent = window.gerarPreviewCodigoAluno(null, cls, turmaNome, ano, area);
-};
+// O código do aluno é atribuído pelo servidor e é permanente: não muda com classe, turma, área nem ano.
+window.atualizarPreviewCodigoAlunoEditar = function() {};
+window.atualizarPreviewCodigoAlunoNovo = function() {};
 
 window.aoMudarClasseEditarAluno = function(limparTurma = true) {
   const selClasse = document.getElementById('meClasse');
@@ -9775,16 +9729,14 @@ async function modalNovoAluno() {
   const areasDasTurmas = window.extrairAreasDasTurmas(turmas, classeInicial);
   const optAreas = areasDasTurmas.map(ar => `<option value="${ar}">${window.obterDescricaoAmigavelArea(ar)}</option>`).join('');
   const anoDefault = state.filtroAlunoAno && state.filtroAlunoAno !== 'TODOS' ? state.filtroAlunoAno : (state.tenant?.ano_letivo_ativo || new Date().getFullYear());
-  const previewInicial = window.gerarPreviewCodigoAluno(null, classeInicial, 'Turma 1', anoDefault, areasDasTurmas[0] || 'Geral');
 
   abrirModal('Matricular Novo Aluno', `
     <form id="formModalAluno">
       <div class="alert alert-primary border-primary bg-primary bg-opacity-10 py-2 px-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
           <small class="fw-bold text-primary d-block"><i class="bi bi-upc-scan me-1"></i> Código Oficial do Aluno (Gerado Automaticamente):</small>
-          <small class="text-muted" style="font-size: 0.72rem;">Associa: Código da Escola + Classe + Turma + Ano + Área/Secção</small>
         </div>
-        <code class="fs-6 fw-bold text-primary bg-white border border-primary px-3 py-1 rounded" id="maPreviewCodAluno">${previewInicial}</code>
+        <code class="fs-6 fw-bold text-primary bg-white border border-primary px-3 py-1 rounded" id="maPreviewCodAluno">Atribuído ao gravar</code>
       </div>
       <div class="row g-3">
         ${seletorEscolaHtml}
