@@ -165,3 +165,28 @@ def test_imagem_grande_fica_reduzida(escolas):
     res = cliente.post(URL, {'nome': 'Grande', 'dados': _png((9, 9, 9), lado=2000)}, format='json')
     dados = res.data['data']['imagens'][0]['dados']
     assert max(Image.open(io.BytesIO(base64.b64decode(dados.split(',', 1)[1]))).size) == 800
+
+
+def _pdf(cliente, documento):
+    from pypdf import PdfReader
+    res = cliente.get(f'{URL}/previa/', {'documento': documento})
+    assert res.status_code == 200 and res['Content-Type'] == 'application/pdf'
+    pagina = PdfReader(io.BytesIO(res.content)).pages[0]
+    return ' '.join(pagina.extract_text().split()), [_cor(i.data) for i in pagina.images]
+
+
+def test_amostra_mostra_o_que_cada_documento_recebe(escolas):
+    (cliente, a), (cliente_b, _) = escolas
+    azul, verde = _importar(cliente, 'Azul', (0, 0, 255)), _importar(cliente, 'Verde', (0, 255, 0))
+    cliente.put(f'{URL}/{azul}', {'cabecalho': 'todos'}, format='json')
+    cliente.put(f'{URL}/{verde}', {'marca_dagua': ['certificado', 'lista']}, format='json')
+    for documento in ('certificado', 'lista'):
+        texto, cores = _pdf(cliente, documento)
+        assert 'AMOSTRA' in texto and 'ESCOLA A' in texto
+        assert (0, 0, 255) in cores and (0, 255, 0) in cores
+    assert _pdf(cliente, 'pauta')[1] == [(0, 0, 255)]
+    # a outra escola nunca vê as imagens desta
+    texto, cores = _pdf(cliente_b, 'certificado')
+    assert 'ESCOLA B' in texto and (0, 0, 255) not in cores and (0, 255, 0) not in cores
+    assert cliente.get(f'{URL}/previa/', {'documento': 'inventado'}).status_code == 400
+

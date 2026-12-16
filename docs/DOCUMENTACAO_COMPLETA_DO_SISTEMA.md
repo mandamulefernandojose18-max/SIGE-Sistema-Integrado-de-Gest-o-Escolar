@@ -207,6 +207,7 @@ A identidade visual, paleta cromática, marcas d'água e configurações operaci
      - Tipos: pautas, actas, cadernetas, boletins, declarações, certificados, termos de exame, fichas, recibos, guias, listas, mapas estatísticos e folhas de resposta (estas sem marca de água, por causa da leitura óptica). A marca de água aplica-se aos PDF.
      - Os campos `logo_*`, `marca_dagua_*` e `usar_emblema_nacional` guardam a definição geral; as excepções por documento ficam em `identidade_visual`. Sem escola identificada, um documento usa o Emblema Nacional, nunca o logótipo de outra instituição.
      - API (Direcção, sempre a própria escola): `GET/POST/PUT /api/v1/escola-admin/identidade-visual/` e `PUT/DELETE /api/v1/escola-admin/identidade-visual/{id}/`.
+     - **Amostra em PDF** (`GET .../identidade-visual/previa/?documento=certificado`): cabeçalho e marca de água que o documento recebe, só com os dados reais da escola (sem alunos nem notas); não é documento oficial e não pede carimbo.
    - Apenas ficheiros e itens de upload próprios da escola (`tipo: 'UPLOAD'`) são persistidos nos campos JSON, enquanto opções padrão de sistema (Emblema Nacional, Marca SIGE, Sem Imagem) são providas dinamicamente pelo motor do sistema.
    - As alterações realizadas nas **Definições da Escola** e logótipos vigoram exclusivamente na instituição ativa e jamais contaminam outras escolas.
 

@@ -1,6 +1,9 @@
 """API de Definições & Logótipo: imagens da própria instituição e os documentos onde cada uma sai."""
+from urllib.parse import quote
+
 from django.db import transaction
-from drf_spectacular.utils import OpenApiTypes, extend_schema
+from django.http import HttpResponse
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -64,6 +67,25 @@ class IdentidadeVisualView(_Base):
         d = request.data
         return self._executar(request, lambda e: iv.definir_documento(e, d.get('documento'), d.get('papel'), d.get('imagem')),
                               'Definições guardadas.')
+
+
+class IdentidadePreviaView(_Base):
+    @extend_schema(parameters=[OpenApiParameter('documento', str, required=True, enum=list(iv.CHAVES))],
+                   responses={(200, 'application/pdf'): OpenApiTypes.BINARY},
+                   summary='Amostra em PDF do cabeçalho e da marca de água de um documento')
+    def get(self, request):
+        from apps.documentos.services.pdf_service import gerar_amostra_identidade_pdf
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Nenhuma escola associada.'}, status=status.HTTP_404_NOT_FOUND)
+        tipo = request.query_params.get('documento')
+        rotulo = next((r for chave, r, _ in iv.DOCUMENTOS if chave == tipo), None)
+        if not rotulo:
+            return Response({'success': False, 'message': 'Documento desconhecido.'}, status=status.HTTP_400_BAD_REQUEST)
+        resposta = HttpResponse(gerar_amostra_identidade_pdf(escola, tipo, rotulo), content_type='application/pdf')
+        resposta['Content-Disposition'] = (f'attachment; filename="Amostra - {tipo}.pdf"; '
+                                           f"filename*=UTF-8''{quote(f'Amostra - {rotulo}.pdf')}")
+        return resposta
 
 
 class IdentidadeImagemView(_Base):

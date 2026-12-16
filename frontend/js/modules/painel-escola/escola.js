@@ -228,7 +228,8 @@ function desenharIdentidade() {
     </div>`;
   };
   corpo.innerHTML = identidade.documentos.map(d => `<tr>
-    <td>${escapeHtml(d.rotulo)}</td>
+    <td>${escapeHtml(d.rotulo)}
+      <button type="button" class="btn btn-sm btn-link p-0 ms-1 align-baseline" title="Ver amostra em PDF" aria-label="Ver amostra em PDF: ${escapeHtml(d.rotulo)}" onclick="verAmostraIdentidade('${d.chave}')"><i class="bi bi-eye"></i></button></td>
     <td>${celula(d, 'cabecalho')}</td>
     <td>${d.marca_dagua ? celula(d, 'marca_dagua') : '<span class="text-muted">—</span>'}</td>
   </tr>`).join('');
@@ -289,6 +290,10 @@ window.usarImagemIdentidade = function(id, accao) {
   if (accao === 'marcatodos') return alterarIdentidade(`/${id}/`, 'PUT', { marca_dagua: 'todos' });
   if (accao === 'retirar') return alterarIdentidade(`/${id}/`, 'PUT', { cabecalho: null, marca_dagua: null });
   if (accao) abrirEscolhaIdentidade(id, accao);
+};
+
+window.verAmostraIdentidade = function(documento) {
+  return downloadFicheiroBinario(`${IDENTIDADE_URL}/previa/?documento=${encodeURIComponent(documento)}`, 'Amostra.pdf');
 };
 
 window.definirDocumentoIdentidade = function(documento, papel, imagem) {

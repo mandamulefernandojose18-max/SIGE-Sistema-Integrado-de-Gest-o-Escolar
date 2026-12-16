@@ -3678,3 +3678,36 @@ def gerar_lote_pdf(turma, escola, tipo_documento, alunos_documentos, orientacao=
     buffer.seek(0)
     return buffer.getvalue()
 
+
+@documento('ficha', por_argumento='tipo')
+def gerar_amostra_identidade_pdf(escola, tipo, rotulo) -> bytes:
+    """
+    Amostra do cabeçalho e da marca de água que um tipo de documento recebe nesta escola.
+    Não tem alunos nem valores (nada fictício) e não é um documento oficial.
+    """
+    buffer = io.BytesIO()
+    horizontal = tipo in ('pauta', 'caderneta', 'estatistica')
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=obter_tamanho_pagina('landscape' if horizontal else 'portrait'),
+        rightMargin=1.5 * cm, leftMargin=1.5 * cm, topMargin=1.2 * cm, bottomMargin=1.2 * cm,
+        title=f'Amostra - {rotulo}'
+    )
+    styles = getSampleStyleSheet()
+    centrado = ParagraphStyle('AmostraCentro', parent=styles['Normal'], alignment=1, fontName='Times-Roman')
+    titulo = ParagraphStyle('AmostraTitulo', parent=centrado, fontName='Times-Bold')
+    elements = gerar_cabecalho_mec(styles, escola.nome, escola.provincia, escola.distrito, escola=escola)
+    elements += [
+        Spacer(1, 1.0 * cm),
+        Paragraph(f'AMOSTRA — {rotulo.upper()}', titulo),
+        Spacer(1, 0.4 * cm),
+        Paragraph('Serve apenas para ver o logótipo do cabeçalho e a marca de água. Não é um documento oficial.', centrado),
+    ]
+    # Só os documentos que desenham a marca de água sozinhos têm moldura; nos restantes a marca é sobreposta se pedida.
+    if tipo in identidade_visual.MARCA_NATIVA:
+        moldura = 'dupla' if tipo == 'certificado' else 'simples'
+        desenhar = lambda c, d: desenhar_moldura_e_marca_dagua(c, d, moldura, True, escola=escola)
+        doc.build(elements, onFirstPage=desenhar, onLaterPages=desenhar)
+    else:
+        doc.build(elements)
+    return buffer.getvalue()
