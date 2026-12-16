@@ -1049,8 +1049,7 @@ Implementado em `backend/apps/documentos/views.py`, o motor documental do SIGE g
 
      - **Tipografia Universal:** Estritamente em **Times New Roman** (no Word/Excel) e família Times (Times-Roman, Times-Bold, Times-Italic no ReportLab / jsPDF).
 
-     - **Tamanho de Fonte Único:** Rigorosamente **tamanho 12** (Pt(12) no Word, 
-ontSize = 12 no ReportLab e size = 12 no openpyxl / ExcelJS).
+     - **Tamanho de Fonte Único:** Rigorosamente **tamanho 12** (Pt(12) no Word, ontSize = 12 no ReportLab e size = 12 no openpyxl / ExcelJS).
 
      - **Espaçamento de Linha Oficial:** Rigorosamente **espaçamento 1,5** (paragraph_format.line_spacing = 1.5 no Word DOCX, leading = 18 pt no ReportLab PDF para texto em 12 pt, e altura de linha proporcional mínima >= 22 pt em folhas de cálculo Excel XLSX).
 
@@ -1508,11 +1507,7 @@ esultadoFinal sejam strings normalizadas (ex: 'Aprovado', 'Reprovado', 'Pendente
 - **Garantia Estrita de Página Única ($\mathcal{O}(1)$ páginas):** Todo e qualquer recibo de pagamento emitido pelo sistema — seja em PDF oficial (ReportLab), Word (.docx) ou pré-visualização/impressão Web — é estruturado e calibrado para caber integralmente em exatamente **1 única página A4**, eliminando qualquer transbordamento de assinaturas ou carimbos para a segunda folha. A tabela consolidada de 4 colunas e o ajuste dinâmico de PushToBottomSpacer mantêm a altura compacta e harmoniosa.
 - **Exibição do Valor em Algarismo e por Extenso:** O valor total cobrado e o valor liquidado são apresentados obrigatoriamente tanto em algarismos numéricos como por extenso oficial em Meticais e Centavos (ex: 1500 MT (Mil e quinhentos meticais) ou 1500,50 MT (Mil e quinhentos meticais e cinquenta centavos)).
 - **Módulo 
-umero_extenso.py e Sincronização API/Frontend:** A conversão gramatical para o português moçambicano é provida pelo serviço backend pps.documentos.services.numero_extenso e replicada no frontend SPA em converterNumeroExtensoMeticais. Os endpoints REST /api/v1/impressao/recibo/{pagamento_id}/ e /api/v1/impressao/recibo/{pagamento_id}/pdf fornecem os valores já formatados (
-alor_extenso, 
-alor_com_extenso, 
-alor_pago_extenso e 
-alor_pago_com_extenso).
+umero_extenso.py e Sincronização API/Frontend:** A conversão gramatical para o português moçambicano é provida pelo serviço backend pps.documentos.services.numero_extenso e replicada no frontend SPA em converterNumeroExtensoMeticais. Os endpoints REST /api/v1/impressao/recibo/{pagamento_id}/ e /api/v1/impressao/recibo/{pagamento_id}/pdf fornecem os valores já formatados (alor_extenso, alor_com_extenso, alor_pago_extenso e alor_pago_com_extenso).
 
 ### 12.8 Caderneta Escolar Oficial do Professor e Lançamento de Notas
 - **Abertura Automática do Botão "Lançar as notas":** Enquanto for um professor a abrir as suas turmas naquele ano lectivo que lhes foi atribuída, a caderneta mostra automaticamente o botão **"Lançar as notas"**.
