@@ -24,6 +24,12 @@ async function carregarExames(anoParam = null, forcarBusca = false) {
   }
   if (cardFiltrosSec) cardFiltrosSec.classList.remove('d-none');
 
+  // Termos de Exame: só Direcção, DAP e Secretaria (a lógica é a mesma da página da Secretaria)
+  const perfilTermos = ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA']
+    .includes((typeof state !== 'undefined' && state.user && state.user.role) || '');
+  document.getElementById('btnTermosExame')?.classList.toggle('d-none', !perfilTermos);
+  if (perfilTermos && typeof carregarScriptModulo === 'function') carregarScriptModulo('painel-escola', 'termos-exame');
+
   // Actualizar imediatamente o cabeçalho oficial com a instituição ativa
   try {
     const escInit = window.state?.tenant || {};

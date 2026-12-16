@@ -187,6 +187,7 @@
 - **Regras Operacionais da 1ª e 2ª Época:**
   - **Aprovação na 1ª Época:** Se a nota da 1ª época for $\ge \text{Nota Mínima}$, o aluno é considerado **Aprovado no Exame**. O campo da 2ª época fica bloqueado/indicado como "Dispensado" (`Disp.`).
   - **Direito à 2ª Época:** Se a nota da 1ª época for $< \text{Nota Mínima}$, o aluno fica elegível para a 2ª época e o status provisório passa a **`2ª Época`**. Ao lançar a nota da 2ª época, a Média Final é calculada com esta nota.
+- **Termos de Exame:** o botão **"Termos de Exame"** (Direcção e DAP) emite em PDF o termo de um candidato ou de toda a turma, um por folha, com o número no Livro de Termos. A Secretaria emite os mesmos termos na sua página **"Termos de Exame"** (Ano Lectivo → Classe → Turma → Candidato). Só têm termo os candidatos admitidos a exame; o número atribuído mantém-se nas reemissões.
 - **Estrutura Visual da Pauta:**
   - Cabeçalho oficial de 3 níveis padronizado pelo MEC.
   - **Disciplinas com Exame:** `M. Freq`, `1ª Época`, `2ª Época` e `NF` (calculada pela fórmula ponderada $\text{round}((\text{MFreq} \times \%_{\text{Freq}} + \text{NE} \times \%_{\text{Exame}})/100)$).

@@ -55,7 +55,7 @@ CATALOGO_FUNCIONALIDADES = [c for c in CATALOGO_FUNCIONALIDADES if c[0] not in F
 # Página (id do menu) -> funcionalidade do plano que a protege. É a ÚNICA fonte: o frontend recebe-a da API
 # (campo `menu_funcionalidades`), por isso nunca fica diferente do que o servidor aplica.
 FUNCIONALIDADE_POR_MENU = {
-    'exames': 'exames', 'calendario-exames': 'exames',
+    'exames': 'exames', 'calendario-exames': 'exames', 'termos-exame': 'exames',
     'estatisticas-aproveitamento': 'estatisticas', 'estatistica-pedagogica': 'estatisticas',
     'estatistica-inicio-turma': 'mapas_estatistica', 'estatistica-inicio-classe': 'mapas_estatistica',
     'estatistica-inicio-escola': 'mapas_estatistica',
@@ -142,6 +142,7 @@ PREFIXOS_API_FUNCIONALIDADE = [
     ('/api/v1/alunos/transferencias', 'comunicacao'),
     ('/api/v1/notas/calendario-exames', 'exames'),
     ('/api/v1/notas/juris-exame', 'exames'),
+    ('/api/v1/notas/termos-exame', 'exames'),
     ('/api/v1/alunos/me/calendario-exames', 'portal_aluno'),
     ('/api/v1/documentos/calendario', 'comunicacao'),
     ('/api/v1/documentos/comunicados', 'comunicacao'),

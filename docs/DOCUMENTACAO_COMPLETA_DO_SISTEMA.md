@@ -915,6 +915,14 @@ Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagóg
 - As guias não ficam guardadas em registo próprio (o selo de autenticidade, quando usado, fica registado). Não confundir com a Guia de Transferência de alunos.
 - **API** (`/api/v1/escola-admin/guias-marcha`): `GET` funcionários, tipos e assinante; `POST .../pdf?carimbo=sim|nao` gera o PDF. Código em `apps/tenants/guias_marcha_views.py` e `apps/documentos/services/guias_marcha_service.py`; testes em `tests/test_guias_marcha.py`.
 
+### Módulo 17-F: Termos de Exame (`#view-termos-exame` e botão na página Exames) — v2.9.195
+- **Quem emite:** Direcção, Director Pedagógico e Secretaria (Chefe e funcionários); Professores, Finanças, Alunos e Encarregados não. A Direcção e o DAP usam o botão «Termos de Exame» da página **Exames** (turma da pauta); a Secretaria usa a página **Termos de Exame** (Ano Lectivo → Classe → Turma → Candidato).
+- **Documento:** PDF com um termo por folha A4: identificação e filiação do candidato, frequência, 1.ª e 2.ª época, média e resultado por disciplina, média final por extenso, resultado final e as assinaturas do Presidente do Júri, do Chefe da Secretaria e do Director. Negativas a vermelho. O que não está na ficha do aluno sai em branco; com nota de exame por lançar, a média e o resultado ficam em branco. Pergunta sempre «com ou sem carimbo».
+- **Quem tem termo:** candidatos activos admitidos a pelo menos um exame (mesmas regras da Pauta de Exames).
+- **Livro de Termos:** o número (sequencial por escola e ano lectivo; folha com o mesmo número) é atribuído na primeira emissão, fica gravado (`TermoExame`, `sige_termos_exame`) e não muda nem se reutiliza.
+- **Plano:** faz parte da funcionalidade «Exames».
+- **API** (`/api/v1/notas/termos-exame`): `GET ?ano=` turmas de exame; `GET ?ano=&turma=` candidatos; `GET pdf/?turma=&anoLetivo=&aluno=&carimbo=sim|nao`. Código em `apps/notas/views_termos.py`, `termos_servico.py` e `termos_pdf.py`; testes em `tests/test_termos_exame.py`.
+
 ### Módulo 18: Auditoria e Registo de Acessos (`#view-acessos`)
 - Exibe o registo cronológico (`LogAcesso`) de todas as autenticações bem-sucedidas (`LOGIN_SUCESSO`), tentativas falhadas (`LOGIN_FALHA`) e bloqueios por expiração de assinatura (`ACESSO_BLOQUEADO_EXPIRADO`), detalhando Utilizador, Perfil, Navegador/Dispositivo (`user_agent`) e Data/Hora exata.
 
@@ -1041,7 +1049,8 @@ Implementado em `backend/apps/documentos/views.py`, o motor documental do SIGE g
 
      - **Tipografia Universal:** Estritamente em **Times New Roman** (no Word/Excel) e família Times (Times-Roman, Times-Bold, Times-Italic no ReportLab / jsPDF).
 
-     - **Tamanho de Fonte Único:** Rigorosamente **tamanho 12** (Pt(12) no Word, ontSize = 12 no ReportLab e size = 12 no openpyxl / ExcelJS).
+     - **Tamanho de Fonte Único:** Rigorosamente **tamanho 12** (Pt(12) no Word, 
+ontSize = 12 no ReportLab e size = 12 no openpyxl / ExcelJS).
 
      - **Espaçamento de Linha Oficial:** Rigorosamente **espaçamento 1,5** (paragraph_format.line_spacing = 1.5 no Word DOCX, leading = 18 pt no ReportLab PDF para texto em 12 pt, e altura de linha proporcional mínima >= 22 pt em folhas de cálculo Excel XLSX).
 
@@ -1499,7 +1508,11 @@ esultadoFinal sejam strings normalizadas (ex: 'Aprovado', 'Reprovado', 'Pendente
 - **Garantia Estrita de Página Única ($\mathcal{O}(1)$ páginas):** Todo e qualquer recibo de pagamento emitido pelo sistema — seja em PDF oficial (ReportLab), Word (.docx) ou pré-visualização/impressão Web — é estruturado e calibrado para caber integralmente em exatamente **1 única página A4**, eliminando qualquer transbordamento de assinaturas ou carimbos para a segunda folha. A tabela consolidada de 4 colunas e o ajuste dinâmico de PushToBottomSpacer mantêm a altura compacta e harmoniosa.
 - **Exibição do Valor em Algarismo e por Extenso:** O valor total cobrado e o valor liquidado são apresentados obrigatoriamente tanto em algarismos numéricos como por extenso oficial em Meticais e Centavos (ex: 1500 MT (Mil e quinhentos meticais) ou 1500,50 MT (Mil e quinhentos meticais e cinquenta centavos)).
 - **Módulo 
-umero_extenso.py e Sincronização API/Frontend:** A conversão gramatical para o português moçambicano é provida pelo serviço backend pps.documentos.services.numero_extenso e replicada no frontend SPA em converterNumeroExtensoMeticais. Os endpoints REST /api/v1/impressao/recibo/{pagamento_id}/ e /api/v1/impressao/recibo/{pagamento_id}/pdf fornecem os valores já formatados (alor_extenso, alor_com_extenso, alor_pago_extenso e alor_pago_com_extenso).
+umero_extenso.py e Sincronização API/Frontend:** A conversão gramatical para o português moçambicano é provida pelo serviço backend pps.documentos.services.numero_extenso e replicada no frontend SPA em converterNumeroExtensoMeticais. Os endpoints REST /api/v1/impressao/recibo/{pagamento_id}/ e /api/v1/impressao/recibo/{pagamento_id}/pdf fornecem os valores já formatados (
+alor_extenso, 
+alor_com_extenso, 
+alor_pago_extenso e 
+alor_pago_com_extenso).
 
 ### 12.8 Caderneta Escolar Oficial do Professor e Lançamento de Notas
 - **Abertura Automática do Botão "Lançar as notas":** Enquanto for um professor a abrir as suas turmas naquele ano lectivo que lhes foi atribuída, a caderneta mostra automaticamente o botão **"Lançar as notas"**.

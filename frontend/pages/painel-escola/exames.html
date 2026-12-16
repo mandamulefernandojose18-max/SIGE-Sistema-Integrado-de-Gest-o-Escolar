@@ -55,6 +55,9 @@
         <button type="button" class="btn btn-primary btn-sm fw-semibold shadow-sm" onclick="salvarNotasExame()" id="btnSalvarNotasExame" title="Guardar alterações das notas de exame na base de dados">
           <i class="bi bi-floppy-fill me-1"></i> Guardar Notas de Exame
         </button>
+        <button type="button" class="btn btn-outline-danger btn-sm fw-bold shadow-sm px-3 d-none" onclick="abrirTermosExame()" id="btnTermosExame" title="Emitir os Termos de Exame dos candidatos da turma">
+          <i class="bi bi-journal-check me-1"></i> Termos de Exame
+        </button>
         <div class="btn-group btn-group-sm" role="group">
           <button type="button" class="btn btn-success" onclick="exportarPautaExamesExcel()" title="Descarregar ficheiro XLSX (Excel) idêntico ao modelo oficial">
             <i class="bi bi-file-earmark-excel me-1"></i> Excel (.xlsx)
@@ -432,6 +435,30 @@
           </button>
           <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm" onclick="salvarProfessoresAutorizadosExame()" id="btnSalvarProfessoresExame">
             <i class="bi bi-floppy-fill me-1"></i> Guardar Permissões
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Emissão dos Termos de Exame -->
+  <div class="modal fade" id="modalTermosExame" tabindex="-1" aria-labelledby="modalTermosExameLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow border-0">
+        <div class="modal-header bg-primary text-white">
+          <h6 class="modal-title fw-bold" id="modalTermosExameLabel">
+            <i class="bi bi-journal-check me-2"></i>Termos de Exame
+          </h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body p-4">
+          <label class="form-label small fw-bold text-dark mb-1" for="termoExamesAluno">Candidato</label>
+          <select id="termoExamesAluno" class="form-select form-select-sm"></select>
+        </div>
+        <div class="modal-footer bg-light p-3">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger btn-sm fw-bold" id="termoExamesEmitir" onclick="emitirTermosDaPauta()">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Emitir PDF
           </button>
         </div>
       </div>

@@ -2600,6 +2600,7 @@ const MENUS_POR_PAINEL = {
     { id: 'turmas', titulo: 'Turmas & Listas de Alunos', icone: 'bi-diagram-3-fill text-warning', categoria: 'Alunos & Matrículas' },
     { id: 'pautas', titulo: 'Emissão de Pautas & Boletins', icone: 'bi-table', categoria: 'Documentos & Pautas' },
     { id: 'certificados', titulo: 'Declarações & Certificados', icone: 'bi-award-fill', categoria: 'Documentos & Pautas' },
+    { id: 'termos-exame', titulo: 'Termos de Exame', icone: 'bi-journal-check text-warning', categoria: 'Documentos & Pautas' },
     { id: 'guias-marcha', titulo: 'Guias de Marcha', icone: 'bi-signpost-split-fill text-primary', categoria: 'Documentos & Pautas' },
     { id: 'impressao', titulo: 'Central de Impressão Oficial', icone: 'bi-printer-fill', categoria: 'Documentos & Pautas' },
     { id: 'calendario', titulo: 'Calendário Escolar', icone: 'bi-calendar3 text-primary', categoria: 'Consulta & Apoio' },
@@ -4213,6 +4214,7 @@ async function navegarPara(viewId) {
   if (viewId === 'caderneta') inicializarNavegacaoCaderneta();
   if (viewId === 'pautas') carregarPautas(null, false);
   if (viewId === 'exames') carregarExames();
+  if (viewId === 'termos-exame' && typeof window.carregarTermosExame === 'function') window.carregarTermosExame(state.anosPorView[viewId]);
   if (viewId === 'calendario-exames' && typeof window.carregarCalendarioExames === 'function') window.carregarCalendarioExames(state.anosPorView[viewId]);
   if (viewId === 'director-turma') carregarPainelDirectorTurma();
   if (viewId === 'atribuicoes-cargos' && typeof carregarAtribuicoesCargos === 'function') carregarAtribuicoesCargos(state.anosPorView[viewId]);
@@ -23106,6 +23108,8 @@ async function executarGatilhosCarregamentoView(viewId, ano) {
     if (typeof carregarPautas === 'function') await carregarPautas(ano, true);
   } else if (viewId === 'exames') {
     if (typeof carregarExames === 'function') await carregarExames(ano, true);
+  } else if (viewId === 'termos-exame') {
+    if (typeof window.carregarTermosExame === 'function') await window.carregarTermosExame(ano);
   } else if (viewId === 'calendario-exames') {
     if (typeof window.carregarCalendarioExames === 'function') await window.carregarCalendarioExames(ano);
   } else if (viewId === 'director-turma') {

@@ -73,9 +73,17 @@ GUIAS = [
      'texto': 'Em Pautas & Actas (Director de Turma, DAP e Director) há duas abas: a Pauta Geral da Turma (disciplinas com 1.º, 2.º, 3.º trimestre e MFD, negativas, média geral e resultado) '
               'e a Acta do Conselho de Avaliação (valores por extenso). Exporta-se em Excel e PDF (A4 paisagem). O Director de Turma define data, hora e presidente da sessão do conselho.'},
     {'id': 'exames', 'destino': 'exames', 'rotulo': 'Abrir Exames',
-     'chaves': [' pauta de exame', ' lancar nota de exame', ' nota de exame', ' notas de exame', ' parametros do exame', ' nota final do exame'],
+     'chaves': [' pauta de exame', ' lancar nota de exame', ' nota de exame', ' notas de exame', ' parametros do exame', ' nota final do exame',
+                ' termo de exame', ' termos de exame', ' termos dos exames'],
      'texto': 'Em Exames só aparecem as turmas de classes "Com Exame" (padrão MEC: 10.ª e 12.ª). A frequência vem das cadernetas dos 3 trimestres; em "Parâmetros do Exame" definem-se os pesos (a soma tem de ser 100%) e a nota mínima. '
-              'Lançam-se as notas da 1.ª e 2.ª época e guarda-se; exporta-se em Excel ou PDF. As classificações alimentam o Certificado e a Declaração com Notas.'},
+              'Lançam-se as notas da 1.ª e 2.ª época e guarda-se; exporta-se em Excel ou PDF. As classificações alimentam o Certificado e a Declaração com Notas. '
+              'O botão «Termos de Exame» (Direcção e Director Pedagógico) emite em PDF o Termo de Exame de um candidato ou de toda a turma, um por folha, com o número no Livro de Termos, que se mantém nas reemissões.'},
+    {'id': 'termos_exame_guia', 'destino': 'termos-exame', 'rotulo': 'Abrir Termos de Exame',
+     'chaves': [' termo de exame', ' termos de exame', ' termos dos exames', ' livro de termos', ' emitir termo'],
+     'texto': 'Em Termos de Exame (portal da Secretaria) escolha o ano lectivo e Buscar, depois a Classe, a Turma de Exame e o Candidato (ou todos) e clique em Emitir PDF; ao exportar escolhe-se se sai com o carimbo da escola. '
+              'Sai um termo por folha, com identificação e filiação do candidato, frequência, 1.ª e 2.ª época, média final por extenso, resultado e as assinaturas do Presidente do Júri, do Chefe da Secretaria e do Director. '
+              'O número do termo é atribuído na primeira emissão e não muda. Só têm termo os candidatos admitidos a exame; enquanto faltar uma nota de exame, a média e o resultado ficam em branco. '
+              'A Direcção e o Director Pedagógico emitem os mesmos termos na página Exames.'},
     {'id': 'juris', 'destino': 'calendario-exames', 'rotulo': 'Abrir Calendário e Júris dos Exames',
      'chaves': [' juri', ' juris', ' excluidos do exame', ' alunos excluidos'],
      'texto': 'Em Área Pedagógica → Calendário e Júris dos Exames consulta-se o calendário das provas, os júris e os alunos excluídos dos exames.'},
@@ -332,6 +340,7 @@ NAVEGACAO = {
     'caderneta': ('a Caderneta', [' caderneta', ' lancar notas']),
     'pautas': ('Pautas & Actas', [' pautas', ' pauta', ' actas']),
     'exames': ('Exames', [' exames', ' exame']),
+    'termos-exame': ('os Termos de Exame', [' termo de exame', ' termos de exame', ' livro de termos']),
     'calendario-exames': ('o Calendário e Júris dos Exames', [' juris', ' calendario de exames', ' calendario dos exames']),
     'calendario': ('o Calendário Escolar', [' calendario']),
     'presencas': ('Presenças dos Alunos', [' presencas', ' faltas']),

@@ -339,6 +339,34 @@ class OcorrenciaDisciplinar(models.Model):
         return f'{self.gravidade}: {self.aluno.nome} ({self.data})'
 
 
+class TermoExame(models.Model):
+    """Registo de um Termo de Exame no Livro de Termos: o número atribuído a um candidato num ano lectivo.
+
+    O número nunca muda numa reemissão; se o aluno for eliminado, o registo fica (o número não se reutiliza)."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='termos_exame')
+    aluno = models.ForeignKey('alunos.Aluno', on_delete=models.SET_NULL, null=True, blank=True, related_name='termos_exame')
+    turma = models.ForeignKey('turmas.Turma', on_delete=models.SET_NULL, null=True, blank=True, related_name='termos_exame')
+    ano_letivo = models.CharField(max_length=10)
+    numero = models.PositiveIntegerField()
+    aluno_nome = models.CharField(max_length=360)
+    emitido_por = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'sige_termos_exame'
+        verbose_name = 'Termo de Exame'
+        verbose_name_plural = 'Termos de Exame'
+        ordering = ['ano_letivo', 'numero']
+        constraints = [
+            models.UniqueConstraint(fields=['escola', 'ano_letivo', 'numero'], name='unique_termo_exame_numero'),
+            models.UniqueConstraint(fields=['escola', 'ano_letivo', 'aluno'], name='unique_termo_exame_aluno'),
+        ]
+
+    def __str__(self):
+        return f'Termo {self.numero}/{self.ano_letivo} · {self.aluno_nome}'
+
+
 class CalendarioExame(models.Model):
     """Data, período e horário de cada disciplina com exame, por classe e chamada (1ª ou 2ª época)."""
     EPOCAS = [(1, '1ª Chamada/Época'), (2, '2ª Chamada/Época')]

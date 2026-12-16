@@ -12,6 +12,7 @@ from .views_exames import (
     FormarJurisView, JurisExamePdfView, JurisExameView,
 )
 
+from .views_termos import TermosExamePDFView, TermosExameView
 from .views_registos import RegistosListaView, RegistoCriarView, RegistoDetalheView
 from .views_correcao import (
     CorrecaoAlunoView, CorrecaoImagemFicheiroView, CorrecaoImagemUploadView, FolhasCorrigidasPdfView, LancarCorrecoesView, ListaNotasAvaliacaoView,
@@ -79,6 +80,10 @@ urlpatterns = [
     path('juris-exame/excluidos/', ExcluidosExameView.as_view(), name='juris_exame_excl'),
     path('juris-exame/excluidos/pdf', ExcluidosExamePdfView.as_view(), name='juris_exame_excl_pdf_no_slash'),
     path('juris-exame/excluidos/pdf/', ExcluidosExamePdfView.as_view(), name='juris_exame_excl_pdf'),
+    path('termos-exame', TermosExameView.as_view(), name='termos_exame_no_slash'),
+    path('termos-exame/', TermosExameView.as_view(), name='termos_exame'),
+    path('termos-exame/pdf', TermosExamePDFView.as_view(), name='termos_exame_pdf_no_slash'),
+    path('termos-exame/pdf/', TermosExamePDFView.as_view(), name='termos_exame_pdf'),
     path('prazos-trimestres', PrazosTrimestresView.as_view(), name='notas_prazos_no_slash'),
     path('prazos-trimestres/', PrazosTrimestresView.as_view(), name='notas_prazos'),
     path('autorizacoes', AutorizacaoEdicaoView.as_view(), name='notas_autorizacoes_no_slash'),

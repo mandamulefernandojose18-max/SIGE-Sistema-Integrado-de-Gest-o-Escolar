@@ -75,6 +75,10 @@
   reg('matUploadDisciplina', [dep('matUploadClasse', 'a Classe')], 'disciplinas');
   // Calendário de exames
   reg('calExDisc', [dep('calExClasse', 'a Classe')], 'disciplinas');
+  // Termos de Exame (Secretaria)
+  reg('termoClasse', [], 'turmas');
+  reg('termoTurma', [dep('termoClasse', 'a Classe')], 'turmas');
+  reg('termoCandidato', [dep('termoTurma', 'a Turma')]);
   // Blindagem anti-IA / folhas personalizadas
   reg('escudoFolhaArea', [dep('escudoFolhaClasse', 'a Classe')]);
   reg('escudoFolhaTurma', [dep('escudoFolhaClasse', 'a Classe')], 'turmas');

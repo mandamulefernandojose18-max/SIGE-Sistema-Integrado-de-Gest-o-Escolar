@@ -1,0 +1,45 @@
+<!-- ===================================================================== -->
+<!-- SIGE - TERMOS DE EXAME (Secretaria)                                    -->
+<!-- Lógica em js/modules/painel-escola/termos-exame.js                     -->
+<!-- API /api/v1/notas/termos-exame                                         -->
+<!-- ===================================================================== -->
+<section id="view-termos-exame" class="modulo-view" style="display: none;">
+  <div class="card p-3 mb-4 no-print border-0 shadow-sm bg-light">
+    <div class="d-flex align-items-center">
+      <div class="sige-seletor-ano-box d-flex align-items-center">
+        <select id="termoAnoSelect" class="form-select form-select-sm sige-select-ano-lectivo">
+          <option value="" selected>-- Escolha ano Lectivo --</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-sige-buscar-ano" onclick="aoClicarBuscarAnoMestreView('termos-exame')">
+          Buscar <i class="bi bi-search ms-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sige-conteudo-modulo-dinamico d-none">
+    <div class="card p-3 mb-3 border-0 shadow-sm">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1" for="termoClasse">Classe (com Exame)</label>
+          <select id="termoClasse" class="form-select form-select-sm" onchange="termoMudouClasse()"></select>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1" for="termoTurma">Turma de Exame</label>
+          <select id="termoTurma" class="form-select form-select-sm" onchange="termoMudouTurma()"></select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-bold text-muted mb-1" for="termoCandidato">Candidato</label>
+          <select id="termoCandidato" class="form-select form-select-sm"></select>
+        </div>
+        <div class="col-12 col-md-2 d-grid">
+          <button type="button" class="btn btn-danger btn-sm fw-bold" id="termoEmitir" onclick="termoEmitirPdf()" disabled>
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Emitir PDF
+          </button>
+        </div>
+      </div>
+      <div class="small text-muted mt-2" id="termoResumo"></div>
+    </div>
+    <div class="alert alert-light border text-center text-muted d-none" id="termoEstado"></div>
+  </div>
+</section>
