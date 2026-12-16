@@ -153,6 +153,14 @@ GUIAS = [
               'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado. '
               'O formulário pede a ficha completa: nome, género, data de nascimento, naturalidade, filiação (pai e mãe), categoria, área de formação, NUIT (9 dígitos), deficiência e fotografia (opcional). '
               'Os botões PDF e Excel, no topo da página, exportam a lista de funcionários com os filtros que estiver a usar (função, estado e pesquisa); o código de acesso e a fotografia nunca saem no documento.'},
+    {'id': 'guias_marcha_guia', 'destino': 'guias-marcha', 'rotulo': 'Abrir Guias de Marcha',
+     'chaves': [' guia de marcha', ' guias de marcha', ' guia de ferias', ' guia de orientacao', ' guia de servico', ' emitir guia de marcha'],
+     'texto': 'Em Guias de Marcha (portal da Secretaria) emite em PDF as guias dos funcionários (docentes, Secretaria e Direcção). '
+              'Escolha o tipo (Férias, Transferência, Orientação, Missão de serviço, Formação, Consulta médica, Licença, Apresentação ou Outro), ajuste a finalidade e preencha destino, datas, transporte e observações; o que ficar vazio sai em branco para preencher à mão. '
+              'Em «Grupo» e «Para quem» indique se as guias são para todos ou só para funcionários escolhidos (pesquise o nome e assinale). '
+              'Em «Guias por página» escolha 1, 2, 3, 4 ou 6 (com 1, cada guia ocupa uma página A4; há tracejado de corte). «N.º da 1.ª guia» numera as guias em sequência; vazio deixa o número para preencher à mão. '
+              'A única assinatura é a da Chefe da Secretaria e, ao exportar, escolhe-se se saem com o carimbo da escola. '
+              'A guia de transferência de um aluno é outra: emite-se em Guias de Transferência & Anulação.'},
     {'id': 'categorias_deficiencias_guia', 'destino': 'categorias-deficiencias', 'rotulo': 'Abrir Categorias e Deficiências',
      'chaves': [' categorias e deficiencias', ' cadastrar categoria', ' nova categoria', ' tipos de deficiencia', ' categorias dos funcionarios', ' categoria profissional'],
      'texto': 'Em Categorias e Deficiências (exclusivo da Direcção da Escola) a Direcção gere as listas usadas nas fichas dos funcionários da Secretaria e dos professores. '
@@ -346,6 +354,7 @@ NAVEGACAO = {
     'funcionarios-secretaria': ('os Funcionários da Secretaria', [' funcionarios da secretaria', ' chefe da secretaria']),
     'categorias-deficiencias': ('as Categorias e Deficiências', [' categorias e deficiencias', ' tipos de deficiencia']),
     'cadastro-professores': ('o Cadastro de Todos os Professores', [' cadastro de professores', ' ficha do professor']),
+    'guias-marcha': ('as Guias de Marcha', [' guia de marcha', ' guias de marcha']),
     'auditoria': ('a Auditoria', [' auditoria']),
     'assinatura-escola': ('a Assinatura do Sistema', [' assinatura', ' subscricao']),
     'prompt-gateway': ('o Gateway SMS', [' gateway', ' sms']),

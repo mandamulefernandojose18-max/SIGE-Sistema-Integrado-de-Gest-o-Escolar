@@ -25,7 +25,7 @@ _PEDAGOGICO = {
 }
 _SECRETARIA = {
     'dashboard', 'alunos', 'transferencias', 'presencas', 'turmas', 'pautas', 'certificados', 'impressao', 'calendario', 'horarios',
-    'professores', 'pagamentos', 'ocorrencias', 'comunicados', 'crm', 'cadastro-professores',
+    'professores', 'pagamentos', 'ocorrencias', 'comunicados', 'crm', 'cadastro-professores', 'guias-marcha',
 }
 _PROFESSOR = {
     'caderneta', 'presencas', 'sumarios', 'ocorrencias', 'horarios', 'pautas', 'exames', 'provas-anti-ia', 'folha-resposta',

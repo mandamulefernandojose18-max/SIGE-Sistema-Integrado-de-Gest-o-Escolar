@@ -1,0 +1,91 @@
+<!-- ===================================================================== -->
+<!-- SIGE - PAINEL-SECRETARIA | Guias de Marcha                             -->
+<!-- Filtros em cascata (Grupo -> Para quem -> Funcionários); a lista de    -->
+<!-- escolha tem altura fixa para qualquer número de funcionários.          -->
+<!-- ===================================================================== -->
+<section id="view-guias-marcha" class="modulo-view" style="display: none;">
+  <div class="card p-4 bg-white">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <h5 class="fw-bold mb-0"><i class="bi bi-signpost-split-fill text-primary me-2"></i>Guias de Marcha</h5>
+      <div class="d-flex align-items-center gap-2">
+        <span id="gmChefe" class="badge bg-light text-dark border"></span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="carregarGuiasMarcha()"><i class="bi bi-arrow-clockwise me-1"></i> Actualizar</button>
+      </div>
+    </div>
+
+    <div id="gmEstado" class="alert alert-light border text-muted mb-0">A carregar...</div>
+
+    <div id="gmFormulario" style="display: none;">
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1" for="gmTipo">Tipo de guia</label>
+          <select id="gmTipo" class="form-select form-select-sm" onchange="gmMudarTipo()"></select>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label small fw-bold mb-1" for="gmFinalidade">Finalidade (a fim de...)</label>
+          <input type="text" id="gmFinalidade" class="form-control form-control-sm" maxlength="300">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1" for="gmDestino">Destino</label>
+          <input type="text" id="gmDestino" class="form-control form-control-sm" maxlength="200">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold mb-1" for="gmPartida">Data de partida</label>
+          <input type="date" id="gmPartida" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold mb-1" for="gmRegresso" id="gmRegressoRotulo">Data de regresso</label>
+          <input type="date" id="gmRegresso" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1" for="gmTransporte">Meio de transporte</label>
+          <input type="text" id="gmTransporte" class="form-control form-control-sm" maxlength="80">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold mb-1" for="gmObservacoes">Observações</label>
+          <input type="text" id="gmObservacoes" class="form-control form-control-sm" maxlength="300">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold mb-1" for="gmLocal">Local de emissão</label>
+          <input type="text" id="gmLocal" class="form-control form-control-sm" maxlength="80">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold mb-1" for="gmEmissao">Data de emissão</label>
+          <input type="date" id="gmEmissao" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold mb-1" for="gmNumero">N.º da 1.ª guia</label>
+          <input type="number" id="gmNumero" class="form-control form-control-sm" min="1" max="999999">
+        </div>
+      </div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1" for="gmGrupo">1. Grupo</label>
+          <select id="gmGrupo" class="form-select form-select-sm" onchange="gmDesenharLista()"></select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1" for="gmParaQuem">2. Para quem</label>
+          <select id="gmParaQuem" class="form-select form-select-sm" onchange="gmDesenharLista()">
+            <option value="todos">Todos os funcionários do grupo</option>
+            <option value="escolher">Escolher funcionários</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1" for="gmPorPagina">Guias por página</label>
+          <select id="gmPorPagina" class="form-select form-select-sm" onchange="gmActualizarResumo()"></select>
+        </div>
+      </div>
+
+      <div id="gmEscolha" class="mb-2" style="display: none;">
+        <input type="text" id="gmPesquisa" class="form-control form-control-sm mb-2" placeholder="Pesquisar funcionário pelo nome..." aria-label="Pesquisar funcionário" oninput="gmDesenharLista()">
+        <div id="gmLista" class="border rounded p-2" style="height: 220px; overflow-y: auto;"></div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+        <span id="gmResumo" class="small fw-bold"></span>
+        <button type="button" id="gmBtnPdf" class="btn btn-danger btn-sm" onclick="gmExportarPDF()"><i class="bi bi-file-earmark-pdf-fill me-1"></i> Exportar PDF</button>
+      </div>
+    </div>
+  </div>
+</section>

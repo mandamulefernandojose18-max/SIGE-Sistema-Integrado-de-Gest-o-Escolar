@@ -903,6 +903,15 @@ Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagóg
 - O titular (Director da Escola) não se desactiva nem se duplica; só pode haver um Chefe da Secretaria activo. Os nomes oficiais dos documentos (`director_nome`, `dap_nome`, `chefe_secretaria_nome`) acompanham o titular de cada cargo. Código de acesso `codigo_escola.ordem`; senha inicial = telefone.
 - **API** (`/api/v1/escola-admin/direccao[/<id>]`): `GET` lista, `POST` adiciona, `PATCH` edita ou muda `ativo`. Código em `apps/tenants/direccao_views.py`; testes em `tests/test_direccao_escola.py`.
 
+### Módulo 17-E: Guias de Marcha (`#view-guias-marcha`, painel da Secretaria) — v2.9.190
+- Página **exclusiva da Secretaria** (Chefe da Secretaria e Secretaria) para emitir em **PDF** as Guias de Marcha dos funcionários activos da escola: docentes, Secretaria e Direcção (sem repetir quem tenha o mesmo NUIT ou documento).
+- **Tipos:** Férias, Transferência, Orientação, Missão de serviço, Formação / Capacitação, Consulta / Junta Médica, Licença, Apresentação e Outro motivo (finalidade editável). Campos: destino, datas, meio de transporte, observações, local e data de emissão e número da 1.ª guia (numeração sequencial no documento). Campo vazio sai em branco para preencher à mão.
+- **Para quem:** filtros em cascata Grupo → Todos ou Escolher funcionários (pesquisa por nome e lista de altura fixa).
+- **Guias por página:** 1 (uma guia por página A4), 2, 3, 4 ou 6, com tracejado de corte; o texto ajusta-se ao espaço sem cortes nem sobreposições.
+- **Assinatura:** só a da **Chefe da Secretaria** (conta activa; sem ela, o nome registado nos dados da escola). Pergunta sempre «com ou sem carimbo»; com carimbo, é desenhado junto da assinatura de cada guia.
+- As guias não ficam guardadas em registo próprio (o selo de autenticidade, quando usado, fica registado). Não confundir com a Guia de Transferência de alunos.
+- **API** (`/api/v1/escola-admin/guias-marcha`): `GET` funcionários, tipos e assinante; `POST .../pdf?carimbo=sim|nao` gera o PDF. Código em `apps/tenants/guias_marcha_views.py` e `apps/documentos/services/guias_marcha_service.py`; testes em `tests/test_guias_marcha.py`.
+
 ### Módulo 18: Auditoria e Registo de Acessos (`#view-acessos`)
 - Exibe o registo cronológico (`LogAcesso`) de todas as autenticações bem-sucedidas (`LOGIN_SUCESSO`), tentativas falhadas (`LOGIN_FALHA`) e bloqueios por expiração de assinatura (`ACESSO_BLOQUEADO_EXPIRADO`), detalhando Utilizador, Perfil, Navegador/Dispositivo (`user_agent`) e Data/Hora exata.
 

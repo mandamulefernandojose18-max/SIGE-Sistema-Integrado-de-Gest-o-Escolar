@@ -20,6 +20,7 @@ from .views import (
 from .direccao_views import DireccaoEscolaView, DireccaoEscolaDetalheView
 from .plano_views import MeuPlanoView, PedirMudancaPlanoView
 from .administradores_views import AdministradoresView, AdministradorDetalheView
+from .guias_marcha_views import GuiasMarchaView, GuiasMarchaPDFView
 from .secretaria_views import FuncionariosSecretariaView,FuncionarioSecretariaDetalheView, FuncionariosSecretariaExportarView
 from .catalogos_views import (
     OpcoesFichaView, CategoriasFuncionaisView, CategoriaFuncionalDetalheView, TiposDeficienciaView, TipoDeficienciaDetalheView,
@@ -87,6 +88,10 @@ escola_admin_urls = [
     path('toggle-notas/', ToggleNotasView.as_view(), name='escola_toggle_notas'),
     path('usuarios-credenciais', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais_no_slash'),
     path('usuarios-credenciais/', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais'),
+    path('guias-marcha', GuiasMarchaView.as_view(), name='escola_guias_marcha_no_slash'),
+    path('guias-marcha/', GuiasMarchaView.as_view(), name='escola_guias_marcha'),
+    path('guias-marcha/pdf', GuiasMarchaPDFView.as_view(), name='escola_guias_marcha_pdf_no_slash'),
+    path('guias-marcha/pdf/', GuiasMarchaPDFView.as_view(), name='escola_guias_marcha_pdf'),
     path('funcionarios-secretaria', FuncionariosSecretariaView.as_view(), name='escola_func_secretaria_no_slash'),
     path('funcionarios-secretaria/', FuncionariosSecretariaView.as_view(), name='escola_func_secretaria'),
     path('funcionarios-secretaria/exportar', FuncionariosSecretariaExportarView.as_view(), name='escola_func_secretaria_exportar_no_slash'),

@@ -2600,6 +2600,7 @@ const MENUS_POR_PAINEL = {
     { id: 'turmas', titulo: 'Turmas & Listas de Alunos', icone: 'bi-diagram-3-fill text-warning', categoria: 'Alunos & Matrículas' },
     { id: 'pautas', titulo: 'Emissão de Pautas & Boletins', icone: 'bi-table', categoria: 'Documentos & Pautas' },
     { id: 'certificados', titulo: 'Declarações & Certificados', icone: 'bi-award-fill', categoria: 'Documentos & Pautas' },
+    { id: 'guias-marcha', titulo: 'Guias de Marcha', icone: 'bi-signpost-split-fill text-primary', categoria: 'Documentos & Pautas' },
     { id: 'impressao', titulo: 'Central de Impressão Oficial', icone: 'bi-printer-fill', categoria: 'Documentos & Pautas' },
     { id: 'calendario', titulo: 'Calendário Escolar', icone: 'bi-calendar3 text-primary', categoria: 'Consulta & Apoio' },
     { id: 'horarios', titulo: 'Horários das Turmas', icone: 'bi-clock-history text-info', categoria: 'Consulta & Apoio' },
@@ -4175,7 +4176,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4236,6 +4237,7 @@ async function navegarPara(viewId) {
   if (viewId === 'funcionarios-secretaria' && typeof window.carregarFuncionariosSecretaria === 'function') window.carregarFuncionariosSecretaria();
   if (viewId === 'categorias-deficiencias' && typeof window.carregarCategoriasDeficiencias === 'function') window.carregarCategoriasDeficiencias();
   if (viewId === 'cadastro-professores' && typeof window.carregarCadastroProfessores === 'function') window.carregarCadastroProfessores();
+  if (viewId === 'guias-marcha' && typeof window.carregarGuiasMarcha === 'function') window.carregarGuiasMarcha();
   if (viewId === 'acessos') carregarLogsAcesso();
   if (viewId === 'prompt-gateway') carregarPromptGateway();
 
