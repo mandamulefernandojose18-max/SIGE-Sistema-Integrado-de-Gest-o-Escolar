@@ -316,7 +316,7 @@
 
 
 ## Folha de Resposta Personalizada
-Menu *Área Pedagógica → Folha de Resposta Personalizada*: escolha o Ano Lectivo e **Buscar**; seleccione o âmbito (aluno, turma, classe ou em branco), a avaliação (tipo, disciplina, data, duração), a grelha (nº de perguntas/alternativas, cotação, versões, chave) e exporte em **PDF** ou **Excel**. Use *Pré-visualizar* para ver a primeira folha antes de imprimir. Detalhes técnicos em `DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`.
+Menu *Área Pedagógica → Folha de Resposta Personalizada*: escolha o Ano Lectivo e **Buscar**; seleccione o âmbito (aluno, turma, classe ou em branco), a avaliação (tipo, disciplina, data, duração), a grelha (nº de perguntas/alternativas, cotação, versões, chave) e exporte em **PDF** ou **Excel**. A folha leva o número de identificação (BI/DIRE/Passaporte) da ficha do aluno; sem registo, fica em branco para preencher à mão. Use *Pré-visualizar* para ver a primeira folha antes de imprimir. Detalhes técnicos em `DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`.
 
 
 ### Assistente — calendário e estatísticas (v2.9.84)

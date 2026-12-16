@@ -69,6 +69,8 @@ FONTE = 'Times-Roman'
 FONTE_B = 'Times-Bold'
 FONTE_I = 'Times-Italic'
 
+ROTULO_CAMPO_DOCUMENTO = 'BI / DIRE / PASSAPORTE N.º'
+
 # Geometria (mm, medidos a partir do topo da página A4)
 PAG_L, PAG_A = 210.0, 297.0
 MARGEM = 12.0
@@ -315,6 +317,20 @@ def nome_area_secao(aluno):
     return 'Ensino Geral'
 
 
+ROTULOS_DOCUMENTO = {'bi': 'BI', 'bilhete de identidade': 'BI', 'dire': 'DIRE', 'passaporte': 'Passaporte',
+                     'cedula': 'Cédula', 'cédula': 'Cédula', 'cédula pessoal': 'Cédula',
+                     'certidão de nascimento': 'Certidão'}
+
+
+def documento_identificacao(aluno):
+    """«BI 1101…», «DIRE …» ou «Passaporte …» do cadastro do aluno; vazio se não houver número registado."""
+    numero = _texto(getattr(aluno, 'numero_documento', ''), 40)
+    if not numero:
+        return ''
+    tipo = _texto(getattr(aluno, 'tipo_documento', ''), 30)
+    return f'{ROTULOS_DOCUMENTO.get(tipo.lower(), tipo)} {numero}'.strip()
+
+
 def montar_dados_aluno(aluno, numero, classe=None, turma=None):
     return {
         'apelido': (aluno.apelido or '').strip(),
@@ -325,6 +341,7 @@ def montar_dados_aluno(aluno, numero, classe=None, turma=None):
         'numero': numero,
         'codigo': (aluno.matricula or '').strip(),
         'genero': (getattr(aluno, 'genero', '') or '').strip(),
+        'documento': documento_identificacao(aluno),
     }
 
 
@@ -754,7 +771,8 @@ def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_fo
     _campo(c, xi + 22, yi + 21.3, 34, 'ÁREA / SECÇÃO', al.get('area'), 12)
     _campo(c, xi + 58, yi + 21.3, 12, 'TURMA', al.get('turma'), 12)
     _campo(c, xi + 72, yi + 21.3, 5, 'Nº', str(al['numero']) if al.get('numero') else '', 12)
-    _campo(c, xi + 3, yi + 28.8, 72, 'CÓDIGO DO ALUNO', al.get('codigo'), 13)
+    _campo(c, xi + 3, yi + 28.8, 50, 'CÓDIGO DO ALUNO', al.get('codigo'), 13)
+    _campo(c, xi + 55, yi + 28.8, 48, ROTULO_CAMPO_DOCUMENTO, al.get('documento'), 12)
     if config['codigo_barras'] and al.get('codigo'):
         _desenhar_codigo_barras(c, al['codigo'], xi + 3, yi + 37.6, 72, 4.6)
 
@@ -1156,9 +1174,10 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
         par(ws, 10, 7, 8, 'TURMA', al.get('turma'), 9, 10)
         par(ws, 10, 11, 11, 'Nº', al.get('numero'), 12, 12)
         par(ws, 11, 1, 3, 'CÓDIGO', al.get('codigo'), 4, 12)
-        par(ws, 12, 1, 3, 'ÁREA/SECÇÃO', al.get('area'), 4, 12)
-        juntar(ws, 13, 1, 15)
-        ws.row_dimensions[13].height = max(ws.row_dimensions[13].height or 0, 62)  # linha alta só para o código de barras
+        par(ws, 12, 1, 3, 'ÁREA / SECÇÃO', al.get('area'), 4, 12)
+        par(ws, 13, 1, 5, ROTULO_CAMPO_DOCUMENTO, al.get('documento'), 6, 15)
+        juntar(ws, 14, 1, 15)
+        ws.row_dimensions[14].height = max(ws.row_dimensions[14].height or 0, 62)  # linha alta só para o código de barras
         qr = XLImage(io.BytesIO(_png_qr(_payload_qr(escola, aluno, config, ano, versao))))
         qr.width = qr.height = 108
         ws.add_image(qr, f'{col_l(C1(13))}8')
@@ -1169,10 +1188,10 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
             bar.width, bar.height = 330, 54
             emu = 9525
             # bem visível: a meio da linha, longe das molduras (zona de silêncio branca à volta das barras)
-            bar.anchor = OneCellAnchor(_from=AnchorMarker(col=C1(3) - 1, colOff=12 * emu, row=12, rowOff=12 * emu),
+            bar.anchor = OneCellAnchor(_from=AnchorMarker(col=C1(3) - 1, colOff=12 * emu, row=13, rowOff=12 * emu),
                                        ext=XDRPositiveSize2D(bar.width * emu, bar.height * emu))
             ws.add_image(bar)
-        contorno(ws, 7, 1, 13, 15)
+        contorno(ws, 7, 1, 14, 15)
 
         juntar(ws, 8, 17, 28, 'TIPO DE AVALIAÇÃO', f_bold, esq, borda_i, fundo_cinza)
         juntar(ws, 9, 17, 28, '   '.join(('☒' if cod == config['tipo'] else '☐') + ' ' + rot for cod, rot in TIPOS_AVALIACAO),
@@ -1185,39 +1204,39 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
         par(ws, 12, 17, 20, 'DURAÇÃO (min)', config['duracao_min'] or None, 21, 22)
         par(ws, 12, 23, 26, 'DATA', config['data'], 27, 28)
         par(ws, 13, 17, 20, 'HORA / SALA', texto_hora_sala(config), 21, 28)
-        contorno(ws, 7, 17, 13, 28)
+        contorno(ws, 7, 17, 14, 28)
 
-        ws.row_dimensions[14].height = 6
+        ws.row_dimensions[15].height = 6
         # ---- III DISCIPLINA / IV CLASSIFICAÇÃO ----
-        barra(ws, 15, 1, 15, 'III   DISCIPLINA', esq)
-        barra(ws, 15, 17, 28, 'IV   CLASSIFICAÇÃO', esq)
+        barra(ws, 16, 1, 15, 'III   DISCIPLINA', esq)
+        barra(ws, 16, 17, 28, 'IV   CLASSIFICAÇÃO', esq)
         nomes = [config['disciplina']]   # só a disciplina seleccionada
-        for r in range(16, 21):
+        for r in range(17, 22):
             ws.row_dimensions[r].height = max(ws.row_dimensions[r].height or 0, 24)
         for k, nome in enumerate(nomes):
             cc, rr = divmod(k, 5)
             u1 = 1 + cc * 5
             marcado = nome == config['disciplina']
-            juntar(ws, 16 + rr, u1, u1 + 4, ('☒ ' if marcado else '☐ ') + nome,
+            juntar(ws, 17 + rr, u1, u1 + 4, ('☒ ' if marcado else '☐ ') + nome,
                    Font(name='Times New Roman', size=12, bold=marcado), esq)
-        contorno(ws, 15, 1, 20, 15)
+        contorno(ws, 16, 1, 21, 15)
         rot1, rot2 = rotulos_correccao(config)
-        par(ws, 16, 17, 22, 'Acertos (n.º)', None, 23, 25)
-        juntar(ws, 16, 26, 28, f'/ {n}', f_norm, esq)
-        par(ws, 17, 17, 22, f'{rot1} (valores)', None, 23, 28)
-        par(ws, 18, 17, 22, 'Ass. do Professor', None, 23, 28)
-        par(ws, 19, 17, 22, f'{rot2} (valores)', None, 23, 28)
-        par(ws, 20, 17, 22, 'Ass. do Professor', None, 23, 28)
+        par(ws, 17, 17, 22, 'Acertos (n.º)', None, 23, 25)
+        juntar(ws, 17, 26, 28, f'/ {n}', f_norm, esq)
+        par(ws, 18, 17, 22, f'{rot1} (valores)', None, 23, 28)
+        par(ws, 19, 17, 22, 'Ass. do Professor', None, 23, 28)
+        par(ws, 20, 17, 22, f'{rot2} (valores)', None, 23, 28)
+        par(ws, 21, 17, 22, 'Ass. do Professor', None, 23, 28)
         # etiquetas longas quebram em duas linhas: altura folgada para nenhuma ficar cortada
-        for r in range(16, 21):
+        for r in range(17, 22):
             ws.row_dimensions[r].height = max(ws.row_dimensions[r].height or 0, 40)
         for r in (10, 11, 12):
             ws.row_dimensions[r].height = max(ws.row_dimensions[r].height or 0, 32)
-        contorno(ws, 15, 17, 20, 28)
-        ws.row_dimensions[21].height = 6
+        contorno(ws, 16, 17, 21, 28)
+        ws.row_dimensions[22].height = 6
 
         # ---- INSTRUÇÕES GERAIS ----
-        barra(ws, 22, 1, 28, 'INSTRUÇÕES GERAIS', centro)
+        barra(ws, 23, 1, 28, 'INSTRUÇÕES GERAIS', centro)
         instrucoes = [
             '1. Não dobre nem rasure esta folha de respostas.',
             '2. Todas as questões devem ser respondidas com caneta azul ou preta.',
@@ -1225,24 +1244,24 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
             '4. Marque apenas uma resposta por pergunta, pintando o quadradinho da alternativa escolhida, conforme o modelo abaixo.',
         ]
         for k, txt in enumerate(instrucoes):
-            juntar(ws, 23 + k, 1, 28, txt, f_bold if k == 3 else f_norm, Alignment(horizontal='left', vertical='center', indent=1))
-            ws.row_dimensions[23 + k].height = max(ws.row_dimensions[23 + k].height or 0, 22)
-        juntar(ws, 27, 1, 4, 'Exemplo:', f_bold, Alignment(horizontal='left', vertical='center', indent=1))
+            juntar(ws, 24 + k, 1, 28, txt, f_bold if k == 3 else f_norm, Alignment(horizontal='left', vertical='center', indent=1))
+            ws.row_dimensions[24 + k].height = max(ws.row_dimensions[24 + k].height or 0, 22)
+        juntar(ws, 28, 1, 4, 'Exemplo:', f_bold, Alignment(horizontal='left', vertical='center', indent=1))
         for k, letra in enumerate('ABCD'):
             u1 = 6 + k * 4
             marcada = letra == 'D'
-            juntar(ws, 27, u1, u1 + 2, letra,
+            juntar(ws, 28, u1, u1 + 2, letra,
                    Font(name='Times New Roman', size=12, bold=True, color='FFFFFF' if marcada else '000000'), centro, borda,
                    PatternFill('solid', start_color='000000' if marcada else 'FFFFFF'))
         if config['instrucao_extra']:
-            juntar(ws, 27, 23, 28, config['instrucao_extra'], f_norm, esq)
-        ws.row_dimensions[27].height = max(ws.row_dimensions[27].height or 0, 26)
-        contorno(ws, 22, 1, 27, 28)
-        ws.row_dimensions[28].height = 6
+            juntar(ws, 28, 23, 28, config['instrucao_extra'], f_norm, esq)
+        ws.row_dimensions[28].height = max(ws.row_dimensions[28].height or 0, 26)
+        contorno(ws, 23, 1, 28, 28)
+        ws.row_dimensions[29].height = 6
 
         # ---- GRELHA ----
-        barra(ws, 29, 1, 28, 'GRELHA DE RESPOSTAS   —   Cotação: ' + _descricao_cotacao(config), centro)
-        _grelha_excel(ws, config, 30, None)
+        barra(ws, 30, 1, 28, 'GRELHA DE RESPOSTAS   —   Cotação: ' + _descricao_cotacao(config), centro)
+        _grelha_excel(ws, config, 31, None)
         ws.print_area = f'A1:{col_l(NCOL)}{ws.max_row + 1}'
 
     # ---------------- Resumo (sem fórmulas) ----------------

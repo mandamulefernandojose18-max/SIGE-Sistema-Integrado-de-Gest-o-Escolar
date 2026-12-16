@@ -65,6 +65,8 @@ _ALIAS = {
     'codigo': {'codigo', 'matricula', 'processo', 'nprocesso', 'noprocesso', 'codigodoaluno', 'nmatricula'},
     'situacao': {'situacao', 'estado', 'observacao', 'observacoes', 'motivo'},
     'genero': {'sexo', 'genero', 'hm', 'mf'},
+    'documento': {'bi', 'nbi', 'dire', 'passaporte', 'bidirepassaporte', 'documento', 'ndocumento', 'numerododocumento',
+                  'numerodedocumento', 'identificacao', 'ndeidentificacao', 'numerodeidentificacao'},
     'faltas': {'faltas', 'totaldefaltas', 'totalfaltas', 'nfaltas', 'nodefaltas', 'numerodefaltas', 'faltasacumuladas',
                'totaldefaltasacumuladas', 'tfaltas', 'totfaltas'},
 }
@@ -127,7 +129,7 @@ def _candidatos_da_lista(ficheiro, escola):
             break
     if cab is None:
         raise ValueError('A lista precisa de cabeçalho com a coluna «Nome» (opcionais: Apelido, Classe, Turma, '
-                         'Secção/Área, Nº, Código, Situação).')
+                         'Secção/Área, Nº, Código, BI/DIRE/Passaporte, Situação).')
     brutos = []
     for linha in linhas[cab + 1:]:
         def val(campo):
@@ -150,6 +152,7 @@ def _candidatos_da_lista(ficheiro, escola):
             'classe': b['classe'] or base.get('classe', ''), 'turma': b['turma'] or base.get('turma', ''),
             'area': b['area'] or base.get('area', ''), 'numero': numero, 'codigo': b['codigo'],
             'genero': b['genero'] or base.get('genero', ''),
+            'documento': b['documento'] or base.get('documento', ''),
             'faltas_lista': _num_faltas(b['faltas']),   # coluna «Total de Faltas» do ficheiro (conta para a exclusão)
         }
         cands.append({'dados': dados, 'aluno': a, 'situacao': b['situacao']})

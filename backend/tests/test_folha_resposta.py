@@ -253,7 +253,7 @@ def test_folha_inclui_area_seccao_do_aluno(cenario):
     r = _cliente('admin.fra@sige.mz').post(URL + 'gerar/', _corpo(escopo='aluno', aluno_id=str(al.id), formato='xlsx'), format='json')
     ws = openpyxl.load_workbook(io.BytesIO(r.content)).worksheets[0]
     texto = ' '.join(str(c.value) for row in ws.iter_rows() for c in row if c.value is not None)
-    assert 'ÁREA/SECÇÃO' in texto and 'Ciências' in texto
+    assert 'ÁREA / SECÇÃO' in texto and 'Ciências' in texto
 
 
 def test_area_seccao_especifica(cenario):
@@ -385,3 +385,22 @@ def test_lista_pdf_tem_rodape_sige_paginacao_e_emissao_com_segundos():
     import openpyxl
     wb = openpyxl.load_workbook(io.BytesIO(la.lista_xlsx(esc, 'Lista teste', [d], [], '', [d])))
     assert 'SIGE' in wb['Alunos'].oddFooter.left.text and re.search(r'Emitida em \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}', wb['Alunos'].oddFooter.right.text)
+
+
+def test_folha_leva_o_numero_de_identificacao_do_aluno(cenario):
+    import pymupdf as fitz
+    _, turma, _ = cenario
+    ana = Aluno.objects.get(nome='Ana', turma=turma)
+    assert fr.montar_dados_aluno(ana, 1)['documento'] == ''   # sem número registado: linha em branco, nada inventado
+    ana.tipo_documento, ana.numero_documento = 'PASSAPORTE', 'TESTE123456'
+    ana.save()
+    assert fr.montar_dados_aluno(ana, 1)['documento'] == 'Passaporte TESTE123456'
+    c = _cliente('admin.fra@sige.mz')
+    r = c.post(URL + 'gerar/', _corpo(escopo='aluno', aluno_id=str(ana.id)), format='json')
+    assert r.status_code == 200, r.content[:200]
+    texto = fitz.open(stream=r.content, filetype='pdf')[0].get_text()
+    assert 'BI / DIRE / PASSAPORTE N.º' in texto and 'Passaporte TESTE123456' in texto
+    r = c.post(URL + 'gerar/', _corpo(escopo='aluno', aluno_id=str(ana.id), formato='xlsx'), format='json')
+    ws = openpyxl.load_workbook(io.BytesIO(r.content)).worksheets[0]
+    valores = [str(v) for linha in ws.iter_rows(values_only=True) for v in linha if v]
+    assert 'Passaporte TESTE123456' in valores
