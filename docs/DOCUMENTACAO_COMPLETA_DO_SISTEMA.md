@@ -921,6 +921,7 @@ Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagóg
 - **Documento:** PDF com um termo por folha A4: identificação e filiação do candidato, frequência, 1.ª e 2.ª época, média e resultado por disciplina, média final por extenso, resultado final e as assinaturas do Presidente do Júri, do Chefe da Secretaria e do Director. Negativas a vermelho. O que não está na ficha do aluno sai em branco; com nota de exame por lançar, a média e o resultado ficam em branco. Pergunta sempre «com ou sem carimbo».
 - **Quem tem termo:** candidatos activos admitidos a pelo menos um exame (mesmas regras da Pauta de Exames).
 - **Livro de Termos:** o número (sequencial por escola e ano lectivo; folha com o mesmo número) é atribuído na primeira emissão, fica gravado (`TermoExame`, `sige_termos_exame`) e não muda nem se reutiliza.
+- **Declarações e certificados (v2.9.199):** o número e a folha impressos são os do Termo de Exame do aluno no ano lectivo do documento (`referencia_no_livro`, em PDF, lote e pré-visualização; campos `termoExames`, `folha` e `temExame` na API). Sem termo emitido fica `______` para preencher à mão (consultar ou imprimir não atribui número); numa classe sem exame a declaração não remete para o livro.
 - **Plano:** faz parte da funcionalidade «Exames».
 - **API** (`/api/v1/notas/termos-exame`): `GET ?ano=` turmas de exame; `GET ?ano=&turma=` candidatos; `GET pdf/?turma=&anoLetivo=&aluno=&carimbo=sim|nao`. Código em `apps/notas/views_termos.py`, `termos_servico.py` e `termos_pdf.py`; testes em `tests/test_termos_exame.py`.
 

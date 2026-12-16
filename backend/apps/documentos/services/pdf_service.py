@@ -9,6 +9,7 @@ pontilhado de preenchimento milimétrico e suporte dinâmico a Portrait/Landscap
 """
 from .area_aluno import sufixo_area
 from .regras_medias import limite_positiva
+from common.utils.avaliacoes_mocambique import obter_disciplinas_plano_curricular
 import io
 import os
 import datetime
@@ -1642,9 +1643,17 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
         resultado_str = "Pendente (avaliação incompleta)"
     else:
         resultado_str = "Reprovado" if med_num < limite_positiva() else "Aprovado"
+    from apps.notas.termos_servico import referencia_no_livro
+    numero_termo, classe_com_exame = referencia_no_livro(escola, aluno, ano_letivo or 2026)
+    if classe_com_exame:
+        # número real do Livro de Termos; enquanto o termo não for emitido, fica o espaço para preencher à mão
+        termo_str = numero_termo or '______'
+        abertura = (f"Consta no livro do termo de exames sob o número <b>{termo_str}</b>, folha <b>{termo_str}</b>, "
+                    f"do ano lectivo de <b>{ano_letivo or 2026}</b>, que o estudante obteve o resultado de ")
+    else:
+        abertura = f"No ano lectivo de <b>{ano_letivo or 2026}</b>, o estudante obteve o resultado de "
     fecho_texto = (
-        f"Consta no livro do termo de exames sob o número <b>124</b>, folha <b>32</b>, do ano lectivo de <b>{ano_letivo or 2026}</b>, "
-        f"que o estudante obteve o resultado de <b>{resultado_str}</b>.<br/>"
+        f"{abertura}<b>{resultado_str}</b>.<br/>"
         f"Por ser verdade e me haver sido solicitada, mandei passar a presente declaração que vai por mim assinada "
         f"e autenticada com o carimbo a tinta de óleo em uso nesta instituição."
     )
@@ -1899,7 +1908,8 @@ def construir_elementos_certificado(aluno, escola, ano_letivo, notas_disciplinas
 
     # Texto de Encerramento Oficial
     pauta_num = kwargs.get('pauta_num', '01')
-    termo_num = kwargs.get('livro_termo', '124')
+    from apps.notas.termos_servico import referencia_no_livro
+    termo_num = referencia_no_livro(escola, aluno, ano_letivo or 2026)[0] or '______'
     matricula = getattr(aluno, 'matricula', 'MAT-2026-1006')
 
     fecho = (

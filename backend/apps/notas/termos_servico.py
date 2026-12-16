@@ -93,6 +93,16 @@ def numeros_existentes(escola, ano, alunos_ids):
             TermoExame.objects.filter(escola=escola, ano_letivo=ano, aluno_id__in=alunos_ids)}
 
 
+def referencia_no_livro(escola, aluno, ano, numeros=None):
+    """(número do termo já emitido ou None, se a classe do aluno tem exame) para as declarações e certificados.
+
+    O número da folha é o mesmo do termo. Consultar não atribui número: só a emissão do Termo o faz."""
+    if numeros is None:
+        numeros = numeros_existentes(escola, str(ano), [aluno.id])
+    numero = numeros.get(str(aluno.id))
+    return numero, numero is not None or turma_tem_exame(aluno.turma, escola)
+
+
 def atribuir_numeros(escola, turma, ano, candidatos, emitido_por):
     """Dá o número seguinte do Livro de Termos a quem ainda não tem. Devolve (números por aluno, quantos novos)."""
     with transaction.atomic():

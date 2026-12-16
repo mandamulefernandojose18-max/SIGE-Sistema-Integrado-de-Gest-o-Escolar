@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 from apps.accounts.models import Usuario
 from apps.alunos.models import Aluno
 from apps.disciplinas.models import Disciplina
+from apps.documentos.services.pdf_service import gerar_certificado_pdf, gerar_declaracao_pdf
 from apps.notas.models import NotaExame, TermoExame
 from apps.tenants.models import Escola
 from apps.turmas.models import Turma
@@ -101,6 +102,47 @@ class TestTermosExame:
             assert esperado in texto, esperado
         _, texto = _texto(_pdf(cenario['secr'], cenario['turma'], f'&aluno={cenario["pendente"].id}'))
         assert 'Aprovad' not in texto and 'Reprovad' not in texto     # sem exame lançado não há resultado
+
+    def test_declaracao_e_certificado_usam_o_numero_real(self, cenario):
+        al = cenario['aprovado']
+        url = f'/api/v1/impressao/declaracao/{al.id}/'
+
+        def pdfs():
+            disciplinas = [{'nome': 'Matemática', 'media_anual': 13}]
+            decl = gerar_declaracao_pdf(al, cenario['a'], '2026', disciplinas, media_global=13)
+            cert = gerar_certificado_pdf(al, cenario['a'], '2026', disciplinas, media_global=13,
+                                         codigo_autenticidade='CERT-TESTE')
+            return [_texto(type('R', (), {'content': p}))[1] for p in (decl, cert)]
+
+        # sem termo emitido: espaço para preencher à mão, nunca um número inventado, e nada é numerado
+        r = cenario['secr'].get(url)
+        assert r.status_code == 200, r.content[:300]
+        assert (r.data['termoExames'], r.data['folha'], r.data['temExame']) == ('', '', True)
+        decl, cert = pdfs()
+        assert 'sob o número ______' in decl and '124' not in decl
+        assert 'Termo de Exames nº ______' in cert
+        assert not TermoExame.objects.exists()
+
+        # depois de emitido o Termo, os dois documentos levam esse número
+        TermoExame.objects.create(escola=cenario['a'], aluno=al, turma=cenario['turma'], ano_letivo='2026',
+                                  numero=7, aluno_nome=al.nome)
+        r = cenario['secr'].get(url)
+        assert (r.data['termoExames'], r.data['folha']) == ('7', '7')
+        lote = cenario['secr'].get(f'/api/v1/impressao/lote/turma/{cenario["turma"].id}/?tipo=DECLARACAO')
+        assert lote.status_code == 200, lote.content[:300]
+        assert '7' in [d.get('termoExames') for d in lote.data['documentos']]
+        decl, cert = pdfs()
+        assert 'sob o número 7, folha 7' in decl
+        assert 'Termo de Exames nº 7' in cert
+
+        # classe sem exame: a declaração não remete para o Livro de Termos
+        setima = Turma.objects.create(escola=cenario['a'], nome='7A', grau_ano='7ª Classe', ano_letivo='2026')
+        al.turma = setima
+        al.save(update_fields=['turma'])
+        TermoExame.objects.all().delete()
+        assert cenario['secr'].get(url).data['temExame'] is False
+        decl = _texto(type('R', (), {'content': gerar_declaracao_pdf(al, cenario['a'], '2026', [])}))[1]
+        assert 'livro do termo' not in decl and 'No ano lectivo de 2026' in decl
 
     def test_excluido_e_carimbo(self, cenario):
         assert _pdf(cenario['secr'], cenario['turma'], f'&aluno={cenario["excluido"].id}').status_code == 400

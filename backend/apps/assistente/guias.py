@@ -95,7 +95,9 @@ GUIAS = [
      'texto': 'Em Certificados & Declarações (Chefe de Secretaria e Director) emitem-se Conclusão de Classe/Ciclo, Guia de Transferência, Declaração com Notas e Comprovativo de Matrícula, '
               'cada um com código único e QR Code de verificação. Também pode imprimir-se pela Central de Impressão (PDF, Word ou Excel). '
               'O Certificado de Habilitações só existe para classes com exame e só para alunos APROVADOS com todas as disciplinas avaliadas: '
-              'alunos reprovados ou com avaliações pendentes não têm certificado (o sistema recusa a emissão individual, em lote e o registo).'},
+              'alunos reprovados ou com avaliações pendentes não têm certificado (o sistema recusa a emissão individual, em lote e o registo). '
+              'O número do livro de Termo de Exames impresso na declaração e no certificado é o do Termo de Exame do aluno nesse ano lectivo (o da folha é o mesmo): '
+              'emita primeiro o Termo; enquanto não for emitido, o documento sai com o espaço em branco para preencher à mão.'},
     {'id': 'pagar_propina', 'destino': 'aluno-pagamentos', 'rotulo': 'Abrir As Minhas Propinas',
      'chaves': [' como pago', ' pagar propina', ' pagar a propina', ' pagamento por', ' m pesa', ' mpesa', ' e mola', ' emola', ' recibo'],
      'texto': 'Pode pagar a propina por carteira móvel (M-Pesa ou e-Mola), POS, transferência bancária ou numerário. No Espaço do Aluno → As Minhas Propinas vê as faturas pendentes e pagas e, depois de transferir, comunica a referência para a escola confirmar; '

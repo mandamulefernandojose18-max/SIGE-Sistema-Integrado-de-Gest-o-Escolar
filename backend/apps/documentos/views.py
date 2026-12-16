@@ -393,11 +393,20 @@ def montar_payload_boletim(aluno, escola, dados_disc, media_global, avaliacao):
         'resultadoFinal': avaliacao['resultado']
     }
 
-def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao):
+def _campos_do_termo(aluno, escola, termos=None):
+    """Número (e folha) do Termo de Exame já emitido; vazio se não houver. `temExame` diz se a classe tem exame."""
+    from apps.notas.termos_servico import referencia_no_livro
+    numero, com_exame = referencia_no_livro(escola, aluno, escola.ano_letivo_ativo or '2026', numeros=termos)
+    texto = str(numero) if numero else ''
+    return {'termoExames': texto, 'folha': texto, 'temExame': com_exame}
+
+
+def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao, termos=None):
     codigo_inst = getattr(escola, 'codigo_escola', None) or f"ESC-{str(escola.id)[:4].upper()}"
     grau_ano_str = (aluno.turma.grau_ano if aluno.turma else aluno.classe) or '10ª Classe'
 
     return {
+        **_campos_do_termo(aluno, escola, termos),
         'titulo': f"DECLARAÇÃO ESCOLAR — {aluno.nome.upper()}",
         'aluno': {
             'id': str(aluno.id),
@@ -447,7 +456,8 @@ def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao
         }
     }
 
-def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliacao, usuario=None, cert_prefetched=None):
+def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliacao, usuario=None, cert_prefetched=None,
+                               termos=None):
     codigo_inst = getattr(escola, 'codigo_escola', None) or f"ESC-{str(escola.id)[:4].upper()}"
     grau_ano_str = (aluno.turma.grau_ano if aluno.turma else aluno.classe) or '12ª Classe'
     area_str = (aluno.turma.area if aluno.turma else aluno.area) or 'Ciências e Letras'
@@ -481,6 +491,7 @@ def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliaca
             pass
 
     return {
+        **_campos_do_termo(aluno, escola, termos),
         'titulo': f"CERTIFICADO DE HABILITAÇÕES — {aluno.nome.upper()}",
         'aluno': {
             'id': str(aluno.id),
@@ -1004,6 +1015,11 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         for c in Certificado.objects.filter(escola=escola, aluno__in=alunos, tipo='CONCLUSAO'):
             certs_por_aluno[c.aluno_id] = c
 
+    termos = None
+    if tipo in ('DECLARACAO', 'CERTIFICADO'):
+        from apps.notas.termos_servico import numeros_existentes
+        termos = numeros_existentes(escola, escola.ano_letivo_ativo or '2026', [a.id for a in alunos])
+
     pagamentos_por_aluno = {}
     if tipo == 'RECIBO' and alunos:
         # Recibo de propina = só o pagamento real mais recente de cada aluno (da própria escola).
@@ -1054,11 +1070,11 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         if tipo == 'CERTIFICADO' and motivo_sem_certificado(dados_disc, turma.grau_ano, avaliacao):
             continue  # reprovado ou pendente: sem certificado
         if tipo == 'DECLARACAO':
-            doc = montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao)
+            doc = montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao, termos=termos)
         elif tipo == 'CERTIFICADO':
             doc = montar_payload_certificado(
                 aluno, escola, dados_disc, media_global, avaliacao,
-                getattr(request, 'user', None), cert_prefetched=certs_por_aluno.get(aluno.id)
+                getattr(request, 'user', None), cert_prefetched=certs_por_aluno.get(aluno.id), termos=termos
             )
         elif tipo == 'FICHA':
             doc = {

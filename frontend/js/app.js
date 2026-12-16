@@ -16719,8 +16719,9 @@ function obterHtmlDeclaracaoOficial(d) {
   const grauClasse = d.grauAno || d.aluno?.turma?.grau_ano || d.aluno?.classe || '10ª Classe';
   const docTipo = d.aluno?.tipo_documento || 'B.I.';
   const docNum = d.aluno?.numero_documento || '---';
-  const termoExames = d.termoExames || '124';
-  const folha = d.folha || '32';
+  // Número real do Livro de Termos (o da folha é o mesmo); sem termo emitido fica o espaço para preencher à mão.
+  const termoExames = d.termoExames || '______';
+  const folha = d.folha || '______';
 
   // Disciplinas do plano curricular da classe e secção do aluno
   const disciplinasDoPlano = obterDisciplinasPlanoCurricularAlunoDoc(d);
@@ -16814,7 +16815,7 @@ function obterHtmlDeclaracaoOficial(d) {
           </div>
 
           <p style="font-size: 10.5pt; line-height: 1.45; margin: 8px 0; text-align: justify;">
-            Consta no livro do termo de exames sob o número <strong>${termoExames}</strong>, folha <strong>${folha}</strong>, do ano lectivo de <strong>${anoLectivo}</strong>, que o estudante obteve o resultado de <strong>${resOficial}</strong>.<br>
+            ${d.temExame === false ? `No ano lectivo de <strong>${anoLectivo}</strong>, o estudante obteve o resultado de ` : `Consta no livro do termo de exames sob o número <strong>${termoExames}</strong>, folha <strong>${folha}</strong>, do ano lectivo de <strong>${anoLectivo}</strong>, que o estudante obteve o resultado de `}<strong>${resOficial}</strong>.<br>
             Por ser verdade e me haver sido solicitada, mandei passar a presente declaração que vai por mim assinada e autenticada com o carimbo a tinta de óleo em uso nesta instituição.
           </p>
         </div>
@@ -16958,7 +16959,7 @@ function obterHtmlCertificadoOficial(d) {
   }
   const mediaGlobalStr = mediaGlobalVal !== null ? `( ${mediaGlobalVal} ) Valores` : `( --- )`;
   const pautaNum = d.pautaNumero || '01';
-  const termoExames = d.termoExames || '124';
+  const termoExames = d.termoExames || '______';
 
   const agora = new Date();
   const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
