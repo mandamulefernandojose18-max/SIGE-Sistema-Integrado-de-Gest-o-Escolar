@@ -1,6 +1,10 @@
 import uuid
 import datetime
+import logging
 from django.db import models
+
+logger = logging.getLogger(__name__)
+
 
 def gerar_proxima_matricula(escola=None, ano_ingresso=None, classe=None, turma=None, area=None, aluno_id=None, numero=None, matricula_existente=None):
     from common.utils.geografia_mocambique import gerar_codigo_aluno_oficial
@@ -177,14 +181,15 @@ class Aluno(models.Model):
                 if changed:
                     u.save()
         except Exception:
-            pass
+            # Não impede a matrícula, mas fica registado: sem conta o aluno não consegue entrar.
+            logger.exception('Falha ao criar/actualizar a conta de acesso do aluno %s', self.id)
 
         # Código do Encarregado de Educação (dá acesso ao Portal do educando)
         try:
             from .encarregado import sincronizar_encarregado
             sincronizar_encarregado(self)
         except Exception:
-            pass
+            logger.exception('Falha ao sincronizar a conta do encarregado do aluno %s', self.id)
 
     @property
     def nome_completo(self):

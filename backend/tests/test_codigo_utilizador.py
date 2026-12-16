@@ -184,3 +184,18 @@ def test_director_de_turma_e_de_classe_usam_o_codigo_do_professor():
                              dt_status_homologacao='HOMOLOGADO', dc_status_homologacao='HOMOLOGADO')
     assert t.codigo_director_turma == prof.codigo and t.codigo_director_classe == prof.codigo
     assert _login(prof.codigo, '842223344').professor_id == prof.id
+
+
+def test_falha_ao_criar_a_conta_do_aluno_fica_registada(monkeypatch):
+    from apps.alunos import models as modelos
+    registos = []
+    monkeypatch.setattr(modelos.logger, 'exception', lambda msg, *args: registos.append(msg % args))
+
+    def rebenta(*args, **kwargs):
+        raise RuntimeError('sem conta')
+
+    monkeypatch.setattr(Usuario.objects, 'create_user', rebenta)
+    escola = _escola('Escola Log', 'NIF_LOG', 'log@sige.mz')
+    a = Aluno.objects.create(escola=escola, matricula='x', nome='L', data_nascimento='2009-01-01', genero='M')
+    assert Aluno.objects.filter(pk=a.pk).exists()                       # a matrícula não se perde
+    assert any('conta de acesso do aluno' in r and str(a.id) in r for r in registos)
