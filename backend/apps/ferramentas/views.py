@@ -30,6 +30,16 @@ from apps.tenants.models import Escola
 from apps.alunos.models import Aluno
 from apps.turmas.models import Turma
 from apps.pagamentos.models import Pagamento
+from apps.pagamentos.numeracao import proximo_numero
+
+
+def _novo_numero_recibo(escola, pagamento=None, aluno=None):
+    """Número do recibo emitido pelo gateway: o mesmo REC-AAAA-NNNNN, por escola e ano, de toda a liquidação."""
+    escola = escola or getattr(pagamento, 'escola', None) or getattr(aluno, 'escola', None)
+    if escola is None:
+        # Transacção de plataforma, sem escola, aluno nem pagamento: não há recibo de escola a numerar
+        return f"REC-{timezone.now().year}-{uuid.uuid4().hex[:6].upper()}"
+    return proximo_numero(escola, 'REC')
 from .models import (
     MensagemSMS,
     TransacaoGatewayMovel,
@@ -606,7 +616,7 @@ def api_iniciar_pagamento_movel(request):
 
     # Gerar referência de transação bancária e recibo oficial
     codigo_ref = f"{metodo}-{timezone.now().strftime('%Y%m%d%H%M')}-{uuid.uuid4().hex[:6].upper()}"
-    recibo_num = f"REC-{timezone.now().strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
+    recibo_num = _novo_numero_recibo(escola, pagamento_obj, aluno_obj)
 
     # Criar registo da transação no Gateway
     transacao = TransacaoGatewayMovel.objects.create(
@@ -764,7 +774,7 @@ def api_liquidar_pagamento_manual(request):
     if not referencia:
         referencia = f"MANUAL-{metodo[:4]}-{timezone.now().strftime('%Y%m%d%H%M')}-{uuid.uuid4().hex[:4].upper()}"
 
-    recibo_num = f"REC-{timezone.now().strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
+    recibo_num = _novo_numero_recibo(escola, pagamento_obj, aluno_obj)
     telefone_dest = getattr(aluno_obj, 'contato_responsavel', None) or '+258840000000'
 
     # Atualiza pagamento
@@ -890,7 +900,7 @@ def api_reconciliacao_sms_webhook(request):
         pagamento_candidato = qs_pag.filter(valor=valor).first() or qs_pag.first()
         if pagamento_candidato:
             pagamento_liquidado = pagamento_candidato
-            recibo_gerado = f"REC-{timezone.now().strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
+            recibo_gerado = _novo_numero_recibo(escola, pagamento_candidato, aluno_candidato)
             pagamento_liquidado.status = 'PAGO'
             pagamento_liquidado.metodo_pagamento = 'MPESA' if 'mpesa' in remetente.lower() else 'EMOLA'
             pagamento_liquidado.recibo_numero = recibo_gerado
@@ -1009,7 +1019,7 @@ def api_reconciliacao_associar(request):
     else:
         pag_obj = Pagamento.objects.filter(aluno=aluno_obj, status='PENDENTE').first()
 
-    recibo_num = f"REC-{timezone.now().strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
+    recibo_num = _novo_numero_recibo(escola, pag_obj, aluno_obj)
 
     if pag_obj:
         pag_obj.status = 'PAGO'

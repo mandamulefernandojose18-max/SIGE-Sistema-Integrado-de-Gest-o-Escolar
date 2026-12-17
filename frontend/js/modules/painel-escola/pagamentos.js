@@ -100,8 +100,8 @@ function renderizarTabelaPagamentos() {
                   <i class="bi bi-wallet2 me-1"></i> Liquidar Saldo
                 </button>
               ` : ''}
-              <button class="btn btn-outline-primary" onclick="imprimirReciboPagamento('${p.id}')" title="Visualizar e Imprimir Recibo">
-                <i class="bi bi-receipt me-1"></i> Recibo
+              <button class="btn btn-outline-primary" onclick="imprimirReciboPagamento('${p.id}')" title="${aberto ? 'Visualizar e imprimir a guia de cobrança' : 'Visualizar e imprimir o recibo'}">
+                <i class="bi bi-receipt me-1"></i> ${aberto ? 'Guia' : 'Recibo'}
               </button>
               <button class="btn btn-primary" onclick="descarregarReciboPdf('${p.id}')" title="Descarregar Recibo Oficial em PDF">
                 <i class="bi bi-file-earmark-pdf me-1"></i> PDF

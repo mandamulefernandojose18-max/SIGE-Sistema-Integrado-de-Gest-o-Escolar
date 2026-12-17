@@ -8922,7 +8922,7 @@ function camposEncarregado(p, a) {
   const par = a.encarregado_parentesco || '';
   const opt = (v, t) => `<option value="${v}" ${par === v ? 'selected' : ''}>${t}</option>`;
   const codigo = a.codigo_encarregado
-    ? `<div class="form-text">Código do encarregado (acesso ao Portal do educando): <strong>${a.codigo_encarregado}</strong></div>`
+    ? `<div class="form-text">${a.codigo_acesso ? `Código de acesso do aluno: <strong>${a.codigo_acesso}</strong><br>` : ''}Código de acesso do encarregado (Portal do educando): <strong>${a.codigo_encarregado}</strong></div>`
     : `<div class="form-text">O código do encarregado é gerado automaticamente ao guardar e dá acesso ao Portal do educando.</div>`;
   return `
     <div class="col-md-6">
@@ -9701,7 +9701,11 @@ async function modalNovoAluno() {
       if (res.success) {
         const codAluno = res.data?.matricula || '';
         const codEnc = res.data?.codigo_encarregado || '';
-        alert(`Aluno matriculado com sucesso!\n\nCódigo Oficial do Aluno: ${codAluno}${codEnc ? `\nCódigo do Encarregado de Educação: ${codEnc}\n(dá acesso ao Portal do educando)` : ''}`);
+        const codAcesso = res.data?.codigo_acesso || '';
+        alert(`Aluno matriculado com sucesso!\n\nCódigo Oficial do Aluno: ${codAluno}`
+          + `${codAcesso ? `\n\nCódigo de Acesso do Aluno: ${codAcesso}` : ''}`
+          + `${codEnc ? `\nCódigo de Acesso do Encarregado de Educação: ${codEnc}` : ''}`
+          + `${(codAcesso || codEnc) ? '\n\n(dão acesso ao Portal do educando)' : ''}`);
         fecharModal();
         carregarAlunos();
       }
@@ -15707,7 +15711,8 @@ async function abrirModalReciboPagamento(pagamentoId) {
     const safeName = (d.aluno?.nome_completo || d.aluno?.nome || 'Aluno').replace(/[^a-zA-Z0-9]/g, '_');
     const carimboDataHora = d.carimboDataHora || (new Date().toLocaleDateString('pt-PT') + ' ' + new Date().toLocaleTimeString('pt-PT'));
 
-    abrirModal(`Recibo Oficial — ${d.pagamento.recibo_numero || 'REC-2026'} [${statusLabel}]`, `
+    const numeroDoc = d.pagamento.numero_documento || d.pagamento.recibo_numero || d.pagamento.guia_numero || '-';   // REC-AAAA-NNNNN (pago) ou GC-AAAA-NNNNN (por pagar)
+    abrirModal(`${isPago ? 'Recibo Oficial' : 'Guia de Cobrança'} — ${numeroDoc} [${statusLabel}]`, `
       <div id="modalAreaRecibo" class="p-4 bg-white position-relative" style="overflow: hidden; border-radius: 8px;">
         <!-- Marca d'Água de Segurança -->
         <div class="watermark-carimbo ${isPago ? 'watermark-pago' : 'watermark-nao-pago'}" style="position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 64px; font-weight: 900; letter-spacing: 5px; opacity: 0.12; pointer-events: none; user-select: none; z-index: 10; border: 5px ${isPago ? 'solid #16a34a; color: #16a34a' : 'dashed #dc2626; color: #dc2626'}; padding: 10px 40px; border-radius: 12px; white-space: nowrap;">
@@ -15720,9 +15725,9 @@ async function abrirModalReciboPagamento(pagamentoId) {
           <h6 class="fw-bold mb-1 mt-1 text-dark">${(d.escola?.nome || 'Escola Secundária').toUpperCase()}</h6>
           <p class="text-muted small mb-0">NUIT: ${d.escola?.nif_cnpj || '-'} &bull; ${d.escola?.distrito || '-'}, ${d.escola?.provincia || '-'} &bull; Tel: ${d.escola?.telefone || '-'}</p>
           <h5 class="mt-3 fw-bold ${textClass} text-uppercase" style="letter-spacing: 0.5px;">
-            ${isPago ? 'RECIBO DE PAGAMENTO OFICIAL' : 'RECIBO / GUIA DE COBRANÇA (NÃO PAGO)'}
+            ${isPago ? 'RECIBO DE PAGAMENTO OFICIAL' : 'GUIA DE COBRANÇA (NÃO PAGO)'}
           </h5>
-          <span class="badge bg-light text-dark border fs-6">Recibo Nº: <strong>${d.pagamento.recibo_numero || 'REC-2026-001'}</strong></span>
+          <span class="badge bg-light text-dark border fs-6">${isPago ? 'Recibo' : 'Guia'} Nº: <strong>${escapeHtml(numeroDoc)}</strong></span>
         </div>
 
         <!-- Banner Destacado de Situação -->
@@ -15751,7 +15756,7 @@ async function abrirModalReciboPagamento(pagamentoId) {
         ${!isPago ? `
           <div class="alert alert-danger py-2 px-3 small mb-3 border border-danger">
             <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>
-            <strong>ATENÇÃO:</strong> Este recibo expressa a condição de <strong>NÃO PAGO</strong>. O documento comprova unicamente a emissão da cobrança e não confere quitação de dívida até a respectiva liquidação no sistema ou por carteira móvel.
+            <strong>ATENÇÃO:</strong> Esta guia de cobrança indica <strong>NÃO PAGO</strong>. O documento comprova unicamente a emissão da cobrança: não é recibo nem confere quitação de dívida. O recibo só é emitido depois da liquidação no sistema ou por carteira móvel.
           </div>
         ` : `
           <div class="alert alert-success py-2 px-3 small mb-3 border border-success">
@@ -17230,7 +17235,7 @@ function renderizarRecibo(d) {
       <h6 class="fw-bold mb-1">${d.escola.nome || 'Escola'}</h6>
       <p class="text-muted small mb-0">NUIT: ${d.escola.nif_cnpj || '-'} | Telefone: ${d.escola.telefone || '-'}</p>
       <h5 class="mt-2 fw-bold text-success text-uppercase">RECIBO DE PAGAMENTO DE PROPINAS</h5>
-      <span class="badge bg-light text-dark border">Recibo Nº: ${d.pagamento.recibo_numero || 'REC-2026-001'}</span>
+      <span class="badge bg-light text-dark border">Recibo Nº: ${escapeHtml(d.pagamento.recibo_numero || d.pagamento.numero_documento || '-')}</span>
     </div>
 
     <div class="table-responsive">

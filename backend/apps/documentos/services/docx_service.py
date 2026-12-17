@@ -1400,7 +1400,8 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     r_esc = p_esc.add_run(nome_escola.upper())
     aplicar_fonte_times(r_esc, pt_size=11, bold=True)
 
-    num_rec = getattr(pagamento, 'recibo_numero', None) or f"REC-{pagamento.id}"
+    from apps.pagamentos.numeracao import numero_do_documento
+    _, num_rec = numero_do_documento(pagamento)   # Recibo REC-AAAA-NNNNN (pago) ou Guia GC-AAAA-NNNNN (por pagar)
     p_tit = doc.add_paragraph()
     p_tit.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_tit.paragraph_format.space_before = Pt(2)
@@ -1408,7 +1409,7 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     if is_pago:
         r_tit = p_tit.add_run(f"RECIBO DE PAGAMENTO OFICIAL — {num_rec}")
     else:
-        r_tit = p_tit.add_run(f"RECIBO / GUIA DE PAGAMENTO (NÃO PAGO) — {num_rec}")
+        r_tit = p_tit.add_run(f"GUIA DE COBRANÇA (NÃO PAGO) — {num_rec}")
     aplicar_fonte_times(r_tit, pt_size=11, bold=True)
 
     # Banner de Estado
@@ -1466,7 +1467,7 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
         [("Data de Vencimento:", True), (str(getattr(pagamento, 'data_vencimento', '---') or '---')[:10], False),
          ("Data de Confirmação:", True), (data_conf_txt, False)],
         [("Situação / Estado:", True), (estado_txt, True),
-         ("Nº do Recibo:", True), (num_rec, True)],
+         ("Nº do Recibo:" if is_pago else "Nº da Guia:", True), (num_rec, True)],
         [("Valor Total Cobrado:", True), (valor_cobrado_str, True)],
         [("Valor Liquidado:", True), (valor_liq, True)]
     ]
@@ -1516,7 +1517,7 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     p_av = doc.add_paragraph()
     p_av.paragraph_format.space_after = Pt(6)
     if not is_pago:
-        r_av = p_av.add_run("AVISO: Este recibo possui a indicação expressa de NÃO PAGO. Não confere quitação de dívida até a respectiva liquidação e confirmação de pagamento no sistema.")
+        r_av = p_av.add_run("AVISO: Esta guia de cobrança indica expressamente NÃO PAGO. Não é recibo nem confere quitação de dívida: o recibo só é emitido depois da liquidação e confirmação do pagamento no sistema.")
         aplicar_fonte_times(r_av, pt_size=8.5, italic=True, color_rgb=(185, 28, 28))
     else:
         r_av = p_av.add_run("COMPROVATIVO DE QUITAÇÃO: Certifica-se que o valor indicado foi devidamente liquidado e confirmado no sistema oficial SIGE.")

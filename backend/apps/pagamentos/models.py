@@ -108,7 +108,8 @@ class Pagamento(models.Model):
     data_vencimento = models.DateTimeField()
     data_pagamento = models.DateTimeField(null=True, blank=True)
     metodo_pagamento = models.CharField(max_length=50, blank=True, null=True)  # MPESA, EMOLA, POS, TRANSFERENCIA, NUMERARIO
-    recibo_numero = models.CharField(max_length=50, blank=True, null=True)
+    recibo_numero = models.CharField(max_length=50, blank=True, null=True)   # REC-AAAA-NNNNN, só depois de pago
+    guia_numero = models.CharField(max_length=20, blank=True, default='')    # GC-AAAA-NNNNN, da cobrança por pagar
     # Comunicação feita no portal pelo aluno/encarregado, a confirmar pela escola (não altera o estado)
     comunicado_em = models.DateTimeField(null=True, blank=True)
     comunicado_metodo = models.CharField(max_length=20, blank=True, default='')
@@ -170,6 +171,26 @@ class Pagamento(models.Model):
 
     def __str__(self):
         return f"{self.aluno.nome} - {self.descricao} ({self.valor} MZN) [{self.status}]"
+
+
+class SequenciaDocumento(models.Model):
+    """Último número emitido de cada tipo de documento, por escola e ano (REC = recibo, GC = guia de cobrança).
+
+    Cada escola numera os seus documentos de 1 em diante em cada ano. A linha é bloqueada ao emitir
+    (`apps.pagamentos.numeracao`), por isso dois pedidos simultâneos nunca recebem o mesmo número.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='sequencias_documento')
+    ano = models.PositiveSmallIntegerField()
+    tipo = models.CharField(max_length=4)
+    ultimo = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = 'sige_sequencias_documento'
+        constraints = [models.UniqueConstraint(fields=['escola', 'ano', 'tipo'], name='unique_sequencia_documento')]
+
+    def __str__(self):
+        return f'{self.tipo}-{self.ano} ({self.escola_id}): {self.ultimo}'
 
 
 class TransacaoFinanceira(models.Model):

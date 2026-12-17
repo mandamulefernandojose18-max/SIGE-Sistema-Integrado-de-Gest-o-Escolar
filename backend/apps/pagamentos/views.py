@@ -15,6 +15,7 @@ from django.shortcuts import get_object_or_404
 
 from apps.accounts.audit import registrar_auditoria
 from .referencias import TIPOS, tipo_da_referencia
+from .numeracao import proximo_numero, reservar_numeros, garantir_guia
 from .models import Pagamento, PlanoPagamentoEscola
 from .serializers import (
     PagamentoSerializer,
@@ -173,7 +174,9 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             if ja_existe:
                 raise drf_serializers.ValidationError({'mes_referencia': 'A factura já foi gerada no sistema.'})
 
-        serializer.save(escola=escola)
+        pagamento = serializer.save(escola=escola)
+        if pagamento.status != 'PAGO':
+            garantir_guia(pagamento)   # cobrança nova: nasce com a sua guia (GC-AAAA-NNNNN)
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -239,15 +242,15 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             metodo_oficial = 'NUMERARIO'
             nome_metodo = 'Numerário'
 
-        pagamento.valor_pago = valor_pago
-        pagamento.status = 'PAGO'
-        pagamento.data_pagamento = timezone.now().date()
-        pagamento.metodo_pagamento = metodo_oficial
-        if not pagamento.recibo_numero:
-            ano = timezone.now().year
-            num_seq = Pagamento.objects.filter(escola=pagamento.escola, status='PAGO').count() + 1
-            pagamento.recibo_numero = f"REC-{ano}-{num_seq:05d}"
-        pagamento.save()
+        # Tudo ou nada: o número do recibo (REC-AAAA-NNNNN, por escola e ano) só se consome se o pagamento ficar gravado
+        with transaction.atomic():
+            pagamento.valor_pago = valor_pago
+            pagamento.status = 'PAGO'
+            pagamento.data_pagamento = timezone.now().date()
+            pagamento.metodo_pagamento = metodo_oficial
+            if not pagamento.recibo_numero:
+                pagamento.recibo_numero = proximo_numero(pagamento.escola, 'REC')
+            pagamento.save()
 
         msg_detalhes = f"Pagamento de saldo liquidado com sucesso via {nome_metodo}."
         if referencia:
@@ -350,6 +353,9 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             try:
                 # Tudo ou nada; a restrição única (escola, aluno, referência) trava pedidos simultâneos sem erro 500
                 with transaction.atomic():
+                    # Cada cobrança nasce com a sua guia (GC-AAAA-NNNNN), em números seguidos
+                    for novo, guia in zip(novos, reservar_numeros(escola, 'GC', len(novos))):
+                        novo.guia_numero = guia
                     Pagamento.objects.bulk_create(novos, batch_size=500, ignore_conflicts=True)
             except Exception:
                 logger.exception('Falha ao gerar cobranças em lote (escola %s, referência %s)', getattr(escola, 'id', None), referencia)

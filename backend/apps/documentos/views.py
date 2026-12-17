@@ -1,4 +1,5 @@
 from apps.lixeira.services import LixeiraDestroyMixin
+from apps.pagamentos.numeracao import numero_do_documento
 from rest_framework import permissions
 from .services.regras_medias import limite_positiva, definir_limiar_positiva
 from .services.assinantes import assinantes_da_escola
@@ -1051,7 +1052,7 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
                     'turma': turma.nome,
                 },
                 'tipo': 'RECIBO',
-                'reciboNumero': pag_obj.recibo_numero or f"REC-{pag_obj.id}",
+                'reciboNumero': numero_do_documento(pag_obj)[1],
                 'mesReferencia': pag_obj.mes_referencia or '-',
                 'valor': str(pag_obj.valor),
                 'estadoPagamento': estado,
@@ -1351,6 +1352,7 @@ class ReciboImpressaoView(APIView):
         tem_data_pag = bool(getattr(pagamento, 'data_pagamento', None))
         is_pago = (status_raw == 'PAGO') and (tem_data_pag or valor_pago_val > 0)
 
+        rotulo_doc, numero_doc = numero_do_documento(pagamento)   # Recibo REC-AAAA-NNNNN ou Guia GC-AAAA-NNNNN
         status_texto = 'PAGO' if is_pago else 'NÃO PAGO'
         status_badge = 'success' if is_pago else 'danger'
         valor_liquidado_str = str(getattr(pagamento, 'valor_pago', None) or pagamento.valor) if is_pago else '0.00'
@@ -1373,7 +1375,8 @@ class ReciboImpressaoView(APIView):
             'valor_com_extenso': valor_com_extenso,
             'valor_pago_extenso': valor_pago_extenso,
             'valor_pago_com_extenso': valor_pago_com_extenso,
-            'numero': pagamento.recibo_numero or f"REC-{pagamento.id}",
+            'numero': numero_doc,
+            'rotulo_numero': rotulo_doc,
             'is_pago': is_pago,
             'status': status_texto,
             'status_label': status_texto,
@@ -1405,7 +1408,10 @@ class ReciboImpressaoView(APIView):
             },
             'pagamento': {
                 'id': str(pagamento.id),
-                'recibo_numero': pagamento.recibo_numero or f"REC-{pagamento.id}",
+                'recibo_numero': numero_doc if is_pago else '',
+                'guia_numero': '' if is_pago else numero_doc,
+                'numero_documento': numero_doc,
+                'rotulo_numero': rotulo_doc,
                 'descricao': pagamento.descricao,
                 'mes_referencia': pagamento.mes_referencia,
                 'valor': str(pagamento.valor),

@@ -2785,7 +2785,9 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     elements.append(Spacer(1, 0.15 * cm))
 
     # Número do recibo e título
-    num_rec = getattr(pagamento, 'recibo_numero', None) or f"REC-{pagamento.id}"
+    # Recibo (REC-AAAA-NNNNN) só depois de pago; antes, a cobrança tem a sua Guia (GC-AAAA-NNNNN)
+    from apps.pagamentos.numeracao import numero_do_documento
+    _, num_rec = numero_do_documento(pagamento)
     if is_pago:
         titulo_doc = f"RECIBO DE PAGAMENTO OFICIAL — {num_rec}"
         banner_html = '<font color="#15803d"><b>SITUAÇÃO: PAGO (LIQUIDADO COM SUCESSO)</b></font>'
@@ -2797,7 +2799,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         metodo_str = str(getattr(pagamento, 'metodo_pagamento', 'MPESA') or 'MPESA')
         data_confirmacao_str = str(getattr(pagamento, 'data_pagamento', None) or pagamento.created_at)[:10]
     else:
-        titulo_doc = f"RECIBO / GUIA DE PAGAMENTO (NÃO PAGO) — {num_rec}"
+        titulo_doc = f"GUIA DE COBRANÇA (NÃO PAGO) — {num_rec}"
         banner_html = '<font color="#991b1b"><b>SITUAÇÃO: NÃO PAGO (PENDENTE DE LIQUIDAÇÃO)</b></font>'
         banner_bg = colors.HexColor('#fee2e2')
         banner_border = colors.HexColor('#dc2626')
@@ -2854,7 +2856,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         [Paragraph('Data de Vencimento:', style_l), Paragraph(str(getattr(pagamento, 'data_vencimento', '---') or '---')[:10], style_v),
          Paragraph('Data de Confirmação:', style_l), Paragraph(data_confirmacao_str, style_v)],
         [Paragraph('Situação / Estado:', style_l), Paragraph(estado_str, style_v),
-         Paragraph('Nº do Recibo:', style_l), Paragraph(f"<b>{num_rec}</b>", style_v)],
+         Paragraph('Nº do Recibo:' if is_pago else 'Nº da Guia:', style_l), Paragraph(f"<b>{num_rec}</b>", style_v)],
         [Paragraph('Valor Total Cobrado:', style_l), Paragraph(valor_cobrado_str, style_v), '', ''],
         [Paragraph('Valor Liquidado:', style_l), Paragraph(valor_liquidado_str, style_v), '', '']
     ]
@@ -2876,9 +2878,9 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     # Aviso informativo oficial (NÃO PAGO vs PAGO)
     if not is_pago:
         aviso_texto = (
-            "<b>ATENÇÃO:</b> Este recibo possui a indicação expressa de <b>NÃO PAGO</b>. "
-            "O presente documento comprova a emissão da cobrança, mas <b>NÃO constitui quitação de dívida</b> "
-            "nem comprova liquidação até que o respectivo pagamento seja efectuado e confirmado no sistema oficial SIGE."
+            "<b>ATENÇÃO:</b> Esta guia de cobrança indica expressamente <b>NÃO PAGO</b>. "
+            "O presente documento comprova a emissão da cobrança, mas <b>NÃO é recibo nem constitui quitação de dívida</b>: "
+            "o recibo só é emitido depois de o pagamento ser efectuado e confirmado no sistema oficial SIGE."
         )
         aviso_bg = colors.HexColor('#fff1f2')
         aviso_border = colors.HexColor('#fda4af')

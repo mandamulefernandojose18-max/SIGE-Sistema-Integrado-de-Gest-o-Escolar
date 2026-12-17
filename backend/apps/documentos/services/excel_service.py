@@ -1842,8 +1842,12 @@ def _adicionar_aba_aluno_lote(wb, idx, doc_item, tipo_documento, turma, escola, 
 
         pago = getattr(pag, 'status', '') == 'PAGO'
         data_liq = getattr(pag, 'data_pagamento', None)
+
+        def _numero_documento_pagamento(p):
+            from apps.pagamentos.numeracao import numero_do_documento
+            return numero_do_documento(p)[1]
         campos = [
-            ('Nº do Recibo:', str(getattr(pag, 'recibo_numero', None) or f"REC-{getattr(pag, 'id', '')}")),
+            (('Nº do Recibo:' if pago else 'Nº da Guia:'), str(_numero_documento_pagamento(pag))),
             ('Nome do Aluno:', str(nome).upper()),
             ('Número de Matrícula:', str(mat)),
             ('Descrição:', str(getattr(pag, 'descricao', None) or 'Propina escolar')),

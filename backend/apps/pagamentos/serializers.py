@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 from common.isolamento import IsolamentoEscolaMixin
 from .models import Pagamento, PlanoPagamentoEscola
@@ -49,12 +51,13 @@ class PagamentoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             'id', 'aluno', 'aluno_id', 'aluno_nome', 'aluno_matricula', 'turma_nome', 'turma_id', 'classe', 'tipo',
             'plano_pagamento', 'plano_pagamento_id', 'plano_nome',
             'descricao', 'mes_referencia', 'valor', 'valor_pago', 'status',
-            'data_vencimento', 'data_pagamento', 'metodo_pagamento', 'recibo_numero',
+            'data_vencimento', 'data_pagamento', 'metodo_pagamento', 'recibo_numero', 'guia_numero',
             'comunicado_em', 'comunicado_metodo', 'comunicado_referencia', 'comunicado_telefone',
             'created_at', 'updated_at'
         ]
+        # Os números dos documentos (REC-AAAA-NNNNN e GC-AAAA-NNNNN) só o sistema os dá
         read_only_fields = ['id', 'comunicado_em', 'comunicado_metodo', 'comunicado_referencia', 'comunicado_telefone',
-                            'created_at', 'updated_at']
+                            'recibo_numero', 'guia_numero', 'created_at', 'updated_at']
         extra_kwargs = {
             'aluno': {'required': False}
         }
@@ -106,7 +109,7 @@ class PagamentoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         return ret
 
 class LiquidarPagamentoSerializer(serializers.Serializer):
-    valor_pago = serializers.DecimalField(max_digits=12, decimal_places=2, required=False)
+    valor_pago = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, min_value=Decimal('0.01'))   # nunca ≤ 0 (dava erro 500)
     metodo_pagamento = serializers.CharField(default='MPESA')
     telefone = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
     referencia = serializers.CharField(max_length=100, required=False, allow_blank=True, default='')
