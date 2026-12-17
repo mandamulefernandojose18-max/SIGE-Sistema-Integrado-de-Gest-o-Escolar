@@ -98,6 +98,33 @@ class TestCobrancasMatriculas:
         log = LogAuditoria.objects.filter(entidade='PAGAMENTO', acao='GERACAO_LOTE', escola=self.escola).first()
         assert log is not None and 'MATRIC-2026' in log.descricao
 
+    def test_excel_do_relatorio_por_tipo_cumpre_as_regras_de_excel(self):
+        """O botão «Exportar Excel» de «Ver as cobranças geradas» usa a exportação de tabelas (guardar_xlsx_seguro)."""
+        import io
+        from openpyxl import load_workbook
+        cab = ['Tipo / Referência', 'Cobranças', 'Alunos', 'Facturado (MZN)', 'Pago (MZN)', 'Pendente (MZN)', 'Em atraso (MZN)', 'Taxa de cobrança']
+        linhas = [
+            ['MATRÍCULAS', '2', '2', '1.000,00', '500,00', '500,00', '0,00', '50%'],
+            ['Referência MATRIC-2026', '2', '2', '1.000,00', '500,00', '500,00', '0,00', '50%'],
+            ['MENSALIDADES', '1', '1', '1.000,00', '0,00', '0,00', '1.000,00', '0%'],
+            ['=SOMA(A1:A9)', '0', '0', '0,00', '0,00', '0,00', '0,00', '0%'],
+            ['TOTAL GERAL', '3', '3', '2.000,00', '500,00', '500,00', '1.000,00', '25%'],
+        ]
+        res = self.client.post('/api/v1/impressao/exportar-tabela/xlsx/', {
+            'titulo': 'Relatório de Cobranças por Tipo', 'subtitulo': 'Ano Lectivo 2026 — Todos os tipos',
+            'cabecalhos': cab, 'linhas': linhas, 'orientacao': 'landscape',
+            'nomeFicheiro': 'Cobrancas_Relatorio_por_Tipo_2026.xlsx'}, format='json')
+        assert res.status_code == 200
+        wb = load_workbook(io.BytesIO(res.content))
+        ws = wb.active
+        celulas = [c for row in ws.iter_rows() for c in row if c.value not in (None, '')]
+        textos = [str(c.value) for c in celulas]
+        for h in cab:
+            assert h in textos, h
+        assert 'TOTAL GERAL' in textos
+        assert all(c.data_type != 'f' for c in celulas), 'sem fórmulas (um valor iniciado por = fica texto)'
+        assert all(c.font.name == 'Times New Roman' and c.font.sz == 12 for c in celulas), 'Times New Roman 12'
+
     def test_secretaria_nao_gera_cobrancas(self):
         Usuario.objects.create_user(email='sec.a@sige.edu.mz', password='PassA123!',
                                     role='SECRETARIA', escola=self.escola)

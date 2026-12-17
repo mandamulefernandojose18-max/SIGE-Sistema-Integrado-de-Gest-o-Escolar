@@ -15120,13 +15120,66 @@ function cgFiltrar(lista, f) {
   });
 }
 
+// ----- Relatório por tipo de cobrança (Matrículas / Mensalidades / Exames) e linhas para exportar -----
+const cgMzn = v => Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const CG_ORDEM_TIPOS = ['MATRICULA', 'MENSALIDADE', 'EXAME', 'OUTRO'];
+const CG_ROTULO_TIPO = { MATRICULA: 'Matrículas', MENSALIDADE: 'Mensalidades', EXAME: 'Inscrições de Exame', OUTRO: 'Outras cobranças' };
+
+function cgAgregar(lista) {
+  const t = calcularTotaisPagamentos(lista);
+  const alunos = new Set();
+  let n = 0;
+  (lista || []).forEach(p => {
+    if (estadoEfectivoPagamento(p) === 'CANCELADO') return;
+    n++;
+    alunos.add(String(p.aluno?.id || p.aluno_id || p.aluno_nome || p.id));
+  });
+  return { n, alunos: alunos.size, facturado: t.pago + t.pendente + t.atraso, pago: t.pago, pendente: t.pendente, atraso: t.atraso, taxa: t.taxaCobranca };
+}
+
+function cgRelatorio(lista) {
+  const grupos = CG_ORDEM_TIPOS.map(tp => {
+    const itens = (lista || []).filter(p => pagTipoDe(p) === tp);
+    if (!itens.length) return null;
+    const refs = Array.from(new Set(itens.map(p => String(p.mes_referencia || '')))).sort();
+    return { tipo: tp, rotulo: CG_ROTULO_TIPO[tp], total: cgAgregar(itens), refs: refs.map(r => ({ ref: r, ...cgAgregar(itens.filter(p => String(p.mes_referencia || '') === r)) })) };
+  }).filter(Boolean);
+  return { grupos, geral: cgAgregar(lista) };
+}
+
+const CG_CABECALHOS_RELATORIO = ['Tipo / Referência', 'Cobranças', 'Alunos', 'Facturado (MZN)', 'Pago (MZN)', 'Pendente (MZN)', 'Em atraso (MZN)', 'Taxa de cobrança'];
+function cgLinhasRelatorio(rel) {
+  const col = a => [String(a.n), String(a.alunos), cgMzn(a.facturado), cgMzn(a.pago), cgMzn(a.pendente), cgMzn(a.atraso), `${a.taxa}%`];
+  const linhas = [];
+  rel.grupos.forEach(g => {
+    linhas.push([g.rotulo.toUpperCase(), ...col(g.total)]);
+    g.refs.forEach(r => linhas.push([`Referência ${r.ref}`, ...col(r)]));
+  });
+  linhas.push(['TOTAL GERAL', ...col(rel.geral)]);
+  return linhas;
+}
+
+const CG_CABECALHOS_LISTA = ['Nº', 'Aluno', 'Nº de Matrícula', 'Classe', 'Turma', 'Tipo', 'Referência', 'Valor (MZN)', 'Vencimento', 'Estado'];
+function cgLinhasLista(lista) {
+  const numClasse = c => { const m = String(c).match(/\d+/); return m ? Number(m[0]) : 999; };
+  const nomeAluno = p => `${p.aluno?.nome || p.aluno_nome || ''} ${p.aluno?.apelido || ''}`.trim();
+  const ordenada = [...(lista || [])].sort((a, b) =>
+    numClasse(pagClasseDe(a)) - numClasse(pagClasseDe(b)) || pagTurmaNomeDe(a).localeCompare(pagTurmaNomeDe(b), 'pt', { numeric: true })
+    || nomeAluno(a).localeCompare(nomeAluno(b), 'pt') || String(a.mes_referencia).localeCompare(String(b.mes_referencia)));
+  return ordenada.map((p, i) => [
+    String(i + 1), nomeAluno(p) || '-', p.aluno?.matricula || p.aluno_matricula || '-', pagClasseDe(p) || '-', pagTurmaNomeDe(p) || '-',
+    CG_ROTULO_TIPO[pagTipoDe(p)] || 'Outras cobranças', String(p.mes_referencia || ''), cgMzn(p.valor),
+    p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString('pt-PT') : '-', estadoEfectivoPagamento(p)
+  ]);
+}
+
 async function modalVerCobrancasGeradas(predef) {
   if (!sigePodeVerCobrancas()) {
     mostrarAlerta('O seu perfil não consulta as cobranças.', 'info', 'Cobranças geradas');
     return;
   }
   const ano = String(state.tenant?.ano_letivo_ativo || new Date().getFullYear());
-  window._cg = { lista: [], ano, tipo: predef?.tipo || '', ref: predef?.referencia || '', classe: '', turma: '', busca: '', limite: PAG_JANELA };
+  window._cg = { lista: [], ano, tipo: predef?.tipo || '', ref: predef?.referencia || '', classe: '', turma: '', busca: '', limite: PAG_JANELA, vista: 'lista' };
   abrirModal(`Cobranças geradas — ano lectivo ${ano}`, `
     <div id="cgTipos" class="btn-group btn-group-sm flex-wrap w-100 mb-3" role="group"></div>
     <div class="row g-2 mb-2">
@@ -15139,13 +15192,28 @@ async function modalVerCobrancasGeradas(predef) {
       <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1">Aluno / Nº de matrícula</label>
         <input id="cgBusca" type="search" class="form-control form-control-sm" placeholder="Pesquisar" oninput="cgBuscar(this.value)"></div>
     </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <div id="cgVistas" class="btn-group btn-group-sm" role="group"></div>
+      <div class="btn-group btn-group-sm" role="group">
+        <button type="button" id="cgBtnPdf" class="btn btn-danger fw-semibold" disabled onclick="cgExportar('pdf')"><i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF</button>
+        <button type="button" id="cgBtnExcel" class="btn btn-success fw-semibold" disabled onclick="cgExportar('excel')"><i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel</button>
+      </div>
+    </div>
     <div id="cgResumo" class="small mb-2"></div>
-    <div class="table-responsive" style="max-height:50vh;overflow:auto">
+    <div id="cgVistaLista" class="table-responsive" style="max-height:50vh;overflow:auto">
       <table class="table table-sm table-hover align-middle mb-0">
         <thead class="table-light" style="position:sticky;top:0;z-index:1"><tr>
           <th>Aluno</th><th>Turma</th><th>Tipo</th><th>Referência</th><th class="text-end">Valor</th><th>Vencimento</th><th>Estado</th>
         </tr></thead>
         <tbody id="cgTabela"><tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>A carregar as cobranças…</td></tr></tbody>
+      </table>
+    </div>
+    <div id="cgVistaRel" class="table-responsive d-none" style="max-height:50vh;overflow:auto">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light" style="position:sticky;top:0;z-index:1"><tr>
+          <th>Tipo / Referência</th><th class="text-end">Cobranças</th><th class="text-end">Alunos</th><th class="text-end">Facturado</th><th class="text-end">Pago</th><th class="text-end">Pendente</th><th class="text-end">Em atraso</th><th class="text-end">Taxa</th>
+        </tr></thead>
+        <tbody id="cgRelCorpo"></tbody>
       </table>
     </div>
     <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
@@ -15186,20 +15254,38 @@ function cgActualizar() {
   doTipo.filter(p => !g.classe || pagClasseDe(p) === g.classe).forEach(p => { const id = pagTurmaIdDe(p); if (id) turmas.set(id, pagTurmaNomeDe(p) || id); });
   g.turma = set('cgTurma', Array.from(turmas.entries()).sort((a, b) => a[1].localeCompare(b[1], 'pt', { numeric: true })), g.classe ? `Todas as turmas da ${g.classe}` : 'Todas as turmas', g.turma);
 
+  document.getElementById('cgVistas').innerHTML = [['lista', 'bi-table', 'Lista'], ['relatorio', 'bi-bar-chart-line', 'Relatório por tipo']].map(([v, ic, t]) =>
+    `<button type="button" class="btn ${g.vista === v ? 'btn-dark' : 'btn-outline-dark'} fw-semibold" onclick="cgDefinirVista('${v}')"><i class="bi ${ic} me-1"></i>${t}</button>`).join('');
+  document.getElementById('cgVistaLista').classList.toggle('d-none', g.vista !== 'lista');
+  document.getElementById('cgVistaRel').classList.toggle('d-none', g.vista !== 'relatorio');
+  const vazia = !g.lista.length;
+  document.getElementById('cgBtnPdf').disabled = vazia;
+  document.getElementById('cgBtnExcel').disabled = vazia;
+
   const filtradas = cgFiltrar(g.lista, g);
   const tab = document.getElementById('cgTabela');
   const resumo = document.getElementById('cgResumo');
-  if (!g.lista.length) {
+  const rel = document.getElementById('cgRelCorpo');
+  if (vazia) {
     resumo.textContent = '';
-    tab.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Ainda não há cobranças geradas no ano lectivo ${escapeHtml(g.ano)}. Use os botões Pagamento de Matrículas, Gerar Mensalidades do Mês ou Gerar Nova Inscrição de Exame.</td></tr>`;
+    const msg = `<tr><td colspan="8" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Ainda não há cobranças geradas no ano lectivo ${escapeHtml(g.ano)}. Use os botões Pagamento de Matrículas, Gerar Mensalidades do Mês ou Gerar Nova Inscrição de Exame.</td></tr>`;
+    tab.innerHTML = msg; rel.innerHTML = msg;
     return;
   }
   const t = calcularTotaisPagamentos(filtradas);
   resumo.innerHTML = `<strong>${filtradas.length}</strong> de ${g.lista.length} cobranças &bull; <span class="text-success">Pago ${formatarMoedaTexto(t.pago)}</span> &bull; <span class="text-warning">Pendente ${formatarMoedaTexto(t.pendente)}</span> &bull; <span class="text-danger">Em atraso ${formatarMoedaTexto(t.atraso)}</span>`;
   if (!filtradas.length) {
-    tab.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Nenhuma cobrança corresponde aos filtros escolhidos.</td></tr>`;
+    const msg = `<tr><td colspan="8" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Nenhuma cobrança corresponde aos filtros escolhidos.</td></tr>`;
+    tab.innerHTML = msg; rel.innerHTML = msg;
     return;
   }
+  // Relatório: um bloco por tipo de cobrança (com a linha de cada referência) e o total geral
+  const r = cgRelatorio(filtradas);
+  const cel = a => `<td class="text-end">${a.n}</td><td class="text-end">${a.alunos}</td><td class="text-end">${cgMzn(a.facturado)}</td><td class="text-end text-success">${cgMzn(a.pago)}</td><td class="text-end text-warning">${cgMzn(a.pendente)}</td><td class="text-end text-danger">${cgMzn(a.atraso)}</td><td class="text-end fw-semibold">${a.taxa}%</td>`;
+  rel.innerHTML = r.grupos.map(gr =>
+    `<tr class="table-primary fw-bold"><td>${escapeHtml(gr.rotulo)}</td>${cel(gr.total)}</tr>` +
+    gr.refs.map(x => `<tr><td class="ps-4"><code>${escapeHtml(x.ref)}</code></td>${cel(x)}</tr>`).join('')
+  ).join('') + `<tr class="table-dark fw-bold"><td>TOTAL GERAL</td>${cel(r.geral)}</tr>`;
   const nomeTipo = Object.fromEntries(CG_TIPOS.filter(([v]) => v));
   const linhas = filtradas.slice(0, g.limite).map(p => {
     const est = estadoEfectivoPagamento(p);
@@ -15223,7 +15309,50 @@ function cgDefinirTipo(v) { const g = window._cg; if (!g) return; g.tipo = v; g.
 function cgMudou(campo, v) { const g = window._cg; if (!g) return; g[campo] = v; if (campo === 'classe') g.turma = ''; g.limite = PAG_JANELA; cgActualizar(); }
 function cgBuscar(v) { const g = window._cg; if (!g) return; clearTimeout(window._cgT); window._cgT = setTimeout(() => { g.busca = v; g.limite = PAG_JANELA; cgActualizar(); }, 250); }
 function cgMostrarMais() { const g = window._cg; if (!g) return; g.limite += PAG_JANELA; cgActualizar(); }
-Object.assign(window, { modalVerCobrancasGeradas, cgDefinirTipo, cgMudou, cgBuscar, cgMostrarMais });
+function cgDefinirVista(v) { const g = window._cg; if (!g) return; g.vista = v; cgActualizar(); }
+
+// Exporta o que está no ecrã (Lista ou Relatório por tipo), com os filtros escolhidos, em PDF ou Excel (todas as linhas, não só as 100 visíveis)
+async function cgExportar(formato) {
+  const g = window._cg;
+  if (!g || !window.SigeExport) return;
+  const filtradas = cgFiltrar(g.lista, g);
+  if (!filtradas.length) {
+    mostrarAlerta('Não há cobranças para exportar com os filtros escolhidos.', 'info', 'Exportar');
+    return;
+  }
+  const relatorio = g.vista === 'relatorio';
+  const turmaNome = g.turma ? (g.lista.find(p => pagTurmaIdDe(p) === g.turma) ? pagTurmaNomeDe(g.lista.find(p => pagTurmaIdDe(p) === g.turma)) : '') : '';
+  const partes = [`Ano Lectivo ${g.ano}`, g.tipo ? `Tipo: ${CG_ROTULO_TIPO[g.tipo]}` : 'Todos os tipos', g.ref ? `Referência ${g.ref}` : '',
+    g.classe || '', turmaNome ? `Turma ${turmaNome}` : '', g.busca ? `Pesquisa: ${g.busca}` : ''].filter(Boolean);
+  const ext = formato === 'pdf' ? 'pdf' : 'xlsx';
+  const sufixo = [g.ano, g.tipo ? CG_ROTULO_TIPO[g.tipo].replace(/\s+/g, '_') : 'Todos', g.ref].filter(Boolean).join('_').replace(/[^\w\-]+/g, '_');
+  const cfg = {
+    titulo: relatorio ? 'Relatório de Cobranças por Tipo' : 'Cobranças Geradas',
+    subtitulo: partes.join(' — '),
+    cabecalhos: relatorio ? CG_CABECALHOS_RELATORIO : CG_CABECALHOS_LISTA,
+    linhas: relatorio ? cgLinhasRelatorio(cgRelatorio(filtradas)) : cgLinhasLista(filtradas),
+    orientacao: 'landscape',
+    nomeFicheiro: `Cobrancas_${relatorio ? 'Relatorio_por_Tipo' : 'Lista'}_${sufixo}.${ext}`
+  };
+  const totais = relatorio ? [] : totaisPagamentosParaRelatorio(calcularTotaisPagamentos(filtradas));
+  const botao = document.getElementById(formato === 'pdf' ? 'cgBtnPdf' : 'cgBtnExcel');
+  if (botao) botao.disabled = true;
+  try {
+    if (formato === 'pdf') {
+      await window.SigeExport.exportarPdf({ ...cfg, totais });
+    } else {
+      // O Excel não tem o bloco de resumo do PDF: os totais seguem como linhas no fim da tabela
+      const n = cfg.cabecalhos.length;
+      cfg.linhas = cfg.linhas.concat(totais.map(t => { const l = new Array(n).fill(''); l[0] = t.rotulo; l[n - 1] = t.valor; return l; }));
+      await window.SigeExport.exportarExcel(cfg);
+    }
+  } catch (err) {
+    mostrarAlerta(err.message || 'Não foi possível gerar o ficheiro.', 'warning', 'Exportar');
+  } finally {
+    if (botao) botao.disabled = false;
+  }
+}
+Object.assign(window, { modalVerCobrancasGeradas, cgDefinirTipo, cgMudou, cgBuscar, cgMostrarMais, cgDefinirVista, cgExportar });
 // [[CG-FIM]]
 
 // O botão do resultado abre a mesma janela, já na referência acabada de gerar

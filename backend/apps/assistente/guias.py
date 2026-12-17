@@ -116,6 +116,7 @@ GUIAS = [
               'Cada um cria uma cobrança pendente por aluno activo com turma do âmbito escolhido (Classe → Turma, ou a escola inteira) e nunca repete a factura de um aluno: as referências são MATRIC-AAAA, AAAA-MM e EXAME-AAAA-1E ou 2E. '
               'No fim aparece o resultado (quantas foram geradas, quantas já existiam, o total em MZN e os alunos activos sem turma, que não são cobrados) e o botão verde Ver as cobranças geradas abre a lista já na referência criada. '
               'Em Alunos & Matrículas há também o botão escuro Ver as cobranças geradas (Direcção, Finanças e Secretaria): abre uma janela com as cobranças do ano lectivo e o filtro Todas, Matrículas, Mensalidades ou Inscrições de Exame (com a contagem de cada tipo), mais Referência, Classe, Turma e pesquisa por aluno; '
+              'a janela tem os separadores Lista e Relatório por tipo (para cada tipo de cobrança: cobranças, alunos, facturado, pago, pendente, em atraso e taxa de cobrança, por referência e com o total geral) e os botões Exportar PDF e Exportar Excel, que levam o que está no ecrã com os filtros escolhidos; '
               'para liquidar e emitir recibos segue-se para Propinas & Mensalidades. '
               'Nessa página os filtros em cascata Tipo → Referência e Classe → Turma, a pesquisa por aluno ou matrícula e o estado mostram só o que interessa; a tabela mostra 100 linhas de cada vez (Mostrar mais) e os ficheiros PDF, Excel e Word levam todas as linhas filtradas. '
               'Cada geração fica registada na Auditoria de Operações.'},
