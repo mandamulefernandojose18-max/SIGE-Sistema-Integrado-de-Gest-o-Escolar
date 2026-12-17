@@ -746,7 +746,11 @@ def _classe_turma(aluno, com_turma=True):
     return ' · '.join(p)
 
 
-def _titulo_prova(config, aluno=None):
+def _titulo_prova(config, aluno=None, completo=False):
+    """Título da folha. No Exame Final fica só «FOLHA DE RESPOSTAS» (a avaliação, a disciplina e o aluno já estão nas caixas);
+    `completo=True` dá o título descritivo (usado no resumo do Excel)."""
+    if config['tipo'] == 'EXAME' and not completo:
+        return 'FOLHA DE RESPOSTAS'
     partes = ['FOLHA DE RESPOSTAS', config['tipo_rotulo']]
     if config['trimestre'] and config['tipo'] != 'EXAME':
         partes.append(config['trimestre'])
@@ -1293,7 +1297,7 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
         for i, (t, w) in enumerate(zip(cab, larg), start=1):
             ws.column_dimensions[col_l(i)].width = w
         ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(cab))
-        t = ws.cell(row=1, column=1, value=f"Resumo — {_titulo_prova(config)} · {escola.get('nome', '')} · {ano}")
+        t = ws.cell(row=1, column=1, value=f"Resumo — {_titulo_prova(config, completo=True)} · {escola.get('nome', '')} · {ano}")
         t.font = Font(name=TNR, size=12, bold=True)
         ws.cell(row=2, column=1, value=f"Cotação total: {formatar_valor(config['cotacao_total'])} valores · {n} perguntas · Emitido em {hoje}").font = f_peq
         for i, h in enumerate(cab, start=1):
