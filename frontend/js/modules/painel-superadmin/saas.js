@@ -390,6 +390,9 @@ async function carregarPainelSaaS() {
                     <button class="btn btn-outline-info" title="Descarregar Extrato / Contrato da Escola" onclick="descarregarExtratoEscolaSuperAdmin('${escapeHtml(e.id)}')">
                       <i class="bi bi-file-earmark-pdf"></i>
                     </button>
+                    <button class="btn btn-outline-secondary" title="Relatório de cadastro (PDF com códigos e senhas)" onclick="descarregarRelatorioCadastroEscola('${escapeHtml(e.id)}', '${escapeHtml(e.codigo_escola || '')}')">
+                      <i class="bi bi-key"></i>
+                    </button>
                     <button class="btn btn-outline-danger" title="Eliminar Escola Definitivamente" onclick="eliminarEscolaSuperAdmin('${escapeHtml(e.id)}', '${escapeHtml(nomeEscapado)}', '${escapeHtml(e.codigo_escola || '')}')">
                       <i class="bi bi-trash"></i>
                     </button>
@@ -1023,14 +1026,104 @@ async function submeterCadastroEscolaSuperAdmin(e) {
     });
 
     if (res && res.success) {
-      alert(res.message || 'Instituição de ensino cadastrada com sucesso!');
-      fecharModal();
       carregarPainelSaaS();
+      // Fim do cadastro: o relatório (dados da escola + código e senha de cada conta) abre pronto a imprimir.
+      // As senhas escolhidas no formulário seguem só neste pedido; o servidor só imprime as que conferem e não as guarda.
+      mostrarCadastroConcluidoEscola(res, { adminSenha: payload.adminSenha });
     } else {
       alert((res && res.message) || 'Erro ao cadastrar instituição de ensino.');
     }
   } catch (err) {
     alert('Erro ao cadastrar escola: ' + (err.message || 'Erro de comunicação'));
+  }
+}
+
+// ==================== 4.1 RELATÓRIO DE CADASTRO (PDF com códigos e senhas) ====================
+// Só o Super Admin chega aqui. O PDF vem do servidor; nada é guardado no navegador além do ficheiro descarregado.
+async function obterRelatorioCadastroEscola(escolaId, senhas) {
+  const url = formatarUrlApi(`/api/v1/saas-admin/escolas/${encodeURIComponent(escolaId)}/relatorio-cadastro`);
+  const pedir = () => {
+    const h = { Authorization: `Bearer ${state.token}` };
+    if (!senhas) return fetch(url, { headers: h });
+    return fetch(url, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify(senhas) });
+  };
+  let res = await pedir();
+  if (res.status === 401 && typeof renovarTokenAcesso === 'function' && await renovarTokenAcesso()) res = await pedir();
+  if (!res.ok) {
+    let msg = 'Não foi possível gerar o relatório de cadastro.';
+    try { const j = await res.json(); msg = j.message || j.detail || msg; } catch (_) {}
+    throw new Error(msg);
+  }
+  return await res.blob();
+}
+
+function guardarFicheiroRelatorio(blob, nome) {
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = href; a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 60000);
+}
+
+async function descarregarRelatorioCadastroEscola(escolaId, codigoEscola) {
+  try {
+    const blob = await obterRelatorioCadastroEscola(escolaId);
+    guardarFicheiroRelatorio(blob, `Relatorio_Cadastro_${(codigoEscola || 'escola').replace(/[^\w.-]/g, '_')}.pdf`);
+  } catch (err) {
+    mostrarNotificacao(err.message || 'Erro ao descarregar o relatório de cadastro.', 'danger');
+  }
+}
+
+// Impressão directa: o PDF carrega num quadro invisível e abre a janela de impressão; se o navegador não deixar,
+// abre-o num separador.
+function imprimirBlobPdf(blob) {
+  const href = URL.createObjectURL(blob);
+  const quadro = document.createElement('iframe');
+  quadro.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+  quadro.onload = () => {
+    try { quadro.contentWindow.focus(); quadro.contentWindow.print(); }
+    catch (_) { window.open(href, '_blank'); }
+  };
+  quadro.src = href;
+  document.body.appendChild(quadro);
+  setTimeout(() => { quadro.remove(); URL.revokeObjectURL(href); }, 10 * 60 * 1000);
+}
+
+async function mostrarCadastroConcluidoEscola(res, senhas) {
+  const escola = res.data?.escola || {};
+  const nome = escola.nome || 'Instituição';
+  const codigo = escola.codigo_escola || '';
+  const nomeFicheiro = `Relatorio_Cadastro_${(codigo || 'escola').replace(/[^\w.-]/g, '_')}.pdf`;
+  abrirModal('Escola cadastrada com sucesso', `
+    <div class="text-center py-2">
+      <i class="bi bi-check-circle-fill text-success" style="font-size:2.5rem"></i>
+      <h6 class="fw-bold mt-2 mb-1">${escapeHtml(nome)}</h6>
+      <div class="mb-3">Código oficial: <code class="fw-bold">${escapeHtml(codigo || '—')}</code></div>
+      <div id="relatorioCadastroEstado" class="small text-muted mb-3">
+        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>A preparar o relatório de cadastro…
+      </div>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <button type="button" id="btnRelatorioImprimir" class="btn btn-primary" disabled><i class="bi bi-printer me-1"></i> Imprimir relatório</button>
+        <button type="button" id="btnRelatorioDescarregar" class="btn btn-outline-primary" disabled><i class="bi bi-file-earmark-pdf me-1"></i> Descarregar PDF</button>
+        <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Fechar</button>
+      </div>
+    </div>
+  `);
+  const estado = document.getElementById('relatorioCadastroEstado');
+  const btnImp = document.getElementById('btnRelatorioImprimir');
+  const btnDesc = document.getElementById('btnRelatorioDescarregar');
+  try {
+    const blob = await obterRelatorioCadastroEscola(escola.id, senhas);
+    if (estado) estado.innerHTML = '<i class="bi bi-file-earmark-check text-success me-1"></i>Relatório pronto.';
+    btnImp.disabled = btnDesc.disabled = false;
+    btnImp.onclick = () => imprimirBlobPdf(blob);
+    btnDesc.onclick = () => guardarFicheiroRelatorio(blob, nomeFicheiro);
+    guardarFicheiroRelatorio(blob, nomeFicheiro);          // fica logo descarregado; imprimir é só carregar no botão
+  } catch (err) {
+    if (estado) {
+      estado.className = 'small text-danger mb-3';
+      estado.textContent = (err.message || 'Não foi possível gerar o relatório.') + ' A escola ficou cadastrada; pode descarregá-lo na lista de escolas.';
+    }
   }
 }
 
@@ -1590,6 +1683,7 @@ window.submeterCadastroEscolaSuperAdmin = submeterCadastroEscolaSuperAdmin;
 window.modalEditarEscolaSuperAdmin = modalEditarEscolaSuperAdmin;
 window.atualizarDistritosEdicaoEscola = atualizarDistritosEdicaoEscola;
 window.descarregarExtratoEscolaSuperAdmin = descarregarExtratoEscolaSuperAdmin;
+window.descarregarRelatorioCadastroEscola = descarregarRelatorioCadastroEscola;
 window.eliminarEscolaSuperAdmin = eliminarEscolaSuperAdmin;
 window.processarLogoCadastroLocal = processarLogoCadastroLocal;
 window.processarUploadLogoModal = processarUploadLogoModal;

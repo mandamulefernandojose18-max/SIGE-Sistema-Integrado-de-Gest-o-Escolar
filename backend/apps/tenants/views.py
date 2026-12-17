@@ -862,6 +862,35 @@ class EscolaViewSet(viewsets.ModelViewSet):
             'data': _montar_comprovativo_escola(escola)
         })
 
+    @action(detail=True, methods=['get', 'post'], url_path='relatorio-cadastro')
+    def relatorio_cadastro(self, request, pk=None):
+        """PDF confidencial com os dados da escola e o código e a senha de cada conta da direcção (só Super Admin).
+
+        GET  -> senhas iniciais (contas ainda no 1.º acesso); as já mudadas são irrecuperáveis.
+        POST -> o corpo pode trazer as senhas escolhidas no cadastro (adminSenha, dapSenha, secretariaSenha):
+                só se imprimem as que conferem com o hash gravado e nunca são guardadas nem registadas.
+        """
+        from django.http import HttpResponse
+        from apps.accounts.audit import registrar_auditoria
+        from .relatorio_cadastro_pdf import gerar_relatorio_cadastro_pdf
+
+        escola = self.get_object()
+        senhas = {}
+        if request.method == 'POST' and isinstance(request.data, dict):
+            senhas = {k: request.data.get(k) for k in ('adminSenha', 'dapSenha', 'secretariaSenha')}
+        pdf = gerar_relatorio_cadastro_pdf(escola, senhas, emitido_por=request.user.nome or request.user.email)
+        registrar_auditoria(
+            usuario=request.user, escola=escola, entidade='ESCOLA', acao='RELATORIO_CADASTRO', objeto_id=escola.id,
+            descricao=f"{request.user.nome or request.user.email} emitiu o relatório de cadastro (com credenciais) de {escola.nome}.",
+            ip=self._ip_pedido(request),
+        )
+        nome = (escola.codigo_escola or str(escola.id)[:8]).replace('/', '-')
+        resp = HttpResponse(pdf, content_type='application/pdf')
+        resp['Content-Disposition'] = f'attachment; filename="Relatorio_Cadastro_{nome}.pdf"'
+        resp['Cache-Control'] = 'no-store, private'       # contém credenciais: nunca fica em cache
+        resp['Pragma'] = 'no-cache'
+        return resp
+
 
 def _montar_comprovativo_escola(escola):
     from apps.turmas.models import Turma
