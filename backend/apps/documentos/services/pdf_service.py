@@ -540,6 +540,7 @@ MOLDURA_LINHA_INTERIOR = 0.96 * cm        # 9,6 mm do bordo do papel
 MOLDURA_CENTRO_LOSANGOS = 0.78 * cm       # a faixa de losangos fica a 7,8 mm do bordo
 MOLDURA_LOSANGO_METADE = 0.11 * cm        # meia diagonal: losangos de 2,2 mm
 MOLDURA_PASSO_LOSANGOS = 0.46 * cm        # distancia desejada entre losangos
+MOLDURA_RESERVA = 1.15 * cm               # o conteudo da pagina fica a pelo menos 11,5 mm do bordo
 
 
 def centros_losangos_moldura(largura, altura):
@@ -597,13 +598,15 @@ def desenhar_moldura_e_marca_dagua(canvas, doc, moldura='simples', marca_dagua=T
     - moldura 'simples' ou 'dupla' (certificados, declarações, boletins...): a moldura oficial «Losangos»
       (ver `desenhar_moldura_losangos`); os dois nomes mantêm-se para não mexer nos pontos de chamada.
     - moldura=None ou 'nenhuma': sem moldura.
-    A moldura cabe na margem de 1.0 cm dos documentos.
+    A moldura cabe na margem de 1.0 cm dos documentos. A escola pode escolher, em Definições, os documentos
+    que a levam: sem escolha mantém-se (leva); com «Não» este documento sai sem moldura.
     """
     canvas.saveState()
     width, height = doc.pagesize
 
-    if moldura and moldura != 'nenhuma':
+    if moldura and moldura != 'nenhuma' and identidade_visual.moldura_escolha(escola) is not False:
         desenhar_moldura_losangos(canvas, width, height)
+        identidade_visual.moldura_tratada()
 
     # Marca d'água suave no centro
     if marca_dagua:

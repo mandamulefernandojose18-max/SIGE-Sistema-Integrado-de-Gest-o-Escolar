@@ -232,7 +232,18 @@ function desenharIdentidade() {
       <button type="button" class="btn btn-sm btn-link p-0 ms-1 align-baseline" title="Ver amostra em PDF" aria-label="Ver amostra em PDF: ${escapeHtml(d.rotulo)}" onclick="verAmostraIdentidade('${d.chave}')"><i class="bi bi-eye"></i></button></td>
     <td>${celula(d, 'cabecalho')}</td>
     <td>${d.marca_dagua ? celula(d, 'marca_dagua') : '<span class="text-muted">—</span>'}</td>
+    <td class="text-center">${d.moldura
+      ? `<input type="checkbox" class="form-check-input" ${identidade.efectivo.moldura?.[d.chave] ? 'checked' : ''} aria-label="Moldura: ${escapeHtml(d.rotulo)}" onchange="definirMolduraIdentidade('${d.chave}', this.checked)">`
+      : '<span class="text-muted">—</span>'}</td>
   </tr>`).join('');
+
+  const todos = document.getElementById('identidadeMolduraTodos');
+  if (todos) {
+    const valores = Object.values(identidade.efectivo.moldura || {});
+    const com = valores.filter(Boolean).length;
+    todos.checked = valores.length > 0 && com === valores.length;
+    todos.indeterminate = com > 0 && com < valores.length;
+  }
 }
 
 function fecharEscolhaIdentidade() {
@@ -299,6 +310,20 @@ window.verAmostraIdentidade = function(documento) {
 window.definirDocumentoIdentidade = function(documento, papel, imagem) {
   fecharEscolhaIdentidade();
   return alterarIdentidade('/', 'PUT', { documento, papel, imagem });
+};
+
+// Moldura da página (PDF): cada documento leva-a ou não; o cabeçalho da tabela marca/desmarca todos de uma vez
+window.definirMolduraIdentidade = function(documento, leva) {
+  fecharEscolhaIdentidade();
+  return alterarIdentidade('/moldura/', 'PUT', { documentos: { [documento]: !!leva } });
+};
+
+window.definirMolduraDeTodos = function(leva) {
+  if (!identidade) return;
+  const documentos = {};
+  identidade.documentos.filter(d => d.moldura).forEach(d => { documentos[d.chave] = !!leva; });
+  fecharEscolhaIdentidade();
+  return alterarIdentidade('/moldura/', 'PUT', { documentos });
 };
 
 window.retirarMarcaDaguaDeTodos = function() {

@@ -11,6 +11,7 @@ import functools
 import hashlib
 import inspect
 import io
+import logging
 
 EMBLEMA = 'emblema'
 NENHUM = 'nenhum'
@@ -41,6 +42,11 @@ CHAVES = tuple(d[0] for d in DOCUMENTOS)
 COM_MARCA = tuple(d[0] for d in DOCUMENTOS if d[2])
 # Geradores que já desenham a marca de água geral; nos restantes só sai quando a escola a pede.
 MARCA_NATIVA = ('acta', 'caderneta', 'boletim', 'declaracao', 'certificado', 'recibo')
+# Moldura «Losangos» da página: os mesmos geradores desenham-na sozinhos (têm margem de 1 cm); nos restantes só sai
+# quando a escola a escolhe, sobreposta ao PDF já pronto. A folha de resposta nunca a leva (leitura óptica).
+MOLDURA_NATIVA = MARCA_NATIVA
+SEM_MOLDURA = ('folha_resposta',)
+COM_MOLDURA = tuple(c for c in CHAVES if c not in SEM_MOLDURA)
 
 
 class IdentidadeInvalida(ValueError):
@@ -75,12 +81,15 @@ def documento(tipo, por_argumento=None):
                 chave = str(args.get(por_argumento) or '').strip().lower()
                 chave = chave if chave in CHAVES else tipo
             anterior = _contexto.get()
-            ctx = {'tipo': chave, 'marca_desenhada': False}
+            ctx = {'tipo': chave, 'marca_desenhada': False, 'moldura_desenhada': False, 'pai': anterior}
             ficha = _contexto.set(ctx)
             try:
                 resultado = funcao(*a, **k)
-                if anterior is None and not ctx['marca_desenhada']:
-                    resultado = _aplicar_marca(resultado, _escola_dos_argumentos(args), chave)
+                if anterior is None:
+                    escola = _escola_dos_argumentos(args)
+                    if not ctx['marca_desenhada']:
+                        resultado = _aplicar_marca(resultado, escola, chave)
+                    resultado = _aplicar_moldura(resultado, escola, chave, ctx)
                 return resultado
             finally:
                 _contexto.reset(ficha)
@@ -97,6 +106,14 @@ def marca_tratada():
     ctx = _contexto.get()
     if ctx:
         ctx['marca_desenhada'] = True
+
+
+def moldura_tratada():
+    """O gerador já desenhou a moldura: avisa este documento e os que o contêm, para não a repetir."""
+    ctx = _contexto.get()
+    while ctx:
+        ctx['moldura_desenhada'] = True
+        ctx = ctx.get('pai')
 
 
 # ---------------------------------------------------------------- leitura
@@ -136,6 +153,39 @@ def escolha(escola, papel, tipo=None):
         return id_imagem, None
     ref = _imagem(dados, id_imagem)
     return ('imagem', ref) if ref else None
+
+
+def moldura_escolha(escola, tipo=None):
+    """Escolha da escola para a moldura deste documento: True (leva), False (não leva) ou None (sem escolha)."""
+    tipo = tipo or tipo_actual()
+    if not escola or not tipo:
+        return None
+    ctx = _contexto.get()
+    if ctx is not None and tipo in ctx.setdefault('moldura', {}):
+        return ctx['moldura'][tipo]       # uma só leitura por documento gerado (nao por pagina)
+    valor = (dados_de(escola).get('moldura') or {}).get(tipo)
+    valor = valor if isinstance(valor, bool) else None
+    if ctx is not None:
+        ctx['moldura'][tipo] = valor
+    return valor
+
+
+def _aplicar_moldura(resultado, escola, tipo, ctx):
+    """Põe a moldura nos PDF que a escola escolheu e cujos geradores não a desenham sozinhos."""
+    if ctx.get('moldura_desenhada') or tipo not in COM_MOLDURA or not escola:
+        return resultado
+    if moldura_escolha(escola, tipo) is not True:
+        return resultado
+    conteudo = resultado.getvalue() if isinstance(resultado, io.BytesIO) else resultado
+    if not isinstance(conteudo, bytes) or not conteudo.startswith(b'%PDF'):
+        return resultado
+    try:
+        final = sobrepor_moldura(conteudo)
+    except Exception:
+        # Um PDF sem moldura é melhor do que nenhum PDF.
+        logging.getLogger(__name__).exception('Não foi possível pôr a moldura no documento «%s».', tipo)
+        return resultado
+    return io.BytesIO(final) if isinstance(resultado, io.BytesIO) else final
 
 
 def _aplicar_marca(resultado, escola, tipo):
@@ -180,6 +230,69 @@ def sobrepor_marca(pdf, imagem):
     return saida.getvalue()
 
 
+def _caixa_do_conteudo(pagina):
+    """(x0, y0, x1, y1) ocupado pelo que está desenhado na página, com a origem em baixo à esquerda; None se vazia."""
+    largura, altura = pagina.rect.width, pagina.rect.height
+    x0 = y0 = float('inf')
+    x1 = y1 = float('-inf')
+    for tipo, caixa in pagina.get_bboxlog():
+        if tipo.startswith(('clip', 'ignore')):
+            continue
+        a, b, c, d = caixa
+        if c <= a or d <= b or ((c - a) > 0.99 * largura and (d - b) > 0.99 * altura):
+            continue                      # vazio ou fundo da página inteira (a folha toda, de bordo a bordo)
+        x0, y0, x1, y1 = min(x0, a), min(y0, b), max(x1, c), max(y1, d)
+    if x0 == float('inf'):
+        return None
+    return x0, altura - y1, x1, altura - y0
+
+
+def sobrepor_moldura(pdf):
+    """Põe a moldura «Losangos» em todas as páginas de um PDF já pronto.
+
+    O que estiver desenhado dentro da zona da moldura (documentos com margens estreitas, como as pautas)
+    é reduzido, só nessa página e só o necessário, para ficar inteiro e sem tocar nas linhas.
+    """
+    try:
+        import pymupdf as fitz
+    except ImportError:  # versões antigas do PyMuPDF
+        import fitz
+    from pypdf import PdfReader, PdfWriter, Transformation
+    from reportlab.pdfgen import canvas
+    from apps.documentos.services.pdf_service import MOLDURA_RESERVA, desenhar_moldura_losangos
+
+    medidas = fitz.open(stream=pdf, filetype='pdf')
+    escritor = PdfWriter()
+    escritor.append(PdfReader(io.BytesIO(pdf)))
+    folhas = {}
+    for numero, pagina in enumerate(escritor.pages):
+        largura, altura = float(pagina.mediabox.width), float(pagina.mediabox.height)
+        caixa = _caixa_do_conteudo(medidas[numero]) if not medidas[numero].rotation else None
+        if caixa:
+            x0, y0, x1, y1 = caixa
+            livre = (largura - 2 * MOLDURA_RESERVA, altura - 2 * MOLDURA_RESERVA)
+            ocupado = (x1 - x0, y1 - y0)
+            fora = x0 < MOLDURA_RESERVA - 0.5 or y0 < MOLDURA_RESERVA - 0.5 or \
+                x1 > largura - MOLDURA_RESERVA + 0.5 or y1 > altura - MOLDURA_RESERVA + 0.5
+            if fora and ocupado[0] > 0 and ocupado[1] > 0:
+                escala = min(1.0, livre[0] / ocupado[0], livre[1] / ocupado[1])
+                dx = largura / 2 - escala * (x0 + x1) / 2
+                dy = altura / 2 - escala * (y0 + y1) / 2
+                pagina.add_transformation(Transformation().scale(escala, escala).translate(dx, dy))
+        tamanho = (largura, altura)
+        if tamanho not in folhas:
+            buf = io.BytesIO()
+            c = canvas.Canvas(buf, pagesize=tamanho)
+            desenhar_moldura_losangos(c, largura, altura)
+            c.save()
+            folhas[tamanho] = PdfReader(io.BytesIO(buf.getvalue())).pages[0]
+        pagina.merge_page(folhas[tamanho])
+    medidas.close()
+    saida = io.BytesIO()
+    escritor.write(saida)
+    return saida.getvalue()
+
+
 # ---------------------------------------------------------------- gestão (só a própria escola)
 def id_de(ref):
     return 'img_' + hashlib.sha1(ref.encode('utf-8')).hexdigest()[:12]
@@ -207,6 +320,7 @@ def carregar(escola):
         'cabecalho': dict(guardado.get('cabecalho') or {}),
         'marca_dagua': dict(guardado.get('marca_dagua') or {}),
         'marca_em_todos': bool(guardado.get('marca_em_todos')),
+        'moldura': {d: v for d, v in (guardado.get('moldura') or {}).items() if d in COM_MOLDURA and isinstance(v, bool)},
     }
 
 
@@ -347,6 +461,24 @@ def definir_documento(escola, tipo, papel, id_imagem):
     _gravar(escola, estado, geral)
 
 
+def definir_molduras(escola, escolhas):
+    """`escolhas`: {documento: True|False}. Só guarda o que difere do que o documento faz sozinho."""
+    if not isinstance(escolhas, dict) or not escolhas:
+        raise IdentidadeInvalida('Indique os documentos.')
+    estado = carregar(escola)
+    geral = padrao(escola, estado)
+    for tipo, leva in escolhas.items():
+        if tipo not in COM_MOLDURA:
+            raise IdentidadeInvalida('Este documento não tem moldura ou é desconhecido.')
+        if not isinstance(leva, bool):
+            raise IdentidadeInvalida('Indique Sim ou Não para cada documento.')
+        if leva == (tipo in MOLDURA_NATIVA):
+            estado['moldura'].pop(tipo, None)
+        else:
+            estado['moldura'][tipo] = leva
+    _gravar(escola, estado, geral)
+
+
 def efectivo(escola, estado):
     """O que cada documento recebe de facto."""
     geral = padrao(escola, estado)
@@ -355,7 +487,8 @@ def efectivo(escola, estado):
     for d in COM_MARCA:
         sai_sozinha = d in MARCA_NATIVA or estado['marca_em_todos']
         marca[d] = estado['marca_dagua'].get(d, geral['marca_dagua'] if sai_sozinha else NENHUM)
-    return {'cabecalho': cabecalho, 'marca_dagua': marca}
+    moldura = {d: estado['moldura'].get(d, d in MOLDURA_NATIVA) for d in COM_MOLDURA}
+    return {'cabecalho': cabecalho, 'marca_dagua': marca, 'moldura': moldura}
 
 
 def renomear(escola, id_imagem, nome):
@@ -390,7 +523,7 @@ def eliminar(escola, id_imagem):
 def resumo(escola):
     estado = carregar(escola)
     return {
-        'documentos': [{'chave': c, 'rotulo': r, 'marca_dagua': m} for c, r, m in DOCUMENTOS],
+        'documentos': [{'chave': c, 'rotulo': r, 'marca_dagua': m, 'moldura': c in COM_MOLDURA} for c, r, m in DOCUMENTOS],
         'imagens': estado['imagens'],
         'geral': padrao(escola, estado),
         'efectivo': efectivo(escola, estado),

@@ -34,6 +34,11 @@ class UsoDocumentoSerializer(serializers.Serializer):
     imagem = serializers.CharField(help_text="id da imagem, 'emblema' ou 'nenhum'")
 
 
+class MolduraDocumentosSerializer(serializers.Serializer):
+    documentos = serializers.DictField(child=serializers.BooleanField(),
+                                       help_text='{documento: true|false}: leva ou não a moldura «Losangos»')
+
+
 class _Base(APIView):
     permission_classes = [IsAuthenticated, IsEscolaAdmin, SoDireccao]
 
@@ -67,6 +72,15 @@ class IdentidadeVisualView(_Base):
         d = request.data
         return self._executar(request, lambda e: iv.definir_documento(e, d.get('documento'), d.get('papel'), d.get('imagem')),
                               'Definições guardadas.')
+
+
+class IdentidadeMolduraView(_Base):
+    @extend_schema(request=MolduraDocumentosSerializer, responses=OpenApiTypes.OBJECT,
+                   summary='Escolher os documentos que levam a moldura da página')
+    def put(self, request):
+        escolhas = request.data.get('documentos')
+        # BooleanField aceitaria «sim»/«1»; aqui só valem true e false de verdade (o JSON já os distingue)
+        return self._executar(request, lambda e: iv.definir_molduras(e, escolhas), 'Definições guardadas.')
 
 
 class IdentidadePreviaView(_Base):

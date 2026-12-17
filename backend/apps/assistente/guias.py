@@ -160,11 +160,16 @@ GUIAS = [
               'retirar de todos. A tabela «Documento» mostra o que sai em cada um e deixa mudar um de cada vez, incluindo o Emblema Nacional ou «Sem marca». O olho ao lado de cada documento descarrega uma amostra em PDF (sem alunos nem notas) para ver o cabeçalho e a marca de água antes de emitir. Tudo fica gravado na hora e vale para os documentos emitidos a seguir. '
               'A marca de água só sai em PDF; as folhas de resposta nunca a levam, por causa da leitura óptica; em pautas, listas, guias, termos, fichas e mapas só aparece se a escolher. '
               'Ao eliminar uma imagem, os documentos que a usavam voltam ao Emblema Nacional.'},
-    {'id': 'moldura_documentos_guia', 'destino': 'certificados', 'rotulo': 'Abrir Certificados',
-     'chaves': [' moldura', ' borda dos documentos', ' bordas dos documentos', ' borda do certificado', ' losangos', ' margem dos documentos', ' linha a volta do documento'],
-     'texto': 'Os documentos oficiais em PDF (certificados, declarações, boletins e semelhantes) saem com a moldura «Losangos»: uma linha exterior fina, uma faixa de pequenos losangos azuis e uma linha interior ainda mais fina, '
-              'toda em azul institucional. Cabe na margem de 1 cm, por isso nunca toca no texto nem nas tabelas, e é desenhada em vectores (fica nítida ao imprimir e na fotocópia a preto e branco). '
-              'É igual para todas as escolas e não se configura; só a marca de água e o cabeçalho (logótipos) dependem de cada instituição. A folha de resposta não leva moldura nova, por causa da leitura óptica.'},
+    {'id': 'moldura_documentos_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
+     'chaves': [' moldura', ' borda dos documentos', ' bordas dos documentos', ' borda do certificado', ' borda externa', ' losangos', ' margem dos documentos', ' linha a volta do documento', ' documentos com moldura', ' tirar a moldura', ' pôr moldura'],
+     'texto': 'Os documentos oficiais em PDF podem sair com a moldura «Losangos»: uma linha exterior fina, uma faixa de pequenos losangos azuis e uma linha interior ainda mais fina, '
+              'toda em azul institucional, desenhada em vectores (fica nítida ao imprimir e na fotocópia a preto e branco). '
+              'Quem escolhe os documentos que a levam é a Direcção da escola, em Definições & Logótipo (escolha o Ano Lectivo e Buscar): na tabela «Documento», a coluna «Moldura (PDF)» tem uma caixa por documento '
+              '(pautas, actas, cadernetas, boletins, declarações, certificados, termos de exame, fichas, recibos, guias, listas e mapas estatísticos); marque os que a devem levar, ou use a caixa do cabeçalho da coluna para marcar ou desmarcar todos. '
+              'Fica gravado na hora e vale para os documentos emitidos a seguir; o olho ao lado de cada documento descarrega uma amostra que já mostra a escolha. '
+              'Sem escolha, mantém-se o que já havia: acta, caderneta, boletim, declaração, certificado e recibo levam moldura e os restantes não. '
+              'A moldura nunca toca no texto nem nas tabelas: em documentos de margens estreitas (como as pautas), o conteúdo dessa página reduz-se um pouco para caber dentro dela. '
+              'A folha de resposta nunca leva moldura, por causa da leitura óptica, e os ficheiros Excel e Word não são afectados.'},
     {'id': 'direccao_escola_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
      'chaves': [' direccao da escola', ' adicionar director', ' editar director', ' director adjunto', ' outro director', ' director pedagogico', ' adicionar chefe da secretaria'],
      'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '
