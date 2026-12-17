@@ -244,7 +244,7 @@ GUIAS = [
      'chaves': [' folha de resposta', ' grelha de respostas', ' folha personalizada'],
      'texto': 'Em Folha de Resposta Personalizada escolha o Ano Lectivo e Buscar, depois o âmbito (aluno, turma, classe ou em branco), a avaliação (tipo, disciplina, data, duração) e a grelha '
               '(perguntas, alternativas, cotação, versões, chave). Use "Pré-visualizar" e exporte em PDF ou Excel. '
-              'A folha leva o número de identificação (BI/DIRE/Passaporte) registado na ficha do aluno; sem registo, a linha fica em branco para preencher à mão. '
+              'O título da folha é sempre só «Folha de Respostas»; o tipo de avaliação e a disciplina estão nas caixas II e III. A folha leva o número de identificação (BI/DIRE/Passaporte) registado na ficha do aluno; sem registo, a linha fica em branco para preencher à mão. '
               'No Exame Final o cabeçalho é o do Instituto Nacional de Exames, Certificação e Equivalências, assinam só o 1º e o 2º Vigilante (sem o nome do professor).'},
     {'id': 'cargos_guia', 'destino': 'minhas-atividades', 'rotulo': 'Abrir As Minhas Actividades',
      'chaves': [' director de turma', ' director de classe', ' delegado da disciplina', ' atividades do cargo', ' actividades do cargo', ' o que faz o delegado'],
