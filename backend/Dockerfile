@@ -36,4 +36,6 @@ RUN rm -rf /app/venv /app/.pytest_cache /app/__pycache__
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 4 --worker-class gthread --worker-tmp-dir /dev/shm --timeout 900 --keep-alive 65"]
+# O `seed` NÃO corre aqui: reescrevia os planos do SaaS (preços e limites editados no Gestor de planos) a cada arranque e
+# repunha a senha dos Super Admin. Numa instalação nova correr uma vez: docker compose exec backend python manage.py seed
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 4 --worker-class gthread --worker-tmp-dir /dev/shm --timeout 900 --keep-alive 65"]

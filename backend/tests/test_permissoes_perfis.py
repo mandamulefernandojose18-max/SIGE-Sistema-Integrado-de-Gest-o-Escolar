@@ -180,15 +180,19 @@ def test_exemplos_fechados_ao_portal(mundo, metodo, caminho):
 
 
 @pytest.mark.parametrize('via', ['cookie', 'query'])
-def test_a_barreira_vale_para_as_outras_vias_de_autenticacao(mundo, via):
-    token = str(RefreshToken.for_user(_utilizador('ALUNO', mundo.escola, aluno_id=mundo.meu.id)).access_token)
+def test_token_em_cookie_ou_na_url_ja_nao_autentica(mundo, via):
+    """O token só vale no cabeçalho Authorization (na URL ficaria nos registos; em cookie as vistas csrf_exempt ficariam expostas)."""
+    token = str(RefreshToken.for_user(_utilizador('DIRECTOR_ESCOLA', mundo.escola)).access_token)
     c = APIClient()
     url = '/api/v1/ferramentas/provas-anti-ia/lista/'
     if via == 'cookie':
         c.cookies['sige_token'] = token
     else:
         url += f'?token={token}'
-    assert c.get(url).status_code == 403
+    assert c.get(url).status_code == 401
+    # o mesmo token, no cabeçalho, continua a funcionar
+    c.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert c.get('/api/v1/ferramentas/provas-anti-ia/lista/').status_code == 200
 
 
 @pytest.mark.parametrize('papel', PORTAL)

@@ -140,7 +140,7 @@ if ($DirectSSH) {
     } else {
         Write-Info "Iniciando trigger direto via SSH na VM ($VMUser@$VMHost)..."
         $sshCmd = "cd $VMDeployPath && chmod +x scripts/deploy-vm.sh && bash scripts/deploy-vm.sh $Branch"
-        ssh -o StrictHostKeyChecking=no "$VMUser@$VMHost" $sshCmd
+        ssh -o StrictHostKeyChecking=accept-new "$VMUser@$VMHost" $sshCmd
         Write-Success "Comando de deploy executado na VM via SSH!"
     }
 }

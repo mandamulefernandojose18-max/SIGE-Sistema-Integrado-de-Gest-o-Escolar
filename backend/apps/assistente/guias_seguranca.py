@@ -20,7 +20,9 @@ GUIAS_SEGURANCA = [
               'O backup nunca copia dados fictícios: só o que existe na base real.'},
     {'id': 'auditoria_seguranca_guia', 'destino': 'saas', 'rotulo': 'Abrir o painel do Super Admin',
      'chaves': [' auditoria de seguranca', ' seguranca do sistema', ' vulnerabilidades', ' vulnerabilidade', ' falhas de seguranca', ' melhorias de seguranca', ' pen test', ' risco de seguranca'],
-     'texto': 'A auditoria de segurança de dezembro de 2026 está em docs/AUDITORIA_SEGURANCA_2026-12.md, com cada risco, a sua gravidade e a correcção proposta. '
+     'texto': 'A auditoria de segurança de dezembro de 2026 está em docs/AUDITORIA_SEGURANCA_2026-12.md, com cada risco, a sua gravidade e o estado da correcção. '
+              'Já foram corrigidos: as bibliotecas com vulnerabilidades (Django 5.2, DRF, SimpleJWT, Pillow), o pedido a endereços internos pelo gateway de SMS, o segredo público do webhook, as palavras-passe por omissão do servidor e o token na URL. '
+              'A troca obrigatória da palavra-passe inicial está pronta, mas desligada: para a ligar defina EXIGIR_TROCA_PRIMEIRO_ACESSO=True no servidor depois de os utilizadores serem avisados. '
               'O sistema já tem HTTPS com HSTS, bloqueio de início de sessão, segundo factor (TOTP), limites de pedidos, isolamento por escola, Swagger desligado em produção e o servidor com SSH só por chave, firewall e fail2ban. '
               'As prioridades são: actualizar as bibliotecas com vulnerabilidades conhecidas (Django 5.2 LTS, Pillow, DRF, SimpleJWT), '
               'deixar de usar a data de nascimento e o telefone como palavra-passe inicial, validar o endereço do gateway de SMS, '

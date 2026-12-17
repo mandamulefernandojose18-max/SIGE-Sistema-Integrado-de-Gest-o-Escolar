@@ -12,20 +12,20 @@ Os riscos reais estão em **dependências desactualizadas**, **palavras-passe in
 
 | # | Gravidade | Achado | Estado |
 |---|---|---|---|
-| 1 | **Alta** | Dependências com 99 vulnerabilidades conhecidas (Django 5.1 já sem suporte) | Proposto |
-| 2 | **Alta** | Palavra-passe inicial previsível (data de nascimento / telefone) + código de utilizador sequencial | Proposto |
+| 1 | **Alta** | Dependências com 99 vulnerabilidades conhecidas (Django 5.1 já sem suporte) | **Corrigido** (Django 5.2 LTS, DRF 3.18, SimpleJWT 5.5.1, Pillow 13; `pip-audit` no CI) |
+| 2 | **Alta** | Palavra-passe inicial previsível (data de nascimento / telefone) + código de utilizador sequencial | **Parcial** (aviso de troca no painel e bloqueio da API pronto mas desligado: `EXIGIR_TROCA_PRIMEIRO_ACESSO`; senha inicial aleatória não aplicada: decisão de produto) |
 | 3 | **Alta** | Backups só na própria VM (perda da VM = perda de tudo, incl. `media`) | **Corrigido** (backup horário cifrado no Drive; falta a autorização do dono) |
-| 4 | Média-Alta | SSRF cego no gateway SMS (`android_url` / `android_gateway_url`) | Proposto |
-| 5 | Média | Segredo de webhook por omissão no código, devolvido em claro | Proposto |
-| 6 | Média | Palavras-passe por omissão no `docker-compose.yml`/CI; pgAdmin `:latest` em produção | Proposto |
-| 7 | Média | Token JWT aceite em `?token=` e em cookie (3 implementações de autenticação) | Proposto |
-| 8 | Média | CSP com `unsafe-inline`/`unsafe-eval` + muitos `innerHTML` + token em `sessionStorage` | Proposto |
-| 9 | Média | Contentor como *root*, `migrate`+`seed` em cada arranque, código montado do anfitrião | Proposto |
-| 10 | Média | VM com reinício pendente (actualizações de kernel por aplicar) | Proposto |
-| 11 | Média | Bloqueio de conta usável para negar o acesso a qualquer utilizador (DoS dirigido) | Proposto |
-| 12 | Baixa-Média | `StrictHostKeyChecking=no` no deploy; deploy como *root*; acção de terceiros não fixada | Proposto |
-| 13 | Baixa | JWT assinado com a `SECRET_KEY` por omissão; sessão de 120 min; validador de senha só por tamanho; 2FA opcional | Proposto |
-| 14 | Baixa | Espaço em disco da VM (67 %) e 8 cópias locais; `.env.example` com referência real do Supabase; ficheiros soltos na raiz | Proposto |
+| 4 | Média-Alta | SSRF cego no gateway SMS (`android_url` / `android_gateway_url`) | **Corrigido** (só `https` público, sem redirecções; também nas imagens por URL dos PDF) |
+| 5 | Média | Segredo de webhook por omissão no código, devolvido em claro | **Corrigido** (aleatório por escola; migração `ferramentas.0010`) |
+| 6 | Média | Palavras-passe por omissão no `docker-compose.yml`/CI; pgAdmin `:latest` em produção | **Corrigido** (sem senhas por omissão; pgAdmin só com `--profile ferramentas`) |
+| 7 | Média | Token JWT aceite em `?token=` e em cookie (3 implementações de autenticação) | **Corrigido** (só `Authorization: Bearer`) |
+| 8 | Média | CSP com `unsafe-inline`/`unsafe-eval` + muitos `innerHTML` + token em `sessionStorage` | Não aplicado (refactor grande; ver abaixo) |
+| 9 | Média | Contentor como *root*, `migrate`+`seed` em cada arranque, código montado do anfitrião | **Parcial** (`seed` já não corre em cada arranque; falta utilizador não-*root*) |
+| 10 | Média | VM com reinício pendente (actualizações de kernel por aplicar) | Pendente (reiniciar fora da janela dos backups) |
+| 11 | Média | Bloqueio de conta usável para negar o acesso a qualquer utilizador (DoS dirigido) | Não aplicado (precisa de redesenho do bloqueio) |
+| 12 | Baixa-Média | `StrictHostKeyChecking=no` no deploy; deploy como *root*; acção de terceiros não fixada | **Corrigido** (`accept-new` e acção fixada por SHA) |
+| 13 | Baixa | JWT assinado com a `SECRET_KEY` por omissão; sessão de 120 min; validador de senha só por tamanho; 2FA opcional | **Parcial** (sessão 30 min e validadores de senha comum/numérica; 2FA continua opcional) |
+| 14 | Baixa | Espaço em disco da VM (67 %) e 8 cópias locais; `.env.example` com referência real do Supabase; ficheiros soltos na raiz | **Parcial** (`.env.example` limpo, 4 cópias locais; ficheiros da raiz por arrumar) |
 
 ## Detalhe e correcções propostas
 

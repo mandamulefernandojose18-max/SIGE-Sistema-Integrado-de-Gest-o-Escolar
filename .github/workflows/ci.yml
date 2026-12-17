@@ -50,6 +50,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
 
+      # Vulnerabilidades conhecidas nas dependências (avisa; passa a bloquear quando a lista estiver a zero)
+      - name: Auditoria de dependências (pip-audit)
+        continue-on-error: true
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt --progress-spinner off
+
       - name: Checagem de Sistema Django
         run: python manage.py check
         env:

@@ -187,8 +187,6 @@ class VerificarAssinaturaMiddleware(MiddlewareMixin):
             raw_token = None
             if auth_header and auth_header.startswith('Bearer '):
                 raw_token = auth_header.split(' ', 1)[1].strip()
-            elif request.GET.get('token'):
-                raw_token = request.GET.get('token').strip()
             if raw_token:
                 try:
                     jwt_auth = JWTAuthentication()

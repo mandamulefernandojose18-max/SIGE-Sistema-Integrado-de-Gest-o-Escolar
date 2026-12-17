@@ -1546,6 +1546,8 @@ async function apiFetch(endpoint, options = {}) {
     if (!json || typeof json !== 'object') json = {};
 
     if (!res.ok) {
+      // A Direcção/o servidor pode exigir a troca da senha inicial antes de usar o sistema.
+      if (res.status === 403 && json && json.codigo === 'PRIMEIRO_ACESSO') sigeExigirTrocaSenha();
       if (res.status === 401 && !options._isRetry) {
         const newAccessToken = await renovarTokenAcesso();
         if (newAccessToken) {
@@ -2037,6 +2039,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   try { localStorage.removeItem('sige_tema_ativo'); } catch (_) {}
   aplicarResponsividadeUniversalTabelas();
   await iniciarApp();
+
+  // Contas ainda com a senha inicial (data de nascimento / telefone): pede a troca uma vez por sessão.
+  if (sigeTrocaSenhaObrigatoria()) setTimeout(sigeExigirTrocaSenha, 600);
 });
 
 async function carregarDadosGeografia() {
@@ -2052,14 +2057,54 @@ async function carregarDadosGeografia() {
 }
 
 
+// Quem ainda tem a senha inicial (data de nascimento / telefone) é OBRIGADO a escolher a sua antes de usar o sistema.
+// O Super Admin fica de fora (conta de plataforma, protegida por 2FA).
+function sigeTrocaSenhaObrigatoria() {
+  const u = state.user;
+  return !!(u && u.senha_redefinida === false && u.role !== 'SUPERADMIN');
+}
+
+// Bloqueia a janela de troca: sem ×, sem «Cancelar» e sem Esc, até a senha ser mudada.
+function sigeBloquearJanelaTrocaSenha(bloquear) {
+  const el = document.getElementById('modalGenerico');
+  if (!el) return;
+  const x = el.querySelector('.btn-close');
+  if (x) x.style.display = bloquear ? 'none' : '';
+  if (bloquear) {
+    if (!state._impedirFechoTroca) {
+      state._impedirFechoTroca = (ev) => { if (state._trocaObrigatoriaAtiva) ev.preventDefault(); };
+      el.addEventListener('hide.bs.modal', state._impedirFechoTroca);
+    }
+  } else if (state._impedirFechoTroca) {
+    el.removeEventListener('hide.bs.modal', state._impedirFechoTroca);
+    state._impedirFechoTroca = null;
+  }
+  state._trocaObrigatoriaAtiva = !!bloquear;
+}
+
+// Abre a troca de senha obrigatória (se já estiver aberta, não a repete quando várias chamadas recebem 403 seguidas).
+function sigeExigirTrocaSenha() {
+  if (document.getElementById('formRedefinirMinhaSenha') && state._trocaObrigatoriaAtiva) return;
+  modalRedefinirMinhaSenha();
+}
+
 function modalRedefinirMinhaSenha() {
   const u = state.user || {};
   const cod = u.codigo_acesso || u.email || '';
+  const obrigatoria = sigeTrocaSenhaObrigatoria();
+  const dicaSenhaInicial = u.role === 'ALUNO'
+    ? 'a sua data de nascimento, no formato dd.mm.aaaa'
+    : 'o número de telefone registado na sua conta, ou o seu código se não tiver telefone';
   const statusSenha = u.senha_redefinida
     ? '<span class="badge bg-success">Personalizada pelo Utilizador</span>'
-    : `<span class="badge bg-warning text-dark">Padrão Inicial (Igual ao Código: ${cod})</span>`;
+    : '<span class="badge bg-warning text-dark">Senha inicial: tem de a mudar</span>';
+  const avisoObrigatoria = obrigatoria
+    ? `<div class="alert alert-warning small mb-3"><i class="bi bi-shield-lock-fill me-1"></i><strong>Escolha a sua própria palavra-passe para continuar.</strong> A senha inicial (${dicaSenhaInicial}) é conhecida por mais pessoas e, por segurança, tem de ser substituída antes de usar o sistema.</div>`
+    : '';
+  const botaoCancelar = obrigatoria ? '' : '<button type="button" class="btn btn-light" onclick="fecharModal()">Cancelar</button>';
 
-  abrirModal('Meu Perfil de Utilizador & Alterar Palavra-passe', `
+  abrirModal(obrigatoria ? 'Defina a sua palavra-passe' : 'Meu Perfil de Utilizador & Alterar Palavra-passe', `
+    ${avisoObrigatoria}
     <form id="formRedefinirMinhaSenha">
       <div class="p-3 bg-light rounded border mb-3 small">
         <div class="d-flex justify-content-between align-items-center mb-1">
@@ -2070,8 +2115,8 @@ function modalRedefinirMinhaSenha() {
         <div><strong>Estado actual da senha:</strong> ${statusSenha}</div>
       </div>
       <div class="mb-3">
-        <label class="form-label small fw-bold">Senha Actual <span class="text-muted fw-normal">(no 1.º acesso é a repetição do seu código: ${cod})</span></label>
-        <input type="password" id="rmsSenhaAtual" class="form-control" placeholder="Informe a senha actual ou o seu código">
+        <label class="form-label small fw-bold">Senha Actual <span class="text-muted fw-normal">${u.senha_redefinida ? '' : `(a inicial: ${dicaSenhaInicial})`}</span></label>
+        <input type="password" id="rmsSenhaAtual" class="form-control" autocomplete="current-password" placeholder="${u.senha_redefinida ? 'Informe a senha actual' : 'Informe a senha inicial'}">
       </div>
       <div class="row g-2 mb-3">
         <div class="col-md-6">
@@ -2084,15 +2129,16 @@ function modalRedefinirMinhaSenha() {
         </div>
       </div>
       <div class="d-flex justify-content-end gap-2">
-        <button type="button" class="btn btn-light" onclick="fecharModal()">Cancelar</button>
+        ${botaoCancelar}
         <button type="submit" class="btn btn-primary fw-semibold px-4">
-          <i class="bi bi-key-fill me-1"></i> Actualizar Minha Senha
+          <i class="bi bi-key-fill me-1"></i> ${obrigatoria ? 'Definir palavra-passe e continuar' : 'Actualizar Minha Senha'}
         </button>
       </div>
     </form>
     <div id="bloco2FA" class="mt-4 pt-3 border-top"></div>
   `);
-  renderBloco2FA();
+  sigeBloquearJanelaTrocaSenha(obrigatoria);
+  if (obrigatoria) document.getElementById('bloco2FA')?.remove(); else renderBloco2FA();
 
   document.getElementById('formRedefinirMinhaSenha')?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -2110,9 +2156,13 @@ function modalRedefinirMinhaSenha() {
         body: JSON.stringify({ senha_atual, nova_senha })
       });
       if (res && res.success) {
+        const eraObrigatoria = state._trocaObrigatoriaAtiva;
         if (state.user) state.user.senha_redefinida = true;
+        sigeBloquearJanelaTrocaSenha(false);
         mostrarNotificacao(res.message || 'Palavra-passe redefinida com sucesso!', 'success');
         fecharModal();
+        // As chamadas feitas enquanto a senha era a inicial foram recusadas: recarrega para o painel vir completo.
+        if (eraObrigatoria) setTimeout(() => window.location.reload(), 700);
       } else {
         alert(res?.message || 'Erro ao redefinir a palavra-passe.');
       }

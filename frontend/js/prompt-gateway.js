@@ -15,17 +15,33 @@
 
     if (!btnCopiar || !preElemento) return;
 
-    // Se estiver no contexto do SIGE com token em sessionStorage, propaga token para o download caso necessário
-    try {
-      const token = sessionStorage.getItem('sige_token');
-      if (token && linkDownload) {
-        const hrefAtual = linkDownload.getAttribute('href') || '/ferramentas/prompt-gateway/descarregar';
-        if (!hrefAtual.includes('token=')) {
-          const separador = hrefAtual.includes('?') ? '&' : '?';
-          linkDownload.setAttribute('href', `${hrefAtual}${separador}token=${encodeURIComponent(token)}`);
-        }
-      }
-    } catch (_) {}
+    // O download envia o token no cabeçalho Authorization (nunca na URL: o endereço ficaria nos registos do servidor,
+    // no histórico e no Referer). Descarrega-se como ficheiro através de um blob.
+    if (linkDownload) {
+      linkDownload.addEventListener('click', async function (ev) {
+        let token = '';
+        try { token = sessionStorage.getItem('sige_token') || ''; } catch (_) {}
+        if (!token) return;                       // sem sessão: segue o link normal (o servidor responde 401)
+        ev.preventDefault();
+        try {
+          const res = await fetch(linkDownload.getAttribute('href') || '/ferramentas/prompt-gateway/descarregar', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const blob = await res.blob();
+          const cd = res.headers.get('content-disposition') || '';
+          const nome = (/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(cd) || [])[1] || 'prompt-gateway.txt';
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = decodeURIComponent(nome);
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        } catch (_) { /* o botão Copiar continua disponível */ }
+      });
+    }
 
     let timeoutAviso = null;
 

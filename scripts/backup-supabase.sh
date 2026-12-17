@@ -19,7 +19,7 @@ source "${SCRIPT_DIR}/sige-bd-comum.sh"
 
 SO_LOCAL=false
 [ "${1:-}" = "--so-local" ] && SO_LOCAL=true
-MANTER="${BACKUP_MANTER:-8}"   # 8 cópias de ~44 MB; cada deploy também faz uma (o disco da VM é pequeno)
+MANTER="${BACKUP_MANTER:-4}"   # 4 cópias de ~44 MB; cada deploy também faz uma (o disco da VM é pequeno; o histórico está no Google Drive)
 
 cd "${PROJECT_DIR}"
 mkdir -p "${BACKUP_DIR}"; chmod 700 "${BACKUP_DIR}"

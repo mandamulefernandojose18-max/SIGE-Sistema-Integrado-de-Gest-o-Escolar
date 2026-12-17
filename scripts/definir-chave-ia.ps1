@@ -24,7 +24,7 @@ $formato = @{ gemini = '^AIza[0-9A-Za-z_\-]{30,}$'; groq = '^gsk_[0-9A-Za-z]{20,
 $gratis = @{ gemini = "GRATUITA (Google Gemini)"; groq = "GRATUITA (Groq)"; openrouter = "gratuita (OpenRouter, modelos :free)"; anthropic = "PAGA (Anthropic)" }[$Provedor]
 
 function Invocar-Remoto([string]$comando, [string]$entrada = $null) {
-    $args_ssh = @("-i", $KeyPath, "-o", "StrictHostKeyChecking=no", "${VmUser}@${VmIp}", $comando)
+    $args_ssh = @("-i", $KeyPath, "-o", "StrictHostKeyChecking=accept-new", "${VmUser}@${VmIp}", $comando)
     if ($null -ne $entrada) { $entrada | & ssh @args_ssh } else { & ssh @args_ssh }
     if ($LASTEXITCODE -ne 0) { throw "O servidor devolveu um erro (código $LASTEXITCODE)." }
 }

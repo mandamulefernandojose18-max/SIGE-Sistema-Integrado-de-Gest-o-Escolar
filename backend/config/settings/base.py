@@ -93,6 +93,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'common.middleware.tenant.TenantMiddleware',
     'common.permissions.portal.BarreiraPerfisMiddleware',
+    'common.permissions.primeiro_acesso.PrimeiroAcessoMiddleware',
     'apps.tenants.saas_middleware.VerificarAssinaturaMiddleware',
     'apps.tenants.saas_middleware.VerificarFuncionalidadeMiddleware',
     'apps.certificados.middleware.CarimboDownloadsMiddleware',
@@ -126,7 +127,14 @@ AUTH_USER_MODEL = 'accounts.Usuario'
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 8}},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
+
+# Troca obrigatória da senha inicial (data de nascimento / telefone): a API recusa tudo, excepto a troca da senha,
+# a quem ainda não a trocou. Ligado por omissão (o painel abre a janela de troca, que não se pode cancelar);
+# para desligar numa emergência, EXIGIR_TROCA_PRIMEIRO_ACESSO=False no ambiente. Ver common/permissions/primeiro_acesso.py.
+EXIGIR_TROCA_PRIMEIRO_ACESSO = os.environ.get('EXIGIR_TROCA_PRIMEIRO_ACESSO', 'True').lower() in ('true', '1', 't')
 
 # Internacionalização e Fuso Horário de Moçambique
 LANGUAGE_CODE = 'pt-pt'
@@ -196,7 +204,7 @@ SITE_CONTACTO = {
 
 # SimpleJWT Settings
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.environ.get('JWT_ACCESS_LIFETIME_MINUTES', '120'))),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.environ.get('JWT_ACCESS_LIFETIME_MINUTES', '30'))),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('JWT_REFRESH_LIFETIME_DAYS', '7'))),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,

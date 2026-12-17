@@ -356,10 +356,16 @@ def extrair_bytes_de_imagem(img_ref):
                     _, b64data = img_ref_str.split(',', 1)
                     raw = base64.b64decode(b64data)
             elif img_ref_str.startswith(('http://', 'https://')):
+                # Anti-SSRF: só imagens de servidores públicos por https, sem seguir redirecções e com limite de tamanho.
                 import urllib.request
+                from common.utils.url_segura import UrlInsegura, validar_url_publica, SemRedireccao
+                try:
+                    validar_url_publica(img_ref_str)
+                except UrlInsegura:
+                    return None
                 req = urllib.request.Request(img_ref_str, headers={'User-Agent': 'SIGE-Document-Renderer/1.0'})
-                with urllib.request.urlopen(req, timeout=3) as resp:
-                    raw = resp.read()
+                with urllib.request.build_opener(SemRedireccao).open(req, timeout=3) as resp:
+                    raw = resp.read(10 * 1024 * 1024)
             elif os.path.exists(img_ref_str):
                 with open(img_ref_str, 'rb') as f:
                     raw = f.read()

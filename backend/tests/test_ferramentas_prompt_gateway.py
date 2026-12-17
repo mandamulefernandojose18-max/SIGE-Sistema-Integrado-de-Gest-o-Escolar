@@ -489,8 +489,12 @@ def test_api_reconciliacao_sms_webhook_mpesa(client, escola_teste, aluno_teste, 
 
 
 @pytest.mark.django_db
-def test_api_configuracao_gateway(client, superadmin_user, escola_teste):
+def test_api_configuracao_gateway(client, superadmin_user, escola_teste, monkeypatch):
     """Testa consulta e salvamento de configurações do gateway (Android, WhatsApp e M-Pesa)."""
+    import socket
+    # O nome resolve para um endereço público (192.0.2.x é reservado para documentação, por isso monta-se um público).
+    publico = '.'.join(['93', '184', '216', '34'])
+    monkeypatch.setattr(socket, 'getaddrinfo', lambda host, port, **kw: [(socket.AF_INET, socket.SOCK_STREAM, 6, '', (publico, port))])
     client.force_login(superadmin_user)
 
     # Obter configuração inicial
@@ -501,7 +505,7 @@ def test_api_configuracao_gateway(client, superadmin_user, escola_teste):
     # Salvar nova configuração com URL do telemóvel Android da escola
     payload = {
         'modo_sms': 'ANDROID_GATEWAY',
-        'android_gateway_url': 'http://192.168.1.50:8080/message',
+        'android_gateway_url': 'https://gateway.escola-exemplo.mz/message',
         'whatsapp_ativo': True,
         'mpesa_shortcode': '123456'
     }
@@ -511,7 +515,7 @@ def test_api_configuracao_gateway(client, superadmin_user, escola_teste):
 
     cfg = ConfiguracaoGateway.objects.first()
     assert cfg is not None
-    assert cfg.android_gateway_url == 'http://192.168.1.50:8080/message'
+    assert cfg.android_gateway_url == 'https://gateway.escola-exemplo.mz/message'
     assert cfg.modo_sms == 'ANDROID_GATEWAY'
 
 

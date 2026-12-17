@@ -58,7 +58,7 @@ sed -i 's/sigesass\.duckdns\.org/${FullDomain}/g' /var/www/sige/frontend/nginx.c
 docker exec sige_frontend nginx -s reload
 "@
 
-ssh -i $KeyPath -o StrictHostKeyChecking=no "${VmUser}@${VmIp}" $remoteScript
+ssh -i $KeyPath -o StrictHostKeyChecking=accept-new "${VmUser}@${VmIp}" $remoteScript
 Write-Host "  OK: Certificado HTTPS Let's Encrypt ativo em https://${FullDomain}/ !" -ForegroundColor Green
 
 # 3. Atualizar Atalhos 'sige'

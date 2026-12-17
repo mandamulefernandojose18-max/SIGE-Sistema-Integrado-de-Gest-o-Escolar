@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 function Invocar-Remoto([string]$comando, [string]$entrada = $null) {
-    $args_ssh = @("-i", $KeyPath, "-o", "StrictHostKeyChecking=no", "${VmUser}@${VmIp}", $comando)
+    $args_ssh = @("-i", $KeyPath, "-o", "StrictHostKeyChecking=accept-new", "${VmUser}@${VmIp}", $comando)
     if ($null -ne $entrada) { $entrada | & ssh @args_ssh } else { & ssh @args_ssh }
     if ($LASTEXITCODE -ne 0) { throw "O servidor devolveu um erro (codigo $LASTEXITCODE)." }
 }

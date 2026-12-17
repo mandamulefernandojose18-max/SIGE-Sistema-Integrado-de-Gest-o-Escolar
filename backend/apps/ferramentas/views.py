@@ -25,6 +25,7 @@ import urllib.parse
 
 import jwt
 from apps.accounts.models import Usuario
+from common.utils.url_segura import UrlInsegura, enviar_json_publico, validar_url_publica
 from apps.tenants.models import Escola
 from apps.alunos.models import Aluno
 from apps.turmas.models import Turma
@@ -138,8 +139,8 @@ def _ler_conteudo_prompt():
 
 def _autenticar_pedido(request):
     """
-    Autentica o utilizador por JWT (Bearer header, cookie sige_token, query param token)
-    ou por sessão activa do Django.
+    Autentica o utilizador por JWT (só no cabeçalho `Authorization: Bearer`) ou por sessão activa do Django.
+    O token nunca é aceite na URL (ficaria nos registos e no Referer) nem em cookie (as vistas são csrf_exempt).
     """
     if hasattr(request, 'user') and request.user and request.user.is_authenticated:
         return request.user
@@ -148,12 +149,6 @@ def _autenticar_pedido(request):
     auth_header = request.headers.get('Authorization') or request.META.get('HTTP_AUTHORIZATION')
     if auth_header and auth_header.lower().startswith('bearer '):
         token = auth_header.split(' ', 1)[1].strip()
-
-    if not token and 'sige_token' in request.COOKIES:
-        token = request.COOKIES.get('sige_token')
-
-    if not token and 'token' in request.GET:
-        token = request.GET.get('token')
 
     if not token:
         return None
@@ -333,6 +328,13 @@ def api_enviar_sms(request):
 
     cfg = ConfiguracaoGateway.objects.filter(escola=escola).first() if escola else None
     android_target_url = android_url_override or (cfg.android_gateway_url if cfg else '')
+    # Anti-SSRF: só se contacta um servidor público por https (nunca a rede interna do servidor).
+    if android_target_url:
+        try:
+            android_target_url = validar_url_publica(android_target_url)
+        except UrlInsegura as e:
+            logger.warning(f"[SMS] Endereço do gateway Android recusado: {e}")
+            android_target_url = ''
 
     mensagens_criadas = []
     operadoras_count = {'VODACOM': 0, 'MOVITEL': 0, 'TMCEL': 0, 'OUTRA': 0}
@@ -370,16 +372,10 @@ def api_enviar_sms(request):
         status_sms = 'ENTREGUE'
         if canal == 'ANDROID_GATEWAY' and android_target_url:
             try:
-                payload_android = json.dumps({'to': canonico, 'message': msg_final, 'sim': 1}).encode('utf-8')
-                req_android = urllib.request.Request(
-                    android_target_url,
-                    data=payload_android,
-                    headers={'Content-Type': 'application/json'},
-                    method='POST'
-                )
-                with urllib.request.urlopen(req_android, timeout=2.0) as resp_and:
-                    if resp_and.status in (200, 201):
-                        msg_id_op = f"AND-SIM-{uuid.uuid4().hex[:8].upper()}"
+                estado_and, _corpo = enviar_json_publico(
+                    android_target_url, {'to': canonico, 'message': msg_final, 'sim': 1}, timeout=2.0)
+                if estado_and in (200, 201):
+                    msg_id_op = f"AND-SIM-{uuid.uuid4().hex[:8].upper()}"
             except Exception:
                 pass
 
@@ -1059,6 +1055,15 @@ def api_configuracao_gateway(request):
             dados = json.loads(request.body.decode('utf-8'))
         except Exception:
             dados = request.POST
+
+        # Endereços de saída: vazios ou https público (anti-SSRF). Valida antes de gravar seja o que for.
+        for campo in ('android_gateway_url', 'whatsapp_api_url'):
+            valor = (dados.get(campo) or '').strip() if campo in dados else ''
+            if valor:
+                try:
+                    validar_url_publica(valor)
+                except UrlInsegura as e:
+                    return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': f'Endereço inválido ({campo}): {e}'}, status=400))
 
         if 'modo_sms' in dados:
             cfg.modo_sms = dados.get('modo_sms')

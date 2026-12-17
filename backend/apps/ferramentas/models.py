@@ -1,5 +1,11 @@
+import secrets
 import uuid
 from django.db import models
+
+
+def novo_segredo_webhook():
+    """Segredo aleatório (por escola) do webhook de SMS; nunca um valor fixo e público no repositório."""
+    return secrets.token_urlsafe(32)
 
 class MensagemSMS(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -166,7 +172,7 @@ class ConfiguracaoGateway(models.Model):
     mpesa_public_key = models.TextField(blank=True, default='')
     
     # Token de segurança para webhook do app Android encaminhar SMS M-Pesa recebidos
-    webhook_secret_sms = models.CharField(max_length=100, blank=True, default='sige-secret-webhook-sms-2026')
+    webhook_secret_sms = models.CharField(max_length=100, blank=True, default=novo_segredo_webhook)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

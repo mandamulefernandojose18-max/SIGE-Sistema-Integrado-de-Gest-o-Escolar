@@ -56,13 +56,12 @@ _PROVAS = re.compile(r'^/(api/v1/?)?ferramentas/?provas-anti-ia/(?!.*verificar)'
 
 
 def _utilizador(request):
-    """O utilizador do pedido, por qualquer das vias que as vistas aceitam (sessão, Bearer, ?token=, cookie)."""
+    """O utilizador do pedido, por qualquer das vias que as vistas aceitam (sessão ou cabeçalho Bearer)."""
     user = getattr(request, 'user', None)
     if user is not None and user.is_authenticated:
         return user
     cabecalho = request.headers.get('Authorization') or ''
     token = cabecalho.split(' ', 1)[1].strip() if cabecalho.lower().startswith('bearer ') else ''
-    token = token or request.GET.get('token') or request.COOKIES.get('sige_token')
     if not token:
         return None
     try:

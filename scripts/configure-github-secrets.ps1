@@ -95,7 +95,7 @@ foreach ($secret in $secrets.GetEnumerator()) {
 # 5. Testar conexão SSH com a VM
 Write-Host "[5/5] Testando conexão SSH com a VM ($VmIp)..." -ForegroundColor Blue
 $sshTest = ssh -i $VmSshKeyPath `
-               -o StrictHostKeyChecking=no `
+               -o StrictHostKeyChecking=accept-new `
                -o ConnectTimeout=10 `
                -p $VmSshPort `
                "${VmUser}@${VmIp}" `
