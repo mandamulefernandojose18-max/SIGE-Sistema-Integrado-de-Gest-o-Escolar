@@ -506,8 +506,9 @@ def _caixa(c, x, y, w, h, titulo=None, barra=5.2):
     c.setStrokeColor(PRETO)
 
 
-def _campo(c, x, y, w, rotulo, valor, tam=13.0, tam_rot=8.2):
-    """Campo com rótulo pequeno e valor sobre linha (preenchido automaticamente)."""
+def _campo(c, x, y, w, rotulo, valor, tam=13.0, tam_rot=8.2, alt=7.4):
+    """Campo com rótulo pequeno e valor sobre linha (preenchido automaticamente).
+    `alt` = distância (mm) do topo do rótulo à linha: quanto maior, mais espaço para escrever à mão por cima da linha."""
     c.setFillColor(CINZA_TEXTO)
     t_r = tam_rot
     while t_r > 6.0 and c.stringWidth(rotulo, FONTE_B, t_r) > (w + 1.5) * mm:
@@ -516,10 +517,10 @@ def _campo(c, x, y, w, rotulo, valor, tam=13.0, tam_rot=8.2):
     c.drawString(x * mm, _y(y + 2.4), rotulo)
     c.setStrokeColor(CINZA_LINHA)
     c.setLineWidth(0.4)
-    c.line(x * mm, _y(y + 7.4), (x + w) * mm, _y(y + 7.4))
+    c.line(x * mm, _y(y + alt), (x + w) * mm, _y(y + alt))
     c.setFillColor(PRETO)
     if valor:
-        _texto_ajustado(c, valor, x + 0.6, y + 6.4, w - 1.2, FONTE_B, tam, 7.5)
+        _texto_ajustado(c, valor, x + 0.6, y + alt - 1.0, w - 1.2, FONTE_B, tam, 7.5)
 
 
 def _check(c, x, y, rotulo, marcado, tam=7.5, lado=3.0, larg_txt=None):
@@ -841,16 +842,17 @@ def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_fo
 
     # IV — Classificação
     _caixa(c, xii, yiii, wii, hiii, 'IV   CLASSIFICAÇÃO')
-    # Três filas bem espaçadas (espaço para escrever à mão): no Exame Final a caixa é mais alta e dá mais folga
-    y_c, passo_c = 6.0, (11.0 if vig else 8.2)
-    _campo(c, xii + 3, yiii + y_c, 33, 'Acertos (n.º)', '', tam_rot=9)
+    # Três filas com espaço para escrever à mão (nota e assinatura) sem tocar no rótulo nem na linha.
+    # No Exame Final a caixa é mais alta e dá mais folga (7 mm acima da linha); nas outras avaliações a caixa é mais baixa.
+    y_c, passo_c, alt_c = (6.0, 11.5, 9.5) if vig else (6.0, 8.2, 7.4)
+    _campo(c, xii + 3, yiii + y_c, 33, 'Acertos (n.º)', '', tam_rot=9, alt=alt_c)
     c.setFont(FONTE_B, 12)
-    c.drawString((xii + 37) * mm, _y(yiii + y_c + 5.6), f"/ {config['n_perguntas']}")
+    c.drawString((xii + 37) * mm, _y(yiii + y_c + alt_c - 1.8), f"/ {config['n_perguntas']}")
     rot1, rot2 = rotulos_correccao(config)
-    _campo(c, xii + 3, yiii + y_c + passo_c, 33, f'{rot1} (valores)', '', tam_rot=7.4)
-    _campo(c, xii + 38, yiii + y_c + passo_c, 33, f'{rot2} (valores)', '', tam_rot=7.4)
-    _campo(c, xii + 3, yiii + y_c + 2 * passo_c, 33, 'Ass. do Professor', '', tam_rot=9)
-    _campo(c, xii + 38, yiii + y_c + 2 * passo_c, 33, 'Ass. do Professor', '', tam_rot=9)
+    _campo(c, xii + 3, yiii + y_c + passo_c, 33, f'{rot1} (valores)', '', tam_rot=7.4, alt=alt_c)
+    _campo(c, xii + 38, yiii + y_c + passo_c, 33, f'{rot2} (valores)', '', tam_rot=7.4, alt=alt_c)
+    _campo(c, xii + 3, yiii + y_c + 2 * passo_c, 33, 'Ass. do Professor', '', tam_rot=9, alt=alt_c)
+    _campo(c, xii + 38, yiii + y_c + 2 * passo_c, 33, 'Ass. do Professor', '', tam_rot=9, alt=alt_c)
 
     # Instruções gerais + grelha
     _bloco_instrucoes(c, 121.5 + d, config['instrucao_extra'])
