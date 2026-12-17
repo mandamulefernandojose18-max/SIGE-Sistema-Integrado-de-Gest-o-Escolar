@@ -1,30 +1,31 @@
-﻿"""Palavra-passe inicial (1.º acesso) dos utilizadores do SIGE.
+"""Palavra-passe inicial (1.º acesso) dos utilizadores do SIGE.
 
 O utilizador entra com o código ``escola.ordem`` (ver ``codigo_utilizador``) e, enquanto não escolher a sua
 própria palavra-passe (``senha_redefinida=False``), com a senha inicial.
 
-Senha inicial ALEATÓRIA (v2.9.214)
-----------------------------------
-Cada conta nova recebe uma senha gerada ao acaso, no formato ``XXXX-XXXX`` (alfabeto sem 0/O, 1/I/L, para não
-haver confusão ao ler no papel). Deixou de se formar com dados pessoais (data de nascimento, telefone), que
-qualquer colega ou familiar conhece.
-
-* A senha guarda-se no hash (como qualquer senha) E, **cifrada**, em ``Usuario.senha_inicial_cifrada``, só para a
-  Direcção e o Super Admin a poderem entregar a quem ainda não entrou. A cópia apaga-se sozinha quando o
-  utilizador escolhe a sua senha (``Usuario.save``): depois disso ela não existe em lado nenhum, a não ser o hash.
-* Na entrada aceita-se a senha em maiúsculas ou minúsculas e com ou sem hífen.
-* Contas anteriores a esta regra (sem cópia cifrada e ainda em 1.º acesso) mantêm a regra antiga (aluno: data de
-  nascimento ``dd.mm.aaaa``; restantes: telefone) até serem convertidas com
-  ``python manage.py gerar_senhas_iniciais_aleatorias --aplicar``.
-* Se a cópia cifrada existir mas não puder ser lida (chave mudada), a senha inicial deixa de ser aceite
-  (nunca se recai na regra antiga): repõe-se em «Gerir Senha».
-"""
+Senha inicial por perfil
+------------------------
+* **Direcção da escola** (Administrador, Director, DAP, Chefe da Secretaria): senha inicial ALEATÓRIA (v2.9.216),
+  no formato ``XXXX-XXXX`` (alfabeto sem 0/O, 1/I/L, para não haver confusão ao ler no papel). Guarda-se no hash E,
+  **cifrada**, em ``Usuario.senha_inicial_cifrada``, só para o Super Admin e a Direcção a entregarem a quem ainda não
+  entrou. A cópia apaga-se sozinha quando a pessoa escolhe a sua senha (``Usuario.save``). Na entrada aceita-se em
+  maiúsculas ou minúsculas e com ou sem hífen.
+* **Todos os outros** (alunos, encarregados, professores, funcionários): a regra de sempre — aluno: data de
+  nascimento ``dd.mm.aaaa``; restantes: número de telefone; sem esse dado, o código de acesso. Podem trocá-la quando
+  quiserem (e a janela de primeiro acesso, se estiver ligada, pede-o).
+* Se a cópia cifrada de uma conta da Direcção existir mas não puder ser lida (chave mudada), a senha inicial deixa de
+  ser aceite (nunca se recai na regra de sempre): repõe-se em «Gerir Senha».
+* ``python manage.py gerar_senhas_iniciais_aleatorias`` converte as contas da Direcção que ainda tinham a regra
+  antiga e, com ``--repor-regra-antiga``, devolve os restantes perfis à regra de sempre."""
 import base64
 import hashlib
 import re
 import secrets
 
 from django.conf import settings
+
+# Perfis da Direcção da escola: só estes têm senha inicial aleatória (os restantes entram com a regra de sempre).
+ROLES_DIRECCAO = frozenset({'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA'})
 
 # Sem 0/O, 1/I/L (confundem-se em papel e no ecrã).
 ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
@@ -116,21 +117,42 @@ def _confere_senha_antiga(usuario, senha: str) -> bool:
 
 # --------------------------------------------------------------------------- API
 
+def e_direccao(usuario) -> bool:
+    """True se a conta é da Direcção da escola (a única com senha inicial aleatória)."""
+    return getattr(usuario, 'role', '') in ROLES_DIRECCAO
+
+
 def tem_senha_aleatoria(usuario) -> bool:
-    """True se a conta tem a cópia cifrada da senha inicial aleatória (ou seja, já não usa a regra antiga)."""
-    return bool(getattr(usuario, 'senha_inicial_cifrada', ''))
+    """True se a conta é da Direcção e tem a cópia cifrada da senha inicial aleatória."""
+    return e_direccao(usuario) and bool(getattr(usuario, 'senha_inicial_cifrada', ''))
+
+
+def regra_senha_inicial(usuario, consultar=True) -> str:
+    """Como a pessoa entra no 1.º acesso, em texto (para ecrãs e mensagens; nunca a senha em si).
+
+    `consultar=False` não vai à base de dados (para listas grandes): dá a regra geral do perfil."""
+    if e_direccao(usuario):
+        return 'a senha inicial aleatória que a escola lhe entregou (formato XXXX-XXXX)'
+    if getattr(usuario, 'role', '') == 'ALUNO':
+        if not consultar or _data_nascimento_do_aluno(usuario):
+            return 'a data de nascimento (dd.mm.aaaa)'
+        return 'o código de acesso'
+    if not consultar:
+        return 'o número de telefone (ou, sem telefone, o código de acesso)'
+    if _telefone_normal(_telefone_da_conta(usuario)):
+        return 'o número de telefone'
+    return 'o código de acesso'
 
 
 def senha_inicial_de(usuario) -> str:
     """A senha inicial da conta, tal como é entregue ao utilizador ('' se não houver)."""
-    cifrada = getattr(usuario, 'senha_inicial_cifrada', '')
-    if cifrada:
-        return decifrar(cifrada) or ''
+    if tem_senha_aleatoria(usuario):
+        return decifrar(usuario.senha_inicial_cifrada) or ''
     return _senha_antiga_de(usuario)
 
 
 def senha_inicial_efectiva(usuario) -> str:
-    """A senha inicial que vale hoje: a aleatória ou, nas contas antigas, a regra antiga (ou o código de acesso)."""
+    """A senha inicial que vale hoje: a aleatória (Direcção) ou a regra de sempre (data de nascimento, telefone, código)."""
     if tem_senha_aleatoria(usuario):
         return senha_inicial_de(usuario)
     return senha_inicial_de(usuario) or (getattr(usuario, 'codigo_acesso', '') or '').strip()
@@ -148,20 +170,30 @@ def confere_senha_inicial(usuario, senha) -> bool:
 
 
 def garantir_senha_inicial(usuario) -> str:
-    """Como ``definir_senha_inicial`` mas só gera se a conta ainda não tem senha aleatória.
+    """Como ``definir_senha_inicial`` mas não muda a senha aleatória já entregue (Direcção).
 
     Para os pontos onde o código da conta muda (recodificação, auto-cura, sincronização): a senha aleatória não
-    depende do código, por isso a que já foi entregue continua a valer. Contas antigas (regra antiga) convertem-se aqui."""
+    depende do código, por isso a que já foi entregue continua a valer."""
     if tem_senha_aleatoria(usuario) and senha_inicial_de(usuario):
         return senha_inicial_de(usuario)
     return definir_senha_inicial(usuario)
 
 
 def definir_senha_inicial(usuario) -> str:
-    """Gera uma senha inicial aleatória, grava-a no hash e na cópia cifrada (sem guardar o registo).
+    """Põe a conta na senha inicial do seu perfil (sem guardar o registo) e devolve-a.
 
-    Devolve a senha em claro (para mostrar uma vez, se for preciso). A conta fica em 1.º acesso."""
-    senha = gerar_senha_aleatoria()
-    usuario.set_password(senha)
-    usuario.senha_inicial_cifrada = cifrar(senha)
+    Direcção: gera uma senha aleatória, grava-a no hash e na cópia cifrada. Restantes perfis: a regra de sempre
+    (aluno: data de nascimento dd.mm.aaaa; restantes: telefone; sem esse dado, o código de acesso) e nenhuma cópia
+    cifrada. A conta fica em 1.º acesso."""
+    if e_direccao(usuario):
+        senha = gerar_senha_aleatoria()
+        usuario.set_password(senha)
+        usuario.senha_inicial_cifrada = cifrar(senha)
+        return senha
+    usuario.senha_inicial_cifrada = ''
+    senha = senha_inicial_efectiva(usuario)
+    if senha:
+        usuario.set_password(senha)
+    else:
+        usuario.set_unusable_password()
     return senha

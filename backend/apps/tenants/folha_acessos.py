@@ -1,9 +1,9 @@
 """Folha de acessos da turma (PDF confidencial, só para a Direcção da escola).
 
-Com a senha inicial aleatória (ver ``common/utils/senha_inicial.py``) já ninguém a consegue «adivinhar» pela data de
-nascimento ou pelo telefone; a escola precisa de a entregar. Esta folha lista, para uma turma, o código de utilizador e
-a senha inicial de cada aluno, para se imprimir e recortar/entregar. Quem já escolheu a sua senha não a mostra (ela só
-existe cifrada e irrecuperável; repõe-se em «Gerir Senha»).
+Os alunos entram com o código de utilizador e a senha inicial de sempre (a data de nascimento dd.mm.aaaa; ver
+``common/utils/senha_inicial.py``). Esta folha lista, para uma turma, o código de utilizador de cada aluno e diz como
+entrar, para se imprimir e entregar. A senha em si não se imprime. Quem já escolheu a sua senha aparece como tal
+(repõe-se em «Gerir Senha»).
 
 Acesso por filtros em cascata (Classe → Secção / Área → Turma), nunca por listas abertas: o ecrã devolve só as
 turmas da escola e o PDF só a turma escolhida. Regras de PDF: docs/REGRAS_EXCEL_E_PDF.md.
@@ -28,7 +28,7 @@ from apps.documentos.services.pdf_service import Paragraph, SimpleDocTemplate, r
 from apps.turmas.models import Turma
 from common.permissions.perfis import PorPerfil
 from common.permissions.rbac import IsEscolaAdmin
-from common.utils.senha_inicial import senha_inicial_efectiva, tem_senha_aleatoria
+from common.utils.senha_inicial import regra_senha_inicial
 
 from .relatorio_cadastro_pdf import URL_SISTEMA, VERMELHO, AZUL, _data, _estilo_tabela, _estilos, _t
 
@@ -48,9 +48,9 @@ def acessos_da_turma(turma):
         elif u.senha_redefinida:
             codigo, senha, tipo = u.codigo_acesso or '', '', 'mudou'
         else:
-            codigo, senha, tipo = u.codigo_acesso or '', senha_inicial_efectiva(u), 'inicial'
+            codigo, senha, tipo = u.codigo_acesso or '', regra_senha_inicial(u).replace('a data', 'A data', 1).replace('o código', 'O código', 1), 'inicial'
         linhas.append({'n': n, 'nome': f'{a.nome} {a.apelido or ""}'.strip(), 'codigo': codigo, 'senha': senha,
-                       'tipo': tipo, 'aleatoria': bool(u and tem_senha_aleatoria(u))})
+                       'tipo': tipo})
     return linhas
 
 
@@ -85,16 +85,16 @@ def gerar_folha_acessos_pdf(turma, emitido_por=''):
         Paragraph('Folha de Acessos da Turma', est['titulo']),
         Paragraph(f'{escape(turma.grau_ano or "")} · {escape(turma.area or "")} · Turma {escape(turma.nome or "")} · '
                   f'Ano lectivo {escape(turma.ano_letivo or "")}', est['sub']),
-        Paragraph('DOCUMENTO CONFIDENCIAL — entregue a cada aluno apenas a sua senha e destrua a folha depois.',
+        Paragraph('DOCUMENTO CONFIDENCIAL — entregue a cada aluno apenas o seu código e destrua a folha depois.',
                   est['aviso']),
         Spacer(1, 0.25 * cm),
     ]
 
     larguras = [1.3 * cm, 7.2 * cm, 4.2 * cm, 5.3 * cm]                       # = 18 cm
-    dados = [[Paragraph(h, est['cab']) for h in ('N.º', 'Nome do aluno', 'Código de utilizador', 'Senha inicial')]]
+    dados = [[Paragraph(h, est['cab']) for h in ('N.º', 'Nome do aluno', 'Código de utilizador', 'Senha inicial (como entrar)')]]
     for l in linhas:
         if l['tipo'] == 'inicial':
-            senha = Paragraph(escape(l['senha']) or '—', est['senha'])
+            senha = Paragraph(escape(l['senha']) or '—', est['texto'])
         elif l['tipo'] == 'mudou':
             senha = Paragraph(f'<font name="Times-Italic">{escape(JA_MUDOU)}</font>', est['texto'])
         else:
@@ -110,9 +110,8 @@ def gerar_folha_acessos_pdf(turma, emitido_por=''):
         estilo.add('SPAN', (0, 1), (-1, 1))
     tabela.setStyle(estilo)
     elementos += [tabela, Spacer(1, 0.3 * cm), Paragraph('Como entrar', est['secao']),
-                  Paragraph(f'Abra <b>{URL_SISTEMA}</b>, escreva o <b>código de utilizador</b> e a <b>senha inicial</b>. '
-                            'Na primeira entrada o sistema pede ao aluno que escolha uma senha pessoal; a senha inicial '
-                            'deixa então de existir.', est['nota'])]
+                  Paragraph(f'Abra <b>{URL_SISTEMA}</b>, escreva o <b>código de utilizador</b> e a <b>senha inicial</b> indicada na tabela. '
+                            'O aluno pode trocá-la quando quiser e, na primeira entrada, o sistema pode pedir-lhe que escolha uma senha pessoal.', est['nota'])]
 
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.2 * cm,
@@ -166,11 +165,11 @@ class FolhaAcessosPDFView(_SoDireccao):
         fwd = request.META.get('HTTP_X_FORWARDED_FOR', '')
         registrar_auditoria(
             usuario=request.user, escola=escola, entidade='TURMA', acao='FOLHA_ACESSOS', objeto_id=turma.id,
-            descricao=f'{request.user.nome or request.user.email} emitiu a folha de acessos (com senhas iniciais) da turma {turma.nome}.',
+            descricao=f'{request.user.nome or request.user.email} emitiu a folha de acessos da turma {turma.nome}.',
             ip=(fwd.split(',')[0].strip() if fwd else request.META.get('REMOTE_ADDR')) or '127.0.0.1')
         nome = ''.join(c if c.isalnum() else '_' for c in f'{turma.grau_ano}_{turma.nome}')[:60]
         resp = HttpResponse(pdf, content_type='application/pdf')
         resp['Content-Disposition'] = f'attachment; filename="Folha_Acessos_{nome}.pdf"'
-        resp['Cache-Control'] = 'no-store, private'      # contém senhas: nunca fica em cache
+        resp['Cache-Control'] = 'no-store, private'      # contém códigos de acesso: nunca fica em cache
         resp['Pragma'] = 'no-cache'
         return resp

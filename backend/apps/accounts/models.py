@@ -22,8 +22,8 @@ class UsuarioManager(BaseUserManager):
         else:
             user.set_unusable_password()
         user.save(using=self._db)
-        # Funcionário criado sem senha: o código oficial só nasce no save(); a conta fica com senha inicial aleatória
-        # (e nunca com «código = senha», que seria adivinhável).
+        # Conta criada sem senha: o código oficial só nasce no save(); a conta fica com a senha inicial do seu perfil
+        # (Direcção: aleatória; restantes: telefone ou, sem ele, o código).
         if not password and not cod and user.codigo_acesso and user.escola_id and not user.has_usable_password():
             from common.utils.senha_inicial import definir_senha_inicial
             definir_senha_inicial(user)

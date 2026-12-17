@@ -2092,7 +2092,10 @@ function modalRedefinirMinhaSenha() {
   const u = state.user || {};
   const cod = u.codigo_acesso || u.email || '';
   const obrigatoria = sigeTrocaSenhaObrigatoria();
-  const dicaSenhaInicial = 'a senha inicial que a escola lhe entregou, no formato XXXX-XXXX';
+  // Direcção: senha aleatória entregue pela escola; alunos: data de nascimento; restantes: telefone (ou o código).
+  const dicaSenhaInicial = ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA'].includes(u.role)
+    ? 'a senha inicial que a escola lhe entregou, no formato XXXX-XXXX'
+    : (u.role === 'ALUNO' ? 'a sua data de nascimento (dd.mm.aaaa)' : 'o seu número de telefone ou, se não o tiver, o seu código de acesso');
   const statusSenha = u.senha_redefinida
     ? '<span class="badge bg-success">Personalizada pelo Utilizador</span>'
     : '<span class="badge bg-warning text-dark">Senha inicial: tem de a mudar</span>';
@@ -18213,14 +18216,14 @@ function modalRedefinirSenhaUsuario(userId, userNome, codigoAcessoBruto = '') {
       </div>
       <div class="mb-3">
         <label class="form-label small fw-semibold">Definir Nova Palavra-passe Personalizada</label>
-        <input type="password" id="novaSenhaUsuarioInput" class="form-control" placeholder="Mínimo 8 caracteres (ou gere uma senha inicial nova no botão abaixo)" required minlength="8">
+        <input type="password" id="novaSenhaUsuarioInput" class="form-control" placeholder="Mínimo 8 caracteres (ou reponha a senha inicial no botão abaixo)" required minlength="8">
       </div>
       <button type="submit" class="btn btn-warning fw-semibold w-100 mb-2">
         <i class="bi bi-check-lg me-1"></i> Gravar Nova Senha
       </button>
       ${codigoAcesso ? `
         <button type="button" class="btn btn-outline-dark btn-sm w-100" onclick="reporSenhaParaCodigoOficial('${userId}', '${codigoAcesso}')">
-          <i class="bi bi-arrow-counterclockwise me-1"></i> Gerar senha inicial nova (aleatória)
+          <i class="bi bi-arrow-counterclockwise me-1"></i> Repor a senha inicial
         </button>
       ` : ''}
       <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-2" onclick="reporDoisFactores('${userId}')">
@@ -18254,11 +18257,11 @@ async function reporSenhaParaCodigoOficial(userId, codigoAcesso) {
       body: JSON.stringify({ repor_codigo: true })
     });
     fecharModal();
-    // A senha nova aparece uma vez aqui e fica no Cofre (coluna da senha inicial) até a pessoa a mudar.
-    alert(res?.message || `Senha inicial nova gerada para ${codigoAcesso}.`);
+    // Direcção: a senha aleatória nova aparece uma vez aqui e fica no Cofre até a pessoa a mudar. Restantes: volta à regra de sempre.
+    alert(res?.message || `Senha inicial reposta para ${codigoAcesso}.`);
     carregarCofreUsuarios();
   } catch (err) {
-    alert(err.message || 'Erro ao gerar a senha inicial nova');
+    alert(err.message || 'Erro ao repor a senha inicial');
   }
 }
 

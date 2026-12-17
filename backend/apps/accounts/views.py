@@ -273,15 +273,21 @@ class RedefinirSenhaView(APIView):
             cod_padrao = (user.codigo_acesso or '').strip()
             if not cod_padrao:
                 return Response({'success': False, 'message': 'Este utilizador não possui código oficial atribuído.'}, status=status.HTTP_400_BAD_REQUEST)
-            from common.utils.senha_inicial import definir_senha_inicial
+            from common.utils.senha_inicial import definir_senha_inicial, e_direccao, regra_senha_inicial
             nova_inicial = definir_senha_inicial(user)
             user.senha_redefinida = False
             user.save(update_fields=['password', 'senha_redefinida'])
-            _auditar('REPOR_SENHA', f'{request.user.nome or request.user.email} repôs a senha de {user.nome} ({user.codigo_acesso}) para uma senha inicial nova.')
+            _auditar('REPOR_SENHA', f'{request.user.nome or request.user.email} repôs a senha de {user.nome} ({user.codigo_acesso}) para a senha inicial.')
+            if e_direccao(user):
+                # Direcção: senha aleatória nova, mostrada uma vez aqui e guardada cifrada no Cofre até ser mudada.
+                return Response({
+                    'success': True,
+                    'message': f'Senha de {user.nome} reposta: a senha inicial nova é {nova_inicial} (entregue-a só à pessoa; fica também no Cofre até ela a mudar).',
+                    'senha_inicial': nova_inicial,
+                })
             return Response({
                 'success': True,
-                'message': f'Senha de {user.nome} reposta: a senha inicial nova é {nova_inicial} (entregue-a só à pessoa; fica também no Cofre até ela a mudar).',
-                'senha_inicial': nova_inicial,
+                'message': f'Senha de {user.nome} reposta para a senha inicial: {regra_senha_inicial(user)}.',
             })
 
         if not nova_senha or len(nova_senha) < settings.MIN_SENHA_UTILIZADOR:
@@ -306,6 +312,7 @@ class AlterarMinhaSenhaView(APIView):
     permission_classes = [IsAuthenticated]
 
     def _executar(self, request):
+        from common.utils.senha_inicial import regra_senha_inicial
         user = request.user
         senha_atual = (request.data.get('senha_atual') or request.data.get('senhaAtual') or '').strip()
         nova_senha = (
@@ -326,7 +333,7 @@ class AlterarMinhaSenhaView(APIView):
         if not senha_atual:
             return Response({
                 'success': False,
-                'message': 'Informe a senha actual (no 1.º acesso, a senha inicial que a escola lhe entregou).'
+                'message': f'Informe a senha actual (no 1.º acesso: {regra_senha_inicial(user)}).'
             }, status=status.HTTP_400_BAD_REQUEST)
 
         chave_falhas = f'troca_senha_falhas:{user.pk}'
@@ -341,7 +348,7 @@ class AlterarMinhaSenhaView(APIView):
             _incrementar_falhas(chave_falhas)
             return Response({
                 'success': False,
-                'message': 'A senha actual informada está incorrecta (se ainda não a mudou, é a senha inicial que a escola lhe entregou, no formato XXXX-XXXX).'
+                'message': f'A senha actual informada está incorrecta (se ainda não a mudou, é {regra_senha_inicial(user)}).'
             }, status=status.HTTP_400_BAD_REQUEST)
         cache.delete(chave_falhas)
 

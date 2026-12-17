@@ -1321,9 +1321,11 @@ class UsuariosCredenciaisView(APIView):
                 dados = UsuarioSerializer(usuarios, many=True).data
                 # A senha inicial só se vê enquanto o utilizador não a mudou: depois disso a senha existe
                 # apenas no hash (irreversível) e repõe-se em «Gerir Senha».
-                from common.utils.senha_inicial import senha_inicial_efectiva
+                from common.utils.senha_inicial import e_direccao, regra_senha_inicial, senha_inicial_efectiva
                 for item, u in zip(dados, usuarios):
+                    # O Super Admin vê a senha inicial de TODOS os perfis e escolas (para recuperar quem a esquecer).
                     item['senha_inicial'] = '' if u.senha_redefinida else senha_inicial_efectiva(u)
+                    item['regra_senha_inicial'] = '' if u.senha_redefinida else regra_senha_inicial(u, consultar=False)
                 return Response({
                     'success': True,
                     'data': dados,
@@ -1336,10 +1338,12 @@ class UsuariosCredenciaisView(APIView):
             logger.warning(f"Erro ao sincronizar contas institucionais da escola {escola}: {e}")
         usuarios = list(Usuario.objects.filter(escola=escola).order_by('-date_joined'))
         dados = UsuarioSerializer(usuarios, many=True).data
-        # A Direcção entrega a senha inicial (aleatória) a quem ainda não entrou; a secretaria não chega aqui.
-        from common.utils.senha_inicial import senha_inicial_efectiva
+        # A Direcção entrega a senha inicial (aleatória) às contas da Direcção que ainda não entraram; a secretaria não chega aqui.
+        from common.utils.senha_inicial import e_direccao, regra_senha_inicial, senha_inicial_efectiva
         for item, u in zip(dados, usuarios):
-            item['senha_inicial'] = '' if u.senha_redefinida else senha_inicial_efectiva(u)
+            ver_tudo = getattr(request.user, 'role', '') == 'SUPERADMIN'      # o Super Admin vê todas; a Direcção só as da Direcção
+            item['senha_inicial'] = senha_inicial_efectiva(u) if (not u.senha_redefinida and (ver_tudo or e_direccao(u))) else ''
+            item['regra_senha_inicial'] = '' if u.senha_redefinida else regra_senha_inicial(u, consultar=False)
         return Response({
             'success': True,
             'data': dados

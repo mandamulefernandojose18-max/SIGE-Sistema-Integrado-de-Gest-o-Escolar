@@ -130,7 +130,9 @@ function renderizarTabelaCofreUsuarios(lista) {
           <div class="mt-1">${badgeSenha}</div>
           <div class="mt-1 small">${u.senha_inicial
             ? 'Senha: <code class="user-select-all">' + _escSenha(u.senha_inicial) + '</code>'
-            : '<span class="text-muted">Senha escolhida pelo utilizador</span>'}</div>
+            : (u.regra_senha_inicial
+              ? '<span class="text-muted">Entra com ' + _escSenha(u.regra_senha_inicial) + '</span>'
+              : '<span class="text-muted">Senha escolhida pelo utilizador</span>')}</div>
         </td>
         <td><strong>${u.nome || '-'}</strong></td>
         <td><code>${u.email || '-'}</code></td>

@@ -13,7 +13,6 @@ from common.utils.codigo_utilizador import (
     partes_do_codigo_aluno, proxima_sequencia,
 )
 from common.utils.geografia_mocambique import sincronizar_todos_codigos_oficiais
-from common.utils.senha_inicial import senha_inicial_efectiva
 
 pytestmark = pytest.mark.django_db
 
@@ -60,7 +59,7 @@ def test_aluno_tem_codigo_longo_nos_documentos_e_curto_para_entrar():
     assert conta.codigo_acesso == f'{escola.codigo_escola}.1'
     assert a.codigo_encarregado == f'EE{escola.codigo_escola}.1'
     for entrada in (conta.codigo_acesso, a.matricula):
-        assert _login(entrada, senha_inicial_efectiva(conta)).pk == conta.pk
+        assert _login(entrada, '05.03.2009').pk == conta.pk
 
 
 def test_aluno_professor_e_funcionario_partilham_a_mesma_ordem_da_escola():
@@ -100,52 +99,42 @@ def test_codigos_nunca_se_repetem_entre_escolas_nem_na_mesma_escola():
     assert len(set(cods)) == len(cods)
 
 
-def test_aluno_entra_com_codigo_e_senha_inicial_aleatoria():
+def test_aluno_entra_com_codigo_e_data_de_nascimento_dd_mm_aaaa():
     escola = _escola('Escola Aluno', 'NIF_AL', 'al@sige.mz')
     aluno = Aluno.objects.create(escola=escola, matricula='x', nome='D', data_nascimento='2009-03-05', genero='M')
-    conta = Usuario.objects.get(aluno_id=aluno.id)
-    senha = senha_inicial_efectiva(conta)
-    assert _login(aluno.matricula, senha).aluno_id == aluno.id
-    assert _login(aluno.matricula, senha.lower().replace('-', '')) is not None    # maiúsculas e hífen não contam
-    assert _login(aluno.matricula, 'ZZZZ-9999') is None
-    assert _login(aluno.matricula, '05.03.2009') is None          # a data de nascimento já não é a senha
-    assert _login(aluno.matricula, '05032009') is None
-    assert _login(aluno.matricula, aluno.matricula) is None       # o código também não
+    assert _login(aluno.matricula, '05.03.2009').aluno_id == aluno.id
+    assert _login(aluno.matricula, '05032009') is not None        # só os dígitos contam
+    assert _login(aluno.matricula, '06.03.2009') is None
+    assert _login(aluno.matricula, aluno.matricula) is None       # o código já não é a senha
 
 
-def test_professor_e_funcionario_entram_com_a_senha_inicial_e_nao_com_o_telefone():
+def test_professor_e_funcionario_entram_com_o_telefone():
     escola = _escola('Escola Tel', 'NIF_TEL', 'tel@sige.mz')
     prof = Professor.objects.create(escola=escola, nome='P', email='ptel@tel.mz', especialidade='Química',
                                     telefone='84 123 4567')
-    conta = Usuario.objects.get(professor_id=prof.id)
-    assert _login(prof.codigo, senha_inicial_efectiva(conta)).professor_id == prof.id
-    assert _login(prof.codigo, '841234567') is None               # o telefone já não é a senha
-    assert _login(prof.codigo, '+258 84 123 4567') is None
+    assert _login(prof.codigo, '841234567').professor_id == prof.id
+    assert _login(prof.codigo, '+258 84 123 4567') is not None
+    assert _login(prof.codigo, '841234568') is None
     assert _login(prof.codigo, prof.codigo) is None
 
     func = Usuario.objects.create_user(email='fin@tel.mz', role='FINANCEIRO', escola=escola, telefone='823456789')
-    assert _login(func.codigo_acesso, '823456789') is None
-    assert _login(func.codigo_acesso, senha_inicial_efectiva(func)).pk == func.pk
+    assert _login(func.codigo_acesso, '823456789').pk == func.pk
 
 
-def test_funcionario_sem_senha_nao_fica_com_o_codigo_como_senha():
+def test_funcionario_sem_telefone_entra_com_o_proprio_codigo():
     escola = _escola('Escola SemTel', 'NIF_ST', 'st@sige.mz')
     func = Usuario.objects.create_user(email='sem@tel.mz', role='SECRETARIA', escola=escola)
-    assert _login(func.codigo_acesso, func.codigo_acesso) is None
-    assert _login(func.codigo_acesso, senha_inicial_efectiva(func)).pk == func.pk
+    assert _login(func.codigo_acesso, func.codigo_acesso).pk == func.pk
 
 
 def test_depois_de_mudar_a_senha_a_inicial_deixa_de_valer():
     escola = _escola('Escola Mud', 'NIF_MUD', 'mud@sige.mz')
     func = Usuario.objects.create_user(email='mud@mud.mz', role='FINANCEIRO', escola=escola, telefone='845550000')
-    inicial = senha_inicial_efectiva(func)
-    assert _login(func.codigo_acesso, inicial) is not None
+    assert _login(func.codigo_acesso, '845550000') is not None
     func.set_password('MinhaSenhaNova2026!')
     func.senha_redefinida = True
     func.save()
-    func.refresh_from_db()
-    assert func.senha_inicial_cifrada == ''                        # a cópia cifrada desaparece
-    assert _login(func.codigo_acesso, inicial) is None
+    assert _login(func.codigo_acesso, '845550000') is None
     assert _login(func.codigo_acesso, 'MinhaSenhaNova2026!') is not None
 
 
@@ -171,7 +160,7 @@ def test_recodificacao_converte_codigos_antigos_e_preserva_palavra_passe_redefin
     up.refresh_from_db()
     assert codigo_aluno_valido(aluno.matricula, escola.codigo_escola)
     assert codigo_valido(prof.codigo, escola.codigo_escola)
-    assert ua.codigo_acesso == codigo_de_entrada(aluno.matricula) and ua.check_password(senha_inicial_efectiva(ua)) and not ua.check_password('01.01.2009')   # senha inicial aleatória
+    assert ua.codigo_acesso == codigo_de_entrada(aluno.matricula) and ua.check_password('01.01.2009')       # senha inicial = nascimento
     assert up.codigo_acesso == prof.codigo and up.check_password('MinhaSenhaNova2026!')  # senha redefinida mantém-se
 
 
@@ -194,7 +183,7 @@ def test_director_de_turma_e_de_classe_usam_o_codigo_do_professor():
     t = Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='10ª Classe', ano_letivo='2026', director_turma=prof, director_classe=prof,
                              dt_status_homologacao='HOMOLOGADO', dc_status_homologacao='HOMOLOGADO')
     assert t.codigo_director_turma == prof.codigo and t.codigo_director_classe == prof.codigo
-    assert _login(prof.codigo, senha_inicial_efectiva(Usuario.objects.get(professor_id=prof.id))).professor_id == prof.id
+    assert _login(prof.codigo, '842223344').professor_id == prof.id
 
 
 def test_falha_ao_criar_a_conta_do_aluno_fica_registada(monkeypatch):

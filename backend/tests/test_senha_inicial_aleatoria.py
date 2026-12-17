@@ -1,4 +1,5 @@
-"""Senha inicial aleatória: formato, cifra, entrada tolerante, apagamento ao trocar, folha de acessos e conversão."""
+"""Senha inicial por perfil: aleatória só na Direcção (formato, cifra, entrada tolerante, apagamento ao trocar, Cofre,
+Folha de acessos e conversão); os restantes perfis entram com a regra de sempre (data de nascimento, telefone, código)."""
 import re
 import uuid
 from io import StringIO
@@ -22,15 +23,15 @@ def escola(db):
                                  email='sa@sige.mz', plano=plano, status='ATIVA')
 
 
-def _conta(escola, role='PROFESSOR', **extra):
+def _conta(escola, role='DIRECTOR_ESCOLA', **extra):
     return Usuario.objects.create_user(
         email=f'{role.lower()}.{uuid.uuid4().hex[:8]}@sige.mz', nome=f'Conta {role}', role=role, escola=escola,
         password=extra.pop('password', None) or 'x', codigo_acesso=extra.pop('codigo_acesso', f'0101S091.{uuid.uuid4().int % 10**6}'),
         **extra)
 
 
-def _com_inicial(escola, role='PROFESSOR', **extra):
-    """Conta criada como o sistema cria (senha = código ⇒ senha inicial aleatória)."""
+def _com_inicial(escola, role='DAP', **extra):
+    """Conta criada como o sistema cria (senha = código ⇒ senha inicial do perfil; Direcção: aleatória)."""
     cod = f'0101S091.{uuid.uuid4().int % 10**6}'
     return Usuario.objects.create_user(
         email=f'{role.lower()}.{uuid.uuid4().hex[:8]}@sige.mz', nome=f'Conta {role}', role=role, escola=escola,
@@ -123,7 +124,7 @@ def test_chave_perdida_nao_faz_voltar_a_regra_antiga(escola, settings):
 
 
 @pytest.mark.django_db
-def test_conta_antiga_sem_copia_continua_a_regra_antiga_ate_ser_convertida(escola):
+def test_conta_da_direccao_antiga_sem_copia_continua_a_regra_antiga_ate_ser_convertida(escola):
     u = _conta(escola, telefone='84 123 4567')
     u.senha_redefinida = False
     u.save()
@@ -185,10 +186,11 @@ def test_folha_de_acessos_pdf_da_turma(escola):
     assert 'no-store' in r['Cache-Control']
     assert dir_.get(f'/api/v1/escola-admin/folha-acessos/pdf?turma={outra.id}').status_code == 200   # turma vazia também sai
     assert dir_.get('/api/v1/escola-admin/folha-acessos/pdf?turma=lixo').status_code == 400
-    # linhas: a conta do aluno existe com senha aleatória
+    # linhas: o aluno entra com o código e a data de nascimento; a folha diz como entrar, sem imprimir a senha
     from apps.tenants.folha_acessos import acessos_da_turma
     linhas = acessos_da_turma(turma)
-    assert len(linhas) == 1 and FORMATO.match(linhas[0]['senha']) and linhas[0]['aleatoria'] and linhas[0]['nome'] == 'Maria Silva'
+    assert len(linhas) == 1 and linhas[0]['nome'] == 'Maria Silva' and linhas[0]['codigo']
+    assert linhas[0]['tipo'] == 'inicial' and 'data de nascimento' in linhas[0]['senha'].lower() and '05.03.2010' not in linhas[0]['senha']
 
 
 @pytest.mark.django_db
@@ -239,7 +241,128 @@ def test_mudar_o_codigo_da_conta_nao_muda_a_senha_ja_entregue(escola):
 
 
 @pytest.mark.django_db
-def test_funcionario_criado_sem_senha_recebe_senha_aleatoria(escola):
-    f = Usuario.objects.create_user(email='semsenha@sige.mz', role='SECRETARIA', escola=escola)
+def test_chefe_da_secretaria_criado_sem_senha_recebe_senha_aleatoria(escola):
+    f = Usuario.objects.create_user(email='semsenha@sige.mz', role='CHEFE_SECRETARIA', escola=escola)
     assert f.codigo_acesso and FORMATO.match(si.senha_inicial_efectiva(f)) and f.check_password(si.senha_inicial_efectiva(f))
     assert not f.check_password(f.codigo_acesso)
+
+# ------------------------------------------------------------------ restantes perfis: a regra de sempre
+@pytest.mark.django_db
+def test_so_a_direccao_tem_senha_aleatoria(escola):
+    for role in ('ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA'):
+        u = _com_inicial(escola, role)
+        assert si.e_direccao(u) and si.tem_senha_aleatoria(u) and FORMATO.match(si.senha_inicial_efectiva(u)), role
+    for role in ('SECRETARIA', 'PROFESSOR', 'FINANCEIRO'):
+        u = _com_inicial(escola, role, telefone='84 123 4567')
+        assert not si.e_direccao(u) and not si.tem_senha_aleatoria(u) and u.senha_inicial_cifrada == '', role
+        assert si.confere_senha_inicial(u, '841234567') and si.confere_senha_inicial(u, '+258 84 123 4567'), role
+        assert u.check_password(si.senha_inicial_efectiva(u)), role
+        assert not FORMATO.match(si.senha_inicial_efectiva(u))
+
+
+@pytest.mark.django_db
+def test_sem_telefone_a_senha_inicial_e_o_codigo(escola):
+    u = _com_inicial(escola, 'SECRETARIA')
+    assert si.confere_senha_inicial(u, u.codigo_acesso) and u.check_password(u.codigo_acesso)
+    assert si.regra_senha_inicial(u) == 'o código de acesso'
+
+
+@pytest.mark.django_db
+def test_aluno_entra_com_a_data_de_nascimento(escola):
+    import datetime
+    from apps.alunos.models import Aluno
+    from apps.turmas.models import Turma
+    turma = Turma.objects.create(escola=escola, nome='A', grau_ano='10ª Classe', area='Ciências', ano_letivo='2026')
+    a = Aluno.objects.create(escola=escola, turma=turma, classe='10ª Classe', nome='Rui', apelido='Cossa',
+                             data_nascimento=datetime.date(2010, 3, 5), genero='M', ano_ingresso=2026)
+    conta = Usuario.objects.get(aluno_id=a.id)
+    assert not si.tem_senha_aleatoria(conta) and conta.check_password('05.03.2010')
+    assert si.confere_senha_inicial(conta, '05032010') and not si.confere_senha_inicial(conta, '06.03.2010')
+    assert si.regra_senha_inicial(conta) == 'a data de nascimento (dd.mm.aaaa)'
+
+
+@pytest.mark.django_db
+def test_repor_senha_de_quem_nao_e_da_direccao_volta_a_regra_de_sempre(escola):
+    dir_ = _direccao(escola)
+    u = _com_inicial(escola, 'PROFESSOR', telefone='841234567')
+    u.set_password('OutraSenha2026!')
+    u.senha_redefinida = True
+    u.save()
+    r = dir_.post(f'/api/v1/auth/usuarios/{u.id}/redefinir-senha/', {'repor_codigo': True}, format='json')
+    assert r.status_code == 200, r.content
+    assert 'senha_inicial' not in r.json() and 'telefone' in r.json()['message']
+    u.refresh_from_db()
+    assert u.check_password('841234567') and not u.senha_redefinida and u.senha_inicial_cifrada == ''
+
+
+@pytest.mark.django_db
+def test_cofre_nao_mostra_senha_a_quem_nao_e_da_direccao_mas_diz_como_entra(escola):
+    dir_ = _direccao(escola)
+    func = _com_inicial(escola, 'SECRETARIA', telefone='841234567')
+    chefe = _com_inicial(escola, 'CHEFE_SECRETARIA')
+    itens = {i['id']: i for i in dir_.get('/api/v1/escola-admin/usuarios-credenciais').json()['data']}
+    assert itens[str(func.id)]['senha_inicial'] == '' and 'telefone' in itens[str(func.id)]['regra_senha_inicial']
+    assert FORMATO.match(itens[str(chefe.id)]['senha_inicial'])
+
+
+@pytest.mark.django_db
+def test_comando_devolve_a_regra_de_sempre_a_quem_nao_e_da_direccao(escola):
+    prof = _conta(escola, 'PROFESSOR', telefone='841234567')
+    prof.senha_redefinida = False
+    prof.senha_inicial_cifrada = si.cifrar('ABCD-2345')          # ficou convertido por engano
+    prof.set_password('ABCD-2345')
+    prof.save()
+    antiga_dir = _conta(escola, 'DAP', telefone='842222222')
+    antiga_dir.senha_redefinida = False
+    antiga_dir.save()
+
+    saida = StringIO()
+    call_command('gerar_senhas_iniciais_aleatorias', stdout=saida)          # ensaio: nada muda
+    assert 'Ensaio' in saida.getvalue() and Usuario.objects.get(pk=prof.pk).senha_inicial_cifrada
+    call_command('gerar_senhas_iniciais_aleatorias', '--aplicar', '--repor-regra-antiga', stdout=StringIO())
+    prof.refresh_from_db()
+    antiga_dir.refresh_from_db()
+    assert prof.senha_inicial_cifrada == '' and prof.check_password('841234567') and not prof.check_password('ABCD-2345')
+    assert si.tem_senha_aleatoria(antiga_dir) and not si.confere_senha_inicial(antiga_dir, '842222222')
+
+@pytest.mark.django_db
+def test_super_admin_ve_a_senha_inicial_de_todos_os_perfis_e_escolas(escola):
+    sa = Usuario.objects.create_superuser(email='sa.cofre@sige.mz', password='SenhaDoDono-2026!')
+    prof = _com_inicial(escola, 'PROFESSOR', telefone='841234567')
+    dir_ = _com_inicial(escola, 'DIRECTOR_ESCOLA')
+    ja = _com_inicial(escola, 'DAP')
+    ja.senha_redefinida = True
+    ja.save()
+    c = APIClient(raise_request_exception=False)
+    c.credentials(HTTP_AUTHORIZATION=f'Bearer {RefreshToken.for_user(sa).access_token}')
+    itens = {i['id']: i for i in c.get('/api/v1/escola-admin/usuarios-credenciais?tamanho=100').json()['data']}
+    assert itens[str(prof.id)]['senha_inicial'] == '841234567'              # regra de sempre, visível ao Super Admin
+    assert FORMATO.match(itens[str(dir_.id)]['senha_inicial'])             # aleatória da Direcção
+    assert itens[str(ja.id)]['senha_inicial'] == ''                        # já escolheu a sua: repõe-se com «Gerir Senha»
+    # Com uma escola escolhida, o Super Admin continua a ver todos os perfis dessa escola.
+    c.credentials(HTTP_AUTHORIZATION=f'Bearer {RefreshToken.for_user(sa).access_token}', HTTP_X_TENANT_ID=str(escola.id))
+    itens = {i['id']: i for i in c.get('/api/v1/escola-admin/usuarios-credenciais').json()['data']}
+    assert itens[str(prof.id)]['senha_inicial'] == '841234567'
+
+
+@pytest.mark.django_db
+def test_super_admin_repoe_a_senha_de_qualquer_utilizador(escola):
+    sa = Usuario.objects.create_superuser(email='sa.repor@sige.mz', password='SenhaDoDono-2026!')
+    alvo = _com_inicial(escola, 'PROFESSOR', telefone='841234567')
+    alvo.set_password('EscolhidaPelaPessoa1!')
+    alvo.senha_redefinida = True
+    alvo.save()
+    c = APIClient(raise_request_exception=False)
+    c.credentials(HTTP_AUTHORIZATION=f'Bearer {RefreshToken.for_user(sa).access_token}')
+    r = c.post(f'/api/v1/auth/usuarios/{alvo.id}/redefinir-senha/', {'repor_codigo': True}, format='json')
+    assert r.status_code == 200, r.content
+    alvo.refresh_from_db()
+    assert alvo.check_password('841234567') and not alvo.senha_redefinida
+    alvo2 = _com_inicial(escola, 'DAP')
+    alvo2.set_password('EscolhidaPelaPessoa1!')
+    alvo2.senha_redefinida = True
+    alvo2.save()
+    r = c.post(f'/api/v1/auth/usuarios/{alvo2.id}/redefinir-senha/', {'repor_codigo': True}, format='json')
+    nova = r.json()['senha_inicial']
+    alvo2.refresh_from_db()
+    assert FORMATO.match(nova) and alvo2.check_password(nova)
