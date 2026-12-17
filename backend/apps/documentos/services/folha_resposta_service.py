@@ -838,14 +838,16 @@ def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_fo
 
     # IV — Classificação
     _caixa(c, xii, yiii, wii, hiii, 'IV   CLASSIFICAÇÃO')
-    _campo(c, xii + 3, yiii + 6, 33, 'Acertos (n.º)', '', tam_rot=9)
+    # Três filas bem espaçadas (espaço para escrever à mão): no Exame Final a caixa é mais alta e dá mais folga
+    y_c, passo_c = 6.0, (11.0 if vig else 8.2)
+    _campo(c, xii + 3, yiii + y_c, 33, 'Acertos (n.º)', '', tam_rot=9)
     c.setFont(FONTE_B, 12)
-    c.drawString((xii + 37) * mm, _y(yiii + 11.6), f"/ {config['n_perguntas']}")
+    c.drawString((xii + 37) * mm, _y(yiii + y_c + 5.6), f"/ {config['n_perguntas']}")
     rot1, rot2 = rotulos_correccao(config)
-    _campo(c, xii + 3, yiii + 13.6, 33, f'{rot1} (valores)', '', tam_rot=7.4)
-    _campo(c, xii + 38, yiii + 13.6, 33, f'{rot2} (valores)', '', tam_rot=7.4)
-    _campo(c, xii + 3, yiii + 21.2, 33, 'Ass. do Professor', '', tam_rot=9)
-    _campo(c, xii + 38, yiii + 21.2, 33, 'Ass. do Professor', '', tam_rot=9)
+    _campo(c, xii + 3, yiii + y_c + passo_c, 33, f'{rot1} (valores)', '', tam_rot=7.4)
+    _campo(c, xii + 38, yiii + y_c + passo_c, 33, f'{rot2} (valores)', '', tam_rot=7.4)
+    _campo(c, xii + 3, yiii + y_c + 2 * passo_c, 33, 'Ass. do Professor', '', tam_rot=9)
+    _campo(c, xii + 38, yiii + y_c + 2 * passo_c, 33, 'Ass. do Professor', '', tam_rot=9)
 
     # Instruções gerais + grelha
     _bloco_instrucoes(c, 121.5 + d, config['instrucao_extra'])
