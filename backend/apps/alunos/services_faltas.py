@@ -18,6 +18,7 @@ from apps.documentos.services.xlsx_seguro import guardar_xlsx_seguro
 
 from .models import JustificacaoFalta, PresencaAluno
 from .services_assiduidade import STATUS_FALTA, _intervalos_trimestres, agregar_faltas, trimestre_da_data
+from apps.tenants.identidade_visual import documento
 
 ROT_TRIM = {1: '1.º Trimestre', 2: '2.º Trimestre', 3: '3.º Trimestre'}
 
@@ -188,6 +189,7 @@ def _xlsx_titulo_tabela(cell):
     cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
 
 
+@documento('lista')
 def gerar_pivot_xlsx(pivot, escola, filtros):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font
@@ -249,6 +251,7 @@ def _linhas_detalhe(det):
     return out
 
 
+@documento('lista')
 def gerar_detalhe_xlsx(det, escola, filtros):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font

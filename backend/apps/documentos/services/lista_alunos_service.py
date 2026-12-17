@@ -204,6 +204,7 @@ def lista_pdf(escola, titulo, dados_incluidos, excluidos=(), referencia='', todo
     return buf.getvalue()
 
 
+@documento('lista')
 def lista_xlsx(escola, titulo, dados_incluidos, excluidos=(), referencia='', todos=None, cor=None):
     """Excel (gravado por guardar_xlsx_seguro), folha «Alunos»: estatística H/M/HM e lista com os excluídos a vermelho e o motivo."""
     import openpyxl

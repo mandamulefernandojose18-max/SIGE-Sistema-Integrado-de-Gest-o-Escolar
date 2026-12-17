@@ -214,6 +214,7 @@ def pdf_lista(cab, linhas):
     return buf.getvalue()
 
 
+@documento('lista')
 def xlsx_lista(cab, linhas):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side

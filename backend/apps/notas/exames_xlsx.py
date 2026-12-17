@@ -9,6 +9,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
 from apps.documentos.services.xlsx_seguro import guardar_xlsx_seguro
+from apps.tenants.identidade_visual import documento
 
 PERIODOS = {'MANHA': 'Manhã', 'TARDE': 'Tarde', 'NOITE': 'Noturno'}
 _AZUL = PatternFill('solid', fgColor='1E3A8A')
@@ -48,6 +49,7 @@ def _bytes(wb):
     return guardar_xlsx_seguro(wb)
 
 
+@documento('lista')
 def xlsx_calendario(escola, ano, grupos):
     wb = Workbook()
     ws = wb.active
@@ -66,6 +68,7 @@ def xlsx_calendario(escola, ano, grupos):
     return _bytes(wb)
 
 
+@documento('lista')
 def xlsx_juris(escola, ano, epoca, juris):
     wb = Workbook()
     ws = wb.active
@@ -86,6 +89,7 @@ def xlsx_juris(escola, ano, epoca, juris):
     return _bytes(wb)
 
 
+@documento('lista')
 def xlsx_excluidos(escola, ano, classe, grupos):
     wb = Workbook()
     ws = wb.active
@@ -109,6 +113,7 @@ def xlsx_excluidos(escola, ano, classe, grupos):
     return _bytes(wb)
 
 
+@documento('lista')
 def xlsx_exames_aluno(escola, nome, ano, classe, itens):
     wb = Workbook()
     ws = wb.active

@@ -7,6 +7,7 @@ import io
 
 from apps.documentos.services.xlsx_seguro import guardar_xlsx_seguro
 from django.db.models import Count, Q
+from apps.tenants.identidade_visual import documento
 
 COLUNAS = ['N.º', 'Matrícula', 'Nome do aluno', 'Aulas', 'Presenças', 'F. justif.', 'F. injustif.', 'Atrasos', '% Faltas']
 
@@ -104,6 +105,7 @@ def _subtitulo(filtros):
     return ' | '.join(partes)
 
 
+@documento('lista')
 def gerar_xlsx(resumo, escola, filtros):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font

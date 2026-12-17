@@ -20,6 +20,7 @@ from apps.documentos.services.xlsx_seguro import guardar_xlsx_seguro
 from apps.documentos.services.topo_director import topo_cabecalho_director
 from apps.notas.exames_pdf import _doc, _esc, _tabela
 from apps.notas.exames_xlsx import _cabecalho as _cab_xlsx, _titulos
+from apps.tenants.identidade_visual import documento
 
 TURNOS = {'MANHA': 'Manhã', 'TARDE': 'Tarde', 'NOITE': 'Noite'}
 LINHA = '________________________'
@@ -164,6 +165,7 @@ def _assinatura_dap_xlsx(ws, escola):
     ws.cell(ws.max_row - 1, 1).font = Font(name=TNR, size=12, bold=True)
 
 
+@documento('lista')
 def xlsx_turma(escola, turma, ocupacao):
     wb = Workbook()
     ws = wb.active
@@ -177,6 +179,7 @@ def xlsx_turma(escola, turma, ocupacao):
     return guardar_xlsx_seguro(wb)
 
 
+@documento('lista')
 def xlsx_relacao_nominal(escola, turma, alunos):
     wb = Workbook()
     ws = wb.active

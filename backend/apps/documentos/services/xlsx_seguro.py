@@ -382,6 +382,28 @@ def padronizar_fontes_e_cabecalhos(ws):
             if fundo and _fonte_clara(cel) and cel.alignment.horizontal != 'centerContinuous':
                 cel.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
 
+def aplicar_cor_titulo(wb):
+    """Troca o azul de origem dos cabeçalhos pela cor de título que a escola escolheu para este documento.
+
+    Corre no fim, depois de tudo o que reconhece os cabeçalhos pelo azul de origem (zebra, linhas, larguras). Sem escolha
+    (ou fora de um documento da escola) não muda nada.
+    """
+    from openpyxl.styles import PatternFill
+    from apps.tenants.identidade_visual import cor_titulo
+    nova = cor_titulo(_AZUL_CABECALHO).lstrip('#').upper()      # o openpyxl quer «RRGGBB», sem o «#»
+    if nova == _AZUL_CABECALHO:
+        return wb
+    for ws in wb.worksheets:
+        for linha in ws.iter_rows():
+            for cel in linha:
+                if _cor_fundo(cel) == _AZUL_CABECALHO:
+                    cel.fill = PatternFill(fill_type='solid', start_color=nova, end_color=nova)
+        rgb = getattr(ws.sheet_properties.tabColor, 'rgb', None)
+        if isinstance(rgb, str) and rgb[-6:].upper() == _AZUL_CABECALHO:
+            ws.sheet_properties.tabColor = nova
+    return wb
+
+
 def embelezar_workbook(wb):
     """
     Apresentação final de todos os documentos Excel do SIGE:
@@ -430,6 +452,7 @@ def embelezar_workbook(wb):
         ws.sheet_view.zoomScale = 100
         ws.print_options.horizontalCentered = True
         ws.sheet_properties.tabColor = '1E3A8A'
+    aplicar_cor_titulo(wb)
     return wb
 
 

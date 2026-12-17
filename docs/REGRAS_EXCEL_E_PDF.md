@@ -31,6 +31,8 @@ Só são aceites exceções com `guardar_xlsx_seguro(wb, embelezar=False)` para 
 | Entre linhas de dados | **ponteada** (`dotted`) | cinzento `94A3B8` |
 | Verticais de dados | fina (`thin`) | cinzento `CBD5E1` |
 
+**Cor do cabeçalho escolhida pela escola:** `1E3A8A` é a cor de origem; a escola pode escolher outra cor de título por documento (Definições & Logótipo). `aplicar_cor_titulo` (`xlsx_seguro.py`) troca-a no fim, por isso o código novo continua a usar `1E3A8A` e a identificar cabeçalhos por ela, e todo o gerador Excel de documentos da escola leva `@documento(...)` para saber a que escola e documento pertence.
+
 Sugestões adoptadas (a mais): fundo branco sólido em todas as tabelas (nunca transparente), zebra `F1F5F9`, cabeçalho azul `1E3A8A` com letra branca, notas negativas a vermelho, números alinhados à direita e texto à esquerda, e uma só moldura por tabela. Para formulários (ex.: folha de resposta) cada alternativa é uma célula rectangular com moldura.
 
 ### 1.2 Folhas de layout fixo (formulários)
