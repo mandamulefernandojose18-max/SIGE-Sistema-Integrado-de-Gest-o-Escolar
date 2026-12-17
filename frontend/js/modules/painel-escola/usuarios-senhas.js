@@ -6,9 +6,82 @@
 // ==================== COFRE DE CREDENCIAIS DA ESCOLA ====================
 // cacheUsuariosCofre: declarado no js/app.js (nao repetir aqui, senao o ficheiro nao carrega).
 
+function _escSenha(t) {
+  const d = document.createElement('div');
+  d.textContent = t == null ? '' : String(t);
+  return d.innerHTML;
+}
+
+// ---- Folha de acessos da turma (PDF): filtros em cascata Classe → Secção / Área → Turma ----
+let _folhaTurmas = [];
+
+function _opcaoFolha(valor, texto) {
+  return '<option value="' + _escSenha(valor).replace(/"/g, '&quot;') + '">' + _escSenha(texto) + '</option>';
+}
+
+async function carregarFolhaAcessosFiltros() {
+  const selClasse = document.getElementById('faClasse');
+  if (!selClasse) return;
+  const ano = document.getElementById('usuariosSenhasAnoSelect')?.value || '';
+  try {
+    const r = await apiFetch('/api/v1/escola-admin/folha-acessos/turmas' + (ano ? '?ano=' + encodeURIComponent(ano) : ''), { noCache: true });
+    _folhaTurmas = (r && Array.isArray(r.data)) ? r.data : [];
+  } catch (_) {
+    _folhaTurmas = [];
+  }
+  const classes = Array.from(new Set(_folhaTurmas.map(t => t.classe)));
+  selClasse.innerHTML = _opcaoFolha('', classes.length ? 'Seleccione a classe' : 'Sem turmas cadastradas neste ano lectivo')
+    + classes.map(c => _opcaoFolha(c, c)).join('');
+  selClasse.disabled = !classes.length;
+  folhaMudouClasse();
+}
+
+function folhaMudouClasse() {
+  const classe = document.getElementById('faClasse')?.value || '';
+  const selArea = document.getElementById('faArea');
+  if (!selArea) return;
+  const areas = Array.from(new Set(_folhaTurmas.filter(t => t.classe === classe).map(t => t.area)));
+  selArea.innerHTML = _opcaoFolha('', classe ? 'Seleccione a secção / área' : 'Seleccione primeiro a classe')
+    + areas.map(a => _opcaoFolha(a, a)).join('');
+  selArea.disabled = !classe;
+  folhaMudouArea();
+}
+
+function folhaMudouArea() {
+  const classe = document.getElementById('faClasse')?.value || '';
+  const area = document.getElementById('faArea')?.value || '';
+  const selTurma = document.getElementById('faTurma');
+  if (!selTurma) return;
+  const turmas = _folhaTurmas.filter(t => t.classe === classe && t.area === area);
+  selTurma.innerHTML = _opcaoFolha('', area ? 'Seleccione a turma' : 'Seleccione primeiro a secção / área')
+    + turmas.map(t => _opcaoFolha(t.id, t.nome)).join('');
+  selTurma.disabled = !area;
+  folhaMudouTurma();
+}
+
+function folhaMudouTurma() {
+  const btn = document.getElementById('faEmitir');
+  if (btn) btn.disabled = !(document.getElementById('faTurma')?.value);
+}
+
+async function emitirFolhaAcessos() {
+  const turma = document.getElementById('faTurma')?.value || '';
+  if (!turma) return;
+  const t = _folhaTurmas.find(x => x.id === turma) || {};
+  const btn = document.getElementById('faEmitir');
+  if (btn) btn.disabled = true;
+  try {
+    await downloadFicheiroBinario('/api/v1/escola-admin/folha-acessos/pdf?turma=' + encodeURIComponent(turma),
+      'Folha_Acessos_' + String((t.classe || '') + '_' + (t.nome || 'turma')).replace(/[^A-Za-z0-9]+/g, '_') + '.pdf');
+  } finally {
+    folhaMudouTurma();
+  }
+}
+
 async function carregarCofreUsuarios() {
   const container = document.getElementById('tabelaCofreUsuariosCorpo');
   if (!container) return;
+  carregarFolhaAcessosFiltros();
   container.innerHTML = '<tr><td colspan="8" class="text-center py-4"><div class="spinner-border text-primary spinner-border-sm me-2"></div>A aceder ao cofre da escola...</td></tr>';
   try {
     const res = await apiFetch('/api/v1/escola-admin/usuarios-credenciais');
@@ -55,6 +128,9 @@ function renderizarTabelaCofreUsuarios(lista) {
         <td>
           <span class="badge bg-dark text-white font-monospace">${u.codigo_acesso || '-'}</span>
           <div class="mt-1">${badgeSenha}</div>
+          <div class="mt-1 small">${u.senha_inicial
+            ? 'Senha: <code class="user-select-all">' + _escSenha(u.senha_inicial) + '</code>'
+            : '<span class="text-muted">Senha escolhida pelo utilizador</span>'}</div>
         </td>
         <td><strong>${u.nome || '-'}</strong></td>
         <td><code>${u.email || '-'}</code></td>
@@ -97,3 +173,8 @@ window.carregarCofreUsuarios = carregarCofreUsuarios;
 window.renderizarTabelaCofreUsuarios = renderizarTabelaCofreUsuarios;
 window.renderizarTabelaCofre = renderizarTabelaCofre;
 window.filtrarUsuariosCofre = filtrarUsuariosCofre;
+window.carregarFolhaAcessosFiltros = carregarFolhaAcessosFiltros;
+window.folhaMudouClasse = folhaMudouClasse;
+window.folhaMudouArea = folhaMudouArea;
+window.folhaMudouTurma = folhaMudouTurma;
+window.emitirFolhaAcessos = emitirFolhaAcessos;

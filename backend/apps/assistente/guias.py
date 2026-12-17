@@ -152,7 +152,7 @@ GUIAS = [
     {'id': 'administradores_escolas_guia', 'destino': 'administradores-escolas', 'rotulo': 'Abrir Administradores das Instituições',
      'chaves': [' administradores das instituicoes', ' administrador da escola', ' administradores das escolas', ' cadastrar administrador', ' eliminar administrador', ' editar administrador'],
      'texto': 'Em Administradores das Instituições (exclusivo do Super Administrador) gere os administradores de cada escola: use «Novo administrador» para registar (instituição, nome, telefone e e-mail), o lápis para editar, o botão de pessoa para desactivar ou reactivar e o caixote para eliminar. Filtre por instituição, estado ou pesquisa; a lista é paginada. '
-              'O código de acesso é «código da escola.nº de ordem» e a senha inicial é o telefone. Uma instituição nunca fica sem administrador: o último não se elimina nem se desactiva. O nome do administrador passa para os documentos oficiais da escola.'},
+              'O código de acesso é «código da escola.nº de ordem» e a senha inicial é aleatória (formato XXXX-XXXX), que a Direcção consulta no Cofre. Uma instituição nunca fica sem administrador: o último não se elimina nem se desactiva. O nome do administrador passa para os documentos oficiais da escola.'},
     {'id': 'logotipos_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
      'chaves': [' logotipo', ' emblema', ' marca de agua', ' marca d agua', ' identidade visual', ' importar logo'],
      'texto': 'Cada instituição tem os seus próprios logótipos e emblemas; nenhuma vê ou usa os de outra. Em Definições & Logótipo (escolha o Ano Lectivo e Buscar) importe uma ou várias imagens (PNG, JPG ou WebP até 2 MB, '
@@ -184,13 +184,13 @@ GUIAS = [
      'chaves': [' direccao da escola', ' adicionar director', ' editar director', ' director adjunto', ' outro director', ' director pedagogico', ' adicionar chefe da secretaria'],
      'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '
               'Use o lápis para editar nome, telefone e e-mail; use «Adicionar» para registar o Director Pedagógico ou a Chefe da Secretaria (são os únicos cargos que o Director da Escola cadastra; o Director Adjunto Pedagógico é o Director Pedagógico, sem diferença) e o botão de pessoa para desactivar ou reactivar. '
-              'O Director titular não pode ser desactivado e só pode haver um Chefe da Secretaria activo. O código de acesso é «código da escola.nº de ordem» e a senha inicial é o telefone. '
+              'O Director titular não pode ser desactivado e só pode haver um Chefe da Secretaria activo. O código de acesso é «código da escola.nº de ordem» e a senha inicial é aleatória (formato XXXX-XXXX), que a Direcção consulta no Cofre. '
               'O nome de cada titular passa automaticamente para os documentos oficiais. O Super Administrador faz o mesmo em Editar Escola, no separador Direcção. O contacto de cada membro da Direcção é pessoal: nunca é o contacto da instituição, que se regista à parte no cadastro da escola (Contacto da Instituição).'},
     {'id': 'funcionarios_secretaria_guia', 'destino': 'funcionarios-secretaria', 'rotulo': 'Abrir Funcionários da Secretaria',
      'chaves': [' funcionarios da secretaria', ' funcionario da secretaria', ' cadastrar funcionario', ' chefe da secretaria', ' administrativo da secretaria', ' funcoes da secretaria'],
      'texto': 'Os funcionários são cadastrados pela Secretaria (Chefe da Secretaria e funcionários da Secretaria): docentes em Cadastro de Professores e não docentes aqui, em Funcionários da Secretaria. O Director da Escola cadastra apenas o Director Pedagógico e a Chefe da Secretaria (em Direcção da Escola); a Direcção só consulta esta lista e exporta o PDF ou Excel. '
               'Em Funcionários da Secretaria cadastra os funcionários da Secretaria e a função de cada um '
-              '(Chefe da Secretaria, Administrativo, Escriturário, Arquivista, etc.); a Secretaria pode ter um ou mais funcionários. Cada funcionário recebe um código de acesso no formato «código da escola.nº de ordem» (ex.: 03029924.1) e a senha inicial é o seu número de telefone (pode mudá-la depois de entrar). '
+              '(Chefe da Secretaria, Administrativo, Escriturário, Arquivista, etc.); a Secretaria pode ter um ou mais funcionários. Cada funcionário recebe um código de acesso no formato «código da escola.nº de ordem» (ex.: 03029924.1) e a senha inicial é aleatória (formato XXXX-XXXX; a Direcção consulta-a no Cofre) e pode mudá-la depois de entrar. '
               'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado. '
               'O formulário pede a ficha completa: nome, género, data de nascimento, naturalidade, filiação (pai e mãe), categoria, área de formação, NUIT (9 dígitos), deficiência e fotografia (opcional). '
               'Os botões PDF e Excel, no topo da página, exportam a lista de funcionários com os filtros que estiver a usar (função, estado e pesquisa); o código de acesso e a fotografia nunca saem no documento.'},
@@ -211,7 +211,7 @@ GUIAS = [
     {'id': 'cadastro_professores_guia', 'destino': 'cadastro-professores', 'rotulo': 'Abrir Cadastro de Todos os Professores',
      'chaves': [' cadastro de professores', ' cadastrar professor', ' ficha do professor', ' registar professor', ' cadastro de todos os professores'],
      'texto': 'Em Cadastro de Todos os Professores (Secretaria) regista e edita a ficha completa de cada professor: nome, género, data de nascimento, naturalidade, filiação, categoria (carreira), área de formação, NUIT, deficiência e fotografia (opcional). '
-              'O código de acesso do professor é gerado pelo sistema («código da escola.nº de ordem», ex.: 03029924.2, onde o número depois do ponto é a ordem de cadastramento) e a senha inicial é o seu número de telefone, que ele pode mudar. Filtre por categoria e estado, ou pesquise por nome, código ou NUIT. A atribuição de turmas e disciplinas é da Direcção Pedagógica.'},
+              'O código de acesso do professor é gerado pelo sistema («código da escola.nº de ordem», ex.: 03029924.2, onde o número depois do ponto é a ordem de cadastramento) e a senha inicial é aleatória (formato XXXX-XXXX; a Direcção consulta-a no Cofre), que ele muda ao entrar. Filtre por categoria e estado, ou pesquise por nome, código ou NUIT. A atribuição de turmas e disciplinas é da Direcção Pedagógica.'},
     {'id': 'auditoria', 'destino': 'auditoria', 'rotulo': 'Abrir a Auditoria',
      'chaves': [' auditoria', ' quem alterou', ' quem lancou', ' trilha', ' log de acesso', ' registo de acessos'],
      'texto': 'A Auditoria de Operações (Direcção da Escola) regista notas lançadas ou alteradas, pagamentos, transferências e alterações cadastrais, com filtros por data, utilizador e acção e o antes/depois. '
@@ -306,8 +306,8 @@ GUIAS = [
      'chaves': [' formato do codigo', ' como e o codigo', ' codigo do utilizador', ' digito de controlo', ' luhn', ' codigo do professor', ' codigo do aluno', ' codigo do director'],
      'texto': 'Todos os utilizadores (alunos, professores e funcionários) têm o mesmo formato de código: código da escola, ponto e número de ordem de cadastramento, '
               'por exemplo 03029924.1. A ordem é contínua na escola e o código é permanente: não muda quando o aluno muda de classe ou turma. '
-              'O aluno tem ainda um código longo, o que sai em todos os documentos: escola.ano do primeiro registo.sequencial.dígito de controlo (Luhn), por exemplo 03029924.2026.00006.D (D é o dígito); para entrar pode usar o curto ou o longo. A senha inicial do aluno é a data de nascimento (dd.mm.aaaa) e a dos restantes é o número de telefone; cada um pode mudá-la. '
-              'O Super Administrador vê o código e a senha inicial de cada utilizador em Utilizadores & Permissões, enquanto este não mudar a senha; depois disso a senha fica cifrada e só se repõe em Gerir Senha. '
+              'O aluno tem ainda um código longo, o que sai em todos os documentos: escola.ano do primeiro registo.sequencial.dígito de controlo (Luhn), por exemplo 03029924.2026.00006.D (D é o dígito); para entrar pode usar o curto ou o longo. A senha inicial de todos é aleatória (formato XXXX-XXXX, sem relação com a data de nascimento nem com o telefone) e cada um muda-a no primeiro acesso. '
+              'O Super Administrador (todas as escolas) e a Direcção (a sua escola) vêem o código e a senha inicial de cada utilizador em Utilizadores & Permissões, enquanto este não mudar a senha; depois disso a senha fica só no hash e repõe-se em Gerir Senha (Gerar senha inicial nova). Para entregar as senhas dos alunos, a Direcção usa a Folha de acessos da turma (PDF) no Cofre: Classe, Secção / Área e Turma. '
               'Director de Turma, de Classe e Delegado de Disciplina não têm outro código: o professor entra com o seu e o cargo aparece-lhe automaticamente no painel do professor.'},
     {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' codigo do encarregado', ' acesso do encarregado', ' encarregado de educacao acede', ' profissao do encarregado', ' encarregado e o pai', ' encarregado sou eu'],
@@ -330,7 +330,7 @@ GUIAS = [
               'Na categoria 1.º e 2.º Ciclos podem existir até 2 Directores Pedagógicos (um por ciclo), cada um com as classes que coordena. Tudo isto só se define no painel do Super Admin. '
               'Ao terminar o cadastro abre-se o Relatório de Cadastro (PDF confidencial) com todos os dados da escola e o código de utilizador e a senha de cada conta da direcção; '
               'fica logo descarregado e tem o botão "Imprimir relatório". Depois, na lista de escolas, o botão da chave descarrega-o outra vez. '
-              'Só as contas que ainda não mudaram a senha mostram a senha inicial (o telefone registado ou, sem telefone, o próprio código); as senhas já mudadas estão cifradas e não se consultam: '
+              'Só as contas que ainda não mudaram a senha mostram a senha inicial (aleatória, formato XXXX-XXXX); as senhas já mudadas estão cifradas e não se consultam: '
               'o Super Admin repõe-as em Gerir Senha. Cada emissão fica na auditoria. Entregue o relatório apenas à Direcção da escola. '
               'Não existe senha por omissão: se deixar a senha do Director em branco, o sistema gera uma senha forte e aleatória que aparece no relatório; '
               'se escrever uma, tem de ter pelo menos 8 caracteres e não pode ser previsível (como 123456).'},
@@ -364,7 +364,7 @@ GUIAS = [
                 ' mudar a senha', ' conta bloqueada', ' primeiro acesso', ' senha inicial', ' defina a sua palavra-passe', ' senha igual a inicial', ' obrigado a trocar'],
      'texto': 'Se não consegue entrar, use "Esqueci a senha" no ecrã de login. Se continuar sem acesso, peça a redefinição da palavra-passe à Direcção ou à Secretaria da escola, '
               'que gerem as contas. Pode alterar a sua própria senha em "Meu Perfil & Alterar Senha", no fundo do menu. '
-              'No primeiro acesso a senha inicial é a data de nascimento (aluno, no formato dd.mm.aaaa) ou o número de telefone registado (restantes perfis; sem telefone, o próprio código). '
+              'No primeiro acesso a senha inicial é uma senha aleatória no formato XXXX-XXXX (maiúsculas ou minúsculas valem o mesmo, o hífen é opcional), entregue pela escola: a Direcção consulta-a no Cofre e imprime a Folha de acessos de cada turma. Contas antigas ainda podem usar a data de nascimento (aluno) ou o telefone até serem convertidas. '
               'Ao entrar com ela abre-se a janela "Defina a sua palavra-passe", que não se pode fechar: escreva a senha inicial como senha actual e escolha uma nova com pelo menos 8 caracteres, '
               'diferente da inicial. Só depois o sistema abre.'},
     {'id': 'sair_sistema', 'destino': None,

@@ -1698,7 +1698,7 @@ window.validarLogoInstituicaoParaDownload = validarLogoInstituicaoParaDownload;
 // Ficheiros que não são documentos emitidos pela escola (aluno, carregados por terceiros, Blindagem Anti-IA)
 const CARIMBO_EXCLUIDOS = ['/alunos/me/', '/provas-anti-ia', '/escudo/', '/ferramentas/', 'download_anexo',
   'download_documento_oficial', 'modelo_csv', '/material-escolar', '/comprovativo', '/cofre', '/auth/',
-  '/saas', '/superadmin', '/certificados/', '/folha-resposta'];
+  '/saas', '/superadmin', '/certificados/', '/folha-resposta', '/folha-acessos'];
 const CARIMBO_ULTIMO_SEGMENTO = ['pdf', 'xlsx', 'docx', 'zip', 'export-xlsx', 'acta-pdf', 'acta-docx', 'acta-xlsx'];
 function documentoAdmiteCarimbo(url) {
   const u = String(url || '');
@@ -2092,9 +2092,7 @@ function modalRedefinirMinhaSenha() {
   const u = state.user || {};
   const cod = u.codigo_acesso || u.email || '';
   const obrigatoria = sigeTrocaSenhaObrigatoria();
-  const dicaSenhaInicial = u.role === 'ALUNO'
-    ? 'a sua data de nascimento, no formato dd.mm.aaaa'
-    : 'o número de telefone registado na sua conta, ou o seu código se não tiver telefone';
+  const dicaSenhaInicial = 'a senha inicial que a escola lhe entregou, no formato XXXX-XXXX';
   const statusSenha = u.senha_redefinida
     ? '<span class="badge bg-success">Personalizada pelo Utilizador</span>'
     : '<span class="badge bg-warning text-dark">Senha inicial: tem de a mudar</span>';
@@ -18153,14 +18151,14 @@ function modalRedefinirSenhaUsuario(userId, userNome, codigoAcessoBruto = '') {
       </div>
       <div class="mb-3">
         <label class="form-label small fw-semibold">Definir Nova Palavra-passe Personalizada</label>
-        <input type="password" id="novaSenhaUsuarioInput" class="form-control" placeholder="Mínimo 8 caracteres (ou use o botão abaixo para repor o código)" required minlength="8">
+        <input type="password" id="novaSenhaUsuarioInput" class="form-control" placeholder="Mínimo 8 caracteres (ou gere uma senha inicial nova no botão abaixo)" required minlength="8">
       </div>
       <button type="submit" class="btn btn-warning fw-semibold w-100 mb-2">
         <i class="bi bi-check-lg me-1"></i> Gravar Nova Senha
       </button>
       ${codigoAcesso ? `
         <button type="button" class="btn btn-outline-dark btn-sm w-100" onclick="reporSenhaParaCodigoOficial('${userId}', '${codigoAcesso}')">
-          <i class="bi bi-arrow-counterclockwise me-1"></i> Repor Senha Padrão (Repetir Código: <strong>${codigoAcesso}</strong>)
+          <i class="bi bi-arrow-counterclockwise me-1"></i> Gerar senha inicial nova (aleatória)
         </button>
       ` : ''}
       <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-2" onclick="reporDoisFactores('${userId}')">
@@ -18193,11 +18191,10 @@ async function reporSenhaParaCodigoOficial(userId, codigoAcesso) {
       method: 'PUT',
       body: JSON.stringify({ repor_codigo: true })
     });
-    mostrarNotificacao(res?.message || `Senha reposta para o código ${codigoAcesso}!`, 'success');
     fecharModal();
     carregarCofreUsuarios();
   } catch (err) {
-    alert(err.message || 'Erro ao repor senha para o código oficial');
+    alert(err.message || 'Erro ao gerar a senha inicial nova');
   }
 }
 
@@ -18257,6 +18254,8 @@ function renderizarPautaGeralImpressao(d) {
 
     const nomeCompletoAluno = (a.nomeCompleto || `${a.nome || ''} ${a.apelido || ''}`.trim()).toUpperCase();
 
+    // A senha nova aparece uma vez aqui e fica no Cofre (coluna da senha inicial) até a pessoa a mudar.
+    alert(res?.message || `Senha inicial nova gerada para ${codigoAcesso}.`);
     return `
       <tr>
         <td><strong>${a.numero || (idx + 1)}</strong></td>

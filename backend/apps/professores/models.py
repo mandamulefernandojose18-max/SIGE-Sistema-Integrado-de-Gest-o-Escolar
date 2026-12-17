@@ -106,8 +106,8 @@ class Professor(models.Model):
                 if u.codigo_acesso != self.codigo:
                     u.codigo_acesso = self.codigo
                     if not u.senha_redefinida:
-                        from common.utils.senha_inicial import definir_senha_inicial
-                        definir_senha_inicial(u)
+                        from common.utils.senha_inicial import garantir_senha_inicial
+                        garantir_senha_inicial(u)
                     changed = True
                 if u.escola_id != self.escola_id:
                     u.escola = self.escola

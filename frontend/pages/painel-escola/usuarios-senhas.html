@@ -21,6 +21,24 @@
   <!-- Conteúdo Completo: Ocultado inicialmente até escolher o ano e clicar em Buscar -->
   <div id="usuariosSenhasConteudoDinamico" class="sige-conteudo-modulo-dinamico d-none">
 
+        <div class="card p-3 mb-3 no-print">
+          <div class="d-flex flex-wrap align-items-end gap-2">
+            <div class="fw-bold me-2"><i class="bi bi-file-earmark-lock2-fill text-primary me-1"></i>Folha de acessos da turma</div>
+            <select id="faClasse" class="form-select form-select-sm" style="width: 190px;" onchange="folhaMudouClasse()" aria-label="Classe" disabled>
+              <option value="">Seleccione a classe</option>
+            </select>
+            <select id="faArea" class="form-select form-select-sm" style="width: 210px;" onchange="folhaMudouArea()" aria-label="Secção / Área" disabled>
+              <option value="">Seleccione primeiro a classe</option>
+            </select>
+            <select id="faTurma" class="form-select form-select-sm" style="width: 190px;" onchange="folhaMudouTurma()" aria-label="Turma da secção" disabled>
+              <option value="">Seleccione primeiro a secção / área</option>
+            </select>
+            <button type="button" id="faEmitir" class="btn btn-danger btn-sm" onclick="emitirFolhaAcessos()" disabled>
+              <i class="bi bi-file-earmark-pdf me-1"></i> Folha de acessos (PDF)
+            </button>
+          </div>
+        </div>
+
         <div class="card p-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 border-bottom pb-3">
             <div>

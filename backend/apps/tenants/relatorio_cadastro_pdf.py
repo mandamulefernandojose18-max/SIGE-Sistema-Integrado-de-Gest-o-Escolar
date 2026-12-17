@@ -6,7 +6,7 @@ entrelinha 18 pt, tabelas com `Paragraph` (palavras nunca se sobrepõem), cabeç
 cada página, moldura exterior grossa, linha dourada por baixo do cabeçalho, linhas interiores finas e zebra.
 
 Senhas — o que se pode e não se pode mostrar:
-  * conta ainda no 1.º acesso (``senha_redefinida=False``): a senha inicial calcula-se (telefone ou código);
+  * conta ainda no 1.º acesso (``senha_redefinida=False``): a senha inicial aleatória lê-se da cópia cifrada;
   * senha definida no cadastro: existe só cifrada. Só se imprime se o pedido do cadastro a trouxer
     (``senhas_definidas``) E ela conferir com o hash gravado; nunca é guardada nem registada;
   * senha escolhida depois pelo utilizador: irrecuperável; o relatório diz como repô-la.
@@ -308,8 +308,8 @@ def gerar_relatorio_cadastro_pdf(escola, senhas_definidas=None, emitido_por=''):
         Paragraph(f'Abra <b>{URL_SISTEMA}</b>, escreva o <b>código de utilizador</b> (ou o e-mail) e a senha da '
                   'conta. No primeiro acesso o sistema pede que cada utilizador escolha uma senha nova e pessoal.',
                   est['nota']),
-        Paragraph('A senha inicial é o número de telefone registado na conta (só os dígitos contam); sem telefone, '
-                  'é o próprio código de utilizador. Depois de a senha ser mudada ela deixa de poder ser consultada: '
+        Paragraph('A senha inicial é aleatória (formato XXXX-XXXX; maiúsculas e minúsculas valem o mesmo e o hífen é '
+                  'opcional). Depois de a senha ser mudada ela deixa de poder ser consultada: '
                   'se for esquecida, o Super Admin repõe-na em «Gerir Senha».', est['nota']),
     ]
 

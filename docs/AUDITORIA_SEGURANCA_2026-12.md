@@ -13,7 +13,7 @@ Os riscos reais estão em **dependências desactualizadas**, **palavras-passe in
 | # | Gravidade | Achado | Estado |
 |---|---|---|---|
 | 1 | **Alta** | Dependências com 99 vulnerabilidades conhecidas (Django 5.1 já sem suporte) | **Corrigido** (Django 5.2 LTS, DRF 3.18, SimpleJWT 5.5.1, Pillow 13; `pip-audit` no CI) |
-| 2 | **Alta** | Palavra-passe inicial previsível (data de nascimento / telefone) + código de utilizador sequencial | **Parcial** (aviso de troca no painel e bloqueio da API pronto mas desligado: `EXIGIR_TROCA_PRIMEIRO_ACESSO`; senha inicial aleatória não aplicada: decisão de produto) |
+| 2 | **Alta** | Palavra-passe inicial previsível (data de nascimento / telefone) + código de utilizador sequencial | **Corrigido** (senha inicial aleatória `XXXX-XXXX` cifrada para a Direcção entregar, Folha de acessos em PDF por turma, troca obrigatória no 1.º acesso; as contas antigas convertem-se com `gerar_senhas_iniciais_aleatorias`) |
 | 3 | **Alta** | Backups só na própria VM (perda da VM = perda de tudo, incl. `media`) | **Corrigido** (backup horário cifrado no Drive; falta a autorização do dono) |
 | 4 | Média-Alta | SSRF cego no gateway SMS (`android_url` / `android_gateway_url`) | **Corrigido** (só `https` público, sem redirecções; também nas imagens por URL dos PDF) |
 | 5 | Média | Segredo de webhook por omissão no código, devolvido em claro | **Corrigido** (aleatório por escola; migração `ferramentas.0010`) |

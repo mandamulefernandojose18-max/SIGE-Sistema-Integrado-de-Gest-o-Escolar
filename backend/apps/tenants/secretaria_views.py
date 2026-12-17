@@ -2,7 +2,7 @@
 
 A Direcção só consulta e exporta. O Director da Escola cadastra apenas o Director Pedagógico e a Chefe da Secretaria
 (página Direcção da Escola); aqui todos entram com o perfil SECRETARIA (Administrativo, Escriturário, Arquivista, ...).
-O código de acesso (SECR-...) é gerado pelo sistema; a senha inicial é o próprio código.
+O código de acesso (SECR-...) é gerado pelo sistema; a senha inicial é aleatória (consulta-se no Cofre da Direcção).
 """
 import re
 import uuid
@@ -132,7 +132,7 @@ class FuncionariosSecretariaView(APIView):
             telefone=campos['telefone'], funcao=campos['funcao'], senha_redefinida=False,
             **{k: campos[k] for k in _CAMPOS_FICHA + ('foto_base64',) if k in campos},
         )
-        # A senha inicial é o telefone do funcionário (ou, sem telefone, o código de acesso gerado no registo).
+        # A senha inicial é aleatória (cópia cifrada para a Direcção a entregar); o telefone já não faz parte dela.
         from common.utils.senha_inicial import definir_senha_inicial
         definir_senha_inicial(u)
         u.save(update_fields=['password'])

@@ -60,8 +60,13 @@ def test_encarregado_entra_com_o_codigo_e_ve_o_portal_do_educando():
     turma = Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='10ª Classe', ano_letivo='2026')
     a = _aluno(escola, turma, mae='Maria Silva', encarregado_parentesco='MAE')
     a.refresh_from_db()
+    from apps.accounts.models import Usuario
+    from common.utils.senha_inicial import senha_inicial_efectiva
+    conta = Usuario.objects.get(codigo_acesso=a.codigo_encarregado)
     c = APIClient()
-    res = c.post('/api/v1/auth/login/', {'email': a.codigo_encarregado, 'password': a.codigo_encarregado}, format='json')
+    # O código já não é a senha: entra com a senha inicial aleatória.
+    assert c.post('/api/v1/auth/login/', {'email': a.codigo_encarregado, 'password': a.codigo_encarregado}, format='json').status_code == 401
+    res = c.post('/api/v1/auth/login/', {'email': a.codigo_encarregado, 'password': senha_inicial_efectiva(conta)}, format='json')
     assert res.status_code == 200, res.data
     c.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['token']}")
     perfil = c.get('/api/v1/alunos/perfil/me')

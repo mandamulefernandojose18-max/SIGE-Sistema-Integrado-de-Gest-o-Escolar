@@ -136,6 +136,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # para desligar numa emergência, EXIGIR_TROCA_PRIMEIRO_ACESSO=False no ambiente. Ver common/permissions/primeiro_acesso.py.
 EXIGIR_TROCA_PRIMEIRO_ACESSO = os.environ.get('EXIGIR_TROCA_PRIMEIRO_ACESSO', 'True').lower() in ('true', '1', 't')
 
+# Chave que cifra a cópia da senha inicial aleatória (Usuario.senha_inicial_cifrada). Vazia = deriva da SECRET_KEY.
+# Se mudar, as senhas iniciais por entregar deixam de se ler e repõem-se em «Gerir Senha».
+SENHA_INICIAL_CHAVE = os.environ.get('SENHA_INICIAL_CHAVE', '')
+
 # Internacionalização e Fuso Horário de Moçambique
 LANGUAGE_CODE = 'pt-pt'
 TIME_ZONE = 'Africa/Maputo'

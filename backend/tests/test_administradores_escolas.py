@@ -43,7 +43,8 @@ class TestAdministradores:
         assert r.status_code == 201
         u = Usuario.objects.get(id=r.data['data']['id'])
         assert u.role == 'ADMIN_ESCOLA' and u.escola_id == cenario['a'].id
-        assert u.codigo_acesso and u.check_password('841234567')
+        from common.utils.senha_inicial import senha_inicial_efectiva
+        assert u.codigo_acesso and u.check_password(senha_inicial_efectiva(u)) and not u.check_password('841234567')   # aleatória, não o telefone
         assert cenario['super'].post(URL, {'nome': 'Sem Escola'}, format='json').status_code == 400
 
     def test_edita_e_sincroniza_nome_do_director(self, cenario):

@@ -22,9 +22,9 @@ GUIAS_SEGURANCA = [
      'chaves': [' auditoria de seguranca', ' seguranca do sistema', ' vulnerabilidades', ' vulnerabilidade', ' falhas de seguranca', ' melhorias de seguranca', ' pen test', ' risco de seguranca'],
      'texto': 'A auditoria de segurança de dezembro de 2026 está em docs/AUDITORIA_SEGURANCA_2026-12.md, com cada risco, a sua gravidade e o estado da correcção. '
               'Já foram corrigidos: as bibliotecas com vulnerabilidades (Django 5.2, DRF, SimpleJWT, Pillow), o pedido a endereços internos pelo gateway de SMS, o segredo público do webhook, as palavras-passe por omissão do servidor e o token na URL. '
-              'A troca obrigatória da palavra-passe inicial está pronta, mas desligada: para a ligar defina EXIGIR_TROCA_PRIMEIRO_ACESSO=True no servidor depois de os utilizadores serem avisados. '
+              'A palavra-passe inicial passou a ser aleatória (formato XXXX-XXXX): já não se forma com a data de nascimento nem com o telefone. A Direcção consulta-a no Cofre e imprime a Folha de acessos de cada turma; quem a recebe é obrigado a escolher a sua própria no primeiro acesso (EXIGIR_TROCA_PRIMEIRO_ACESSO). '
+              'As contas criadas antes desta regra mantêm a senha antiga até o Super Administrador as converter no servidor (python manage.py gerar_senhas_iniciais_aleatorias, primeiro em ensaio e depois com --aplicar). '
               'O sistema já tem HTTPS com HSTS, bloqueio de início de sessão, segundo factor (TOTP), limites de pedidos, isolamento por escola, Swagger desligado em produção e o servidor com SSH só por chave, firewall e fail2ban. '
-              'As prioridades são: actualizar as bibliotecas com vulnerabilidades conhecidas (Django 5.2 LTS, Pillow, DRF, SimpleJWT), '
-              'deixar de usar a data de nascimento e o telefone como palavra-passe inicial, validar o endereço do gateway de SMS, '
-              'retirar as palavras-passe por omissão do docker-compose, aceitar o token só no cabeçalho e tornar o segundo factor obrigatório para o Super Admin, Administrador e Director.'},
+              'Ficam por fazer: tornar o segundo factor obrigatório para o Super Admin, Administrador e Director, correr o contentor sem privilégios de administrador, '
+              'endurecer a política de conteúdo do navegador (CSP) e rever o bloqueio de conta que pode ser usado para impedir a entrada de outra pessoa.'},
 ]

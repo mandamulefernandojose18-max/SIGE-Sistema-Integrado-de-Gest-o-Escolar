@@ -22,6 +22,12 @@ class UsuarioManager(BaseUserManager):
         else:
             user.set_unusable_password()
         user.save(using=self._db)
+        # Funcionário criado sem senha: o código oficial só nasce no save(); a conta fica com senha inicial aleatória
+        # (e nunca com «código = senha», que seria adivinhável).
+        if not password and not cod and user.codigo_acesso and user.escola_id and not user.has_usable_password():
+            from common.utils.senha_inicial import definir_senha_inicial
+            definir_senha_inicial(user)
+            user.save(using=self._db, update_fields=['password'])
         return user
 
     def create_superuser(self, email, password=None, **extra_fields):
@@ -62,6 +68,9 @@ class Usuario(AbstractUser):
     professor_id = models.UUIDField(null=True, blank=True)
     codigo_acesso = models.CharField(max_length=100, blank=True, null=True, db_index=True)
     senha_redefinida = models.BooleanField(default=False)
+    # Cópia CIFRADA da senha inicial aleatória, só para a Direcção/Super Admin a entregarem a quem ainda não entrou.
+    # Apaga-se sozinha quando o utilizador escolhe a sua (ver save). Nunca é serializada. Ver common/utils/senha_inicial.py
+    senha_inicial_cifrada = models.TextField(blank=True, default='')
     # Função do funcionário na Secretaria (Chefe da Secretaria, Administrativo, ...); vazio nos outros perfis.
     funcao = models.CharField(max_length=80, blank=True, default='')
     # Ficha pessoal do funcionário (ver common/utils/ficha_pessoal.py)
@@ -130,6 +139,12 @@ class Usuario(AbstractUser):
                 self.escola, exclude_usuario_id=self.id, prefixo=prefixo_do_perfil(self.role))
         if not self.nome and self.email:
             self.nome = self.email.split('@')[0].replace('.', ' ').title()
+        # Quem já escolheu a sua senha não deixa em lado nenhum uma cópia da inicial.
+        if self.senha_redefinida and self.senha_inicial_cifrada:
+            self.senha_inicial_cifrada = ''
+        campos = kwargs.get('update_fields')
+        if campos is not None and ({'password', 'senha_redefinida'} & set(campos)):
+            kwargs['update_fields'] = set(campos) | {'senha_inicial_cifrada'}
         self.full_clean()
         super().save(*args, **kwargs)
 

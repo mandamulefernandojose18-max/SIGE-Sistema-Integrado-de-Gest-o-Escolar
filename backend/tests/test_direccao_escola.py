@@ -44,7 +44,9 @@ class TestDireccaoEscola:
         r = cenario['admin'].post(URL, {'nome': 'Paulo Pedagogo', 'cargo': 'PEDAGOGICO', 'telefone': '842222222'}, format='json')
         assert r.status_code == 201
         u = Usuario.objects.get(id=r.data['data']['id'])
-        assert u.role == 'DAP' and u.escola_id == cenario['a'].id and u.check_password('842222222')
+        from common.utils.senha_inicial import senha_inicial_efectiva
+        assert u.role == 'DAP' and u.escola_id == cenario['a'].id
+        assert u.check_password(senha_inicial_efectiva(u)) and not u.check_password('842222222')   # aleatória, não o telefone
         assert [c['id'] for c in cenario['admin'].get(URL).data['cargos']] == ['PEDAGOGICO', 'CHEFE_SECRETARIA']
         r3 = cenario['admin'].post(URL, {'nome': 'Rosa Chefe', 'cargo': 'CHEFE_SECRETARIA'}, format='json')
         assert r3.status_code == 201

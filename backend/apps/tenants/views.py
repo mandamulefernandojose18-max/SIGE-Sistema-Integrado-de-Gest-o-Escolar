@@ -120,8 +120,8 @@ def garantir_contas_institucionais_escola(escola, data=None):
         if not codigo_valido(user.codigo_acesso, cod_escola, prefixo):
             user.codigo_acesso = gerar_codigo_utilizador(escola, exclude_usuario_id=user.id, prefixo=prefixo)
             if not user.senha_redefinida and not senha:
-                from common.utils.senha_inicial import definir_senha_inicial
-                definir_senha_inicial(user)
+                from common.utils.senha_inicial import garantir_senha_inicial
+                garantir_senha_inicial(user)
             changed = True
         if nome_informado:
             user.nome = nome
@@ -1319,8 +1319,8 @@ class UsuariosCredenciaisView(APIView):
                 pagina = min(pagina, paginas)
                 usuarios = list(qs[(pagina - 1) * tamanho: pagina * tamanho])
                 dados = UsuarioSerializer(usuarios, many=True).data
-                # Só o Super Admin vê a senha inicial, e só enquanto o utilizador não a mudou: depois disso
-                # a senha existe apenas cifrada (irreversível) e repõe-se em «Gerir Senha».
+                # A senha inicial só se vê enquanto o utilizador não a mudou: depois disso a senha existe
+                # apenas no hash (irreversível) e repõe-se em «Gerir Senha».
                 from common.utils.senha_inicial import senha_inicial_efectiva
                 for item, u in zip(dados, usuarios):
                     item['senha_inicial'] = '' if u.senha_redefinida else senha_inicial_efectiva(u)
@@ -1334,10 +1334,15 @@ class UsuariosCredenciaisView(APIView):
             garantir_contas_institucionais_escola(escola)
         except Exception as e:
             logger.warning(f"Erro ao sincronizar contas institucionais da escola {escola}: {e}")
-        usuarios = Usuario.objects.filter(escola=escola).order_by('-date_joined')
+        usuarios = list(Usuario.objects.filter(escola=escola).order_by('-date_joined'))
+        dados = UsuarioSerializer(usuarios, many=True).data
+        # A Direcção entrega a senha inicial (aleatória) a quem ainda não entrou; a secretaria não chega aqui.
+        from common.utils.senha_inicial import senha_inicial_efectiva
+        for item, u in zip(dados, usuarios):
+            item['senha_inicial'] = '' if u.senha_redefinida else senha_inicial_efectiva(u)
         return Response({
             'success': True,
-            'data': UsuarioSerializer(usuarios, many=True).data
+            'data': dados
         })
 
 class AnoLectivoViewSet(viewsets.ModelViewSet):

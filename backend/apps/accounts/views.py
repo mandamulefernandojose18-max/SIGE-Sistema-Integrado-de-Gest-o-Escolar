@@ -273,16 +273,15 @@ class RedefinirSenhaView(APIView):
             cod_padrao = (user.codigo_acesso or '').strip()
             if not cod_padrao:
                 return Response({'success': False, 'message': 'Este utilizador não possui código oficial atribuído.'}, status=status.HTTP_400_BAD_REQUEST)
-            from common.utils.senha_inicial import definir_senha_inicial, senha_inicial_de
-            definir_senha_inicial(user)
+            from common.utils.senha_inicial import definir_senha_inicial
+            nova_inicial = definir_senha_inicial(user)
             user.senha_redefinida = False
             user.save(update_fields=['password', 'senha_redefinida'])
-            _auditar('REPOR_SENHA', f'{request.user.nome or request.user.email} repôs a senha de {user.nome} ({user.codigo_acesso}) para a senha inicial.')
-            origem = ('data de nascimento (dd.mm.aaaa)' if user.role == 'ALUNO' else 'número de telefone') \
-                if senha_inicial_de(user) else 'código de acesso'
+            _auditar('REPOR_SENHA', f'{request.user.nome or request.user.email} repôs a senha de {user.nome} ({user.codigo_acesso}) para uma senha inicial nova.')
             return Response({
                 'success': True,
-                'message': f'Senha de {user.nome} reposta para a senha inicial ({origem}) com sucesso!'
+                'message': f'Senha de {user.nome} reposta: a senha inicial nova é {nova_inicial} (entregue-a só à pessoa; fica também no Cofre até ela a mudar).',
+                'senha_inicial': nova_inicial,
             })
 
         if not nova_senha or len(nova_senha) < settings.MIN_SENHA_UTILIZADOR:
@@ -327,7 +326,7 @@ class AlterarMinhaSenhaView(APIView):
         if not senha_atual:
             return Response({
                 'success': False,
-                'message': 'Informe a senha actual (no 1.º acesso: aluno, a data de nascimento dd.mm.aaaa; restantes, o número de telefone).'
+                'message': 'Informe a senha actual (no 1.º acesso, a senha inicial que a escola lhe entregou).'
             }, status=status.HTTP_400_BAD_REQUEST)
 
         chave_falhas = f'troca_senha_falhas:{user.pk}'
@@ -342,7 +341,7 @@ class AlterarMinhaSenhaView(APIView):
             _incrementar_falhas(chave_falhas)
             return Response({
                 'success': False,
-                'message': 'A senha actual informada está incorrecta (se ainda não a mudou, é a data de nascimento dd.mm.aaaa no aluno ou o número de telefone nos restantes).'
+                'message': 'A senha actual informada está incorrecta (se ainda não a mudou, é a senha inicial que a escola lhe entregou, no formato XXXX-XXXX).'
             }, status=status.HTTP_400_BAD_REQUEST)
         cache.delete(chave_falhas)
 
@@ -351,7 +350,7 @@ class AlterarMinhaSenhaView(APIView):
         if _e_senha_inicial(user, nova_senha):
             return Response({
                 'success': False,
-                'message': 'A nova palavra-passe não pode ser igual à inicial (telefone, data de nascimento ou código). Escolha outra.'
+                'message': 'A nova palavra-passe não pode ser igual à inicial. Escolha outra.'
             }, status=status.HTTP_400_BAD_REQUEST)
 
         user.set_password(nova_senha)

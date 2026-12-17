@@ -55,7 +55,8 @@ class TestFuncionariosSecretaria:
         u = Usuario.objects.get(id=r.data['data']['id'])
         assert u.role == 'SECRETARIA' and u.escola_id == cenario['a'].id and u.funcao == 'Administrativo'
         assert u.codigo_acesso and u.codigo_acesso.startswith(f'{cenario["a"].codigo_escola}.')
-        assert u.check_password('841234567')       # senha inicial = telefone do funcionário
+        from common.utils.senha_inicial import senha_inicial_efectiva
+        assert u.check_password(senha_inicial_efectiva(u)) and not u.check_password('841234567')   # aleatória, não o telefone
 
     def test_chefe_nao_se_cadastra_aqui(self, cenario):
         r = cenario['secretaria'].post(URL, {'nome': 'Rosa Langa', 'funcao': 'Chefe da Secretaria', **FICHA}, format='json')

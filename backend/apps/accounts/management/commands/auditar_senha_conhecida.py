@@ -46,6 +46,7 @@ class Command(BaseCommand):
                     u.save(update_fields=['password', 'senha_redefinida'])
                 else:
                     u.set_unusable_password()
+                    u.senha_inicial_cifrada = ''
                     u.save(update_fields=['password'])
                 neutralizadas += 1
         self.stdout.write(self.style.NOTICE(

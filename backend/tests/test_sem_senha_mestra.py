@@ -74,6 +74,9 @@ def test_auditoria_lista_e_neutraliza_contas_com_senha_exposta(db):
     call_command('auditar_senha_conhecida', '--aplicar', stdout=StringIO())
     afectada.refresh_from_db(); saudavel.refresh_from_db(); sa.refresh_from_db()
     assert not afectada.check_password(SENHA_EXPOSTA)
-    assert afectada.check_password('GD-AUD-1') and afectada.senha_redefinida is False
+    from common.utils.senha_inicial import senha_inicial_efectiva
+    # Volta ao 1.º acesso com uma senha inicial ALEATÓRIA (já não o código oficial).
+    assert afectada.check_password(senha_inicial_efectiva(afectada)) and not afectada.check_password('GD-AUD-1')
+    assert afectada.senha_redefinida is False
     assert saudavel.check_password('OutraSenhaBoa123')
     assert sa.check_password(SENHA_EXPOSTA)  # SUPERADMIN nunca é alterado pelo comando
