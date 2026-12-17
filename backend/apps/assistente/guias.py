@@ -114,7 +114,9 @@ GUIAS = [
               'O botão PDF emite o Relatório Financeiro com o Resumo Financeiro (total pago, pendente, em atraso, em aberto e taxa de cobrança); o Excel e o Word incluem os mesmos totais. '
               'Os botões Pagamento de Matrículas, Gerar Mensalidades do Mês e Gerar Nova Inscrição de Exame estão em Alunos & Matrículas e só aparecem à Direcção e às Finanças (a Secretaria consulta). '
               'Cada um cria uma cobrança pendente por aluno activo com turma do âmbito escolhido (Classe → Turma, ou a escola inteira) e nunca repete a factura de um aluno: as referências são MATRIC-AAAA, AAAA-MM e EXAME-AAAA-1E ou 2E. '
-              'No fim aparece o resultado (quantas foram geradas, quantas já existiam, o total em MZN e os alunos activos sem turma, que não são cobrados) e o botão Ver as cobranças geradas abre Propinas & Mensalidades já no ano certo e na referência criada. '
+              'No fim aparece o resultado (quantas foram geradas, quantas já existiam, o total em MZN e os alunos activos sem turma, que não são cobrados) e o botão verde Ver as cobranças geradas abre a lista já na referência criada. '
+              'Em Alunos & Matrículas há também o botão escuro Ver as cobranças geradas (Direcção, Finanças e Secretaria): abre uma janela com as cobranças do ano lectivo e o filtro Todas, Matrículas, Mensalidades ou Inscrições de Exame (com a contagem de cada tipo), mais Referência, Classe, Turma e pesquisa por aluno; '
+              'para liquidar e emitir recibos segue-se para Propinas & Mensalidades. '
               'Nessa página os filtros em cascata Tipo → Referência e Classe → Turma, a pesquisa por aluno ou matrícula e o estado mostram só o que interessa; a tabela mostra 100 linhas de cada vez (Mostrar mais) e os ficheiros PDF, Excel e Word levam todas as linhas filtradas. '
               'Cada geração fica registada na Auditoria de Operações.'},
     {'id': 'despesas', 'destino': 'despesas', 'rotulo': 'Abrir Receitas & Despesas',

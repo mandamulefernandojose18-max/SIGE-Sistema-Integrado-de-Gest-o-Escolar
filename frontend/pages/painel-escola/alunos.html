@@ -83,7 +83,8 @@
           </div>
 
           <!-- Cobranças a partir das Matrículas (por Classe → Turma, ou a escola inteira) -->
-          <div id="barraCobrancasMatriculas" class="d-none gap-2 flex-wrap mb-3">
+          <div class="d-flex gap-2 flex-wrap align-items-center mb-3">
+          <div id="barraCobrancasMatriculas" class="d-none gap-2 flex-wrap">
             <button class="btn btn-warning btn-sm fw-semibold rounded-pill px-3" onclick="modalCobrancaMatriculas('MATRICULA')" title="Gerar a cobrança da taxa de matrícula do ano lectivo">
               <i class="bi bi-receipt me-1"></i> Pagamento de Matrículas
             </button>
@@ -93,6 +94,10 @@
             <button class="btn btn-success btn-sm fw-semibold rounded-pill px-3" onclick="modalCobrancaMatriculas('EXAME')" title="Gerar a inscrição de exame (classes com exame)">
               <i class="bi bi-journal-check me-1"></i> Gerar Nova Inscrição de Exame
             </button>
+          </div>
+          <button id="btnVerCobrancasGeradas" type="button" class="btn btn-dark btn-sm fw-bold rounded-pill px-3 d-none align-items-center" onclick="modalVerCobrancasGeradas()" title="Ver as cobranças geradas, filtradas por tipo (matrículas, mensalidades ou exames)">
+            <i class="bi bi-list-check me-1"></i> Ver as cobranças geradas
+          </button>
           </div>
 
           <!-- Barra de Filtros Hierárquicos Compacta, Moderna e Sem Excesso de Botões -->

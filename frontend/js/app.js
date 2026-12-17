@@ -4335,6 +4335,7 @@ async function navegarPara(viewId) {
 
   const viewEl = document.getElementById(`view-${viewId}`);
   if (viewEl) viewEl.style.display = 'block';
+  if (viewId === 'alunos') sigeAjustarBarraCobrancas();   // botões de cobranças logo ao abrir a página (não só depois do Buscar)
   sigeAtualizarBarraEducando(viewId);   // encarregado com vários educandos: seletor no topo das páginas do portal
   sigePintarBadgeAlertas(); sigeAtualizarAlertas(false);
   sigePintarBadgeHomologacao(); sigeAvisoHomologacao(window._sigeHomolog.total); sigeAtualizarHomologacao(false);   // alertas proactivos: contador no menu do Assistente
@@ -15063,10 +15064,9 @@ function sigePodeGerarCobrancas() {
 }
 function sigeAjustarBarraCobrancas() {
   const barra = document.getElementById('barraCobrancasMatriculas');
-  if (!barra) return;
-  const pode = sigePodeGerarCobrancas();
-  barra.classList.toggle('d-flex', pode);
-  barra.classList.toggle('d-none', !pode);
+  const alterna = (el, ver) => { if (el) { el.classList.toggle('d-flex', ver); el.classList.toggle('d-none', !ver); } };
+  alterna(barra, sigePodeGerarCobrancas());
+  alterna(document.getElementById('btnVerCobrancasGeradas'), sigePodeVerCobrancas());
 }
 window.sigeAjustarBarraCobrancas = sigeAjustarBarraCobrancas;
 
@@ -15090,32 +15090,144 @@ function mostrarResultadoCobrancas(res, cfg, ano) {
       <li class="list-group-item d-flex justify-content-between"><span>Já tinham esta factura</span><strong>${existentes}</strong></li>
       ${semTurma ? `<li class="list-group-item d-flex justify-content-between text-danger"><span>Alunos activos sem turma (não cobrados)</span><strong>${semTurma}</strong></li>` : ''}
     </ul>
-    <div class="d-flex justify-content-end gap-2">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModal()">Fechar</button>
-      <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="verCobrancasGeradas()"><i class="bi bi-cash-coin me-1"></i>Ver as cobranças geradas</button>
-    </div>
+    <button type="button" class="btn btn-success w-100 fw-bold py-2 mb-2" onclick="verCobrancasGeradas()"><i class="bi bi-list-check me-1"></i>Ver as cobranças geradas</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="fecharModal()">Fechar</button>
   `);
 }
 
-// Abre Propinas & Mensalidades já no ano certo e com a referência gerada seleccionada (sem passar por Buscar à mão)
-async function verCobrancasGeradas() {
-  const g = window._sigeUltimaGeracaoCobrancas;
-  fecharModal();
-  if (!g) return;
-  window._sigeFiltroPagamentosInicial = { tipo: g.tipo, ref: g.referencia, classe: g.classe, turmaId: g.turmaId };
+// ---------------------------------------------------------------------------
+// «Ver as cobranças geradas»: janela na própria página de Alunos & Matrículas (sem Buscar nem mudar de página).
+// Tipo (Todas / Matrículas / Mensalidades / Exames) → Referência, Classe → Turma, pesquisa. Altura constante: 100 linhas de cada vez.
+// ---------------------------------------------------------------------------
+const CG_TIPOS = [['', 'Todas'], ['MATRICULA', 'Matrículas'], ['MENSALIDADE', 'Mensalidades'], ['EXAME', 'Inscrições de Exame']];
+const PERFIS_VEEM_COBRANCAS = [...PERFIS_GERAM_COBRANCAS, 'CHEFE_SECRETARIA', 'SECRETARIA'];   // quem lê /pagamentos
+function sigePodeVerCobrancas() {
+  return PERFIS_VEEM_COBRANCAS.includes(state.user?.role) || !!state.user?.is_superuser;
+}
+
+function cgFiltrar(lista, f) {
+  const norm = s => String(s || '').toLowerCase();
+  return (lista || []).filter(p => {
+    if (f.tipo && pagTipoDe(p) !== f.tipo) return false;
+    if (f.ref && String(p.mes_referencia) !== f.ref) return false;
+    if (f.classe && pagClasseDe(p) !== f.classe) return false;
+    if (f.turma && pagTurmaIdDe(p) !== f.turma) return false;
+    if (f.busca) {
+      const alvo = `${norm(p.aluno?.nome || p.aluno_nome)} ${norm(p.aluno?.apelido)} ${norm(p.aluno?.matricula || p.aluno_matricula)}`;
+      if (!alvo.includes(norm(f.busca).trim())) return false;
+    }
+    return true;
+  });
+}
+
+async function modalVerCobrancasGeradas(predef) {
+  if (!sigePodeVerCobrancas()) {
+    mostrarAlerta('O seu perfil não consulta as cobranças.', 'info', 'Cobranças geradas');
+    return;
+  }
+  const ano = String(state.tenant?.ano_letivo_ativo || new Date().getFullYear());
+  window._cg = { lista: [], ano, tipo: predef?.tipo || '', ref: predef?.referencia || '', classe: '', turma: '', busca: '', limite: PAG_JANELA };
+  abrirModal(`Cobranças geradas — ano lectivo ${ano}`, `
+    <div id="cgTipos" class="btn-group btn-group-sm flex-wrap w-100 mb-3" role="group"></div>
+    <div class="row g-2 mb-2">
+      <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1">Referência</label>
+        <select id="cgRef" class="form-select form-select-sm" onchange="cgMudou('ref', this.value)"></select></div>
+      <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1">Classe</label>
+        <select id="cgClasse" class="form-select form-select-sm" onchange="cgMudou('classe', this.value)"></select></div>
+      <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1">Turma</label>
+        <select id="cgTurma" class="form-select form-select-sm" onchange="cgMudou('turma', this.value)"></select></div>
+      <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1">Aluno / Nº de matrícula</label>
+        <input id="cgBusca" type="search" class="form-control form-control-sm" placeholder="Pesquisar" oninput="cgBuscar(this.value)"></div>
+    </div>
+    <div id="cgResumo" class="small mb-2"></div>
+    <div class="table-responsive" style="max-height:50vh;overflow:auto">
+      <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light" style="position:sticky;top:0;z-index:1"><tr>
+          <th>Aluno</th><th>Turma</th><th>Tipo</th><th>Referência</th><th class="text-end">Valor</th><th>Vencimento</th><th>Estado</th>
+        </tr></thead>
+        <tbody id="cgTabela"><tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>A carregar as cobranças…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+      <button type="button" class="btn btn-outline-primary btn-sm" onclick="fecharModal(); navegarPara('pagamentos')"><i class="bi bi-cash-coin me-1"></i>Abrir Propinas &amp; Mensalidades (liquidar e recibos)</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModal()">Fechar</button>
+    </div>
+  `);
   try {
-    await navegarPara('pagamentos');
-    const viewEl = document.getElementById('view-pagamentos');
-    const sel = viewEl?.querySelector('.sige-select-ano-lectivo');
-    if (!sel) return;
-    const ano = String(g.ano || state.tenant?.ano_letivo_ativo || '');
-    if (ano && !Array.from(sel.options).some(o => o.value === ano)) sel.add(new Option(ano, ano));
-    sel.value = ano;
-    await window.aoClicarBuscarAnoMestreView('pagamentos');
+    const res = await apiFetch(`/api/v1/pagamentos?ano_letivo=${encodeURIComponent(ano)}`, { timeout: 120000 });
+    window._cg.lista = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+    cgActualizar();
   } catch (err) {
-    mostrarAlerta(err.message || 'Não foi possível abrir as cobranças geradas.', 'warning', 'Aviso');
+    const tb = document.getElementById('cgTabela');
+    if (tb) tb.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Não foi possível carregar as cobranças${err && err.message ? ': ' + escapeHtml(err.message) : ''}. <button class="btn btn-sm btn-outline-primary ms-2" onclick="modalVerCobrancasGeradas({ tipo: window._cg.tipo, referencia: window._cg.ref })">Tentar de novo</button></td></tr>`;
   }
 }
+
+function cgActualizar() {
+  const g = window._cg;
+  if (!g || !document.getElementById('cgTabela')) return;
+  const cont = {};
+  g.lista.forEach(p => { const t = pagTipoDe(p); cont[t] = (cont[t] || 0) + 1; });
+  document.getElementById('cgTipos').innerHTML = CG_TIPOS.map(([v, t]) =>
+    `<button type="button" class="btn ${g.tipo === v ? 'btn-primary' : 'btn-outline-primary'} fw-semibold" onclick="cgDefinirTipo('${v}')">${t} <span class="badge ${g.tipo === v ? 'bg-light text-primary' : 'bg-primary'} ms-1">${v ? (cont[v] || 0) : g.lista.length}</span></button>`).join('');
+
+  const set = (id, opcoes, rotulo, valor) => {
+    const el = document.getElementById(id);
+    el.innerHTML = `<option value="">${rotulo}</option>` + opcoes.map(([v, t]) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`).join('');
+    el.value = opcoes.some(([v]) => v === valor) ? valor : '';
+    el.disabled = opcoes.length === 0;
+    return el.value;
+  };
+  const doTipo = g.lista.filter(p => !g.tipo || pagTipoDe(p) === g.tipo);
+  g.ref = set('cgRef', Array.from(new Set(doTipo.map(p => String(p.mes_referencia || '')))).filter(Boolean).sort().reverse().map(r => [r, r]), 'Todas as referências', g.ref);
+  const numClasse = c => { const m = String(c).match(/\d+/); return m ? Number(m[0]) : 999; };
+  g.classe = set('cgClasse', Array.from(new Set(doTipo.map(pagClasseDe).filter(Boolean))).sort((a, b) => numClasse(a) - numClasse(b) || a.localeCompare(b)).map(c => [c, c]), 'Todas as classes', g.classe);
+  const turmas = new Map();
+  doTipo.filter(p => !g.classe || pagClasseDe(p) === g.classe).forEach(p => { const id = pagTurmaIdDe(p); if (id) turmas.set(id, pagTurmaNomeDe(p) || id); });
+  g.turma = set('cgTurma', Array.from(turmas.entries()).sort((a, b) => a[1].localeCompare(b[1], 'pt', { numeric: true })), g.classe ? `Todas as turmas da ${g.classe}` : 'Todas as turmas', g.turma);
+
+  const filtradas = cgFiltrar(g.lista, g);
+  const tab = document.getElementById('cgTabela');
+  const resumo = document.getElementById('cgResumo');
+  if (!g.lista.length) {
+    resumo.textContent = '';
+    tab.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Ainda não há cobranças geradas no ano lectivo ${escapeHtml(g.ano)}. Use os botões Pagamento de Matrículas, Gerar Mensalidades do Mês ou Gerar Nova Inscrição de Exame.</td></tr>`;
+    return;
+  }
+  const t = calcularTotaisPagamentos(filtradas);
+  resumo.innerHTML = `<strong>${filtradas.length}</strong> de ${g.lista.length} cobranças &bull; <span class="text-success">Pago ${formatarMoedaTexto(t.pago)}</span> &bull; <span class="text-warning">Pendente ${formatarMoedaTexto(t.pendente)}</span> &bull; <span class="text-danger">Em atraso ${formatarMoedaTexto(t.atraso)}</span>`;
+  if (!filtradas.length) {
+    tab.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Nenhuma cobrança corresponde aos filtros escolhidos.</td></tr>`;
+    return;
+  }
+  const nomeTipo = Object.fromEntries(CG_TIPOS.filter(([v]) => v));
+  const linhas = filtradas.slice(0, g.limite).map(p => {
+    const est = estadoEfectivoPagamento(p);
+    const tp = pagTipoDe(p);
+    return `<tr>
+      <td><strong>${escapeHtml(p.aluno?.nome || p.aluno_nome || '-')}</strong></td>
+      <td class="small">${escapeHtml(pagTurmaNomeDe(p) || '-')}${pagClasseDe(p) ? ` <span class="text-muted">(${escapeHtml(pagClasseDe(p))})</span>` : ''}</td>
+      <td><span class="badge bg-secondary bg-opacity-10 text-dark border">${escapeHtml(nomeTipo[tp] || 'Avulsa')}</span></td>
+      <td><code>${escapeHtml(p.mes_referencia)}</code></td>
+      <td class="text-end">${formatarMoedaTexto(p.valor)}</td>
+      <td>${p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString('pt-PT') : '-'}</td>
+      <td><span class="badge ${est === 'PAGO' ? 'bg-success' : est === 'ATRASADO' ? 'bg-danger' : 'bg-warning text-dark'}">${est}</span></td>
+    </tr>`;
+  }).join('');
+  const mais = filtradas.length > g.limite
+    ? `<tr><td colspan="7" class="text-center py-2"><button class="btn btn-outline-primary btn-sm" onclick="cgMostrarMais()">Mostrar mais (${filtradas.length - g.limite} restantes)</button></td></tr>` : '';
+  tab.innerHTML = linhas + mais;
+}
+
+function cgDefinirTipo(v) { const g = window._cg; if (!g) return; g.tipo = v; g.ref = ''; g.classe = ''; g.turma = ''; g.limite = PAG_JANELA; cgActualizar(); }
+function cgMudou(campo, v) { const g = window._cg; if (!g) return; g[campo] = v; if (campo === 'classe') g.turma = ''; g.limite = PAG_JANELA; cgActualizar(); }
+function cgBuscar(v) { const g = window._cg; if (!g) return; clearTimeout(window._cgT); window._cgT = setTimeout(() => { g.busca = v; g.limite = PAG_JANELA; cgActualizar(); }, 250); }
+function cgMostrarMais() { const g = window._cg; if (!g) return; g.limite += PAG_JANELA; cgActualizar(); }
+Object.assign(window, { modalVerCobrancasGeradas, cgDefinirTipo, cgMudou, cgBuscar, cgMostrarMais });
+// [[CG-FIM]]
+
+// O botão do resultado abre a mesma janela, já na referência acabada de gerar
+function verCobrancasGeradas() { return modalVerCobrancasGeradas(window._sigeUltimaGeracaoCobrancas); }
 window.verCobrancasGeradas = verCobrancasGeradas;
 
 async function modalCobrancaMatriculas(tipo) {

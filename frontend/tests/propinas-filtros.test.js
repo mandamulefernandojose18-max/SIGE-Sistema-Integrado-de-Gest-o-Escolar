@@ -11,7 +11,10 @@ const fim = APP.indexOf('// Linhas do «Resumo financeiro»');
 const estadoIni = APP.indexOf('function estadoEfectivoPagamento');
 const estadoFim = APP.indexOf('function calcularTotaisPagamentos');
 assert.ok(ini > 0 && fim > ini && estadoIni > 0 && estadoFim > estadoIni, 'blocos de filtros não encontrados em app.js');
-const CODIGO = APP.slice(estadoIni, estadoFim) + '\n' + APP.slice(ini, fim);
+const cgIni = APP.indexOf('function cgFiltrar');
+const cgFim = APP.indexOf('async function modalVerCobrancasGeradas');
+assert.ok(cgIni > 0 && cgFim > cgIni, 'cgFiltrar não encontrado em app.js');
+const CODIGO = APP.slice(estadoIni, estadoFim) + '\n' + APP.slice(ini, fim) + '\n' + APP.slice(cgIni, cgFim);
 
 function ambiente() {
   const els = {};
@@ -78,6 +81,18 @@ test('a pesquisa encontra por nome ou matrícula', () => {
   assert.strictEqual(ctx.pagamentosAplicarFiltros(DADOS).length, 2);
   els.filtroBuscaPagamentos.value = 'inexistente';
   assert.strictEqual(ctx.pagamentosAplicarFiltros(DADOS).length, 0);
+});
+
+test('«Ver as cobranças geradas»: filtra por tipo, referência, classe, turma e pesquisa', () => {
+  const { ctx } = ambiente();
+  assert.strictEqual(ctx.cgFiltrar(DADOS, {}).length, 4, 'Todas');
+  assert.strictEqual(ctx.cgFiltrar(DADOS, { tipo: 'MATRICULA' }).length, 1);
+  assert.strictEqual(ctx.cgFiltrar(DADOS, { tipo: 'MENSALIDADE' }).length, 2);
+  assert.strictEqual(ctx.cgFiltrar(DADOS, { tipo: 'EXAME' }).length, 1);
+  assert.strictEqual(ctx.cgFiltrar(DADOS, { tipo: 'MENSALIDADE', ref: '2026-03', classe: '12ª Classe' }).length, 1);
+  assert.strictEqual(ctx.cgFiltrar(DADOS, { turma: 't10a' }).length, 2);
+  assert.strictEqual(ctx.cgFiltrar(DADOS, { busca: ' COSSA ' }).length, 2);
+  assert.strictEqual(ctx.cgFiltrar(DADOS, { tipo: 'EXAME', busca: 'ana' }).length, 0);
 });
 
 test('vindo de «Gerar», abre já na referência gerada (e só uma vez)', () => {
