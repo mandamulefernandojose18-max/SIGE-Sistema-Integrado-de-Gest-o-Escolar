@@ -141,11 +141,13 @@ async function actualizarEscolaEmMemoria() {
     const res = await apiFetch('/api/v1/escola-admin/info', { noCache: true });
     if (!res?.success || sigeEscolaActivaId() !== escolaId) return;
     const campos = ['usar_emblema_nacional', 'logo_url', 'logo_base64', 'logo_listas', 'modo_uso_logo',
-      'marca_dagua_url', 'marca_dagua_modo', 'galeria_logos'];
+      'marca_dagua_url', 'marca_dagua_modo', 'galeria_logos', 'marca_sistema', 'imagem_fundo_modo'];
     [state.escolaAtual, state.tenant].forEach(alvo => {
       if (alvo) campos.forEach(c => { alvo[c] = res.data[c] ?? null; });
     });
     if (state.tenant && typeof atualizarBadgeTenant === 'function') atualizarBadgeTenant(state.tenant);
+    // A marca de água do sistema passa a ver-se logo, sem sair e voltar a entrar
+    if (state.tenant && typeof aplicarTemaEFundoInstituicao === 'function') aplicarTemaEFundoInstituicao(state.tenant);
   } catch (_) { /* a próxima abertura da página volta a carregar */ }
 }
 
@@ -168,12 +170,13 @@ const srcDe = id => (id === 'emblema' ? EMBLEMA_SRC : imagemPorId(id)?.dados) ||
 
 function usoDe(id) {
   const conta = papel => Object.values(identidade.efectivo[papel]).filter(v => v === id).length;
-  const c = conta('cabecalho'), m = conta('marca_dagua');
+  const c = conta('cabecalho'), m = conta('marca_dagua'), s = identidade.efectivo.sistema === id;
   const tc = Object.keys(identidade.efectivo.cabecalho).length, tm = Object.keys(identidade.efectivo.marca_dagua).length;
-  if (!c && !m) return 'Sem uso';
+  if (!c && !m && !s) return 'Sem uso';
   const partes = [];
   if (c) partes.push(c === tc ? 'Todos os documentos' : `${c} documento(s)`);
   if (m) partes.push(m === tm ? 'marca de água em todos' : `marca de água em ${m}`);
+  if (s) partes.push('marca de água no sistema');
   return partes.join(' + ');
 }
 
@@ -183,10 +186,12 @@ function cartaoIdentidade(id, nome) {
   const opcoes = [['', 'Utilizar…'], ['docs', 'Em todos os documentos']];
   if (proprio) {
     opcoes.push(['sel', 'Em documentos específicos…'], ['marca', 'Só como marca de água…'],
-      ['ambos', 'Marca de água e documentos…'], ['retirar', 'Retirar de todos']);
+      ['ambos', 'Marca de água e documentos…']);
   } else {
     opcoes.push(['marcatodos', 'Marca de água em todos']);
   }
+  opcoes.push(['sistema', 'Marca de água no sistema'], ['sistema_docs', 'Marca de água no sistema e em documentos…']);
+  if (proprio) opcoes.push(['retirar', 'Retirar de todos']);
   return `<div class="col-12 col-sm-6">
     <div class="bg-white border ${emUso ? 'border-primary' : ''} rounded p-2 h-100">
       <div class="d-flex align-items-center gap-2 mb-2">
@@ -235,7 +240,7 @@ function desenharIdentidade() {
     <td class="text-center">${d.moldura
       ? `<input type="checkbox" class="form-check-input" ${identidade.efectivo.moldura?.[d.chave] ? 'checked' : ''} aria-label="Moldura: ${escapeHtml(d.rotulo)}" onchange="definirMolduraIdentidade('${d.chave}', this.checked)">`
       : '<span class="text-muted">—</span>'}</td>
-  </tr>`).join('');
+  </tr>`).join('') + linhaSistema(opcoes);
 
   const todos = document.getElementById('identidadeMolduraTodos');
   if (todos) {
@@ -244,6 +249,23 @@ function desenharIdentidade() {
     todos.checked = valores.length > 0 && com === valores.length;
     todos.indeterminate = com > 0 && com < valores.length;
   }
+}
+
+// Última linha da tabela: a marca de água do próprio sistema (fundo dos ecrãs desta instituição)
+function linhaSistema(opcoes) {
+  const actual = identidade.efectivo.sistema || 'predefinido';
+  const src = ['predefinido', 'nenhum'].includes(actual) ? '' : srcDe(actual);
+  const escolhas = opcoes(actual, true).replace('<option value="nenhum"',
+    `<option value="predefinido" ${actual === 'predefinido' ? 'selected' : ''}>Fundo do sistema (predefinido)</option><option value="nenhum"`);
+  return `<tr class="table-light">
+    <td>Sistema (fundo dos ecrãs)</td>
+    <td><span class="text-muted">—</span></td>
+    <td><div class="d-flex align-items-center gap-1">
+      <span class="d-none d-sm-inline-flex flex-shrink-0 align-items-center justify-content-center" style="width:22px;height:22px;">${src ? `<img src="${escapeHtml(src)}" alt="" style="max-width:22px;max-height:22px;">` : ''}</span>
+      <select class="form-select form-select-sm" style="min-width:0;font-size:.72rem;padding-left:.35rem;padding-right:1.4rem;background-position:right .35rem center;" aria-label="Marca de água do sistema" onchange="definirDocumentoIdentidade('sistema', 'marca_dagua', this.value)">${escolhas}</select>
+    </div></td>
+    <td class="text-center"><span class="text-muted">—</span></td>
+  </tr>`;
 }
 
 function fecharEscolhaIdentidade() {
@@ -255,9 +277,11 @@ function fecharEscolhaIdentidade() {
 function abrirEscolhaIdentidade(id, modo) {
   const painel = document.getElementById('identidadeEscolha');
   if (!painel || !identidade) return;
-  const papeis = modo === 'sel' ? ['cabecalho'] : modo === 'marca' ? ['marca_dagua'] : ['cabecalho', 'marca_dagua'];
+  const soMarca = modo === 'marca' || modo === 'sistema_docs';
+  const papeis = modo === 'sel' ? ['cabecalho'] : soMarca ? ['marca_dagua'] : ['cabecalho', 'marca_dagua'];
   const nomes = { cabecalho: 'Cabeçalho', marca_dagua: 'Marca de água' };
-  const titulos = { sel: 'Em documentos específicos', marca: 'Só como marca de água', ambos: 'Marca de água e documentos' };
+  const titulos = { sel: 'Em documentos específicos', marca: 'Só como marca de água', ambos: 'Marca de água e documentos',
+    sistema_docs: 'Marca de água no sistema e nos documentos seleccionados' };
   const marcado = (papel, chave) => {
     const algum = Object.values(identidade.efectivo[papel]).includes(id);
     if (algum) return identidade.efectivo[papel][chave] === id;
@@ -291,7 +315,8 @@ window.guardarEscolhaIdentidade = async function(id, modo) {
     const marcadas = caixas.filter(c => c.checked).map(c => c.value);
     corpo[papel] = !marcadas.length ? null : marcadas.length === caixas.length ? 'todos' : marcadas;
   });
-  if (modo === 'marca') corpo.cabecalho = null; // «só como marca de água»
+  if (modo === 'marca' || modo === 'sistema_docs') corpo.cabecalho = null; // «só como marca de água»
+  if (modo === 'sistema_docs') corpo.sistema = true;                       // e também a do próprio sistema
   if (await alterarIdentidade(`/${id}/`, 'PUT', corpo)) fecharEscolhaIdentidade();
 };
 
@@ -299,7 +324,8 @@ window.usarImagemIdentidade = function(id, accao) {
   fecharEscolhaIdentidade();
   if (accao === 'docs') return alterarIdentidade(`/${id}/`, 'PUT', { cabecalho: 'todos' });
   if (accao === 'marcatodos') return alterarIdentidade(`/${id}/`, 'PUT', { marca_dagua: 'todos' });
-  if (accao === 'retirar') return alterarIdentidade(`/${id}/`, 'PUT', { cabecalho: null, marca_dagua: null });
+  if (accao === 'sistema') return alterarIdentidade(`/${id}/`, 'PUT', { cabecalho: null, marca_dagua: null, sistema: true });
+  if (accao === 'retirar') return alterarIdentidade(`/${id}/`, 'PUT', { cabecalho: null, marca_dagua: null, sistema: false });
   if (accao) abrirEscolhaIdentidade(id, accao);
 };
 

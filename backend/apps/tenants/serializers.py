@@ -289,6 +289,13 @@ class EscolaSerializer(serializers.ModelSerializer):
         elif 'imagem_fundo_url' in attrs and (fundo_val == '' or fundo_val is None):
             attrs['imagem_fundo_url'] = None
             attrs['imagem_fundo_base64'] = None
+        # Quem muda a imagem no cartão «Fundo do Sistema» passa a ver essa, em vez da escolhida em Logótipos e Emblemas
+        if self.instance is not None and ('imagem_fundo_url' in attrs or 'imagem_fundo_base64' in attrs):
+            novo = attrs.get('imagem_fundo_base64') or attrs.get('imagem_fundo_url') or ''
+            actual = self.instance.imagem_fundo_base64 or self.instance.imagem_fundo_url or ''
+            guardado = self.instance.identidade_visual if isinstance(self.instance.identidade_visual, dict) else {}
+            if novo != actual and guardado.get('marca_sistema'):
+                attrs['identidade_visual'] = {**guardado, 'marca_sistema': None}
         galeria_f = attrs.get('galeria_fundos')
         if galeria_f is not None and not isinstance(galeria_f, list):
             attrs['galeria_fundos'] = []
@@ -365,6 +372,8 @@ class EscolaSerializer(serializers.ModelSerializer):
         # Exportações de listas feitas no navegador respeitam a escolha para «Listas»
         escolhido = identidade_visual.escolha(instance, 'cabecalho', 'lista')
         data['logo_listas'] = (escolhido[1] or 'img/emblema-mocambique.png') if escolhido else None
+        # Marca de água do próprio sistema (fundo dos ecrãs): None = vale o fundo do cartão «Fundo do Sistema»
+        data['marca_sistema'] = identidade_visual.marca_sistema_de(instance)
         data['codigo_gabinete_director'] = instance.codigo_gabinete_director
         data['codigo_direccao_pedagogica'] = instance.codigo_direccao_pedagogica
         data['codigo_secretaria'] = instance.codigo_secretaria

@@ -157,7 +157,9 @@ GUIAS = [
      'chaves': [' logotipo', ' emblema', ' marca de agua', ' marca d agua', ' identidade visual', ' importar logo'],
      'texto': 'Cada instituição tem os seus próprios logótipos e emblemas; nenhuma vê ou usa os de outra. Em Definições & Logótipo (escolha o Ano Lectivo e Buscar) importe uma ou várias imagens (PNG, JPG ou WebP até 2 MB, '
               'no máximo 12; prefira PNG de fundo transparente). Em cada imagem, «Utilizar…» permite: em todos os documentos; em documentos específicos (marque quais); só como marca de água; marca de água e documentos (marque quais); '
-              'retirar de todos. A tabela «Documento» mostra o que sai em cada um e deixa mudar um de cada vez, incluindo o Emblema Nacional ou «Sem marca». O olho ao lado de cada documento descarrega uma amostra em PDF (sem alunos nem notas) para ver o cabeçalho e a marca de água antes de emitir. Tudo fica gravado na hora e vale para os documentos emitidos a seguir. '
+              'marca de água no sistema (o fundo dos ecrãs da sua instituição); marca de água no sistema e em documentos (marque quais); retirar de todos. '
+              'Só há uma imagem de cada vez como marca de água do sistema; a última linha da tabela, «Sistema (fundo dos ecrãs)», mostra qual é e deixa mudá-la ou voltar ao fundo predefinido. '
+              'A tabela «Documento» mostra o que sai em cada um e deixa mudar um de cada vez, incluindo o Emblema Nacional ou «Sem marca». O olho ao lado de cada documento descarrega uma amostra em PDF (sem alunos nem notas) para ver o cabeçalho e a marca de água antes de emitir. Tudo fica gravado na hora e vale para os documentos emitidos a seguir. '
               'A marca de água só sai em PDF; as folhas de resposta nunca a levam, por causa da leitura óptica; em pautas, listas, guias, termos, fichas e mapas só aparece se a escolher. '
               'Ao eliminar uma imagem, os documentos que a usavam voltam ao Emblema Nacional.'},
     {'id': 'moldura_documentos_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',

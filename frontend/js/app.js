@@ -5697,7 +5697,9 @@ function aplicarTemaEFundoInstituicao(escola, opcoes = {}) {
   const opacidade = (typeof escola.imagem_fundo_opacidade === 'number') ? escola.imagem_fundo_opacidade : 15;
   const opacidadeDecimal = Math.max(0.02, Math.min(0.60, opacidade / 100));
 
-  let imgFundo = escola.imagem_fundo_url || escola.imagem_fundo_base64 || '';
+  // Definições & Logótipo: a imagem escolhida «como marca de água no sistema» (só desta instituição) manda no fundo
+  const marcaSistema = escola.marca_sistema || '';
+  let imgFundo = marcaSistema === 'nenhum' ? 'SEM_IMAGEM' : (marcaSistema || escola.imagem_fundo_url || escola.imagem_fundo_base64 || '');
   if (!imgFundo) {
     if (escola.usar_emblema_nacional) {
       imgFundo = 'img/emblema-mocambique.png';
@@ -6483,6 +6485,7 @@ function aplicarTemaEFundoAoVivo() {
   const modoFundo = document.getElementById('confEscolaFundoModo')?.value || 'marca_dagua';
   const opacidade = parseInt(document.getElementById('confEscolaFundoOpacidade')?.value || '15');
 
+  const fundoGuardado = state.tenant || state.escolaAtual || {};
   const escolaFake = {
     id: state.escolaAtual?.id || state.tenant?.id || 'escola_atual',
     tema_codigo: temaCodigo,
@@ -6492,7 +6495,9 @@ function aplicarTemaEFundoAoVivo() {
     tema_cor_sidebar_ativa: sidebarAtiva,
     imagem_fundo_url: fundoSrc,
     imagem_fundo_modo: modoFundo,
-    imagem_fundo_opacidade: opacidade
+    imagem_fundo_opacidade: opacidade,
+    // a imagem escolhida em Logótipos e Emblemas só deixa de mandar quando o fundo é mudado aqui
+    marca_sistema: fundoSrc === (fundoGuardado.imagem_fundo_url || fundoGuardado.imagem_fundo_base64 || '') ? (fundoGuardado.marca_sistema || null) : null
   };
 
   aplicarTemaEFundoInstituicao(escolaFake);

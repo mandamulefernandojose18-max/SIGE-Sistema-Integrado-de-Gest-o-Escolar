@@ -190,3 +190,74 @@ def test_amostra_mostra_o_que_cada_documento_recebe(escolas):
     assert 'ESCOLA B' in texto and (0, 0, 255) not in cores and (0, 255, 0) not in cores
     assert cliente.get(f'{URL}/previa/', {'documento': 'inventado'}).status_code == 400
 
+
+
+def _info(cliente):
+    res = cliente.get('/api/v1/escola-admin/info')
+    assert res.status_code == 200, res.data
+    return res.data['data']
+
+
+def test_marca_de_agua_no_sistema_e_so_da_propria_instituicao(escolas):
+    (ca, a), (cb, b) = escolas
+    azul, verde = _importar(ca, 'Azul', (0, 0, 255)), _importar(ca, 'Verde', (0, 255, 0))
+    assert _info(ca)['marca_sistema'] is None                       # sem escolha: vale o fundo do cartão «Fundo do Sistema»
+    # «Marca de água no sistema»: só no sistema (sai dos documentos) e liga o fundo se estava desligado
+    Escola.objects.filter(pk=a.pk).update(imagem_fundo_modo='nenhum')
+    res = ca.put(f'{URL}/{azul}', {'cabecalho': None, 'marca_dagua': None, 'sistema': True}, format='json')
+    assert res.status_code == 200, res.data
+    assert res.data['data']['efectivo']['sistema'] == azul
+    assert _info(ca)['marca_sistema'] == next(i['dados'] for i in res.data['data']['imagens'] if i['id'] == azul)
+    a.refresh_from_db()
+    assert a.imagem_fundo_modo == 'marca_dagua'
+    # a outra instituição não vê nem herda nada
+    assert _info(cb)['marca_sistema'] is None
+    assert cb.get(URL + '/').data['data']['efectivo']['sistema'] == 'predefinido'
+    # «Marca de água no sistema e nos documentos seleccionados»: há só uma imagem de cada vez no sistema
+    res = ca.put(f'{URL}/{verde}', {'cabecalho': None, 'marca_dagua': ['boletim'], 'sistema': True}, format='json')
+    assert res.status_code == 200, res.data
+    assert res.data['data']['efectivo']['sistema'] == verde
+    assert res.data['data']['efectivo']['marca_dagua']['boletim'] == verde
+    assert bytes(_no_documento(a, 'boletim', 'marca_dagua')) == bytes((0, 255, 0))
+    # linha «Sistema» da tabela
+    res = ca.put(URL + '/', {'documento': 'sistema', 'papel': 'marca_dagua', 'imagem': 'nenhum'}, format='json')
+    assert res.status_code == 200 and _info(ca)['marca_sistema'] == 'nenhum'
+    res = ca.put(URL + '/', {'documento': 'sistema', 'papel': 'marca_dagua', 'imagem': 'emblema'}, format='json')
+    assert _info(ca)['marca_sistema'] == 'img/emblema-mocambique.png'
+    res = ca.put(URL + '/', {'documento': 'sistema', 'papel': 'marca_dagua', 'imagem': 'predefinido'}, format='json')
+    assert res.status_code == 200 and _info(ca)['marca_sistema'] is None
+    # retirar só tira do sistema se for esta a imagem em uso
+    ca.put(f'{URL}/{azul}', {'sistema': True}, format='json')
+    ca.put(f'{URL}/{verde}', {'sistema': False}, format='json')
+    assert _info(ca)['marca_sistema'] is not None
+    ca.put(f'{URL}/{azul}', {'sistema': False}, format='json')
+    assert _info(ca)['marca_sistema'] is None
+    # eliminar a imagem do sistema devolve-o ao Emblema Nacional
+    ca.put(f'{URL}/{azul}', {'sistema': True}, format='json')
+    assert ca.delete(f'{URL}/{azul}').status_code == 200
+    assert _info(ca)['marca_sistema'] == 'img/emblema-mocambique.png'
+
+
+def test_marca_de_agua_no_sistema_recusa_o_que_nao_e_da_instituicao(escolas):
+    (ca, _), (cb, _) = escolas
+    azul = _importar(ca, 'Azul', (0, 0, 255))
+    assert cb.put(f'{URL}/{azul}', {'sistema': True}, format='json').status_code == 400
+    assert ca.put(f'{URL}/{azul}', {'sistema': 'sim'}, format='json').status_code == 400
+    assert ca.put(URL + '/', {'documento': 'sistema', 'papel': 'cabecalho', 'imagem': azul}, format='json').status_code == 400
+    assert _info(cb)['marca_sistema'] is None
+
+
+def test_mudar_o_fundo_no_cartao_do_sistema_deixa_de_usar_a_imagem_escolhida_nos_logotipos(escolas):
+    from apps.tenants.serializers import EscolaSerializer
+    (ca, a), _ = escolas
+    azul = _importar(ca, 'Azul', (0, 0, 255))
+    ca.put(f'{URL}/{azul}', {'sistema': True}, format='json')
+    a.refresh_from_db()
+    mesmo = EscolaSerializer(a, data={'imagem_fundo_url': ''}, partial=True)   # o formulário reenvia o fundo que já tinha
+    assert mesmo.is_valid(), mesmo.errors
+    mesmo.save()
+    assert _info(ca)['marca_sistema'] is not None
+    novo = EscolaSerializer(a, data={'imagem_fundo_url': _png((255, 0, 0))}, partial=True)
+    assert novo.is_valid(), novo.errors
+    novo.save()
+    assert _info(ca)['marca_sistema'] is None

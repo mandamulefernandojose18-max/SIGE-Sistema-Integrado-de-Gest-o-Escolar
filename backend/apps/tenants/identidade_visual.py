@@ -15,6 +15,8 @@ import logging
 
 EMBLEMA = 'emblema'
 NENHUM = 'nenhum'
+SISTEMA = 'sistema'           # «documento» à parte: o fundo dos ecrãs da própria aplicação
+PREDEFINIDO = 'predefinido'   # sem escolha aqui: vale o cartão «Fundo do Sistema»
 PAPEIS = ('cabecalho', 'marca_dagua')
 MAX_IMAGENS = 12
 TAMANHO_MAX = 2 * 1024 * 1024
@@ -314,12 +316,17 @@ def carregar(escola):
     for ref, nome in antigas:
         if _referencia_valida(ref) and not any(i['dados'] == ref for i in imagens):
             imagens.append({'id': id_de(ref), 'nome': (nome or 'Imagem')[:80], 'dados': ref})
+    sistema = guardado.get('marca_sistema')
+    if sistema not in (EMBLEMA, NENHUM) and not any(i['id'] == sistema for i in imagens):
+        sistema = None
     return {
         'importado': True,
         'imagens': imagens,
         'cabecalho': dict(guardado.get('cabecalho') or {}),
         'marca_dagua': dict(guardado.get('marca_dagua') or {}),
         'marca_em_todos': bool(guardado.get('marca_em_todos')),
+        # Marca de água do próprio sistema (fundo dos ecrãs): None = o fundo definido no cartão «Fundo do Sistema»
+        'marca_sistema': sistema,
         'moldura': {d: v for d, v in (guardado.get('moldura') or {}).items() if d in COM_MOLDURA and isinstance(v, bool)},
     }
 
@@ -448,6 +455,8 @@ def definir_documento(escola, tipo, papel, id_imagem):
     """Muda só o que sai num documento; os restantes mantêm-se."""
     estado = carregar(escola)
     geral = padrao(escola, estado)
+    if tipo == SISTEMA and papel == 'marca_dagua':
+        return definir_sistema(escola, id_imagem)
     if papel not in PAPEIS or tipo not in (CHAVES if papel == 'cabecalho' else COM_MARCA):
         raise IdentidadeInvalida('Documento ou uso desconhecido.')
     if id_imagem == NENHUM and papel != 'marca_dagua':
@@ -459,6 +468,43 @@ def definir_documento(escola, tipo, papel, id_imagem):
     if id_imagem == geral[papel] and (papel == 'cabecalho' or tipo in MARCA_NATIVA or estado['marca_em_todos']):
         del estado[papel][tipo]
     _gravar(escola, estado, geral)
+
+
+def _ligar_fundo_do_sistema(escola):
+    """Quem escolhe uma marca de água para o sistema quer vê-la: se o fundo estava desligado, volta a «marca de água»."""
+    if escola.imagem_fundo_modo == 'nenhum':
+        escola.imagem_fundo_modo = 'marca_dagua'
+        escola.save(update_fields=['imagem_fundo_modo', 'updated_at'])
+
+
+def definir_sistema(escola, id_imagem, activo=True):
+    """Imagem que serve de marca de água do sistema (fundo dos ecrãs desta instituição). Só há uma de cada vez.
+
+    `id_imagem`: id de uma imagem da escola, 'emblema', 'nenhum' ou 'predefinido' (volta ao cartão «Fundo do Sistema»).
+    `activo=False` retira-a, só se for essa a que está em uso.
+    """
+    estado = carregar(escola)
+    geral = padrao(escola, estado)
+    if id_imagem == PREDEFINIDO:
+        estado['marca_sistema'] = None
+    elif id_imagem not in (EMBLEMA, NENHUM) and not _imagem(estado, id_imagem):
+        raise IdentidadeInvalida('Imagem não encontrada nesta instituição.')
+    elif activo:
+        estado['marca_sistema'] = id_imagem
+        if id_imagem != NENHUM:
+            _ligar_fundo_do_sistema(escola)
+    elif estado['marca_sistema'] == id_imagem:
+        estado['marca_sistema'] = None
+    _gravar(escola, estado, geral)
+
+
+def marca_sistema_de(escola):
+    """O que o ecrã mostra como marca de água do sistema: None (fundo predefinido), 'nenhum' ou a imagem."""
+    estado = carregar(escola)
+    escolhida = estado['marca_sistema']
+    if escolhida in (None, NENHUM):
+        return escolhida
+    return 'img/emblema-mocambique.png' if escolhida == EMBLEMA else _imagem(estado, escolhida)
 
 
 def definir_molduras(escola, escolhas):
@@ -488,7 +534,8 @@ def efectivo(escola, estado):
         sai_sozinha = d in MARCA_NATIVA or estado['marca_em_todos']
         marca[d] = estado['marca_dagua'].get(d, geral['marca_dagua'] if sai_sozinha else NENHUM)
     moldura = {d: estado['moldura'].get(d, d in MOLDURA_NATIVA) for d in COM_MOLDURA}
-    return {'cabecalho': cabecalho, 'marca_dagua': marca, 'moldura': moldura}
+    return {'cabecalho': cabecalho, 'marca_dagua': marca, 'moldura': moldura,
+            'sistema': estado['marca_sistema'] or PREDEFINIDO}
 
 
 def renomear(escola, id_imagem, nome):
@@ -508,6 +555,8 @@ def eliminar(escola, id_imagem):
     if not ref:
         raise IdentidadeInvalida('Imagem não encontrada nesta instituição.')
     estado['imagens'] = [i for i in estado['imagens'] if i['id'] != id_imagem]
+    if estado['marca_sistema'] == id_imagem:
+        estado['marca_sistema'] = EMBLEMA
     for papel in PAPEIS:
         estado[papel] = {d: i for d, i in estado[papel].items() if i != id_imagem}
         if geral[papel] == id_imagem:

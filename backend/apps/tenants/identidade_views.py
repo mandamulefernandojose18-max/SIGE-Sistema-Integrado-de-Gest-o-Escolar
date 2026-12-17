@@ -26,12 +26,14 @@ class UsoImagemSerializer(serializers.Serializer):
     nome = serializers.CharField(required=False, max_length=80)
     cabecalho = serializers.JSONField(required=False, help_text="'todos', lista de documentos ou null")
     marca_dagua = serializers.JSONField(required=False, help_text="'todos', lista de documentos ou null")
+    sistema = serializers.BooleanField(required=False, help_text='true: marca de água do sistema (fundo dos ecrãs); '
+                                                                 'false: retira-a, se for esta imagem a usada')
 
 
 class UsoDocumentoSerializer(serializers.Serializer):
-    documento = serializers.CharField()
+    documento = serializers.CharField(help_text="chave do documento ou 'sistema' (marca de água dos ecrãs)")
     papel = serializers.ChoiceField(choices=iv.PAPEIS)
-    imagem = serializers.CharField(help_text="id da imagem, 'emblema' ou 'nenhum'")
+    imagem = serializers.CharField(help_text="id da imagem, 'emblema', 'nenhum' ou (só 'sistema') 'predefinido'")
 
 
 class MolduraDocumentosSerializer(serializers.Serializer):
@@ -111,6 +113,11 @@ class IdentidadeImagemView(_Base):
             for papel in iv.PAPEIS:
                 if papel in request.data:
                     iv.definir_uso(escola, pk, papel, request.data.get(papel))
+            if 'sistema' in request.data:
+                sistema = request.data.get('sistema')
+                if not isinstance(sistema, bool):
+                    raise iv.IdentidadeInvalida('Indique Sim ou Não para a marca de água do sistema.')
+                iv.definir_sistema(escola, pk, sistema)
         return self._executar(request, accao, 'Definições guardadas.')
 
     @extend_schema(responses=OpenApiTypes.OBJECT, summary='Eliminar imagem')
