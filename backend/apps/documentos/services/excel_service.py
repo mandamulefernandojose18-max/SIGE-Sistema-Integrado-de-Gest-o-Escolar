@@ -2653,7 +2653,8 @@ def gerar_lista_tabela_xlsx(escola, titulo, subtitulo, cabecalhos, linhas, orien
 
     prov = _obter_campo_escola(escola, 'provincia', '')
     dist = _obter_campo_escola(escola, 'distrito', '')
-    esc_nome = _obter_campo_escola(escola, 'nome', '').upper()
+    # Sem escola (Super Admin nos painéis do SaaS): nome do sistema, nunca o de outra instituição.
+    esc_nome = (_obter_campo_escola(escola, 'nome', '') or 'SIGE — Sistema Integrado de Gestão Escolar').upper()
     localidade = ' | '.join(p for p in (f"PROVÍNCIA DE {prov.upper()}" if prov else '',
                                         f"DISTRITO DE {dist.upper()}" if dist else '') if p)
 

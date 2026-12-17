@@ -1244,8 +1244,12 @@ class ExportarTabelaXLSXView(APIView):
         from rest_framework.exceptions import ValidationError
         from common.utils.tenant import get_tenant_escola
         from .services.excel_service import gerar_lista_tabela_xlsx
+        from apps.alunos.exportacao_portal import bloquear_formato_portal
+        bloquear_formato_portal(request, 'xlsx')  # Aluno e Encarregado: nunca Excel, só PDF
         escola = get_tenant_escola(request)
-        if not escola:
+        # O Super Admin sem escola seleccionada (SaaS, Acessos, Utilizadores, Planos) exporta com o Emblema Nacional
+        # e o nome do SIGE, tal como o PDF desses painéis; os restantes perfis precisam sempre de escola.
+        if not escola and getattr(request.user, 'role', '') != 'SUPERADMIN':
             raise ValidationError({'message': 'Nenhuma escola associada.'})
         dados = request.data or {}
         cabecalhos = dados.get('cabecalhos')

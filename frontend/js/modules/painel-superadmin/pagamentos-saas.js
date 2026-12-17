@@ -79,19 +79,19 @@ async function carregarResumoSuperAdmin() {
 }
 
 // Relatório PDF dos pagamentos SaaS: instituições + resumo (total pago, pendente e em atraso)
-async function exportarRelatorioPagamentosSaasPdf() {
-  if (!window.SigeExport) return;
+// Dados comuns do relatório (PDF e Excel): as mesmas instituições e os mesmos totais.
+function dadosRelatorioPagamentosSaas() {
+  if (!window.SigeExport) return null;
   const d = window.saasResumoActual;
-  if (!d) { mostrarToast('Resumo financeiro ainda não carregado. Actualize e tente de novo.', 'warning'); return; }
+  if (!d) { mostrarToast('Resumo financeiro ainda não carregado. Actualize e tente de novo.', 'warning'); return null; }
   const lista = listaAssinaturasCache || [];
-  if (lista.length === 0) { mostrarToast('Sem instituições para incluir no relatório.', 'warning'); return; }
+  if (lista.length === 0) { mostrarToast('Sem instituições para incluir no relatório.', 'warning'); return null; }
   const mzn = v => `${formatarValorMZN(v)} MZN`;
   const rotuloEstado = e => String(e || '-').replace(/_/g, ' ').toUpperCase();
-  await window.SigeExport.exportarPdf({
+  return {
     titulo: 'Relatório de Pagamentos & Assinaturas SaaS',
     subtitulo: 'SIGE Cloud Multi-tenant',
     orientacao: 'landscape',
-    nomeFicheiro: `Relatorio_Pagamentos_SaaS_${new Date().toISOString().slice(0, 10)}.pdf`,
     cabecalhos: ['Instituição', 'Plano', 'Periodicidade', 'Próxima Fatura', 'Estado'],
     linhas: lista.map(a => [
       a.instituicao_nome || '-',
@@ -107,7 +107,41 @@ async function exportarRelatorioPagamentosSaasPdf() {
       { rotulo: 'Total em dívida (pendente + atraso)', valor: mzn(d.valor_em_divida_mzn), destaque: true },
       { rotulo: 'Receita do mês corrente', valor: mzn(d.receita_mes_mzn) }
     ]
+  };
+}
+
+async function exportarRelatorioPagamentosSaasPdf() {
+  const rel = dadosRelatorioPagamentosSaas();
+  if (!rel) return;
+  await window.SigeExport.exportarPdf({
+    ...rel,
+    nomeFicheiro: `Relatorio_Pagamentos_SaaS_${new Date().toISOString().slice(0, 10)}.pdf`
   });
+}
+
+// Excel do mesmo relatório (gerado no servidor); os totais seguem como linhas no fim da tabela.
+async function exportarRelatorioPagamentosSaasExcel() {
+  const rel = dadosRelatorioPagamentosSaas();
+  if (!rel) return;
+  const n = rel.cabecalhos.length;
+  const linhasTotais = rel.totais.map(t => {
+    const l = new Array(n).fill('');
+    l[0] = t.rotulo;
+    l[n - 1] = t.valor;
+    return l;
+  });
+  try {
+    await window.SigeExport.exportarExcel({
+      titulo: rel.titulo,
+      subtitulo: rel.subtitulo,
+      orientacao: rel.orientacao,
+      cabecalhos: rel.cabecalhos,
+      linhas: rel.linhas.concat(linhasTotais),
+      nomeFicheiro: `Relatorio_Pagamentos_SaaS_${new Date().toISOString().slice(0, 10)}.xlsx`
+    });
+  } catch (err) {
+    mostrarToast(err.message || 'Não foi possível gerar o ficheiro Excel.', 'danger');
+  }
 }
 
 // O anexo nunca é aberto por uma ligação vinda da escola: o servidor entrega-o só a quem tem direito,

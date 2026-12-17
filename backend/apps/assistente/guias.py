@@ -361,7 +361,9 @@ GUIAS = [
     {'id': 'pagamentos_saas', 'destino': 'pagamentos-saas', 'rotulo': 'Abrir Assinaturas & Pagamentos SaaS',
      'chaves': [' validar comprovativo', ' confirmar pagamento', ' rejeitar pagamento', ' pagamentos das escolas', ' faturas das escolas', ' comprovativo da escola'],
      'texto': 'Em Assinaturas & Pagamentos SaaS o Super Admin acompanha as faturas das escolas e valida os comprovativos de pagamento enviados por elas (M-Pesa, e-Mola ou transferência): '
-              'cada pagamento fica "enviado" até ser confirmado ou rejeitado (a rejeição leva um motivo).'},
+              'cada pagamento fica "enviado" até ser confirmado ou rejeitado (a rejeição leva um motivo). '
+              'O relatório com os totais (pago, pendente e em atraso) descarrega-se em PDF ou em Excel; o Super Admin pode exportar em Excel '
+              'em todos os seus painéis, sem precisar de escolher uma escola. Aluno e Encarregado só exportam em PDF.'},
     {'id': 'acessos_guia', 'destino': 'acessos', 'rotulo': 'Abrir os Acessos',
      'chaves': [' registo de acessos', ' tentativas invalidas', ' sessoes iniciadas', ' log de acessos', ' acessos das escolas'],
      'texto': 'Em Acessos vê o registo cronológico das sessões iniciadas, das tentativas inválidas de autenticação e dos bloqueios por assinatura expirada, com data, hora e dispositivo.'},
