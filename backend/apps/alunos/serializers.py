@@ -23,6 +23,12 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     ano_ingresso = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     matricula = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     nuit = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    # Código de Acesso do aluno (entrada no Portal): código curto derivado do código oficial; só de leitura.
+    codigo_acesso = serializers.SerializerMethodField()
+
+    def get_codigo_acesso(self, obj):
+        from common.utils.codigo_utilizador import codigo_de_entrada
+        return codigo_de_entrada(obj.matricula) if obj.matricula else ''
 
     class Meta:
         model = Aluno

@@ -211,8 +211,10 @@ GUIAS = [
               'Cada etapa mostra o estado (Concluído, Incompleto ou Em falta), o que falta, os passos numerados para resolver e um botão que abre a página certa. '
               'Se a etapa depende de outro sector, em vez do botão aparece «Aguarde ... pelo Sector Pedagógico / pela Secretaria / pela Direcção da Escola», e uma etapa que depende de outra ainda por fazer indica «Complete primeiro ...». '
               'O Director vê os três sectores e um resumo com a percentagem de cada um; o DAP vê o Sector Pedagógico; a Chefe da Secretaria e os funcionários da Secretaria vêem a Secretaria. '
-              'Só entram as etapas de páginas incluídas no plano da escola. O número de etapas por concluir aparece no menu, e há um aviso uma vez por sessão enquanto houver etapas obrigatórias por concluir; '
-              'o botão Verificar de novo actualiza o estado depois de resolver uma etapa.'},
+              'Só entram as etapas de páginas incluídas no plano da escola. O número de etapas por concluir aparece no menu e, ao entrar no sistema, abre uma janela com o resumo de cada sector: «Configurar agora» inicia a configuração guiada e «Mais tarde» adia (volta passados 30 minutos, enquanto houver etapas obrigatórias por concluir). '
+              'Na configuração guiada o sistema abre a página da primeira etapa que pode resolver e mantém no topo de todas as páginas uma faixa com o que falta e os passos; '
+              'depois de resolver, carregue em «Já fiz: verificar e avançar» e o sistema confirma e leva-o à etapa seguinte («Saltar esta etapa» e «Sair do guia» também estão lá), até aparecer «Configuração concluída». '
+              'O botão Verificar de novo actualiza o estado depois de resolver uma etapa.'},
     {'id': 'guias_marcha_guia', 'destino': 'guias-marcha', 'rotulo': 'Abrir Guias de Marcha',
      'chaves': [' guia de marcha', ' guias de marcha', ' guia de ferias', ' guia de orientacao', ' guia de servico', ' emitir guia de marcha'],
      'texto': 'Em Guias de Marcha (portal da Secretaria) emite em PDF as guias dos funcionários (docentes, Secretaria e Direcção). '

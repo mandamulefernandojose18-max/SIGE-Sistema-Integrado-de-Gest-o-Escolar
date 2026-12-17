@@ -2887,36 +2887,206 @@ function sigePintarBadgeHomologacao() {
 }window.sigePintarBadgeHomologacao = sigePintarBadgeHomologacao;
 setInterval(() => { if (document.visibilityState !== 'hidden') sigeAtualizarHomologacao(false); }, 60000);
 
-// Estado de Configuração: o número de etapas obrigatórias por concluir aparece sozinho no menu e, uma vez por sessão, num aviso.
-window._sigeProntidao = { t: 0, pendentes: 0 };
+// Estado de Configuração: ao entrar abre uma janela (Configurar agora / Mais tarde). Ao aceitar, o sistema leva a pessoa etapa a
+// etapa (faixa guiada em todas as páginas) até tudo estar pronto. «Mais tarde» volta a perguntar passados 30 min; o número
+// de etapas por concluir fica no menu. As chaves sige_* da sessão são apagadas no logout, por isso a janela volta em cada entrada.
+window._sigeProntidao = { t: 0, pendentes: 0, dados: null };
 const SIGE_PERFIS_PRONTIDAO = ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA'];
+const SIGE_PRONT_ADIAR_MS = 30 * 60 * 1000;
+
+function sigeProntSS(chave, valor) {
+  try {
+    if (valor === undefined) return sessionStorage.getItem(chave);
+    if (valor === null) sessionStorage.removeItem(chave); else sessionStorage.setItem(chave, valor);
+  } catch (_) { /* sem sessionStorage: segue sem memória */ }
+  return null;
+}
+
+// A página só se abre se existir no menu do perfil (cada painel só vê o que lhe pertence).
+function sigeProntViewNoMenu(view) {
+  try {
+    const painel = (typeof MAPA_PAINEIS !== 'undefined' && MAPA_PAINEIS[state.user.role]) || '';
+    return ((typeof MENUS_POR_PAINEL !== 'undefined' && MENUS_POR_PAINEL[painel]) || []).some(m => m.id === view);
+  } catch (_) { return false; }
+}
+
+// Próxima etapa obrigatória que ESTA pessoa pode resolver agora (sem etapas anteriores em falta nem dependência de outro sector).
+function sigeGuiaProximo() {
+  const P = window._sigeProntidao;
+  if (!P.dados) return null;
+  let saltadas = [];
+  try { saltadas = JSON.parse(sigeProntSS('sige_pront_saltadas') || '[]'); } catch (_) {}
+  for (const s of P.dados.sectores || []) {
+    for (const i of s.itens || []) {
+      if (!i.obrigatoria || i.estado === 'OK' || !i.pode_resolver || !i.onde) continue;
+      if (i.bloqueado_por && i.bloqueado_por.length) continue;
+      if (saltadas.includes(`${s.id}:${i.id}`)) continue;
+      if (!sigeProntViewNoMenu(i.onde.view)) continue;
+      return { sector: s, item: i };
+    }
+  }
+  return null;
+}
 
 function sigeProntidaoDefinir(dados) {
   const P = window._sigeProntidao;
   P.t = Date.now();
+  P.dados = dados || null;
   P.pendentes = (dados && dados.sectores || []).reduce((n, s) => n + (s.pendentes || 0), 0);
   sigePintarBadgeProntidao();
-  let avisado = false;
-  try { avisado = sessionStorage.getItem('sige_pront_aviso') === '1'; } catch (_) {}
-  const naPagina = state.viewActual === 'prontidao';
-  if (P.pendentes > 0 && !avisado && !naPagina && typeof mostrarToast === 'function') {
-    try { sessionStorage.setItem('sige_pront_aviso', '1'); } catch (_) {}
-    mostrarToast(`A configuração está incompleta: ${P.pendentes} etapa(s) obrigatória(s) por concluir. Abra «Estado de Configuração».`, 'warning');
-  }
+  sigeAvisoProntidao();
+  sigeGuiaDesenhar();
 }
 window.sigeProntidaoDefinir = sigeProntidaoDefinir;
 
-async function sigeAtualizarProntidao(forcar) {
+// Janela ao entrar: resume cada sector e propõe configurar já. Fechar de qualquer modo = «Mais tarde» (volta em 30 min).
+function sigeAvisoProntidao() {
   const P = window._sigeProntidao;
   if (!state.user || !state.token || !SIGE_PERFIS_PRONTIDAO.includes(state.user.role)) return;
-  if (!forcar && Date.now() - P.t < 300000) return;   // no máximo de 5 em 5 minutos
+  if (!P.dados || !P.pendentes || sigeProntSS('sige_pront_guiado') === '1') return;
+  if (state.viewActual === 'prontidao') return;
+  const adiado = parseInt(sigeProntSS('sige_pront_adiado') || '0', 10) || 0;
+  if (adiado && Date.now() - adiado < SIGE_PRONT_ADIAR_MS) return;
+  if (typeof abrirModal !== 'function' || document.querySelector('.modal.show')) return;   // outra janela aberta: tenta de novo daqui a pouco
+  sigeProntSS('sige_pront_adiado', String(Date.now()));
+  const prox = sigeGuiaProximo();
+  const sectores = P.dados.sectores.map(s => {
+    const cor = s.pronto ? 'success' : (s.percentagem >= 50 ? 'warning' : 'danger');
+    return `<div class="mb-2">
+      <div class="d-flex justify-content-between"><strong>${escapeHtml(s.nome)}</strong>
+        <span class="badge bg-${cor}${cor === 'warning' ? ' text-dark' : ''}">${s.pronto ? 'Pronto' : s.pendentes + ' por concluir'}</span></div>
+      <div class="progress" style="height:6px"><div class="progress-bar bg-${cor}" style="width:${s.percentagem}%"></div></div></div>`;
+  }).join('');
+  const accao = prox ? 'sigeGuiaIniciar()' : "navegarPara('prontidao')";
+  const rotulo = prox ? 'Configurar agora' : 'Ver o que falta';
+  const seguinte = prox
+    ? `<div class="border border-primary rounded p-2 bg-light small mb-3"><div class="text-primary fw-bold"><i class="bi bi-signpost-2-fill me-1"></i>Primeira etapa</div>
+        <div class="fw-bold">${escapeHtml(prox.item.titulo)}</div><div>${escapeHtml(prox.item.detalhe)}</div></div>`
+    : '<div class="alert alert-info small py-2 mb-3">As etapas que faltam dependem de outro sector. Veja quem as resolve no Estado de Configuração.</div>';
+  abrirModal('O sistema ainda não está pronto a funcionar', `
+    <div class="text-center mb-2"><i class="bi bi-clipboard2-pulse-fill text-warning" style="font-size:2.2rem"></i></div>
+    <p class="mb-3">Faltam <strong>${P.pendentes}</strong> etapa(s) obrigatória(s) de configuração para o sistema funcionar em todas as funcionalidades.</p>
+    ${sectores}${seguinte}
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Mais tarde</button>
+      <button type="button" class="btn btn-primary fw-bold" onclick="fecharModal(); ${accao}"><i class="bi bi-gear-wide-connected me-1"></i>${rotulo}</button>
+    </div>`);
+}
+window.sigeAvisoProntidao = sigeAvisoProntidao;
+
+// Configuração guiada: leva à página da etapa e mantém no topo uma faixa com o que fazer, até todas as etapas estarem concluídas.
+async function sigeGuiaIrPara(view) {
+  try { await navegarPara(view); } catch (_) { /* navegação nunca interrompe o guia */ }
+  sigeGuiaDesenhar();
+}
+
+function sigeGuiaIniciar() {
+  sigeProntSS('sige_pront_guiado', '1');
+  sigeProntSS('sige_pront_saltadas', null);
+  const prox = sigeGuiaProximo();
+  sigeGuiaIrPara(prox ? prox.item.onde.view : 'prontidao');
+}
+window.sigeGuiaIniciar = sigeGuiaIniciar;
+
+function sigeGuiaTerminar(concluido) {
+  sigeProntSS('sige_pront_guiado', null);
+  sigeProntSS('sige_pront_saltadas', null);
+  const f = document.getElementById('sigeFaixaGuia');
+  if (f) f.remove();
+  if (typeof mostrarToast !== 'function') return;
+  if (concluido) mostrarToast('Configuração concluída: o sistema está pronto a funcionar.', 'success');
+  else mostrarToast('Guia terminado. As etapas que faltam dependem de outro sector ou foram saltadas: veja «Estado de Configuração».', 'info');
+}
+
+function sigeGuiaDesenhar() {
+  const P = window._sigeProntidao;
+  let faixa = document.getElementById('sigeFaixaGuia');
+  const tirar = () => { if (faixa) faixa.remove(); };
+  if (!state.user || !state.token || sigeProntSS('sige_pront_guiado') !== '1' || !P.dados) return tirar();
+  if (state.viewActual === 'prontidao') return tirar();
+  if (!P.pendentes) return sigeGuiaTerminar(true);
+  const prox = sigeGuiaProximo();
+  if (!prox) return sigeGuiaTerminar(false);
+  const i = prox.item;
+  if (!faixa) {
+    faixa = document.createElement('div');
+    faixa.id = 'sigeFaixaGuia';
+    faixa.setAttribute('role', 'alert');
+    const alvo = document.getElementById('conteudo-modulo') || document.querySelector('main.content-area');
+    if (alvo && alvo.parentElement) alvo.parentElement.insertBefore(faixa, alvo); else if (alvo) alvo.prepend(faixa);
+  }
+  const passos = (i.passos || []).map(p => `<li>${escapeHtml(p)}</li>`).join('');
+  const nestaPagina = state.viewActual === i.onde.view;
+  faixa.className = 'alert alert-primary border-primary shadow-sm py-2 px-3 mb-3';
+  faixa.innerHTML = `
+    <div class="small fw-bold text-primary"><i class="bi bi-signpost-2-fill me-1"></i>Configuração guiada · ${escapeHtml(prox.sector.nome)} · ${P.pendentes} etapa(s) por concluir</div>
+    <div class="fw-bold">${escapeHtml(i.titulo)}</div>
+    <div class="small">${escapeHtml(i.detalhe)}</div>
+    ${passos ? `<ol class="small mb-2 mt-1 ps-3">${passos}</ol>` : ''}
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      ${nestaPagina ? '' : `<button type="button" class="btn btn-sm btn-primary fw-bold" onclick="sigeGuiaIrPara('${escapeHtml(i.onde.view)}')"><i class="bi bi-box-arrow-up-right me-1"></i>Ir para ${escapeHtml(i.onde.titulo)}</button>`}
+      <button type="button" class="btn btn-sm btn-success fw-bold" onclick="sigeGuiaVerificar()"><i class="bi bi-check2-circle me-1"></i>Já fiz: verificar e avançar</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sigeGuiaSaltar()">Saltar esta etapa</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sigeGuiaSair()">Sair do guia</button>
+    </div>`;
+}
+window.sigeGuiaDesenhar = sigeGuiaDesenhar;
+window.sigeGuiaIrPara = sigeGuiaIrPara;
+
+async function sigeGuiaVerificar() {
+  const actual = sigeGuiaProximo();
+  const dados = await sigeAtualizarProntidao(true);
+  if (sigeProntSS('sige_pront_guiado') !== '1') return;   // a verificação já concluiu o guia
+  if (!dados) { if (typeof mostrarToast === 'function') mostrarToast('Não foi possível verificar agora. Tente de novo.', 'danger'); return; }
+  if (actual) {
+    const s = dados.sectores.find(x => x.id === actual.sector.id);
+    const ainda = s && s.itens.find(x => x.id === actual.item.id);
+    if (ainda && ainda.estado !== 'OK') {
+      if (typeof mostrarToast === 'function') mostrarToast(`Ainda falta: ${ainda.detalhe}`, 'warning');
+      return;
+    }
+    if (typeof mostrarToast === 'function') mostrarToast('Etapa concluída.', 'success');
+  }
+  const prox = sigeGuiaProximo();
+  if (prox) sigeGuiaIrPara(prox.item.onde.view); else sigeGuiaDesenhar();
+}
+window.sigeGuiaVerificar = sigeGuiaVerificar;
+
+function sigeGuiaSaltar() {
+  const actual = sigeGuiaProximo();
+  if (!actual) return sigeGuiaDesenhar();
+  let saltadas = [];
+  try { saltadas = JSON.parse(sigeProntSS('sige_pront_saltadas') || '[]'); } catch (_) {}
+  saltadas.push(`${actual.sector.id}:${actual.item.id}`);
+  sigeProntSS('sige_pront_saltadas', JSON.stringify(saltadas));
+  const prox = sigeGuiaProximo();
+  if (prox) sigeGuiaIrPara(prox.item.onde.view); else sigeGuiaDesenhar();
+}
+window.sigeGuiaSaltar = sigeGuiaSaltar;
+
+function sigeGuiaSair() {
+  sigeProntSS('sige_pront_guiado', null);
+  sigeProntSS('sige_pront_saltadas', null);
+  const f = document.getElementById('sigeFaixaGuia');
+  if (f) f.remove();
+  if (typeof mostrarToast === 'function') mostrarToast('Pode retomar quando quiser em «Estado de Configuração».', 'info');
+}
+window.sigeGuiaSair = sigeGuiaSair;
+
+async function sigeAtualizarProntidao(forcar) {
+  const P = window._sigeProntidao;
+  if (!state.user || !state.token || !SIGE_PERFIS_PRONTIDAO.includes(state.user.role)) return null;
+  if (!forcar && Date.now() - P.t < 300000) return P.dados;   // no máximo de 5 em 5 minutos
   P.t = Date.now();
   try {
     const r = await apiFetch('/api/v1/escola-admin/prontidao/', { noCache: true });
-    if (r && r.success) sigeProntidaoDefinir(r.data);
+    if (r && r.success) { sigeProntidaoDefinir(r.data); return r.data; }
   } catch (_) { /* extra: nunca interrompe o sistema */ }
+  return null;
 }
 window.sigeAtualizarProntidao = sigeAtualizarProntidao;
+// Janela adiada ou ocupada (outra janela aberta): volta a tentar sozinha; os dados refrescam de 5 em 5 minutos.
+setInterval(() => { if (document.visibilityState !== 'hidden') { sigeAtualizarProntidao(false); sigeAvisoProntidao(); } }, 20000);
 
 function sigePintarBadgeProntidao() {
   const link = document.getElementById('nav-prontidao');
@@ -4339,7 +4509,7 @@ async function navegarPara(viewId) {
   sigeAtualizarBarraEducando(viewId);   // encarregado com vários educandos: seletor no topo das páginas do portal
   sigePintarBadgeAlertas(); sigeAtualizarAlertas(false);
   sigePintarBadgeHomologacao(); sigeAvisoHomologacao(window._sigeHomolog.total); sigeAtualizarHomologacao(false);   // alertas proactivos: contador no menu do Assistente
-  sigePintarBadgeProntidao(); sigeAtualizarProntidao(false);   // etapas de configuração por concluir: contador no menu
+  sigePintarBadgeProntidao(); sigeAtualizarProntidao(false); sigeAvisoProntidao(); sigeGuiaDesenhar();   // configuração por concluir: janela ao entrar, guia e contador no menu
   sigePintarBadgeRespostas(); sigeAvisoRespostas(window._sigeRespostas.novas); sigeAtualizarRespostas(false);   // respostas do Director aos sectores
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
 
