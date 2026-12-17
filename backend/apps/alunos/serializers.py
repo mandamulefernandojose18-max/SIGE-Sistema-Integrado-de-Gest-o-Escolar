@@ -37,7 +37,7 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             'data_nascimento', 'genero', 'tipo_documento', 'numero_documento', 'nuit',
             'nacionalidade', 'provincia', 'distrito', 'pai', 'mae',
             'nome_responsavel', 'contato_responsavel', 'email_responsavel',
-            'encarregado_parentesco', 'encarregado_profissao', 'codigo_encarregado', 'status',
+            'encarregado_parentesco', 'encarregado_profissao', 'codigo_acesso', 'codigo_encarregado', 'status',
             'orfandade', 'necessidade_especial', 'meio_transporte', 'tempo_casa_escola', 'local_residencia',
             'created_at', 'updated_at'
         ]
