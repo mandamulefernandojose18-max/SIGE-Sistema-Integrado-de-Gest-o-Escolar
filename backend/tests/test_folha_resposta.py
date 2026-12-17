@@ -394,13 +394,39 @@ def test_folha_leva_o_numero_de_identificacao_do_aluno(cenario):
     assert fr.montar_dados_aluno(ana, 1)['documento'] == ''   # sem número registado: linha em branco, nada inventado
     ana.tipo_documento, ana.numero_documento = 'PASSAPORTE', 'TESTE123456'
     ana.save()
-    assert fr.montar_dados_aluno(ana, 1)['documento'] == 'Passaporte TESTE123456'
+    assert fr.montar_dados_aluno(ana, 1)['documento'] == 'TESTE123456'
     c = _cliente('admin.fra@sige.mz')
     r = c.post(URL + 'gerar/', _corpo(escopo='aluno', aluno_id=str(ana.id)), format='json')
     assert r.status_code == 200, r.content[:200]
     texto = fitz.open(stream=r.content, filetype='pdf')[0].get_text()
-    assert 'BI / DIRE / PASSAPORTE N.º' in texto and 'Passaporte TESTE123456' in texto
+    assert 'BI / DIRE / PASSAPORTE N.º' in texto and 'TESTE123456' in texto and 'Passaporte TESTE' not in texto
     r = c.post(URL + 'gerar/', _corpo(escopo='aluno', aluno_id=str(ana.id), formato='xlsx'), format='json')
     ws = openpyxl.load_workbook(io.BytesIO(r.content)).worksheets[0]
     valores = [str(v) for linha in ws.iter_rows(values_only=True) for v in linha if v]
-    assert 'Passaporte TESTE123456' in valores
+    assert 'TESTE123456' in valores and 'Passaporte TESTE123456' not in valores
+
+
+def test_titulo_sem_turma_repetida_e_sem_turma_no_exame():
+    al = {'classe': '11ª Classe', 'turma': 'Turma 2'}
+    cfg = lambda t: fr.normalizar_config({'tipo_avaliacao': t, 'disciplina': 'Matemática', 'n_perguntas': 10})
+    assert fr._titulo_prova(cfg('ACS1'), al).endswith('11ª Classe · Turma 2')
+    assert 'Turma' not in fr._titulo_prova(cfg('EXAME'), al)
+    assert fr.nome_turma_curto('Turma 2') == '2' and fr.nome_turma_curto('A') == 'A'
+
+
+@pytest.mark.parametrize('tipo', ['ACS1', 'EXAME'])
+def test_cabecalho_e_assinaturas_conforme_o_tipo(cenario, tipo):
+    import pymupdf as fitz
+    _, turma, _ = cenario
+    ana = Aluno.objects.get(nome='Ana', turma=turma)
+    r = _cliente('admin.fra@sige.mz').post(
+        URL + 'gerar/', _corpo(escopo='aluno', aluno_id=str(ana.id), config={'tipo_avaliacao': tipo, 'disciplina': 'Matemática', 'n_perguntas': 30,
+                                                         'professor': 'Docente Teste'}), format='json')
+    assert r.status_code == 200, r.content[:200]
+    texto = fitz.open(stream=r.content, filetype='pdf')[0].get_text()
+    exame = tipo == 'EXAME'
+    assert ('Instituto Nacional de Exames' in texto) is exame
+    assert ('Certificação e Equivalências' in texto) is exame
+    assert ('2º Vigilante' in texto) is exame
+    assert ('Sector Pedagógico' in texto) is not exame
+    assert ('Professor(a): Docente Teste' in texto) is not exame

@@ -185,7 +185,7 @@ class FolhaRespostaGerarView(APIView):
             lista_t = _alunos_da_turma(turma)
             alunos = [fr.montar_dados_aluno(a, i) for i, a in enumerate(lista_t, start=1)]
             pares = list(lista_t)
-            etiqueta = f'Turma {turma.nome} ({turma.grau_ano})'
+            etiqueta = f'Turma {fr.nome_turma_curto(turma.nome)} ({turma.grau_ano})'
             classe_ref, area_ref = turma.grau_ano, turma.area
         elif escopo == 'classe':
             classe_ref = str(dados.get('classe') or '').strip()

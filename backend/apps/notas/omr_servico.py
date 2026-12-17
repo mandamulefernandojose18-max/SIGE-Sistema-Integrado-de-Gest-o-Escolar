@@ -968,17 +968,30 @@ def _padroes_code128():
     return {v: tuple(larg[ch.lower()] for ch in p) for v, p in code128._patterns.items()}
 
 
-def _decodificar_code128(corridas):
-    """Descodifica uma sequência de corridas (largura em pixéis, a começar por uma barra). Devolve texto ou ''."""
+def _decodificar_code128(corridas, bordo_a_bordo=False):
+    """Descodifica uma sequência de corridas (largura em pixéis, a começar por uma barra). Devolve texto ou ''.
+
+    `bordo_a_bordo`: cada símbolo é reconhecido pelas distâncias entre bordos iguais (barra+espaço), que não mudam
+    quando a tinta alastra ou a fotografia está desfocada (barras finas)."""
     pad = _padroes_code128()
     por_padrao = {p: v for v, p in pad.items() if len(p) == 6}
     n = len(corridas)
+    por_bordos = {}
+    for p, v in por_padrao.items():
+        por_bordos.setdefault(tuple(p[k] + p[k + 1] for k in range(4)), []).append((v, p))
 
     def valor(grupo):
         soma = sum(grupo)
         mod = soma / 11.0
         if mod < 1.0:
             return None
+        if bordo_a_bordo:
+            chave = tuple(max(2, min(7, int(round((grupo[k] + grupo[k + 1]) / mod)))) for k in range(4))
+            candidatos = por_bordos.get(chave)
+            if not candidatos:
+                return None
+            barras = sum(grupo[0::2]) / mod   # desempata pela largura total das barras
+            return min(candidatos, key=lambda c: abs(sum(c[1][0::2]) - barras))[0]
         larg = tuple(max(1, min(4, int(round(g / mod)))) for g in grupo)
         if sum(larg) != 11:
             return None
@@ -1020,6 +1033,15 @@ def _decodificar_code128(corridas):
     return ''
 
 
+def _corridas_da_linha(np, linha):
+    """Larguras alternadas barra/espaço de uma linha binarizada (a começar por uma barra); None se não for de barras."""
+    mudancas = np.flatnonzero(linha[1:] != linha[:-1]) + 1
+    if len(mudancas) < 80:      # só linhas com muitas transições podem ser de um código de barras
+        return None
+    corridas = np.diff(np.concatenate(([0], mudancas, [len(linha)]))).tolist()
+    return corridas if linha[0] else corridas[1:]
+
+
 def ler_codigo_barras(page):
     """Código de barras (Code 128) do aluno impresso na secção «Dados do aluno» das folhas personalizadas.
 
@@ -1028,26 +1050,31 @@ def ler_codigo_barras(page):
     cv2, np = _cv()
     cinza = cv2.cvtColor(page, cv2.COLOR_BGR2GRAY)
     recorte = cinza[int(40 * PPM):int(118 * PPM), int(8 * PPM):int(112 * PPM)]
-    k = 3
-    grande = cv2.resize(recorte, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
-    limiar = cv2.threshold(cv2.GaussianBlur(grande, (0, 0), 1.2), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[0]
-    h, w = grande.shape
-    for y in range(0, h, 4):
-        linha = grande[y] < limiar
-        # só linhas com muitas transições podem ser de um código de barras
-        if np.count_nonzero(linha[1:] != linha[:-1]) < 80:
-            continue
-        mudancas = np.flatnonzero(linha[1:] != linha[:-1]) + 1
-        if not len(mudancas):
-            continue
-        corridas = np.diff(np.concatenate(([0], mudancas, [w]))).tolist()
-        if linha[0]:
-            pass
-        else:
-            corridas = corridas[1:]          # a primeira corrida tem de ser uma barra
-        texto = _decodificar_code128(corridas)
+    grande = cv2.resize(recorte, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+    suave = cv2.GaussianBlur(grande, (0, 0), 1.2)
+    limiar = cv2.threshold(suave, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[0]
+    for y in range(0, grande.shape[0], 4):
+        corridas = _corridas_da_linha(np, grande[y] < limiar)
+        texto = _decodificar_code128(corridas) if corridas else ''
         if len(texto) >= 4:
             return texto
+
+    # Barras finas: vários desfoques e limiares, e leitura de bordo a bordo.
+    # Só vale um texto lido igual em duas linhas (nunca um código mal lido).
+    grande = cv2.resize(recorte, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
+    vistos = set()
+    for sigma in (1.2, 0.6, 1.8):
+        suave = cv2.GaussianBlur(grande, (0, 0), sigma)
+        base = cv2.threshold(suave, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[0]
+        for desvio in (0, -20, 20):
+            vistos.clear()
+            for y in range(0, grande.shape[0], 4):
+                corridas = _corridas_da_linha(np, suave[y] < base + desvio)
+                texto = _decodificar_code128(corridas, bordo_a_bordo=True) if corridas else ''
+                if len(texto) >= 4:
+                    if texto in vistos:
+                        return texto
+                    vistos.add(texto)
     return ''
 
 

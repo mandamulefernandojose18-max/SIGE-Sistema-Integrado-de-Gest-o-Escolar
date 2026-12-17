@@ -72,6 +72,9 @@ FONTE_B = 'Times-Bold'
 FONTE_I = 'Times-Italic'
 
 ROTULO_CAMPO_DOCUMENTO = 'BI / DIRE / PASSAPORTE N.º'
+# No Exame Final o cabeçalho é o do instituto (duas linhas), em vez de «Sector Pedagógico»
+INSTITUTO_EXAMES = ('Instituto Nacional de Exames,', 'Certificação e Equivalências')
+LARG_CODIGO_BARRAS = 56.0   # mm
 
 # Geometria (mm, medidos a partir do topo da página A4)
 PAG_L, PAG_A = 210.0, 297.0
@@ -322,18 +325,10 @@ def nome_area_secao(aluno):
     return 'Ensino Geral'
 
 
-ROTULOS_DOCUMENTO = {'bi': 'BI', 'bilhete de identidade': 'BI', 'dire': 'DIRE', 'passaporte': 'Passaporte',
-                     'cedula': 'Cédula', 'cédula': 'Cédula', 'cédula pessoal': 'Cédula',
-                     'certidão de nascimento': 'Certidão'}
-
-
 def documento_identificacao(aluno):
-    """«BI 1101…», «DIRE …» ou «Passaporte …» do cadastro do aluno; vazio se não houver número registado."""
-    numero = _texto(getattr(aluno, 'numero_documento', ''), 40)
-    if not numero:
-        return ''
-    tipo = _texto(getattr(aluno, 'tipo_documento', ''), 30)
-    return f'{ROTULOS_DOCUMENTO.get(tipo.lower(), tipo)} {numero}'.strip()
+    """Só o número do documento do cadastro (o rótulo do campo já diz «BI / DIRE / PASSAPORTE N.º»);
+    vazio se não houver número registado."""
+    return _texto(getattr(aluno, 'numero_documento', ''), 40)
 
 
 def montar_dados_aluno(aluno, numero, classe=None, turma=None):
@@ -348,6 +343,11 @@ def montar_dados_aluno(aluno, numero, classe=None, turma=None):
         'genero': (getattr(aluno, 'genero', '') or '').strip(),
         'documento': documento_identificacao(aluno),
     }
+
+
+def nome_turma_curto(nome):
+    """«Turma 2» → «2»: onde o texto ou o rótulo já diz «Turma», a palavra não se repete."""
+    return re.sub(r'(?i)^\s*turma\b[\s.:-]*', '', str(nome or '')).strip() or str(nome or '').strip()
 
 
 def rotulos_correccao(config):
@@ -588,7 +588,7 @@ def _desenhar_qr(c, dados, x, y, lado):
     renderPDF.draw(d, c, x * mm, _y(y + lado))
 
 
-def _cabecalho_institucional(c, escola, logo_reader, ano, compacto=False, qr=None):
+def _cabecalho_institucional(c, escola, logo_reader, ano, compacto=False, qr=None, exame=False):
     y0 = 8.0
     if logo_reader is not None:
         try:
@@ -597,12 +597,17 @@ def _cabecalho_institucional(c, escola, logo_reader, ano, compacto=False, qr=Non
             pass
     c.setFillColor(PRETO)
     # Esquerda: República / Província / Distrito
-    _texto_ajustado(c, 'REPÚBLICA DE MOÇAMBIQUE', 36, y0 + 5, 68, FONTE_B, 12)
+    _texto_ajustado(c, 'REPÚBLICA DE MOÇAMBIQUE', 36, y0 + (4.6 if exame else 5), 68, FONTE_B, 12)
+    y_prov, y_dist = (16.6, 20.6) if exame else (10.5, 15.5)
+    if exame:
+        for k, linha in enumerate(INSTITUTO_EXAMES):
+            _texto_ajustado(c, linha, 36, y0 + 8.8 + k * 3.9, 68, FONTE, 11)
     if escola.get('provincia'):
-        _texto_ajustado(c, f"Província de {escola['provincia']}", 36, y0 + 10.5, 68, FONTE, 11)
+        _texto_ajustado(c, f"Província de {escola['provincia']}", 36, y0 + y_prov, 68, FONTE, 11)
     if escola.get('distrito'):
-        _texto_ajustado(c, f"Distrito de {escola['distrito']}", 36, y0 + 15.5, 68, FONTE, 11)
-    _texto_ajustado(c, 'Sector Pedagógico', 36, y0 + 20.5, 68, FONTE_I, 11)
+        _texto_ajustado(c, f"Distrito de {escola['distrito']}", 36, y0 + y_dist, 68, FONTE, 11)
+    if not exame:
+        _texto_ajustado(c, 'Sector Pedagógico', 36, y0 + 20.5, 68, FONTE_I, 11)
     # Direita: escola
     c.setStrokeColor(CINZA_LINHA)
     c.setLineWidth(0.4)
@@ -730,14 +735,14 @@ def _rodape(c, cod_folha, pagina, total_paginas, hoje):
     c.setFillColor(PRETO)
 
 
-def _classe_turma(aluno):
+def _classe_turma(aluno, com_turma=True):
     """«10ª Classe · Turma A» do aluno (só o que existir)."""
     al = aluno or {}
     p = []
     if al.get('classe'):
         p.append(str(al['classe']))
-    if al.get('turma'):
-        p.append(f"Turma {al['turma']}")
+    if com_turma and al.get('turma'):
+        p.append(f"Turma {nome_turma_curto(al['turma'])}")
     return ' · '.join(p)
 
 
@@ -746,7 +751,7 @@ def _titulo_prova(config, aluno=None):
     if config['trimestre'] and config['tipo'] != 'EXAME':
         partes.append(config['trimestre'])
     partes.append(config['disciplina'])
-    ct = _classe_turma(aluno)
+    ct = _classe_turma(aluno, com_turma=config['tipo'] != 'EXAME')   # no Exame Final não vai a turma
     if ct:
         partes.append(ct)
     return '  ·  '.join(partes)
@@ -755,8 +760,8 @@ def _titulo_prova(config, aluno=None):
 def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_folha, pag, total, hoje):
     if config['marcas_omr']:
         _desenhar_marcas_omr(c)
-    _cabecalho_institucional(c, escola, logo_reader, ano, qr=_payload_qr(escola, aluno, config, ano, versao))
     vig = config['tipo'] == 'EXAME'
+    _cabecalho_institucional(c, escola, logo_reader, ano, qr=_payload_qr(escola, aluno, config, ano, versao), exame=vig)
     d = DESLOC_VIGILANTES if vig else 0.0
     # barra de título
     _barra_titulo(c, MARGEM, 31, LARG_UTIL, 7, _titulo_prova(config, aluno), 'l', 12)
@@ -774,12 +779,12 @@ def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_fo
     _campo(c, xi + 3, yi + 13.8, 72, 'NOME', al.get('nome'))
     _campo(c, xi + 3, yi + 21.3, 17, 'CLASSE', al.get('classe'), 12)
     _campo(c, xi + 22, yi + 21.3, 34, 'ÁREA / SECÇÃO', al.get('area'), 12)
-    _campo(c, xi + 58, yi + 21.3, 12, 'TURMA', al.get('turma'), 12)
+    _campo(c, xi + 58, yi + 21.3, 12, 'TURMA', nome_turma_curto(al.get('turma')), 12)
     _campo(c, xi + 72, yi + 21.3, 5, 'Nº', str(al['numero']) if al.get('numero') else '', 12)
     _campo(c, xi + 3, yi + 28.8, 50, 'CÓDIGO DO ALUNO', al.get('codigo'), 13)
     _campo(c, xi + 55, yi + 28.8, 48, ROTULO_CAMPO_DOCUMENTO, al.get('documento'), 12)
     if config['codigo_barras'] and al.get('codigo'):
-        _desenhar_codigo_barras(c, al['codigo'], xi + 3, yi + 37.6, 72, 4.6)
+        _desenhar_codigo_barras(c, al['codigo'], xi + 3, yi + 37.6, LARG_CODIGO_BARRAS, 4.6)
 
     # II — Informações da avaliação
     xii, wii = MARGEM + 109, LARG_UTIL - 109
@@ -810,22 +815,22 @@ def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_fo
     _caixa(c, MARGEM, yiii, 106, hiii, 'III   DISCIPLINA')
     # Só aparece a disciplina seleccionada; as restantes ficam ocultas.
     _check(c, MARGEM + 3, yiii + 6.6, config['disciplina'], True, tam=12, lado=3.8, larg_txt=96)
-    if config['professor']:
+    if config['professor'] and not vig:   # no Exame Final só assinam os Professores Vigilantes
         c.setFont(FONTE_I, 10.5)
         c.setFillColor(CINZA_TEXTO)
         c.drawString((MARGEM + 3) * mm, _y(yiii + 30.1), f"Professor(a): {config['professor']}"[:70])
         c.setFillColor(PRETO)
-    if vig:  # só no Exame Final: espaço para a assinatura de cada vigilante
+    if vig:  # só no Exame Final: uma linha comprida por vigilante, um por baixo do outro
         c.setFillColor(PRETO)
-        c.setFont(FONTE_B, 10.5)
-        c.drawString((MARGEM + 3) * mm, _y(yiii + 35.0), 'Professores Vigilantes:')
+        c.setFont(FONTE_B, 11)
+        c.drawString((MARGEM + 3) * mm, _y(yiii + 17.5), 'Professores Vigilantes:')
         c.setLineWidth(0.5)
         c.setStrokeColor(PRETO)
         for k, rot in enumerate(('1º Vigilante:', '2º Vigilante:')):
-            x0 = MARGEM + 3 + k * 51
-            c.setFont(FONTE, 10)
-            c.drawString(x0 * mm, _y(yiii + 39.6), rot)
-            c.line((x0 + 21) * mm, _y(yiii + 39.8), (x0 + 48) * mm, _y(yiii + 39.8))
+            y_vig = yiii + 27.0 + k * 10.0
+            c.setFont(FONTE, 11)
+            c.drawString((MARGEM + 3) * mm, _y(y_vig), rot)
+            c.line((MARGEM + 27) * mm, _y(y_vig + 0.3), (MARGEM + 103) * mm, _y(y_vig + 0.3))
 
     # IV — Classificação
     _caixa(c, xii, yiii, wii, hiii, 'IV   CLASSIFICAÇÃO')
@@ -856,7 +861,7 @@ def _cabecalho_continuacao(c, escola, aluno, config, versao, ate_pergunta, inici
     c.setFillColor(PRETO)
     ident = ' '.join(x for x in (al.get('apelido'), al.get('nome')) if x)
     _texto_ajustado(c, f"Aluno: {ident}" if ident else 'Aluno: ______________________________', MARGEM, 23.5, 110, FONTE_B, 9)
-    _texto_ajustado(c, f"Código: {al.get('codigo', '')}   Turma: {al.get('turma', '')}   Nº: {al.get('numero', '')}", MARGEM, 27.6, 110, FONTE, 8.2)
+    _texto_ajustado(c, f"Código: {al.get('codigo', '')}   " + ('' if config['tipo'] == 'EXAME' else f"Turma: {nome_turma_curto(al.get('turma'))}   ") + f"Nº: {al.get('numero', '')}", MARGEM, 27.6, 110, FONTE, 8.2)
     if versao:
         c.setFont(FONTE_B, 9)
         c.drawRightString((PAG_L - MARGEM) * mm, _y(24), f'Versão {versao}')
@@ -919,7 +924,7 @@ def gerar_folhas_pdf(escola, alunos, config, ano_letivo=None):
 def _pagina_chave_completa(c, escola, logo_reader, ano, config, versao, gabarito, hoje):
     if config['marcas_omr']:
         _desenhar_marcas_omr(c)
-    _cabecalho_institucional(c, escola, logo_reader, ano)
+    _cabecalho_institucional(c, escola, logo_reader, ano, exame=config['tipo'] == 'EXAME')
     _barra_titulo(c, MARGEM, 32, LARG_UTIL, 8, 'CHAVE DE CORRECÇÃO — USO EXCLUSIVO DO PROFESSOR', 'l', 10)
     c.setFillColor(PRETO)
     desc = f"{config['tipo_rotulo']} · {config['disciplina']}" + (f' · Versão {versao}' if versao else '')
@@ -1141,8 +1146,11 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
             ('REPÚBLICA DE MOÇAMBIQUE', Font(name=TNR, size=12, bold=True)),
             (f"Província de {escola['provincia']}" if escola.get('provincia') else '', f_norm),
             (f"Distrito de {escola['distrito']}" if escola.get('distrito') else '', f_norm),
-            ('Sector Pedagógico', Font(name=TNR, size=12, italic=True)),
         ]
+        if config['tipo'] == 'EXAME':   # o instituto logo por baixo da República
+            esquerda.insert(1, (' '.join(INSTITUTO_EXAMES), f_norm))
+        else:
+            esquerda.append(('Sector Pedagógico', Font(name=TNR, size=12, italic=True)))
         direita = [
             (escola.get('nome') or '', Font(name=TNR, size=12, bold=True)),
             (f"Código da escola: {escola['codigo']}" if escola.get('codigo') else '', f_norm),
@@ -1178,7 +1186,7 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
         par(ws, 8, 1, 3, 'APELIDO', al.get('apelido'), 4, 12)
         par(ws, 9, 1, 3, 'NOME', al.get('nome'), 4, 12)
         par(ws, 10, 1, 3, 'CLASSE', al.get('classe'), 4, 6)
-        par(ws, 10, 7, 8, 'TURMA', al.get('turma'), 9, 10)
+        par(ws, 10, 7, 8, 'TURMA', nome_turma_curto(al.get('turma')), 9, 10)
         par(ws, 10, 11, 11, 'Nº', al.get('numero'), 12, 12)
         par(ws, 11, 1, 3, 'CÓDIGO', al.get('codigo'), 4, 12)
         par(ws, 12, 1, 3, 'ÁREA / SECÇÃO', al.get('area'), 4, 12)
@@ -1226,6 +1234,10 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
             marcado = nome == config['disciplina']
             juntar(ws, 17 + rr, u1, u1 + 4, ('☒ ' if marcado else '☐ ') + nome,
                    Font(name='Times New Roman', size=12, bold=marcado), esq)
+        if config['tipo'] == 'EXAME':   # um vigilante por linha, com todo o espaço para assinar
+            juntar(ws, 18, 1, 15, 'Professores Vigilantes:', f_bold, esq)
+            par(ws, 19, 1, 4, '1º Vigilante', None, 5, 15)
+            par(ws, 20, 1, 4, '2º Vigilante', None, 5, 15)
         contorno(ws, 16, 1, 21, 15)
         rot1, rot2 = rotulos_correccao(config)
         par(ws, 17, 17, 22, 'Acertos (n.º)', None, 23, 25)
