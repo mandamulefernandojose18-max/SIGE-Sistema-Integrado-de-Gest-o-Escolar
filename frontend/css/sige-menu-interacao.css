@@ -1,0 +1,168 @@
+/* SIGE — Destaque animado do menu lateral (js/sige-menu-interacao.js).
+ * Ao apontar uma página: varrimento de cor da família, holofote que segue o cursor, barra lateral, ícone que
+ * ganha cor e seta «Entrar». Ao clicar: pressão, onda, barra de progresso e pulso do ícone.
+ * A página actual leva barra e ponto luminoso fixos, para se distinguir do que está só sob o cursor.
+ * Só se animam transform e opacity (barato em telemóvel); prefers-reduced-motion corta o movimento. */
+
+#sidebar { --sige-ease: cubic-bezier(.22, 1, .36, 1); --sige-spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* Cor de destaque por família (a mesma dos ícones); o JS escreve data-sige-fam em cada entrada. */
+#sidebar #sidebarNavItems .nav-link { --acc-rgb: 96, 165, 250; }
+#sidebar #sidebarNavItems .nav-link[data-sige-fam="gestao"]      { --acc-rgb: 56, 189, 248; }
+#sidebar #sidebarNavItems .nav-link[data-sige-fam="pedagogico"]  { --acc-rgb: 167, 139, 250; }
+#sidebar #sidebarNavItems .nav-link[data-sige-fam="notas"]       { --acc-rgb: 74, 222, 128; }
+#sidebar #sidebarNavItems .nav-link[data-sige-fam="exames"]      { --acc-rgb: 251, 146, 60; }
+#sidebar #sidebarNavItems .nav-link[data-sige-fam="alunos"]      { --acc-rgb: 45, 212, 191; }
+#sidebar #sidebarNavItems .nav-link[data-sige-fam="financas"]    { --acc-rgb: 250, 204, 21; }
+#sidebar #sidebarNavItems .nav-link[data-sige-fam="comunicacao"] { --acc-rgb: 244, 114, 182; }
+#sidebar #sidebarNavItems .nav-link[data-sige-fam="neutro"]      { --acc-rgb: 203, 213, 225; }
+
+/* Base: cada entrada é o seu próprio plano de empilhamento, para o brilho ficar atrás do texto. */
+#sidebar #sidebarNavItems .nav-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 0 0 rgba(var(--acc-rgb), 0), 0 0 0 0 rgba(var(--acc-rgb), 0);
+  transition: color .2s ease, box-shadow .4s var(--sige-ease), transform .18s var(--sige-ease);
+}
+
+/* Camada de brilho: holofote (segue o cursor) sobre um degradé da cor da família. */
+#sidebar #sidebarNavItems .nav-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(150px circle at var(--mx, 14%) var(--my, 50%), rgba(var(--acc-rgb), .36), transparent 72%),
+    linear-gradient(90deg, rgba(var(--acc-rgb), .26), rgba(var(--acc-rgb), .05) 88%);
+  opacity: 0;
+  transform: scaleX(.55);
+  transform-origin: left center;
+  transition: opacity .3s ease, transform .5s var(--sige-ease);
+}
+
+/* Seta «Entrar» à direita (bootstrap-icons: chevron-right). */
+#sidebar #sidebarNavItems .nav-link::after {
+  content: "\F285";
+  font-family: "bootstrap-icons";
+  font-style: normal;
+  font-weight: 400;
+  font-size: .78rem;
+  line-height: 1;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  color: rgb(var(--acc-rgb));
+  opacity: 0;
+  transform: translate(-10px, -50%);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .45s var(--sige-ease);
+}
+/* Reserva o espaço da seta, para os nomes compridos não ficarem por baixo dela. */
+#sidebar #sidebarNavItems .nav-link[data-sige-seta="1"] { padding-right: 28px; }
+/* Itens com contador ou com seta própria (grupos) não levam a seta «Entrar». */
+#sidebar #sidebarNavItems .nav-link[data-sige-seta="0"]::after { display: none; }
+
+#sidebar #sidebarNavItems .nav-link > span:not(.badge) { transition: transform .45s var(--sige-ease); }
+#sidebar #sidebarNavItems .nav-link i.sige-ic {
+  transition: transform .5s var(--sige-spring), background-color .25s ease, color .25s ease, box-shadow .35s ease;
+}
+
+/* ---------- Sob o cursor (só com rato) e com o teclado ---------- */
+@media (hover: hover) and (pointer: fine) {
+  #sidebar #sidebarNavItems .nav-link:not(.active):hover::before { opacity: 1; transform: none; }
+  #sidebar #sidebarNavItems .nav-link:not(.active):hover {
+    color: #fff;
+    box-shadow: inset 3px 0 0 rgb(var(--acc-rgb)), 0 8px 20px -12px rgba(var(--acc-rgb), .95);
+  }
+  #sidebar #sidebarNavItems .nav-link:hover::after { opacity: 1; transform: translate(0, -50%); }
+  #sidebar #sidebarNavItems .nav-link:hover > span:not(.badge) { transform: translateX(4px); }
+  #sidebar #sidebarNavItems .nav-link:hover i.sige-ic {
+    transform: scale(1.14) rotate(-7deg);
+  }
+  #sidebar #sidebarNavItems .nav-link:not(.active):hover i.sige-ic {
+    color: #0b1220;
+    background-color: rgb(var(--acc-rgb));
+    box-shadow: 0 0 0 4px rgba(var(--acc-rgb), .18), 0 6px 14px -4px rgba(var(--acc-rgb), .85);
+  }
+}
+#sidebar #sidebarNavItems .nav-link:not(.active):focus-visible::before { opacity: 1; transform: none; }
+#sidebar #sidebarNavItems .nav-link:not(.active):focus-visible {
+  outline: 2px solid rgba(var(--acc-rgb), .9);
+  outline-offset: -2px;
+  color: #fff;
+  box-shadow: inset 3px 0 0 rgb(var(--acc-rgb)), 0 8px 20px -12px rgba(var(--acc-rgb), .95);
+}
+#sidebar #sidebarNavItems .nav-link:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+#sidebar #sidebarNavItems .nav-link:focus-visible > span:not(.badge) { transform: translateX(4px); }
+
+/* ---------- Ao clicar: pressão imediata (rato e toque) ---------- */
+#sidebar #sidebarNavItems .nav-link:active { transform: scale(.975); }
+#sidebar #sidebarNavItems .nav-link:not(.active):active::before { opacity: 1; transform: none; }
+#sidebar #sidebarNavItems .nav-link:active i.sige-ic { transform: scale(.9); }
+
+/* Depois do clique, ~0,8 s: a seta avança e o ícone pulsa («a entrar»). */
+#sidebar #sidebarNavItems .nav-link.sige-entrando::after { opacity: 1; animation: sige-seta .7s var(--sige-ease); }
+#sidebar #sidebarNavItems .nav-link.sige-entrando i.sige-ic { animation: sige-pulso .7s var(--sige-ease); }
+@keyframes sige-seta {
+  0%   { transform: translate(0, -50%); }
+  45%  { transform: translate(9px, -50%) scale(1.3); }
+  100% { transform: translate(0, -50%); }
+}
+@keyframes sige-pulso {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.38) rotate(-10deg); }
+  100% { transform: scale(1.14) rotate(-7deg); }
+}
+
+/* ---------- Página actual: marcas fixas, diferentes do simples «sob o cursor» ---------- */
+#sidebar #sidebarNavItems .nav-link.active {
+  box-shadow: inset 3px 0 0 #fff, 0 6px 16px -8px rgba(0, 0, 0, .6);
+}
+#sidebar #sidebarNavItems .nav-link.active[data-sige-seta="1"]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  right: 14px;
+  opacity: .95;
+  transform: translateY(-50%);
+  animation: sige-aqui 2.6s ease-in-out infinite;
+}
+@keyframes sige-aqui {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); }
+  60%      { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+}
+
+/* ---------- Efeitos criados pelo JS ao clicar (elementos próprios, fora de qualquer span/i) ---------- */
+sige-fx { position: absolute; inset: 0; z-index: -1; display: block; overflow: hidden; border-radius: inherit; pointer-events: none; }
+sige-onda { position: absolute; display: block; border-radius: 50%; background: radial-gradient(circle, rgba(var(--acc-rgb), .7), rgba(var(--acc-rgb), 0) 70%); }
+sige-barra { position: absolute; display: block; left: 0; bottom: 0; width: 100%; height: 2px; transform-origin: left center; background: linear-gradient(90deg, rgb(var(--acc-rgb)), rgba(var(--acc-rgb), 0)); }
+
+/* ---------- Menu recolhido (só ícones): sem seta nem ponto ---------- */
+@media (min-width: 768px) {
+  #sidebar:not(:hover):not(:focus-within) #sidebarNavItems .nav-link::after { display: none; }
+  #sidebar:not(:hover):not(:focus-within) #sidebarNavItems .nav-link { box-shadow: none; }
+}
+
+/* ---------- Quem prefere menos movimento: só muda a cor, sem deslocar nem rodar ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #sidebar #sidebarNavItems .nav-link,
+  #sidebar #sidebarNavItems .nav-link::before,
+  #sidebar #sidebarNavItems .nav-link::after,
+  #sidebar #sidebarNavItems .nav-link > span:not(.badge),
+  #sidebar #sidebarNavItems .nav-link i.sige-ic { transition-duration: .01ms !important; animation: none !important; }
+  #sidebar #sidebarNavItems .nav-link::before,
+  #sidebar #sidebarNavItems .nav-link:hover > span:not(.badge),
+  #sidebar #sidebarNavItems .nav-link:focus-visible > span:not(.badge),
+  #sidebar #sidebarNavItems .nav-link:hover i.sige-ic,
+  #sidebar #sidebarNavItems .nav-link:active,
+  #sidebar #sidebarNavItems .nav-link:active i.sige-ic { transform: none !important; }
+  sige-fx { display: none; }
+}
+
+@media print { sige-fx { display: none !important; } }

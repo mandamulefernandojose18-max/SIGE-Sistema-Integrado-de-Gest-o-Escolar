@@ -83,6 +83,9 @@
 ### 🚪 Sair do Sistema (barra de topo)
 O botão **Sair do Sistema** fica no canto superior direito de todos os painéis (no telemóvel mostra só o ícone) e já não está no menu lateral. A opção **Terminar Sessão** do menu do utilizador mantém-se.
 
+### ✨ Destaque do Menu Lateral ao Apontar e ao Clicar
+Ao passar o cursor numa página do menu lateral, a entrada acende com a cor da sua família, o ícone ganha cor e aparece a seta **›** («Entrar»). Ao clicar, uma onda de luz e uma barra de progresso confirmam que está a entrar na página. A página onde está fica marcada com uma barra branca e um ponto luminoso. Funciona também com o teclado (Tab) e, em telemóvel, mostra a onda ao tocar. Quem tem «reduzir movimento» activado no aparelho vê só a mudança de cor.
+
 ### 🎓 Área Pedagógica no Menu Lateral (Acordeão / Submenu Toggle)
 - **Quem usa:** `DAP`, `DIRECTOR_ESCOLA`, `ADMIN_ESCOLA` e `PROFESSOR`.
 - **Como aceder e funcionar:** No menu lateral, clique em **"Área Pedagógica"**:
