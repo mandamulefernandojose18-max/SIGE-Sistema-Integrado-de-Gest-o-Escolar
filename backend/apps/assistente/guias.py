@@ -331,7 +331,9 @@ GUIAS = [
               'Ao terminar o cadastro abre-se o Relatório de Cadastro (PDF confidencial) com todos os dados da escola e o código de utilizador e a senha de cada conta da direcção; '
               'fica logo descarregado e tem o botão "Imprimir relatório". Depois, na lista de escolas, o botão da chave descarrega-o outra vez. '
               'Só as contas que ainda não mudaram a senha mostram a senha inicial (o telefone registado ou, sem telefone, o próprio código); as senhas já mudadas estão cifradas e não se consultam: '
-              'o Super Admin repõe-as em Gerir Senha. Cada emissão fica na auditoria. Entregue o relatório apenas à Direcção da escola.'},
+              'o Super Admin repõe-as em Gerir Senha. Cada emissão fica na auditoria. Entregue o relatório apenas à Direcção da escola. '
+              'Não existe senha por omissão: se deixar a senha do Director em branco, o sistema gera uma senha forte e aleatória que aparece no relatório; '
+              'se escrever uma, tem de ter pelo menos 8 caracteres e não pode ser previsível (como 123456).'},
     {'id': 'saas_categoria_classes', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',
      'chaves': [' categoria da escola', ' classes autorizadas', ' autorizar classes', ' usa niveis', ' escola de niveis', ' dois directores pedagogicos', ' director pedagogico do ciclo', ' 1o ciclo', ' 2o ciclo'],
      'texto': 'Em Editar Escola (Painel Master, só Super Admin) escolhe-se a categoria (Primário 1.ª–6.ª; Básico/1.º Ciclo 1.ª–9.ª (há escolas básicas que começam na 1.ª classe); 2.º Ciclo 10.ª–12.ª; 1.º e 2.º Ciclos 7.ª–12.ª), '

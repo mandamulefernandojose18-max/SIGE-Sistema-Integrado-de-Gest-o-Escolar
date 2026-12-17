@@ -4714,8 +4714,8 @@ async function modalCadastrarEscolaSuperAdmin() {
           <input type="email" id="cadEscolaAdminEmail" class="form-control" placeholder="director@escola.edu.mz">
         </div>
         <div class="col-md-6">
-          <label class="form-label small fw-semibold">Senha Inicial dos Órgãos (Opcional)</label>
-          <input type="password" id="cadEscolaAdminSenha" class="form-control" placeholder="123456 (Padrão)">
+          <label class="form-label small fw-semibold">Senha do Director</label>
+          <input type="password" id="cadEscolaAdminSenha" class="form-control" minlength="8" autocomplete="new-password" placeholder="Gerada pelo sistema">
         </div>
 
         <div class="col-12">
@@ -4764,7 +4764,8 @@ async function modalCadastrarEscolaSuperAdmin() {
         dap_nome: document.getElementById('cadEscolaDapNome')?.value || undefined,
         chefe_secretaria_nome: document.getElementById('cadEscolaChefeSecNome')?.value || undefined,
         adminEmail: document.getElementById('cadEscolaAdminEmail')?.value || undefined,
-        adminSenha: document.getElementById('cadEscolaAdminSenha')?.value || undefined,
+        // Sem senha escrita gera-se uma forte e aleatória (nunca há senha por omissão); sai no relatório de cadastro.
+        adminSenha: document.getElementById('cadEscolaAdminSenha')?.value || (typeof window.gerarSenhaForteCadastro === 'function' ? window.gerarSenhaForteCadastro() : undefined),
         usar_emblema_nacional: document.getElementById('cadEscolaEmblema').checked,
         logo_url: logoFinal
       };
@@ -4779,7 +4780,7 @@ async function modalCadastrarEscolaSuperAdmin() {
         const codGD = escData.codigo_gabinete_director || '';
         const codDP = escData.codigo_direccao_pedagogica || '';
         const codSECR = escData.codigo_secretaria || '';
-        const senhaPadrao = body.adminSenha || '123456';
+        const senhaPadrao = body.adminSenha || 'o código de acesso do Director';
 
         const msg = `Escola cadastrada com sucesso no SIGE!\n\n` +
           `CÓDIGO ÚNICO DA ESCOLA: ${codEscola}\n\n` +

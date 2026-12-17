@@ -42,6 +42,31 @@ from common.utils.geografia_mocambique import (
 )
 
 
+SENHAS_PROIBIDAS = frozenset({
+    '123456', '1234567', '12345678', '123456789', '1234567890', '87654321', 'password', 'password1', 'qwerty',
+    'qwertyui', 'abcdefgh', 'abc12345', 'senha123', 'sige1234', 'admin123', '11111111', '00000000',
+})
+
+
+def erro_senhas_cadastro(data):
+    """Mensagem de erro se alguma senha escolhida no cadastro/edição da escola for fraca; None se estiver tudo bem.
+
+    Campos vazios são aceites (a conta fica no 1.º acesso com a senha inicial); o que for escrito tem de ter o
+    mínimo de caracteres do sistema e não pode ser uma senha previsível (ex.: 123456).
+    """
+    from django.conf import settings
+    rotulos = (('adminSenha', 'do Director'), ('dapSenha', 'do Director Pedagógico'), ('secretariaSenha', 'do Chefe da Secretaria'))
+    for campo, rotulo in rotulos:
+        senha = str(data.get(campo) or '').strip()
+        if not senha:
+            continue
+        if len(senha) < settings.MIN_SENHA_UTILIZADOR:
+            return f'A senha {rotulo} deve ter pelo menos {settings.MIN_SENHA_UTILIZADOR} caracteres.'
+        if senha.lower() in SENHAS_PROIBIDAS or len(set(senha)) == 1:
+            return f'A senha {rotulo} é demasiado previsível. Escolha outra (ou deixe vazio para o sistema gerar uma).'
+    return None
+
+
 def garantir_contas_institucionais_escola(escola, data=None):
     """
     Garante que a Escola possui o código único oficial (ex: 0101S0001) e que as 3 contas institucionais da
@@ -463,6 +488,9 @@ class EscolaViewSet(viewsets.ModelViewSet):
 
     def create(self, request, *args, **kwargs):
         data = request.data
+        erro_senha = erro_senhas_cadastro(data)
+        if erro_senha:
+            return Response({'success': False, 'message': erro_senha}, status=status.HTTP_400_BAD_REQUEST)
         nome = (data.get('nome') or '').strip()
         nif_cnpj = (data.get('nif_cnpj') or data.get('nuit') or '').strip()
         email = (data.get('email') or '').strip().lower()
@@ -622,6 +650,9 @@ class EscolaViewSet(viewsets.ModelViewSet):
         partial = kwargs.pop('partial', True)
         escola = self.get_object()
         data = request.data.copy()
+        erro_senha = erro_senhas_cadastro(data)
+        if erro_senha:
+            return Response({'success': False, 'message': erro_senha}, status=status.HTTP_400_BAD_REQUEST)
 
         # Categoria, regime, classes e Directores Pedagógicos: só o Super Admin, validados antes de gravar
         cfg_acad, erro_acad = configuracao_academica_do_pedido(escola, data)

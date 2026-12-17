@@ -40,6 +40,42 @@ def cenario(db):
     return {'super': super_c, 'admin': admin_c, 'escola': escola, 'url': f'/api/v1/saas-admin/escolas/{escola.id}/relatorio-cadastro'}
 
 
+def _corpo_escola(**extra):
+    return {'nome': 'Escola Senhas Fracas', 'nif_cnpj': '500333444', 'email': 'fraca@sige.edu.mz', 'telefone': '+258 21 000 222',
+            'provincia': 'Gaza', 'distrito': 'Chibuto', **extra}
+
+
+@pytest.mark.django_db
+class TestSenhasDoCadastroNaoSaoFracas:
+    """Nunca há senha por omissão (123456): o que for escrito tem de ser forte, e vazio deixa o 1.º acesso."""
+
+    @pytest.mark.parametrize('senha', ['123456', '12345678', 'Password', 'abc', 'aaaaaaaaaa', '00000000', '  1234567  '])
+    def test_cadastro_recusa_senha_fraca_e_nao_cria_nada(self, cenario, senha):
+        r = cenario['super'].post('/api/v1/saas-admin/escolas', _corpo_escola(adminSenha=senha), format='json')
+        assert r.status_code == 400, senha
+        assert 'senha' in r.data['message'].lower()
+        assert not Escola.objects.filter(nif_cnpj='500333444').exists()
+
+    @pytest.mark.parametrize('campo', ['dapSenha', 'secretariaSenha'])
+    def test_recusa_tambem_as_senhas_do_dap_e_da_secretaria(self, cenario, campo):
+        r = cenario['super'].post('/api/v1/saas-admin/escolas', _corpo_escola(**{campo: '123456'}), format='json')
+        assert r.status_code == 400 and not Escola.objects.filter(nif_cnpj='500333444').exists()
+
+    def test_edicao_da_escola_tambem_recusa(self, cenario):
+        r = cenario['super'].patch(f"/api/v1/saas-admin/escolas/{cenario['escola'].id}/", {'adminSenha': '123456'}, format='json')
+        assert r.status_code == 400
+        assert not Usuario.objects.get(escola=cenario['escola'], role='ADMIN_ESCOLA', codigo_acesso__endswith='.1').check_password('123456')
+
+    def test_senha_forte_e_senha_vazia_sao_aceites(self, cenario):
+        forte = cenario['super'].post('/api/v1/saas-admin/escolas', _corpo_escola(adminSenha='Kx7#mQ2vTz9p'), format='json')
+        assert forte.status_code == 201, forte.content
+        vazia = cenario['super'].post('/api/v1/saas-admin/escolas', _corpo_escola(
+            nome='Escola Sem Senha', nif_cnpj='500333555', email='semsenha@sige.edu.mz'), format='json')
+        assert vazia.status_code == 201, vazia.content
+        director = Usuario.objects.get(escola__nif_cnpj='500333555', role='ADMIN_ESCOLA')
+        assert director.senha_redefinida is False and not director.check_password('123456')
+
+
 @pytest.mark.django_db
 class TestRelatorioCadastro:
     def test_so_o_super_admin_descarrega(self, cenario):

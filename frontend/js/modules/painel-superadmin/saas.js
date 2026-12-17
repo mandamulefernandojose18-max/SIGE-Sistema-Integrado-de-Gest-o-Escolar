@@ -866,8 +866,8 @@ async function modalCadastrarEscolaSuperAdmin() {
             <input type="email" id="cadEscolaAdminEmail" class="form-control" placeholder="director@escola.edu.mz">
           </div>
           <div class="col-md-6">
-            <label class="form-label small fw-semibold">Senha Inicial Padrão</label>
-            <input type="password" id="cadEscolaAdminSenha" class="form-control" placeholder="123456 (Padrão)">
+            <label class="form-label small fw-semibold">Senha do Director</label>
+            <input type="password" id="cadEscolaAdminSenha" class="form-control" minlength="8" autocomplete="new-password" placeholder="Gerada pelo sistema">
           </div>
 
           <div class="col-12">
@@ -961,6 +961,23 @@ function alternarModoCodigoEscola() {
 }
 window.alternarModoCodigoEscola = alternarModoCodigoEscola;
 
+// Senha forte e aleatória (12 caracteres, sem 0/O/1/l/I que se confundem ao imprimir), do gerador seguro do navegador.
+function gerarSenhaForteCadastro() {
+  const grupos = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789'];
+  const todos = grupos.join('');
+  const aleatorio = (n) => {                       // inteiro uniforme em [0, n) sem enviesamento
+    const limite = Math.floor(0x100000000 / n) * n;
+    const buf = new Uint32Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= limite);
+    return buf[0] % n;
+  };
+  const chars = grupos.map(g => g[aleatorio(g.length)]);   // pelo menos uma maiúscula, uma minúscula e um algarismo
+  while (chars.length < 12) chars.push(todos[aleatorio(todos.length)]);
+  for (let i = chars.length - 1; i > 0; i--) { const j = aleatorio(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+  return chars.join('');
+}
+window.gerarSenhaForteCadastro = gerarSenhaForteCadastro;
+
 async function submeterCadastroEscolaSuperAdmin(e) {
   e.preventDefault();
   try {
@@ -988,7 +1005,13 @@ async function submeterCadastroEscolaSuperAdmin(e) {
     const adminEmail = document.getElementById('cadEscolaAdminEmail')?.value?.trim();
     const adminTelefone = document.getElementById('cadEscolaAdminTelefone')?.value?.trim();
     const secrTelefone = document.getElementById('cadEscolaChefeSecTelefone')?.value?.trim();
-    const adminSenha = document.getElementById('cadEscolaAdminSenha')?.value?.trim() || '123456';
+    // Sem senha escrita, o sistema gera uma forte e aleatória (vai no relatório de cadastro); nunca há senha por omissão.
+    const adminSenhaEscrita = document.getElementById('cadEscolaAdminSenha')?.value?.trim() || '';
+    if (adminSenhaEscrita && adminSenhaEscrita.length < 8) {
+      alert('A senha do Director deve ter pelo menos 8 caracteres (ou deixe vazio para o sistema gerar uma).');
+      return;
+    }
+    const adminSenha = adminSenhaEscrita || gerarSenhaForteCadastro();
     const usarEmblema = document.getElementById('cadEscolaEmblema')?.checked !== false;
     const logoUrl = document.getElementById('cadEscolaLogoFinal')?.value || null;
 
