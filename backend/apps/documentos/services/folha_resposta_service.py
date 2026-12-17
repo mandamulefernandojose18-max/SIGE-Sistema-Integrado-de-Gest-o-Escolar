@@ -84,7 +84,11 @@ Y_GRELHA_1 = 152.8          # início da grelha (página única)
 Y_GRELHA_CONT = 30.0        # início da grelha nas páginas de continuação
 Y_FIM_GRELHA = 283.0
 ALTURA_LINHA_MIN = 4.2
-DESLOC_VIGILANTES = 10.0    # altura extra (mm) para os Professores Vigilantes, só no Exame Final
+DESLOC_CAIXAS = 10.0        # altura extra (mm) das caixas III e IV (espaço para escrever à mão), em TODAS as avaliações
+DESLOC_VIGILANTES = DESLOC_CAIXAS   # nome antigo (era só do Exame Final)
+POS_CLASSIFICACAO = (6.0, 11.5, 9.5)   # caixa IV: (1.ª fila, passo entre filas, rótulo→linha), em mm
+# Posições da grelha que o leitor óptico aceita: a actual e a das folhas impressas antes de 2026-12-17 (caixas mais baixas)
+GEOMETRIAS_GRELHA = (DESLOC_CAIXAS, 0.0)
 FOLGA_GRUPO = 1.4
 ALTURA_CABECALHO_GRELHA = 6.0
 
@@ -489,8 +493,13 @@ def _texto_ajustado(c, txt, x_mm, y_mm, larg_mm, fonte=FONTE, tam=9.0, tam_min=5
         c.restoreState()
 
 
+def _azul():
+    """Cor das barras de título e das molduras da folha: a que a escola escolheu (Definições) ou o azul de origem."""
+    return identidade_visual.cor_titulo(AZUL)
+
+
 def _barra_titulo(c, x, y, w, h, titulo, alinh='l', tam=10.5):
-    c.setFillColor(AZUL)
+    c.setFillColor(_azul())
     c.rect(x * mm, _y(y + h), w * mm, h * mm, stroke=0, fill=1)
     c.setFillColor(colors.white)
     _texto_ajustado(c, titulo, x + 2, y + h - 1.5, w - 4, FONTE_B, tam, 5.5, alinh)
@@ -498,7 +507,7 @@ def _barra_titulo(c, x, y, w, h, titulo, alinh='l', tam=10.5):
 
 
 def _caixa(c, x, y, w, h, titulo=None, barra=5.2):
-    c.setStrokeColor(AZUL)
+    c.setStrokeColor(_azul())
     c.setLineWidth(0.9)
     c.rect(x * mm, _y(y + h), w * mm, h * mm, stroke=1, fill=0)
     if titulo:
@@ -528,7 +537,7 @@ def _check(c, x, y, rotulo, marcado, tam=7.5, lado=3.0, larg_txt=None):
     c.setLineWidth(0.6)
     c.rect(x * mm, _y(y + lado), lado * mm, lado * mm, stroke=1, fill=1 if marcado else 0)
     if marcado:
-        c.setFillColor(AZUL)
+        c.setFillColor(_azul())
         c.rect(x * mm, _y(y + lado), lado * mm, lado * mm, stroke=1, fill=1)
         c.setFillColor(colors.white)
         c.setStrokeColor(colors.white)
@@ -634,7 +643,7 @@ def _bloco_instrucoes(c, y, extra=''):
     """Caixa «INSTRUÇÕES GERAIS» com o exemplo de marcação (letra D na questão 1)."""
     h = 23.8
     c.setFillColor(colors.white)
-    c.setStrokeColor(AZUL)
+    c.setStrokeColor(_azul())
     c.setLineWidth(0.9)
     c.rect(MARGEM * mm, _y(y + h), LARG_UTIL * mm, h * mm, stroke=1, fill=1)
     c.setFillColor(PRETO)
@@ -689,7 +698,7 @@ def _desenhar_grelha(c, config, inicio, fim, cols, linhas, y_ini, gabarito=None)
         if col > 0:
             x0 += 0  # colunas contíguas; a separação é feita pelo fundo e por traços finos
         # cabeçalho da coluna
-        c.setFillColor(AZUL)
+        c.setFillColor(_azul())
         c.rect((x0 + 0.5) * mm, _y(y_ini + ALTURA_CABECALHO_GRELHA - 0.8), (largura_col - 1) * mm,
                (ALTURA_CABECALHO_GRELHA - 1.2) * mm, stroke=0, fill=1)
         c.setFillColor(colors.white)
@@ -770,7 +779,7 @@ def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_fo
         _desenhar_marcas_omr(c)
     vig = config['tipo'] == 'EXAME'
     _cabecalho_institucional(c, escola, logo_reader, ano, qr=_payload_qr(escola, aluno, config, ano, versao), exame=vig)
-    d = DESLOC_VIGILANTES if vig else 0.0
+    d = DESLOC_CAIXAS
     # barra de título
     _barra_titulo(c, MARGEM, 31, LARG_UTIL, 7, _titulo_prova(config, aluno), 'l', 12)
     if versao:
@@ -826,7 +835,7 @@ def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_fo
     if config['professor'] and not vig:   # no Exame Final só assinam os Professores Vigilantes
         c.setFont(FONTE_I, 10.5)
         c.setFillColor(CINZA_TEXTO)
-        c.drawString((MARGEM + 3) * mm, _y(yiii + 30.1), f"Professor(a): {config['professor']}"[:70])
+        c.drawString((MARGEM + 3) * mm, _y(yiii + 17.5), f"Professor(a): {config['professor']}"[:70])
         c.setFillColor(PRETO)
     if vig:  # só no Exame Final: uma linha comprida por vigilante, um por baixo do outro
         c.setFillColor(PRETO)
@@ -843,8 +852,8 @@ def _pagina_principal(c, escola, logo_reader, ano, aluno, config, versao, cod_fo
     # IV — Classificação
     _caixa(c, xii, yiii, wii, hiii, 'IV   CLASSIFICAÇÃO')
     # Três filas com espaço para escrever à mão (nota e assinatura) sem tocar no rótulo nem na linha.
-    # No Exame Final a caixa é mais alta e dá mais folga (7 mm acima da linha); nas outras avaliações a caixa é mais baixa.
-    y_c, passo_c, alt_c = (6.0, 11.5, 9.5) if vig else (6.0, 8.2, 7.4)
+    # A caixa tem 41 mm em todas as avaliações: ~7 mm acima de cada linha. (Folhas impressas antes de 2026-12-17: ver GEOMETRIAS_GRELHA.)
+    y_c, passo_c, alt_c = POS_CLASSIFICACAO
     _campo(c, xii + 3, yiii + y_c, 33, 'Acertos (n.º)', '', tam_rot=9, alt=alt_c)
     c.setFont(FONTE_B, 12)
     c.drawString((xii + 37) * mm, _y(yiii + y_c + alt_c - 1.8), f"/ {config['n_perguntas']}")
@@ -907,7 +916,7 @@ def gerar_folhas_pdf(escola, alunos, config, ano_letivo=None):
     c.setTitle(f"Folha de Respostas — {config.get('identificacao') or config['disciplina']} — {ROTULO_TIPO[config['tipo']]}")
     c.setAuthor('SIGE')
     c.setSubject('Folha de respostas personalizada')
-    paginas = paginas_grelha(config['n_perguntas'], DESLOC_VIGILANTES if config['tipo'] == 'EXAME' else 0.0)
+    paginas = paginas_grelha(config['n_perguntas'], DESLOC_CAIXAS)
     for idx, aluno in enumerate(alunos):
         versao = versao_do_aluno(config, idx)
         cod = codigo_folha(escola, aluno, config, ano)

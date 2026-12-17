@@ -85,6 +85,19 @@ class IdentidadeMolduraView(_Base):
         return self._executar(request, lambda e: iv.definir_molduras(e, escolhas), 'Definições guardadas.')
 
 
+class CorTituloSerializer(serializers.Serializer):
+    documentos = serializers.DictField(child=serializers.CharField(allow_null=True),
+                                       help_text="{documento: '#RRGGBB' | null}: cor da barra de título; null repõe a de origem")
+
+
+class IdentidadeCorTituloView(_Base):
+    @extend_schema(request=CorTituloSerializer, responses=OpenApiTypes.OBJECT,
+                   summary='Escolher a cor da barra de título de cada documento')
+    def put(self, request):
+        escolhas = request.data.get('documentos')
+        return self._executar(request, lambda e: iv.definir_cores_titulo(e, escolhas), 'Definições guardadas.')
+
+
 class IdentidadePreviaView(_Base):
     @extend_schema(parameters=[OpenApiParameter('documento', str, required=True, enum=list(iv.CHAVES))],
                    responses={(200, 'application/pdf'): OpenApiTypes.BINARY},

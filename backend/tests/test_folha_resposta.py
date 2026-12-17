@@ -347,8 +347,18 @@ def test_abertas_somam_ao_total_e_exame_com_100_perguntas_cabe():
     cfg = fr.normalizar_config({'tipo_avaliacao': 'EXAME', 'disciplina': 'Matematica', 'n_perguntas': 100,
                                 'cotacao_pergunta': 0.1, 'abertas': [{'rotulo': 'Parte B', 'n': 2, 'cotacao': 5}]}, None)
     assert cfg['cotacao_total'] == 20 and cfg['abertas'][0]['total'] == 10
-    p = fr.paginas_grelha(100, fr.DESLOC_VIGILANTES)[0]
+    p = fr.paginas_grelha(100, fr.DESLOC_CAIXAS)[0]
     assert p[2] * p[3] >= 100
+
+
+def test_caixas_mais_altas_em_todas_as_avaliacoes_e_grelha_das_duas_alturas():
+    """Caixas III/IV com 41 mm (7 mm acima de cada linha) em qualquer tipo; a grelha desce o mesmo e cabe até 100 perguntas."""
+    assert fr.DESLOC_CAIXAS == 10.0 and fr.GEOMETRIAS_GRELHA == (10.0, 0.0)
+    y_c, passo_c, alt_c = fr.POS_CLASSIFICACAO
+    assert y_c + 2 * passo_c + alt_c <= 31 + fr.DESLOC_CAIXAS - 2.0      # a última linha cabe dentro da caixa
+    for n in (20, 40, 60, 100):
+        (_, _, cols, linhas, y), = fr.paginas_grelha(n, fr.DESLOC_CAIXAS)
+        assert y == fr.Y_GRELHA_1 + fr.DESLOC_CAIXAS and cols * linhas >= n
 
 def test_seccoes_a_mais_sao_ignoradas():
     cfg = fr.normalizar_config({'tipo_avaliacao': 'ACS1', 'disciplina': 'Matematica', 'n_perguntas': 19,

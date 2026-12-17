@@ -14,7 +14,7 @@ from reportlab.lib.units import cm
 from apps.documentos.services.pdf_service import (
     KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, gerar_cabecalho_mec, getSampleStyleSheet,
 )
-from apps.tenants.identidade_visual import documento
+from apps.tenants.identidade_visual import cor_titulo, documento
 
 AZUL = colors.HexColor('#1E3A8A')
 ZEBRA = colors.HexColor('#F1F5F9')
@@ -53,7 +53,7 @@ def _tabela_versao(chave):
         dados.append(linha)
     larg = [1.3 * cm, 2.2 * cm] * PARES            # 17,5 cm
     t = Table(dados, colWidths=larg, repeatRows=1)
-    cmds = [('BACKGROUND', (0, 0), (-1, 0), AZUL), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+    cmds = [('BACKGROUND', (0, 0), (-1, 0), cor_titulo(AZUL)), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('BOX', (0, 0), (-1, -1), 1.2, AZUL), ('LINEBELOW', (0, 0), (-1, 0), 1.6, OURO),
             ('INNERGRID', (0, 1), (-1, -1), 0.4, CINZA)]
     for c in range(1, PARES):                       # linha mais grossa entre os grupos de colunas

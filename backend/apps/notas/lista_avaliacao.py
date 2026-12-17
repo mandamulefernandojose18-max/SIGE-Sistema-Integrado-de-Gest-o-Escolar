@@ -22,7 +22,7 @@ from apps.documentos.services.pdf_service import (
 )
 
 from .models import CorrecaoProva, FolhaPendente
-from apps.tenants.identidade_visual import documento
+from apps.tenants.identidade_visual import cor_titulo, documento
 
 AZUL = colors.HexColor('#1E3A8A')
 AZUL_CLARO = colors.HexColor('#DBEAFE')
@@ -186,7 +186,7 @@ def pdf_lista(cab, linhas):
     larg = [1.0 * cm, 5.4 * cm, 6.0 * cm, 2.3 * cm, 2.6 * cm, 2.2 * cm, 1.9 * cm, 2.7 * cm]
     larg.append(util - sum(larg))
     t = Table(dados, colWidths=larg, repeatRows=1)
-    cmds = [('BACKGROUND', (0, 0), (-1, 0), AZUL), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+    cmds = [('BACKGROUND', (0, 0), (-1, 0), cor_titulo(AZUL)), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('BOX', (0, 0), (-1, -1), 1.4, AZUL), ('LINEBELOW', (0, 0), (-1, 0), 1.8, DOURADO),
             ('LINEBEFORE', (0, 1), (-1, -1), 0.4, colors.HexColor('#CBD5E1')),
             ('LINEBELOW', (0, 1), (-1, -2), 0.4, CINZA), ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]

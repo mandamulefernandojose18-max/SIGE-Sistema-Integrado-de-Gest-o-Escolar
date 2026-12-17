@@ -1,4 +1,4 @@
-﻿"""PDF e Excel do Mapa Estatístico de Início do Ano (turma, classe e escola).
+"""PDF e Excel do Mapa Estatístico de Início do Ano (turma, classe e escola).
 
 Um só modelo de documento (`montar_paginas`) alimenta os dois formatos, para que PDF e Excel tragam
 exactamente os mesmos números. Regras de qualidade: docs/REGRAS_EXCEL_E_PDF.md (Times New Roman,
@@ -7,7 +7,7 @@ cabeçalhos centrados, palavras inteiras, Excel gravado por guardar_xlsx_seguro)
 import datetime
 import io
 import re
-from apps.tenants.identidade_visual import documento
+from apps.tenants.identidade_visual import cor_titulo, documento
 
 LEGENDA_NEE = (
     'DV – Deficiência visual; DAU – Deficiência auditiva; DFM – Deficiência física/motora; DI – Deficiência intelectual (atraso mental); '
@@ -202,7 +202,7 @@ def gerar_estatistica_inicio_ano_pdf(escola, dados) -> bytes:
             larg[-1] += largura - sum(larg)
             t = Table(rows, colWidths=larg, repeatRows=1)
             est = [
-                ('BACKGROUND', (0, 0), (-1, 0), NAVY), ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#94a3b8')),
+                ('BACKGROUND', (0, 0), (-1, 0), cor_titulo(NAVY)), ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#94a3b8')),
                 ('BOX', (0, 0), (-1, -1), 1.4, NAVY), ('LINEBELOW', (0, 0), (-1, 0), 1.4, OURO),
                 ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 3),
                 ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('LEFTPADDING', (0, 0), (-1, -1), 4),

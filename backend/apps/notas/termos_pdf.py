@@ -17,7 +17,7 @@ from apps.documentos.services.pdf_service import (
 from apps.documentos.services.regras_medias import definir_limiar_positiva, limite_positiva
 
 from .termos_servico import extenso_valores
-from apps.tenants.identidade_visual import documento
+from apps.tenants.identidade_visual import cor_titulo, documento
 
 AZUL = colors.HexColor('#1E3A8A')
 OURO = colors.HexColor('#C9A227')
@@ -88,7 +88,7 @@ def _tabela_notas(termo):
     larguras = [LARGURA - 12.0 * cm, 2.3 * cm, 2.2 * cm, 2.2 * cm, 2.0 * cm, 3.3 * cm]
     t = Table(dados, colWidths=larguras, repeatRows=1)
     cmds = [
-        ('BACKGROUND', (0, 0), (-1, 0), AZUL), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('BACKGROUND', (0, 0), (-1, 0), cor_titulo(AZUL)), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('BOX', (0, 0), (-1, -1), 1.2, AZUL), ('LINEBELOW', (0, 0), (-1, 0), 1.6, OURO),
         ('INNERGRID', (0, 1), (-1, -1), 0.4, CINZA),
     ]

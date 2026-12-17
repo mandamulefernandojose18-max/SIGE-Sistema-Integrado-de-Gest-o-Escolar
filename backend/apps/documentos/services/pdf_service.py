@@ -1179,7 +1179,7 @@ def gerar_pauta_exames_pdf(dados_pauta, escola, ano_letivo='2026', orientacao='l
     row_hdr3 = ["", "", "", "", ""]
 
     table_styles = [
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
+        ('BACKGROUND', (0, 0), (-1, 0), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
         ('BACKGROUND', (0, 1), (-1, 2), colors.HexColor('#f1f5f9')),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
@@ -1193,7 +1193,7 @@ def gerar_pauta_exames_pdf(dados_pauta, escola, ano_letivo='2026', orientacao='l
         ('SPAN', (2, 0), (2, 2)),
         ('SPAN', (3, 0), (3, 2)),
         ('SPAN', (4, 0), (4, 2)),
-        ('BACKGROUND', (0, 0), (4, 2), colors.HexColor('#1e3a8a')),
+        ('BACKGROUND', (0, 0), (4, 2), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
     ]
 
     from apps.pautas.services import colunas_pauta_exames
@@ -1230,7 +1230,7 @@ def gerar_pauta_exames_pdf(dados_pauta, escola, ano_letivo='2026', orientacao='l
             row_hdr2.append("")
             row_hdr3.append("")
             table_styles.append(('SPAN', (curr_col, 0), (curr_col, 2)))
-            table_styles.append(('BACKGROUND', (curr_col, 0), (curr_col, 2), colors.HexColor('#1e3a8a')))
+            table_styles.append(('BACKGROUND', (curr_col, 0), (curr_col, 2), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))))
             curr_col += 1
 
     # Resultado Final
@@ -2247,7 +2247,7 @@ def gerar_acta_pdf(turma, escola, periodo, ano_letivo, dados_alunos,
     ]
 
     t1_styles = [
-        ('BACKGROUND', (0, 0), (-1, 1), colors.HexColor('#1e3a8a')),
+        ('BACKGROUND', (0, 0), (-1, 1), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
         ('TEXTCOLOR', (0, 0), (-1, 1), colors.white),
         ('FONTNAME', (0, 0), (-1, 1), 'Times-Bold'),
         ('FONTSIZE', (0, 0), (-1, -1), 7),
@@ -2328,7 +2328,7 @@ def gerar_acta_pdf(turma, escola, periodo, ano_letivo, dados_alunos,
     ]
 
     t2_styles = [
-        ('BACKGROUND', (0, 0), (-1, 1), colors.HexColor('#1e3a8a')),
+        ('BACKGROUND', (0, 0), (-1, 1), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
         ('TEXTCOLOR', (0, 0), (-1, 1), colors.white),
         ('FONTNAME', (0, 0), (-1, 1), 'Times-Bold'),
         ('FONTSIZE', (0, 0), (-1, -1), 7),
@@ -2473,7 +2473,7 @@ def gerar_acta_pdf(turma, escola, periodo, ano_letivo, dados_alunos,
         ]
 
         t3_styles = [
-            ('BACKGROUND', (0, 0), (-1, 1), colors.HexColor('#1e3a8a')),
+            ('BACKGROUND', (0, 0), (-1, 1), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
             ('TEXTCOLOR', (0, 0), (-1, 1), colors.white),
             ('FONTNAME', (0, 0), (-1, 1), 'Times-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 9),
@@ -2572,7 +2572,7 @@ def gerar_acta_pdf(turma, escola, periodo, ano_letivo, dados_alunos,
     esc_larg = largura_util / (27.5 * cm)
     t_alunos = Table(tabela_alunos_data, colWidths=[w * cm * esc_larg for w in (1.2, 12.6, 3.2, 3.5, 7.0)], repeatRows=1)
     t_alunos.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
+        ('BACKGROUND', (0, 0), (-1, 0), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
         ('TOPPADDING', (0, 0), (-1, -1), 2),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
@@ -2690,7 +2690,7 @@ def construir_elementos_ficha(aluno, escola, orientacao='portrait'):
 
     t_disc = Table(data_disc, colWidths=[1.2 * cm, 2.8 * cm, 11.2 * cm, 2.8 * cm])
     disc_styles = [
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
+        ('BACKGROUND', (0, 0), (-1, 0), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
         ('TOPPADDING', (0, 0), (-1, -1), 0.8),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 0.8),
@@ -3032,7 +3032,7 @@ def gerar_estatisticas_gerais_pdf(escola, ano_letivo, periodo, stats_data, orien
 
         t = Table(dados, colWidths=larguras, repeatRows=1)
         estilo = [
-            ('BACKGROUND', (0, 0), (-1, 0), NAVY),
+            ('BACKGROUND', (0, 0), (-1, 0), identidade_visual.cor_titulo(NAVY)),
             ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#94a3b8')),
             ('BOX', (0, 0), (-1, -1), 1.4, NAVY),
             ('LINEBELOW', (0, 0), (-1, 0), 1.4, OURO),
@@ -3344,7 +3344,7 @@ def gerar_caderneta_pdf(caderneta_data: dict, orientacao='landscape') -> bytes:
     col_widths = [0.7 * cm, 3.4 * cm, 1.1 * cm] + ([0.8 * cm] * 24) + [0.95 * cm] + ([0.8 * cm] * 4)
     t_cad = Table(data_table, colWidths=col_widths, repeatRows=2)
     t_styles = [
-        ('BACKGROUND', (0, 0), (-1, 1), colors.HexColor('#1e3a8a')),
+        ('BACKGROUND', (0, 0), (-1, 1), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
         ('TEXTCOLOR', (0, 0), (-1, 1), colors.white),
         ('FONTNAME', (0, 0), (-1, 1), 'Times-Bold'),
         ('FONTNAME', (0, 2), (-1, -1), 'Times-Roman'),
@@ -3545,7 +3545,7 @@ def construir_elementos_mapa_lote(turma, escola, tipo_documento, alunos_document
 
     t = Table(data_rows, colWidths=[1.2 * cm, 7.6 * cm, 3.4 * cm, 2.8 * cm, 3.6 * cm], repeatRows=1)
     t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
+        ('BACKGROUND', (0, 0), (-1, 0), identidade_visual.cor_titulo(colors.HexColor('#1e3a8a'))),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('TOPPADDING', (0, 0), (-1, -1), 3),
@@ -3752,8 +3752,14 @@ def gerar_amostra_identidade_pdf(escola, tipo, rotulo) -> bytes:
         Spacer(1, 1.0 * cm),
         Paragraph(f'AMOSTRA — {rotulo.upper()}', titulo),
         Spacer(1, 0.4 * cm),
-        Paragraph('Serve apenas para ver o logótipo do cabeçalho e a marca de água. Não é um documento oficial.', centrado),
+        Paragraph('Serve apenas para ver o logótipo do cabeçalho, a marca de água e a cor do título. Não é um documento oficial.', centrado),
+        Spacer(1, 0.6 * cm),
     ]
+    barra = Table([[Paragraph('TÍTULO DO DOCUMENTO', ParagraphStyle('AmostraBarra', parent=centrado, fontName='Times-Bold',
+                                                                   textColor=colors.white))]], colWidths=[doc.width * 0.5], hAlign='CENTER')
+    barra.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), identidade_visual.cor_titulo(colors.HexColor(identidade_visual.cor_padrao(tipo)))),
+                               ('TOPPADDING', (0, 0), (-1, -1), 5), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
+    elements.append(barra)
     # Só os documentos que desenham a marca de água sozinhos têm moldura; nos restantes a marca é sobreposta se pedida.
     if tipo in identidade_visual.MARCA_NATIVA:
         moldura = 'dupla' if tipo == 'certificado' else 'simples'

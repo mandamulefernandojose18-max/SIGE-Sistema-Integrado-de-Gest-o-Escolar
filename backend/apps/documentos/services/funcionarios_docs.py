@@ -8,7 +8,7 @@ Excel gravado por salvar_xlsx_padronizado -> guardar_xlsx_seguro).
 import datetime
 import io
 import re
-from apps.tenants.identidade_visual import documento
+from apps.tenants.identidade_visual import cor_titulo, documento
 
 # (chave, cabeçalho, alinhamento à esquerda?, no PDF?)
 COLUNAS = [
@@ -128,7 +128,7 @@ def gerar_funcionarios_pdf(escola, funcionarios, filtros_texto='') -> bytes:
         larg[-1] += largura - sum(larg)
         t = Table(rows, colWidths=larg, repeatRows=1)
         t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), NAVY), ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#94a3b8')),
+            ('BACKGROUND', (0, 0), (-1, 0), cor_titulo(NAVY)), ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#94a3b8')),
             ('BOX', (0, 0), (-1, -1), 1.4, NAVY), ('LINEBELOW', (0, 0), (-1, 0), 1.4, OURO),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 3),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('LEFTPADDING', (0, 0), (-1, -1), 3),

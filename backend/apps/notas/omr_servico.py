@@ -48,10 +48,12 @@ def _cv():
 # Geometria da grelha (espelha folha_resposta_service._desenhar_grelha)
 # ---------------------------------------------------------------------------
 @functools.lru_cache(maxsize=64)
-def celulas_grelha(n, n_alt):
-    """[(pergunta0, indice_alternativa, x_mm, y_mm, larg_mm, alt_mm)] com o centro (x, y) de cada alternativa."""
+def celulas_grelha(n, n_alt, desloc=None):
+    """[(pergunta0, indice_alternativa, x_mm, y_mm, larg_mm, alt_mm)] com o centro (x, y) de cada alternativa.
+
+    `desloc` = altura extra das caixas III/IV nessa folha (ver fr.GEOMETRIAS_GRELHA); por omissão a das folhas actuais."""
     from apps.documentos.services import folha_resposta_service as fr
-    (_, fim, cols, linhas, y_ini), = fr.paginas_grelha(n, 0.0)
+    (_, fim, cols, linhas, y_ini), = fr.paginas_grelha(n, fr.DESLOC_CAIXAS if desloc is None else desloc)
     largura_col = fr.LARG_UTIL / cols
     altura_disp = fr.Y_FIM_GRELHA - y_ini
     folgas = ((linhas - 1) // 5) * fr.FOLGA_GRUPO
@@ -80,7 +82,7 @@ def _normalizar_ilumina(cv2, np, cinza):
 
 
 @functools.lru_cache(maxsize=16)
-def _modelo(n, n_alt):
+def _modelo(n, n_alt, desloc=None):
     """Tinta (0..1) da folha limpa (marcas + grelha) à mesma escala da página endireitada."""
     cv2, np = _cv()
     import fitz
@@ -90,7 +92,7 @@ def _modelo(n, n_alt):
     buf = io.BytesIO()
     c = rl_canvas.Canvas(buf, pagesize=(fr.PAG_L * mm, fr.PAG_A * mm))
     fr._desenhar_marcas_omr(c)
-    _, cols, linhas, y_ini = celulas_grelha(n, n_alt)
+    _, cols, linhas, y_ini = celulas_grelha(n, n_alt, desloc)
     fr._desenhar_grelha(c, {'n_alternativas': n_alt}, 0, n, cols, linhas, y_ini)
     c.showPage()
     c.save()
@@ -556,16 +558,38 @@ CORR_BOA = 0.50                 # a grelha coincide com o modelo: o endireitamen
 RETANGULO_BOM = 0.05            # digitalizações direitas ficam abaixo disto
 
 
-def _alinhar_folha(cv2, np, img, n, n_alt, modelo):
+_GEOMETRIA_RECENTE = [None]     # última geometria que coincidiu: é a primeira a tentar (um lote é quase sempre do mesmo tipo)
+
+
+def _geometrias_a_tentar():
+    from apps.documentos.services import folha_resposta_service as fr
+    ordem = list(fr.GEOMETRIAS_GRELHA)
+    if _GEOMETRIA_RECENTE[0] in ordem:
+        ordem.remove(_GEOMETRIA_RECENTE[0])
+        ordem.insert(0, _GEOMETRIA_RECENTE[0])
+    return ordem
+
+
+def _alinhar_folha(cv2, np, img, n, n_alt, modelo=None):
     """Endireita a folha e confirma-o contra a grelha. Se as marcas escolhidas à primeira não servirem (risco de caneta
     num canto, canto cortado), experimenta as outras combinações e fica com a que melhor coincide com a grelha.
 
-    Devolve dict(page, M, tinta, rodada, cinza_inv, corr, desl)."""
+    A grelha pode estar em duas alturas (folhas actuais e folhas impressas antes de 2026-12-17: fr.GEOMETRIAS_GRELHA);
+    escolhe-se a que coincide. Devolve dict(page, M, tinta, rodada, cinza_inv, corr, desl, desloc, modelo)."""
     def avaliar(quatro):
-        page, M = _endireitar_por(cv2, np, img, quatro)
-        page, tinta, rodada, inv = _orientar_completo(cv2, np, page, n, n_alt, modelo)
-        corr, desl = _correlacao_grelha(cv2, np, tinta, modelo, n, n_alt)
-        return {'page': page, 'M': M, 'tinta': tinta, 'rodada': rodada, 'cinza_inv': inv, 'corr': corr, 'desl': desl}
+        page0, M = _endireitar_por(cv2, np, img, quatro)
+        melhor_g = None
+        for d in _geometrias_a_tentar():
+            mod = _modelo(n, n_alt, d)
+            page, tinta, rodada, inv = _orientar_completo(cv2, np, page0, n, n_alt, mod, d)
+            corr, desl = _correlacao_grelha(cv2, np, tinta, mod, n, n_alt, desloc=d)
+            r = {'page': page, 'M': M, 'tinta': tinta, 'rodada': rodada, 'cinza_inv': inv, 'corr': corr, 'desl': desl,
+                 'desloc': d, 'modelo': mod}
+            if melhor_g is None or corr > melhor_g['corr']:
+                melhor_g = r
+            if corr >= CORR_BOA:
+                break
+        return melhor_g
 
     melhor, erro, suspeito = None, None, True
     try:
@@ -584,21 +608,23 @@ def _alinhar_folha(cv2, np, img, n, n_alt, modelo):
     # um quadro alternativo só conta se a grelha coincidir: senão mantém-se a mensagem «faltam as marcas»
     if melhor is None or (erro is not None and melhor['corr'] < CORR_BOA):
         raise erro or ErroOMR('Não foi possível alinhar a folha.')
+    if melhor['corr'] >= CORR_BOA:
+        _GEOMETRIA_RECENTE[0] = melhor['desloc']
     return melhor
 
 
 # ---------------------------------------------------------------------------
 # Alinhamento fino contra o modelo
 # ---------------------------------------------------------------------------
-def _zona_grelha_px(n, n_alt):
-    _, cols, linhas, y_ini = celulas_grelha(n, n_alt)
+def _zona_grelha_px(n, n_alt, desloc=None):
+    _, cols, linhas, y_ini = celulas_grelha(n, n_alt, desloc)
     from apps.documentos.services import folha_resposta_service as fr
     return cols, int(y_ini * PPM), int(fr.Y_FIM_GRELHA * PPM)
 
 
-def _correlacao_grelha(cv2, np, tinta, modelo, n, n_alt, margem=14):
+def _correlacao_grelha(cv2, np, tinta, modelo, n, n_alt, margem=14, desloc=None):
     """Melhor correlação (e deslocamento) por coluna da grelha. Devolve (media_corr, [(dx, dy, corr)] por coluna)."""
-    cols, y0, y1 = _zona_grelha_px(n, n_alt)
+    cols, y0, y1 = _zona_grelha_px(n, n_alt, desloc)
     from apps.documentos.services import folha_resposta_service as fr
     larg_col = fr.LARG_UTIL / cols
     res = []
@@ -621,9 +647,18 @@ def _correlacao_grelha(cv2, np, tinta, modelo, n, n_alt, margem=14):
     return sum(r[2] for r in res) / len(res), res
 
 
-def _cinzas_por_cor(cv2, np, page):
+def _faixa_cabecalho_grelha(n, n_alt, desloc=None):
+    """Linhas (px) do cabeçalho impresso da grelha («Perg. A B C D»). A escola escolhe a cor deste cabeçalho (Definições),
+    por isso não pode contar como tinta de caneta: ninguém responde ali, e apagá-lo tirava o desenho que alinha a folha."""
+    from apps.documentos.services import folha_resposta_service as fr
+    _, y0, _ = _zona_grelha_px(n, n_alt, desloc)
+    return max(0, int(y0 - 1.0 * PPM)), int(y0 + fr.ALTURA_CABECALHO_GRELHA * PPM)
+
+
+def _cinzas_por_cor(cv2, np, page, faixa=None):
     """Separa a tinta válida (preta ou azul) da inválida (vermelha, verde, laranja… — a do professor, por exemplo).
 
+    `faixa` = (linha inicial, linha final) onde nunca há tinta inválida (o cabeçalho colorido da grelha).
     Devolve (cinza só com a tinta válida, cinza só com a tinta inválida); o papel fica a 255 nos dois."""
     cinza = cv2.cvtColor(page, cv2.COLOR_BGR2GRAY)
     hsv = cv2.cvtColor(page, cv2.COLOR_BGR2HSV)
@@ -632,6 +667,8 @@ def _cinzas_por_cor(cv2, np, page):
     # o preto/azul muito escuro tem matiz instável (V baixo) e conta sempre como válido; vermelho/verde/laranja são vivos
     invalida = (s > 110) & (v >= 90) & (v < 240) & ~azul
     invalida = cv2.dilate(invalida.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    if faixa:
+        invalida[faixa[0]:faixa[1], :] = False
     valida = cinza.copy()
     valida[invalida] = 255
     so_invalida = np.full_like(cinza, 255)
@@ -639,25 +676,26 @@ def _cinzas_por_cor(cv2, np, page):
     return valida, so_invalida
 
 
-def _orientar_completo(cv2, np, page, n, n_alt, modelo):
+def _orientar_completo(cv2, np, page, n, n_alt, modelo, desloc=None):
     """Testa 0° (e só se a grelha não coincidir bem, também 180°). Devolve (page, tinta, rodada, cinza_tinta_invalida).
 
     Cada passo caro (separar as cores, normalizar a luz) faz-se uma só vez por orientação."""
-    valida, inv = _cinzas_por_cor(cv2, np, page)
+    faixa = _faixa_cabecalho_grelha(n, n_alt, desloc)
+    valida, inv = _cinzas_por_cor(cv2, np, page, faixa)
     t0 = _normalizar_ilumina(cv2, np, valida)
-    c0, _ = _correlacao_grelha(cv2, np, t0, modelo, n, n_alt)
+    c0, _ = _correlacao_grelha(cv2, np, t0, modelo, n, n_alt, desloc=desloc)
     if c0 >= 0.45:                      # folha na posição certa: não vale a pena testar de cabeça para baixo
         return page, t0, False, inv
     rot = cv2.rotate(page, cv2.ROTATE_180)
-    valida1, inv1 = _cinzas_por_cor(cv2, np, rot)
+    valida1, inv1 = _cinzas_por_cor(cv2, np, rot, faixa)
     t1 = _normalizar_ilumina(cv2, np, valida1)
-    c1, _ = _correlacao_grelha(cv2, np, t1, modelo, n, n_alt)
+    c1, _ = _correlacao_grelha(cv2, np, t1, modelo, n, n_alt, desloc=desloc)
     return (page, t0, False, inv) if c0 >= c1 else (rot, t1, True, inv1)
 
 
-def _orientar(cv2, np, page, n, n_alt, modelo):
+def _orientar(cv2, np, page, n, n_alt, modelo, desloc=None):
     """Testa 0° e 180°: fica a orientação cuja grelha coincide melhor com o modelo."""
-    return _orientar_completo(cv2, np, page, n, n_alt, modelo)[:3]
+    return _orientar_completo(cv2, np, page, n, n_alt, modelo, desloc)[:3]
 
 
 # ---------------------------------------------------------------------------
@@ -685,9 +723,9 @@ def _desloc_linha(cv2, np, tinta, modelo, linha, dx0, dy0, folga=20, minimo=0.22
     except Exception:
         return dx0, dy0
 
-def _pontuar(tinta, modelo, n, n_alt, deslocamentos):
+def _pontuar(tinta, modelo, n, n_alt, deslocamentos, desloc=None):
     """Pontuação 0..1 por pergunta e alternativa (tinta nova / tinta que faltava)."""
-    cels, cols, linhas, _ = celulas_grelha(n, n_alt)
+    cels, cols, linhas, _ = celulas_grelha(n, n_alt, desloc)
     scores = [[0.0] * n_alt for _ in range(n)]
     cv2, np = _cv()
     por_linha = {}
@@ -1089,8 +1127,8 @@ def _jpeg_b64(cv2, img, largura, qualidade):
     return 'data:image/jpeg;base64,' + base64.b64encode(buf.tobytes()).decode('ascii')
 
 
-def _sobrepor(cv2, page, n, n_alt, respostas, duvidas, letras):
-    cels, _, _, _ = celulas_grelha(n, n_alt)
+def _sobrepor(cv2, page, n, n_alt, respostas, duvidas, letras, desloc=None):
+    cels, _, _, _ = celulas_grelha(n, n_alt, desloc)
     sobre = page.copy()
     em_duvida = {d['n'] for d in duvidas}
     for q, i, cx, cy, lw, lh in cels:
@@ -1201,7 +1239,22 @@ def _textos_pil(cv2, np, img, itens, ppm=None):
     return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
 
 
-def anotar_folha(imagem_bgr, n_perguntas, n_alternativas, respostas, chave, acertos, nota, nome_professor, largura=None):
+def _detectar_geometria(cv2, np, page, n, n_alt):
+    """Altura das caixas III/IV (fr.GEOMETRIAS_GRELHA) com que a folha endireitada foi impressa: a que coincide melhor com a grelha."""
+    from apps.documentos.services import folha_resposta_service as fr
+    pequena = cv2.resize(page, (LARGURA_PX, ALTURA_PX), interpolation=cv2.INTER_AREA)
+    tinta = _normalizar_ilumina(cv2, np, cv2.cvtColor(pequena, cv2.COLOR_BGR2GRAY))
+    melhor, melhor_d = -1.0, fr.DESLOC_CAIXAS
+    for d in _geometrias_a_tentar():
+        corr, _ = _correlacao_grelha(cv2, np, tinta, _modelo(n, n_alt, d), n, n_alt, desloc=d)
+        if corr > melhor:
+            melhor, melhor_d = corr, d
+        if corr >= CORR_BOA:
+            break
+    return melhor_d
+
+
+def anotar_folha(imagem_bgr, n_perguntas, n_alternativas, respostas, chave, acertos, nota, nome_professor, largura=None, desloc=None):
     """Desenha a correcção a vermelho, como no modelo do professor, na folha já endireitada; devolve JPEG (bytes).
 
     Modelo (docs/modelos/Modelo de correccao da prova.pdf; skill «modelo-correccao-prova»):
@@ -1216,7 +1269,9 @@ def anotar_folha(imagem_bgr, n_perguntas, n_alternativas, respostas, chave, acer
     page = page.copy()
     ppm = page.shape[1] / 210.0
     letras = 'ABCDEF'[:n_alternativas]
-    cels, _, _, _ = celulas_grelha(n_perguntas, n_alternativas)
+    if desloc is None:
+        desloc = _detectar_geometria(cv2, np, page, n_perguntas, n_alternativas)
+    cels, _, _, _ = celulas_grelha(n_perguntas, n_alternativas, desloc)
     pos = {(q, i): (cx, cy, lw, lh) for q, i, cx, cy, lw, lh in cels}
     cinza = cv2.cvtColor(page, cv2.COLOR_BGR2GRAY)
     esp = max(2, int(round(0.24 * ppm)))      # traço fino de caneta (≈ 0,25 mm), como no modelo
@@ -1257,10 +1312,15 @@ def anotar_folha(imagem_bgr, n_perguntas, n_alternativas, respostas, chave, acer
     from apps.documentos.services import folha_resposta_service as fr
     xii, yiii = fr.MARGEM + 109, 88.5
     estilo_i = ['timesi.ttf', 'LiberationSerif-Italic.ttf', 'DejaVuSerif-Italic.ttf']
-    textos.append((str(int(acertos)), xii + 9, yiii + 12.6, 22, 6.2, estilo_i))
-    textos.append((_valor_pt(nota), xii + 9, yiii + 20.3, 22, 7.4, estilo_i))
+    if desloc >= 1.0:            # folhas actuais: caixa IV com 7 mm acima de cada linha (fr.POS_CLASSIFICACAO)
+        y_c, passo_c, alt_c = fr.POS_CLASSIFICACAO
+        y_ac, y_nota, y_ass = (yiii + y_c + k * passo_c + alt_c - 0.9 for k in range(3))
+    else:                        # folhas impressas antes de 2026-12-17
+        y_ac, y_nota, y_ass = yiii + 12.6, yiii + 20.3, yiii + 27.2
+    textos.append((str(int(acertos)), xii + 9, y_ac, 22, 6.2, estilo_i))
+    textos.append((_valor_pt(nota), xii + 9, y_nota, 22, 7.4, estilo_i))
     if nome_professor:           # assinatura por extenso (nome), não rubrica
-        textos.append((str(nome_professor)[:60], xii + 3.5, yiii + 27.2, 33, 4.2, estilo_i))
+        textos.append((str(nome_professor)[:60], xii + 3.5, y_ass, 33, 4.2, estilo_i))
     page = _textos_pil(cv2, np, page, textos, ppm)
     if largura and largura < page.shape[1]:
         page = cv2.resize(page, (largura, int(page.shape[0] * largura / page.shape[1])), interpolation=cv2.INTER_AREA)
@@ -1296,10 +1356,9 @@ def ler_pagina(img, n_perguntas, n_alternativas, procurar_qr=True, fonte=None, c
         raise ErroOMR('Configuração de folha inválida.')
     letras = 'ABCDEF'[:n_alternativas]
     nitidez = float(cv2.Laplacian(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.CV_64F).var())
-    modelo = _modelo(n_perguntas, n_alternativas)
-    a = _alinhar_folha(cv2, np, img, n_perguntas, n_alternativas, modelo)
+    a = _alinhar_folha(cv2, np, img, n_perguntas, n_alternativas)
     page, M, tinta, rodada, cinza_inv = a['page'], a['M'], a['tinta'], a['rodada'], a['cinza_inv']
-    corr, desl = a['corr'], a['desl']
+    corr, desl, modelo, geom = a['corr'], a['desl'], a['modelo'], a['desloc']
     # (em PDF digitalizado o QR lê-se na imagem original, fora daqui: evita procurá-lo duas vezes)
     qr = identificar(_ler_qr(cv2, np, page, img, M, rodada)) if procurar_qr else None
     n_qr = int((qr or {}).get('n') or 0)
@@ -1310,14 +1369,14 @@ def ler_pagina(img, n_perguntas, n_alternativas, procurar_qr=True, fonte=None, c
                       f'{n_alternativas} alternativas (a folha tem outro número de perguntas/alternativas, ou é de outra prova). '
                       'Corrija o nº de perguntas/alternativas da prova na «Folha de resposta» do Passo 1 e crie a prova de novo.')
     deslocamentos = [(dx, dy) for dx, dy, _c in desl]
-    scores = _pontuar(tinta, modelo, n_perguntas, n_alternativas, deslocamentos)
+    scores = _pontuar(tinta, modelo, n_perguntas, n_alternativas, deslocamentos, geom)
     respostas, duvidas = decidir(scores, letras)
     avisos = []
     # Tinta que não é azul nem preta não conta como resposta: se numa pergunta sem marca válida houver tinta de
     # outra cor na alternativa, avisa o professor (não é lida como resposta).
     if int(np.count_nonzero(cinza_inv < 200)) > 400:       # só se houver tinta de outra cor na folha (senão, poupa-se o passo)
         tinta_inv = _normalizar_ilumina(cv2, np, cinza_inv)
-        sc_inv = _pontuar(tinta_inv, modelo, n_perguntas, n_alternativas, deslocamentos)
+        sc_inv = _pontuar(tinta_inv, modelo, n_perguntas, n_alternativas, deslocamentos, geom)
         for q, linha in enumerate(sc_inv):
             if respostas[q] == '-' and max(linha) >= 0.25:
                 duvidas.append({'n': q + 1, 'motivo': 'COR', 'candidatas': [letras[linha.index(max(linha))]]})
@@ -1338,7 +1397,7 @@ def ler_pagina(img, n_perguntas, n_alternativas, procurar_qr=True, fonte=None, c
         'nitidez': round(nitidez, 1),
         # (miniaturas só quando o navegador as vai usar; com guardar=1 o servidor guarda tudo e não as devolve)
         'pagina': _jpeg_b64(cv2, page, 1240, 74) if com_imagens else '',
-        'previa': _jpeg_b64(cv2, _sobrepor(cv2, page, n_perguntas, n_alternativas, respostas, duvidas, letras), 900, 70) if com_imagens else '',
+        'previa': _jpeg_b64(cv2, _sobrepor(cv2, page, n_perguntas, n_alternativas, respostas, duvidas, letras, geom), 900, 70) if com_imagens else '',
         # base limpa em alta resolução (a partir da imagem ORIGINAL), para a prova corrigida que se imprime
         'alta': pagina_limpa_alta(fonte if fonte is not None else img, M, rodada,
                                   img.shape[1] / float(fonte.shape[1]) if fonte is not None else 1.0,

@@ -172,6 +172,14 @@ GUIAS = [
               'Sem escolha, mantém-se o que já havia: acta, caderneta, boletim, declaração, certificado e recibo levam moldura e os restantes não. '
               'A moldura nunca toca no texto nem nas tabelas: em documentos de margens estreitas (como as pautas), o conteúdo dessa página reduz-se um pouco para caber dentro dela. '
               'A folha de resposta nunca leva moldura, por causa da leitura óptica, e os ficheiros Excel e Word não são afectados.'},
+    {'id': 'cor_titulo_documentos_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
+     'chaves': [' cor do titulo', ' cor dos titulos', ' cor da barra do titulo', ' barra do titulo', ' barra de titulo', ' cor da barra', ' mudar a cor do titulo', ' cor dos documentos', ' cor da folha de resposta', ' cor da grelha de respostas', ' cor do cabecalho da tabela'],
+     'texto': 'Cada instituição pode escolher a cor da barra de título dos seus documentos em PDF (por exemplo, a barra «GRELHA DE RESPOSTAS» da folha de resposta, o cabeçalho das tabelas das pautas, actas, cadernetas, boletins e listas). '
+              'Quem escolhe é a Direcção da escola, em Definições & Logótipo (escolha o Ano Lectivo e Buscar): na tabela «Documento», a coluna «Cor do título (PDF)» tem um quadradinho de cor por documento, por isso cada documento pode ter a sua própria cor; '
+              'o quadradinho do cabeçalho da coluna aplica a mesma cor a todos de uma vez. Ao lado da cor aparece uma seta para repor a cor de origem desse documento, e o botão «Repor as cores de título» repõe todos. '
+              'Fica gravado na hora e vale para os documentos emitidos a seguir; o olho ao lado de cada documento descarrega uma amostra que já mostra a cor. '
+              'O título é escrito a branco, por isso cores demasiado claras (amarelo, cinzento claro…) são recusadas: escolha uma cor mais escura. '
+              'Sem escolha, mantém-se o azul de origem. Na folha de resposta a leitura óptica continua exacta com qualquer cor permitida; os ficheiros Excel e Word não são afectados.'},
     {'id': 'direccao_escola_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
      'chaves': [' direccao da escola', ' adicionar director', ' editar director', ' director adjunto', ' outro director', ' director pedagogico', ' adicionar chefe da secretaria'],
      'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '
@@ -253,6 +261,7 @@ GUIAS = [
      'texto': 'Em Folha de Resposta Personalizada escolha o Ano Lectivo e Buscar, depois o âmbito (aluno, turma, classe ou em branco), a avaliação (tipo, disciplina, data, duração) e a grelha '
               '(perguntas, alternativas, cotação, versões, chave). Use "Pré-visualizar" e exporte em PDF ou Excel. '
               'O título da folha é «Folha de Respostas» e, fora do Exame Final, o trimestre escolhido; o tipo de avaliação e a disciplina estão nas caixas II e III. A folha leva o número de identificação (BI/DIRE/Passaporte) registado na ficha do aluno; sem registo, a linha fica em branco para preencher à mão. '
+              'Na caixa «Classificação» há espaço de sobra acima de cada linha para escrever à mão os acertos, a nota e a assinatura. As folhas impressas antes desta alteração (grelha mais acima) continuam a ser lidas e corrigidas normalmente. '
               'No Exame Final o cabeçalho é o do Instituto Nacional de Exames, Certificação e Equivalências, assinam só o 1º e o 2º Vigilante (sem o nome do professor).'},
     {'id': 'cargos_guia', 'destino': 'minhas-atividades', 'rotulo': 'Abrir As Minhas Actividades',
      'chaves': [' director de turma', ' director de classe', ' delegado da disciplina', ' atividades do cargo', ' actividades do cargo', ' o que faz o delegado'],

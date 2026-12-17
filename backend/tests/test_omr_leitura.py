@@ -100,6 +100,37 @@ def _ler(foto, n=20, n_alt=4):
     return omr.ler_pagina(foto, n, n_alt)
 
 
+@pytest.mark.parametrize('desloc', list(fr.GEOMETRIAS_GRELHA))
+def test_le_folhas_das_duas_alturas_da_grelha(desloc):
+    """A grelha subiu/desceu quando as caixas III/IV ganharam espaço (2026-12-17): as folhas impressas antes continuam a ler-se
+    e a corrigir-se, e o leitor escolhe sozinho a altura que coincide."""
+    from reportlab.lib.units import mm
+    from reportlab.pdfgen import canvas as rl_canvas
+    n, n_alt = 20, 4
+    buf = io.BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=(fr.PAG_L * mm, fr.PAG_A * mm))
+    fr._desenhar_marcas_omr(c)
+    c.setFont('Times-Bold', 16)
+    c.drawString(20 * mm, (fr.PAG_A - 20) * mm, 'FOLHA DE RESPOSTAS  ·  TESTE')
+    c.rect(12 * mm, (fr.PAG_A - 80) * mm, 106 * mm, 40 * mm, stroke=1, fill=0)
+    cels, cols, linhas, y_ini = omr.celulas_grelha(n, n_alt, desloc)
+    fr._desenhar_grelha(c, {'n_alternativas': n_alt}, 0, n, cols, linhas, y_ini)
+    c.showPage()
+    c.save()
+    img = _renderizar(buf.getvalue())
+    px = DPI / 25.4
+    for q, i, cx, cy, lw, lh in cels:                  # pinta A em todas as perguntas
+        if i == 0:
+            for k in range(6):
+                xa = (cx - lw / 2) * px + k * lw * px / 6
+                cv2.line(img, (int(xa), int((cy - lh / 2 - 0.3) * px)), (int(xa + 4), int((cy + lh / 2 + 0.3) * px)), (170, 60, 20), 2)
+    res = omr.ler_pagina(_fotografar(img), n, n_alt, procurar_qr=False)
+    assert res['respostas'] == 'A' * n
+    assert omr._detectar_geometria(cv2, np, img, n, n_alt) == desloc
+    jpg = omr.anotar_folha(img, n, n_alt, 'A' * n, 'ABCDABCDAB' * 2, 5, 5.0, 'Prof. Teste')
+    assert jpg[:2] == b'\xff\xd8'
+
+
 def test_geometria_coincide_com_a_folha_impressa():
     """A bolha pintada pelo gabarito da folha oficial é lida exactamente como o gabarito (sem foto, sem ruído)."""
     from reportlab.lib.units import mm
@@ -291,12 +322,12 @@ def test_circulo_envolve_100_por_cento_a_alternativa_sem_cruzar_linhas():
     cels, _, _, _ = omr.celulas_grelha(40, 4)
     _q, _i, _cx, _cy, lw, lh = cels[0]
     passo_lin = cels[4][3] - cels[0][3]
-    rx, ry = (lw / 2) * 1.23, min(2.4, passo_lin / 2 - 0.45)
+    rx, ry = (lw / 2) * 1.23, min(2.4, passo_lin / 2 - 0.51)      # como em anotar_folha (traço ≈ 0,42 mm)
     for dx, dy in ((lw / 2, lh / 2), (-lw / 2, lh / 2), (lw / 2, -lh / 2), (-lw / 2, -lh / 2)):
         assert (dx / rx) ** 2 + (dy / ry) ** 2 < 0.97
     assert 1.7 < ry                                   # a letra (meia-altura ≈ 1,7 mm) fica dentro
     assert rx + 0.3 < 13.0 - lw / 2                   # não toca no quadrinho vizinho
-    assert 2 * (ry + 0.3) < passo_lin - 0.5           # círculos de linhas seguidas não se cruzam
+    assert 2 * (ry + 0.21) <= passo_lin - 0.55        # círculos de linhas seguidas não se cruzam (folga ≈ 0,6 mm)
 
 def test_deriva_vertical_nao_gera_questao_nula_nas_ultimas_linhas():
     # digitalização ligeiramente esticada na vertical (deriva até ~2 mm em baixo): uma só marca por pergunta NUNCA pode

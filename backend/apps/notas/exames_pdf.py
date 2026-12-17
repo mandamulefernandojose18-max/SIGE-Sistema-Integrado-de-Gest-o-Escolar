@@ -11,7 +11,7 @@ from apps.documentos.services.pdf_service import (
     PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle,
     gerar_cabecalho_mec, getSampleStyleSheet,
 )
-from apps.tenants.identidade_visual import documento
+from apps.tenants.identidade_visual import cor_titulo, documento
 
 AZUL = colors.HexColor('#1E3A8A')
 ZEBRA = colors.HexColor('#F1F5F9')
@@ -46,7 +46,7 @@ def _tabela(cabecalho, linhas, larguras, esq=1):
                                 st_cc if i != esq else st_c) for i, c in enumerate(ln)])
     t = Table(dados, colWidths=larguras, repeatRows=1)
     cmds = [
-        ('BACKGROUND', (0, 0), (-1, 0), AZUL),
+        ('BACKGROUND', (0, 0), (-1, 0), cor_titulo(AZUL)),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('BOX', (0, 0), (-1, -1), 1.2, AZUL),
         ('LINEBELOW', (0, 0), (-1, 0), 1.6, colors.HexColor('#C9A227')),

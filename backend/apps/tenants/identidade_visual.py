@@ -50,6 +50,11 @@ MOLDURA_NATIVA = MARCA_NATIVA
 SEM_MOLDURA = ('folha_resposta',)
 COM_MOLDURA = tuple(c for c in CHAVES if c not in SEM_MOLDURA)
 
+# Cor da barra de título (fundo escuro com texto branco): cada documento tem a sua; sem escolha da escola mantém a de origem.
+COR_TITULO_PADRAO = '#1E3A8A'
+COR_TITULO_PADRAO_DOC = {'folha_resposta': '#0A1F40'}
+CONTRASTE_MIN = 4.5   # com o texto branco (WCAG AA): barras claras deixariam o título ilegível
+
 
 class IdentidadeInvalida(ValueError):
     pass
@@ -83,12 +88,12 @@ def documento(tipo, por_argumento=None):
                 chave = str(args.get(por_argumento) or '').strip().lower()
                 chave = chave if chave in CHAVES else tipo
             anterior = _contexto.get()
-            ctx = {'tipo': chave, 'marca_desenhada': False, 'moldura_desenhada': False, 'pai': anterior}
+            escola = _escola_dos_argumentos(args)
+            ctx = {'tipo': chave, 'marca_desenhada': False, 'moldura_desenhada': False, 'pai': anterior, 'escola': escola}
             ficha = _contexto.set(ctx)
             try:
                 resultado = funcao(*a, **k)
                 if anterior is None:
-                    escola = _escola_dos_argumentos(args)
                     if not ctx['marca_desenhada']:
                         resultado = _aplicar_marca(resultado, escola, chave)
                     resultado = _aplicar_moldura(resultado, escola, chave, ctx)
@@ -170,6 +175,55 @@ def moldura_escolha(escola, tipo=None):
     if ctx is not None:
         ctx['moldura'][tipo] = valor
     return valor
+
+
+def cor_padrao(tipo):
+    return COR_TITULO_PADRAO_DOC.get(tipo, COR_TITULO_PADRAO)
+
+
+def _luminancia(hexa):
+    def linear(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hexa[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+
+
+def contraste_com_branco(hexa):
+    return 1.05 / (_luminancia(hexa) + 0.05)
+
+
+def _hex_valido(valor):
+    return isinstance(valor, str) and len(valor) == 7 and valor[0] == '#' and \
+        all(ch in '0123456789abcdefABCDEF' for ch in valor[1:])
+
+
+def _cor_utilizavel(valor):
+    return _hex_valido(valor) and contraste_com_branco(valor) >= CONTRASTE_MIN
+
+
+def cor_titulo(padrao):
+    """Cor da barra de título do documento em geração: a que a escola escolheu para ele ou, sem escolha, `padrao`.
+
+    `padrao` pode ser um texto «#RRGGBB» (devolve texto) ou uma cor do ReportLab (devolve cor do ReportLab).
+    """
+    ctx = _contexto.get()
+    if not ctx:
+        return padrao
+    tipo = ctx['tipo']
+    if tipo not in ctx.setdefault('cor_titulo', {}):          # uma só leitura por documento gerado
+        escola, pai = ctx.get('escola'), ctx.get('pai')
+        while not escola and pai:
+            escola, pai = pai.get('escola'), pai.get('pai')
+        valor = (dados_de(escola).get('cor_titulo') or {}).get(tipo) if escola else None
+        ctx['cor_titulo'][tipo] = valor.upper() if _cor_utilizavel(valor) else None
+    escolhida = ctx['cor_titulo'][tipo]
+    if not escolhida:
+        return padrao
+    if isinstance(padrao, str):
+        return escolhida
+    from reportlab.lib import colors
+    return colors.HexColor(escolhida)
 
 
 def _aplicar_moldura(resultado, escola, tipo, ctx):
@@ -328,6 +382,8 @@ def carregar(escola):
         # Marca de água do próprio sistema (fundo dos ecrãs): None = o fundo definido no cartão «Fundo do Sistema»
         'marca_sistema': sistema,
         'moldura': {d: v for d, v in (guardado.get('moldura') or {}).items() if d in COM_MOLDURA and isinstance(v, bool)},
+        'cor_titulo': {d: v.upper() for d, v in (guardado.get('cor_titulo') or {}).items()
+                       if d in CHAVES and _cor_utilizavel(v)},
     }
 
 
@@ -525,6 +581,29 @@ def definir_molduras(escola, escolhas):
     _gravar(escola, estado, geral)
 
 
+def definir_cores_titulo(escola, escolhas):
+    """`escolhas`: {documento: '#RRGGBB' | None}. None volta à cor de origem do documento."""
+    if not isinstance(escolhas, dict) or not escolhas:
+        raise IdentidadeInvalida('Indique os documentos.')
+    estado = carregar(escola)
+    geral = padrao(escola, estado)
+    for tipo, cor in escolhas.items():
+        if tipo not in CHAVES:
+            raise IdentidadeInvalida('Documento desconhecido.')
+        if cor is None:
+            estado['cor_titulo'].pop(tipo, None)
+            continue
+        if not _hex_valido(cor):
+            raise IdentidadeInvalida('Cor inválida. Escolha uma cor no seletor.')
+        if contraste_com_branco(cor) < CONTRASTE_MIN:
+            raise IdentidadeInvalida('Cor demasiado clara: o título, a branco, não se leria. Escolha uma cor mais escura.')
+        if cor.upper() == cor_padrao(tipo):
+            estado['cor_titulo'].pop(tipo, None)
+        else:
+            estado['cor_titulo'][tipo] = cor.upper()
+    _gravar(escola, estado, geral)
+
+
 def efectivo(escola, estado):
     """O que cada documento recebe de facto."""
     geral = padrao(escola, estado)
@@ -534,7 +613,8 @@ def efectivo(escola, estado):
         sai_sozinha = d in MARCA_NATIVA or estado['marca_em_todos']
         marca[d] = estado['marca_dagua'].get(d, geral['marca_dagua'] if sai_sozinha else NENHUM)
     moldura = {d: estado['moldura'].get(d, d in MOLDURA_NATIVA) for d in COM_MOLDURA}
-    return {'cabecalho': cabecalho, 'marca_dagua': marca, 'moldura': moldura,
+    cores = {d: estado['cor_titulo'].get(d, cor_padrao(d)) for d in CHAVES}
+    return {'cabecalho': cabecalho, 'marca_dagua': marca, 'moldura': moldura, 'cor_titulo': cores,
             'sistema': estado['marca_sistema'] or PREDEFINIDO}
 
 
@@ -572,7 +652,8 @@ def eliminar(escola, id_imagem):
 def resumo(escola):
     estado = carregar(escola)
     return {
-        'documentos': [{'chave': c, 'rotulo': r, 'marca_dagua': m, 'moldura': c in COM_MOLDURA} for c, r, m in DOCUMENTOS],
+        'documentos': [{'chave': c, 'rotulo': r, 'marca_dagua': m, 'moldura': c in COM_MOLDURA, 'cor_padrao': cor_padrao(c)}
+                       for c, r, m in DOCUMENTOS],
         'imagens': estado['imagens'],
         'geral': padrao(escola, estado),
         'efectivo': efectivo(escola, estado),

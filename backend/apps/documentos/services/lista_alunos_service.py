@@ -16,7 +16,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import Spacer
 
 from .pdf_service import (Paragraph, SimpleDocTemplate, TableStyle, gerar_cabecalho_mec, getSampleStyleSheet)
-from apps.tenants.identidade_visual import documento
+from apps.tenants.identidade_visual import cor_titulo, documento
 
 AZUL = colors.HexColor('#1E3A8A')
 DOURADO = colors.HexColor('#C9A227')
@@ -115,7 +115,7 @@ def _tabela(linhas, estilos, cor):
                                 else (cen if COLUNAS[i][0] in CENTRADAS else cel)) for i, v in enumerate(linha)])
     t = Table(dados, colWidths=[w * cm for _, w in COLUNAS], repeatRows=1)
     est = [
-        ('BACKGROUND', (0, 0), (-1, 0), AZUL), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('BACKGROUND', (0, 0), (-1, 0), cor_titulo(AZUL)), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('BOX', (0, 0), (-1, -1), 1.2, AZUL), ('LINEBELOW', (0, 0), (-1, 0), 2.2, DOURADO),
         ('INNERGRID', (0, 1), (-1, -1), 0.4, CINZA), ('LINEAFTER', (0, 0), (-2, 0), 0.4, colors.HexColor('#5B74B8')),
         ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
@@ -138,7 +138,7 @@ def _tabela_estatistica(incluidos, excluidos, estilos, cor):
             if k == 2 else (cel, cen)
         dados.append([Paragraph(g if g != 'Total do âmbito' else f'<b>{g}</b>', sc)] + [Paragraph(str(v), sn) for v in (h, m, hm)])
     t = Table(dados, colWidths=[5 * cm, 2.2 * cm, 2.2 * cm, 2.2 * cm], hAlign='LEFT')
-    est = [('BACKGROUND', (0, 0), (-1, 0), AZUL), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('BOX', (0, 0), (-1, -1), 1.2, AZUL),
+    est = [('BACKGROUND', (0, 0), (-1, 0), cor_titulo(AZUL)), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('BOX', (0, 0), (-1, -1), 1.2, AZUL),
            ('LINEBELOW', (0, 0), (-1, 0), 2.2, DOURADO), ('INNERGRID', (0, 1), (-1, -1), 0.4, CINZA),
            ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]
     t.setStyle(TableStyle(est))

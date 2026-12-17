@@ -240,7 +240,14 @@ function desenharIdentidade() {
     <td class="text-center">${d.moldura
       ? `<input type="checkbox" class="form-check-input" ${identidade.efectivo.moldura?.[d.chave] ? 'checked' : ''} aria-label="Moldura: ${escapeHtml(d.rotulo)}" onchange="definirMolduraIdentidade('${d.chave}', this.checked)">`
       : '<span class="text-muted">—</span>'}</td>
+    <td class="text-center">${celulaCorTitulo(d)}</td>
   </tr>`).join('') + linhaSistema(opcoes);
+
+  const corTodos = document.getElementById('identidadeCorTodos');
+  if (corTodos) {
+    const cores = [...new Set(identidade.documentos.map(d => corDoTitulo(d).toLowerCase()))];
+    if (cores.length === 1) corTodos.value = cores[0];
+  }
 
   const todos = document.getElementById('identidadeMolduraTodos');
   if (todos) {
@@ -249,6 +256,20 @@ function desenharIdentidade() {
     todos.checked = valores.length > 0 && com === valores.length;
     todos.indeterminate = com > 0 && com < valores.length;
   }
+}
+
+// Cor da barra de título (PDF): cada documento pode ter a sua; sem escolha mantém a cor de origem
+const corDoTitulo = d => identidade.efectivo.cor_titulo?.[d.chave] || d.cor_padrao;
+
+function celulaCorTitulo(d) {
+  const cor = corDoTitulo(d);
+  const deOrigem = cor.toUpperCase() === d.cor_padrao.toUpperCase();
+  return `<div class="d-flex align-items-center justify-content-center gap-1">
+    <input type="color" class="form-control form-control-color p-0 border" style="width:30px;height:24px;" value="${escapeHtml(cor.toLowerCase())}"
+      title="Cor da barra de título" aria-label="Cor do título: ${escapeHtml(d.rotulo)}" onchange="definirCorTituloIdentidade('${d.chave}', this.value)">
+    ${deOrigem ? '<span class="d-inline-block" style="width:18px;"></span>'
+      : `<button type="button" class="btn btn-sm btn-link p-0 text-secondary" style="width:18px;" title="Repor a cor de origem" aria-label="Repor a cor de origem: ${escapeHtml(d.rotulo)}" onclick="definirCorTituloIdentidade('${d.chave}', null)"><i class="bi bi-arrow-counterclockwise"></i></button>`}
+  </div>`;
 }
 
 // Última linha da tabela: a marca de água do próprio sistema (fundo dos ecrãs desta instituição)
@@ -264,6 +285,7 @@ function linhaSistema(opcoes) {
       <span class="d-none d-sm-inline-flex flex-shrink-0 align-items-center justify-content-center" style="width:22px;height:22px;">${src ? `<img src="${escapeHtml(src)}" alt="" style="max-width:22px;max-height:22px;">` : ''}</span>
       <select class="form-select form-select-sm" style="min-width:0;font-size:.72rem;padding-left:.35rem;padding-right:1.4rem;background-position:right .35rem center;" aria-label="Marca de água do sistema" onchange="definirDocumentoIdentidade('sistema', 'marca_dagua', this.value)">${escolhas}</select>
     </div></td>
+    <td class="text-center"><span class="text-muted">—</span></td>
     <td class="text-center"><span class="text-muted">—</span></td>
   </tr>`;
 }
@@ -350,6 +372,28 @@ window.definirMolduraDeTodos = function(leva) {
   identidade.documentos.filter(d => d.moldura).forEach(d => { documentos[d.chave] = !!leva; });
   fecharEscolhaIdentidade();
   return alterarIdentidade('/moldura/', 'PUT', { documentos });
+};
+
+// Cor da barra de título (PDF): uma só (null repõe a de origem) ou a mesma em todos os documentos de uma vez
+window.definirCorTituloIdentidade = function(documento, cor) {
+  fecharEscolhaIdentidade();
+  return alterarIdentidade('/cor-titulo/', 'PUT', { documentos: { [documento]: cor } });
+};
+
+window.definirCorTituloDeTodos = function(cor) {
+  if (!identidade) return;
+  const documentos = {};
+  identidade.documentos.forEach(d => { documentos[d.chave] = cor; });
+  fecharEscolhaIdentidade();
+  return alterarIdentidade('/cor-titulo/', 'PUT', { documentos });
+};
+
+window.reporCoresTituloIdentidade = function() {
+  if (!identidade) return;
+  const documentos = {};
+  identidade.documentos.forEach(d => { documentos[d.chave] = null; });
+  fecharEscolhaIdentidade();
+  return alterarIdentidade('/cor-titulo/', 'PUT', { documentos });
 };
 
 window.retirarMarcaDaguaDeTodos = function() {
