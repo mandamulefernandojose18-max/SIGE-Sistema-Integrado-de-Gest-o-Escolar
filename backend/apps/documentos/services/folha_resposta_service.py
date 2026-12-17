@@ -747,10 +747,13 @@ def _classe_turma(aluno, com_turma=True):
 
 
 def _titulo_prova(config, aluno=None, completo=False):
-    """Título da folha. Em todas as avaliações fica só «FOLHA DE RESPOSTAS» (a avaliação, a disciplina e o aluno já estão nas
-    caixas); `completo=True` dá o título descritivo (usado no resumo do Excel)."""
+    """Título da folha: «FOLHA DE RESPOSTAS» e, fora do Exame Final, o trimestre escolhido (a avaliação, a disciplina e o aluno
+    já estão nas caixas); `completo=True` dá o título descritivo (usado no resumo do Excel)."""
     if not completo:
-        return 'FOLHA DE RESPOSTAS'
+        simples = ['FOLHA DE RESPOSTAS']
+        if config['trimestre'] and config['tipo'] != 'EXAME':
+            simples.append(config['trimestre'])
+        return '  ·  '.join(simples)
     partes = ['FOLHA DE RESPOSTAS', config['tipo_rotulo']]
     if config['trimestre'] and config['tipo'] != 'EXAME':
         partes.append(config['trimestre'])

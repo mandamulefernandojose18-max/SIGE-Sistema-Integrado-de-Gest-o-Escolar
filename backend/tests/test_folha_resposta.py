@@ -410,8 +410,11 @@ def test_titulo_sem_turma_repetida_e_sem_turma_no_exame():
     al = {'classe': '11ª Classe', 'turma': 'Turma 2'}
     cfg = lambda t: fr.normalizar_config({'tipo_avaliacao': t, 'disciplina': 'Matemática', 'n_perguntas': 10})
     assert fr._titulo_prova(cfg('ACS1'), al, completo=True).endswith('11ª Classe · Turma 2')   # título descritivo (resumo do Excel)
-    assert fr._titulo_prova(cfg('ACS1'), al) == 'FOLHA DE RESPOSTAS'
-    assert fr._titulo_prova(cfg('EXAME'), al) == 'FOLHA DE RESPOSTAS'   # só o título, sem avaliação, disciplina, classe ou turma
+    c1 = fr.normalizar_config({'tipo_avaliacao': 'ACS1', 'disciplina': 'Matemática', 'n_perguntas': 10, 'trimestre': '2_TRIMESTRE'})
+    assert fr._titulo_prova(c1, al) == 'FOLHA DE RESPOSTAS  ·  2.º Trimestre'   # o trimestre aparece fora do exame
+    assert fr._titulo_prova(cfg('ACS1'), al) == 'FOLHA DE RESPOSTAS'            # sem trimestre escolhido: só o título
+    ex = fr.normalizar_config({'tipo_avaliacao': 'EXAME', 'disciplina': 'Matemática', 'n_perguntas': 10, 'trimestre': '2_TRIMESTRE'})
+    assert fr._titulo_prova(ex, al) == 'FOLHA DE RESPOSTAS'   # exame: só o título (nem trimestre, avaliação, disciplina, classe ou turma)
     assert fr.nome_turma_curto('Turma 2') == '2' and fr.nome_turma_curto('A') == 'A'
 
 
