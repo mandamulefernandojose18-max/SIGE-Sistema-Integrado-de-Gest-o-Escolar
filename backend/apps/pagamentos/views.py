@@ -7,10 +7,14 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
+import logging
 from django.utils import timezone
+from django.db import transaction
 from django.db.models import Sum, Count
 from django.shortcuts import get_object_or_404
 
+from apps.accounts.audit import registrar_auditoria
+from .referencias import TIPOS, tipo_da_referencia
 from .models import Pagamento, PlanoPagamentoEscola
 from .serializers import (
     PagamentoSerializer,
@@ -23,6 +27,8 @@ from apps.alunos.models import Aluno
 from apps.turmas.models import Turma
 from common.permissions.rbac import IsEscolaAdmin
 from common.permissions.perfis import EQUIPA, FINANCAS, PEDAGOGICA, SECRETARIA, PorPerfil
+
+logger = logging.getLogger(__name__)
 
 
 class PlanoPagamentoEscolaViewSet(viewsets.ModelViewSet):
@@ -295,45 +301,99 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         if plano_id:
             plano = get_object_or_404(PlanoPagamentoEscola, id=plano_id, escola=escola)
 
+        referencia = data['mes_referencia']
+        tipo = tipo_da_referencia(referencia)
+        alvo_info = {
+            'tipo': tipo,
+            'referencia': referencia,
+            'anoLetivo': str(getattr(escola, 'ano_letivo_ativo', '') or ''),
+            'turmaId': str(turma_id) if turma_id else None,
+            'classe': classe or None,
+        }
+
+        # Alunos activos do âmbito escolhido (só os que têm turma); os activos sem turma não são cobrados e são avisados
+        alunos_alvo = alunos.count()
+        sem_turma = 0
+        if not turma_id and not classe and not (data.get('classes') or []):
+            sem_turma = Aluno.objects.filter(escola=escola, status='ATIVO', turma__isnull=True).count()
+        alvo_info.update({'totalAlunos': alunos_alvo, 'semTurma': sem_turma})
+
+        if alunos_alvo == 0:
+            return Response({
+                'success': False, 'message': f'Não há alunos activos {alvo}.',
+                'totalGerados': 0, 'totalExistentes': 0, **alvo_info
+            }, status=status.HTTP_400_BAD_REQUEST)
+
         # Impede duplicação: uma só factura por aluno e referência (mês, matrícula ou exame)
         ja_facturados = set(Pagamento.objects.filter(
-            escola=escola, aluno__in=alunos, mes_referencia=data['mes_referencia']
+            escola=escola, aluno__in=alunos, mes_referencia=referencia
         ).exclude(status='CANCELADO').values_list('aluno_id', flat=True))
 
         novos = [
             Pagamento(
                 escola=escola,
-                aluno=aluno,
+                aluno_id=aluno_id,
                 plano_pagamento=plano,
                 descricao=data['descricao'],
-                mes_referencia=data['mes_referencia'],
+                mes_referencia=referencia,
                 valor=data['valor'],
                 data_vencimento=data['data_vencimento'],
                 status='PENDENTE'
             )
-            for aluno in alunos.only('id') if aluno.id not in ja_facturados
+            for aluno_id in alunos.values_list('id', flat=True) if aluno_id not in ja_facturados
         ]
         ja_existentes = len(ja_facturados)
-        Pagamento.objects.bulk_create(novos, batch_size=500)
-        criados = len(novos)
+
+        criados = 0
+        if novos:
+            inicio = timezone.now()
+            try:
+                # Tudo ou nada; a restrição única (escola, aluno, referência) trava pedidos simultâneos sem erro 500
+                with transaction.atomic():
+                    Pagamento.objects.bulk_create(novos, batch_size=500, ignore_conflicts=True)
+            except Exception:
+                logger.exception('Falha ao gerar cobranças em lote (escola %s, referência %s)', getattr(escola, 'id', None), referencia)
+                return Response({
+                    'success': False,
+                    'message': 'Não foi possível guardar as cobranças. Nada foi gerado; tente de novo.',
+                    'totalGerados': 0, 'totalExistentes': ja_existentes, **alvo_info
+                }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            criados = Pagamento.objects.filter(
+                escola=escola, aluno__in=alunos, mes_referencia=referencia, created_at__gte=inicio
+            ).exclude(status='CANCELADO').count()
+            ja_existentes = max(alunos_alvo - criados, 0)
 
         if criados == 0:
             return Response({
                 'success': False,
                 'message': 'A factura já foi gerada no sistema.' if ja_existentes else f'Não há alunos activos {alvo}.',
                 'totalGerados': 0,
-                'totalExistentes': ja_existentes
+                'totalExistentes': ja_existentes,
+                **alvo_info
             }, status=status.HTTP_400_BAD_REQUEST)
+
+        valor_total = data['valor'] * criados
+        registrar_auditoria(
+            request.user, escola, 'PAGAMENTO', 'GERACAO_LOTE', referencia,
+            f"Geradas {criados} cobranças ({TIPOS.get(tipo, 'Cobrança')} {referencia}) {alvo}, de {data['valor']} MT cada "
+            f"(total {valor_total} MT); {ja_existentes} já existiam.",
+            depois={'referencia': referencia, 'tipo': tipo, 'criados': criados, 'existentes': ja_existentes,
+                    'valor': str(data['valor']), 'classe': classe, 'turma_id': str(turma_id) if turma_id else None}
+        )
 
         msg = f"Gerados {criados} pagamentos para os alunos {alvo}."
         if ja_existentes > 0:
             msg += f" ({ja_existentes} já haviam sido gerados anteriormente)."
+        if sem_turma:
+            msg += f" Atenção: {sem_turma} aluno(s) activo(s) sem turma não foram cobrados."
 
         return Response({
             'success': True,
             'message': msg,
             'totalGerados': criados,
-            'totalExistentes': ja_existentes
+            'totalExistentes': ja_existentes,
+            'valorTotal': float(valor_total),
+            **alvo_info
         })
 
 class PagamentoStatsView(APIView):
@@ -438,6 +498,8 @@ class TransacaoFinanceiraViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         obj.data_aprovacao = timezone.now()
         obj.save()
         registrar_auditoria(request.user, obj.escola, 'DESPESA', 'APROVACAO', obj.id, f'Aprovação de {obj.tipo} de {obj.valor} MT pelo Director')
+        from apps.pedagogico import homologacao as hom
+        hom.registar_transacao(obj, request.user)   # resposta às Finanças
         return Response({'success': True, 'message': 'Transacção aprovada oficialmente com sucesso!', 'data': self.get_serializer(obj).data})
 
 class FolhaSalarioViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
@@ -487,6 +549,8 @@ class FolhaSalarioViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         obj.aprovado_por = request.user
         obj.save()
         registrar_auditoria(request.user, obj.escola, 'PAGAMENTO', 'APROVACAO', obj.id, f'Aprovação de vencimento de {obj.funcionario_nome} pelo Director')
+        from apps.pedagogico import homologacao as hom
+        hom.registar_folha(obj, request.user)   # resposta às Finanças
         return Response({'success': True, 'message': 'Folha salarial aprovada com sucesso!', 'data': self.get_serializer(obj).data})
 
 class ItemPatrimonioViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
@@ -533,4 +597,6 @@ class ItemPatrimonioViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         obj.homologado_por = request.user
         obj.save()
         registrar_auditoria(request.user, obj.escola, 'PATRIMONIO', 'HOMOLOGACAO', obj.id, f'Homologação de bem {obj.codigo} pelo Director')
+        from apps.pedagogico import homologacao as hom
+        hom.registar_patrimonio(obj, request.user)   # resposta às Finanças
         return Response({'success': True, 'message': 'Bem patrimonial homologado com sucesso!', 'data': self.get_serializer(obj).data})

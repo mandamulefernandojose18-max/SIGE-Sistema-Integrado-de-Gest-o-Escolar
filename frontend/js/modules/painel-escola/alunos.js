@@ -6,6 +6,7 @@
 // ==================== 4. ALUNOS ====================
 async function carregarAlunos(anoParam) {
   try {
+    if (typeof sigeAjustarBarraCobrancas === 'function') sigeAjustarBarraCobrancas();
     const selAno = document.getElementById('filtroAnoAlunos');
     const anoAtivo = state.tenant?.ano_letivo_ativo || '2026';
     const ano = anoParam || (selAno ? selAno.value : null) || state.anoLectivoVisualizacao || anoAtivo;

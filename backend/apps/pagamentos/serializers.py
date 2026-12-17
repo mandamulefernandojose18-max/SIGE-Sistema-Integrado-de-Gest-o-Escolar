@@ -27,6 +27,9 @@ class PagamentoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     aluno_nome = serializers.CharField(source='aluno.nome', read_only=True)
     aluno_matricula = serializers.CharField(source='aluno.matricula', read_only=True)
     turma_nome = serializers.CharField(source='aluno.turma.nome', read_only=True, allow_null=True)
+    turma_id = serializers.UUIDField(source='aluno.turma_id', read_only=True, allow_null=True)
+    classe = serializers.CharField(source='aluno.turma.grau_ano', read_only=True, allow_null=True)
+    tipo = serializers.SerializerMethodField()
     plano_nome = serializers.CharField(source='plano_pagamento.nome', read_only=True, allow_null=True)
     aluno_id = serializers.PrimaryKeyRelatedField(
         queryset=Aluno.objects.all(),
@@ -43,7 +46,7 @@ class PagamentoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     class Meta:
         model = Pagamento
         fields = [
-            'id', 'aluno', 'aluno_id', 'aluno_nome', 'aluno_matricula', 'turma_nome',
+            'id', 'aluno', 'aluno_id', 'aluno_nome', 'aluno_matricula', 'turma_nome', 'turma_id', 'classe', 'tipo',
             'plano_pagamento', 'plano_pagamento_id', 'plano_nome',
             'descricao', 'mes_referencia', 'valor', 'valor_pago', 'status',
             'data_vencimento', 'data_pagamento', 'metodo_pagamento', 'recibo_numero',
@@ -55,6 +58,10 @@ class PagamentoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         extra_kwargs = {
             'aluno': {'required': False}
         }
+
+    def get_tipo(self, obj):
+        from .referencias import tipo_da_referencia
+        return tipo_da_referencia(obj.mes_referencia)
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
@@ -114,6 +121,25 @@ class GerarPagamentosTurmaSerializer(serializers.Serializer):
     mes_referencia = serializers.CharField(max_length=20)
     valor = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0)
     data_vencimento = serializers.DateField()
+
+    def validate_descricao(self, valor):
+        valor = (valor or '').strip()
+        if not valor:
+            raise serializers.ValidationError('Indique a descrição da cobrança.')
+        return valor
+
+    def validate_mes_referencia(self, valor):
+        from .referencias import referencia_valida
+        valor = (valor or '').strip()
+        if not referencia_valida(valor):
+            raise serializers.ValidationError(
+                'Referência inválida. Use AAAA-MM (mensalidade), MATRIC-AAAA (matrícula) ou EXAME-AAAA-1E / EXAME-AAAA-2E (exame).')
+        return valor
+
+    def validate_valor(self, valor):
+        if valor <= 0:
+            raise serializers.ValidationError('O valor da cobrança tem de ser superior a zero.')
+        return valor
 
 
 

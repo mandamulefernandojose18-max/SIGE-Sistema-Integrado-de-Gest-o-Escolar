@@ -10,6 +10,8 @@ const HOM_TIPOS = {
   TRANSACAO: 'Receitas e despesas', FOLHA: 'Folha de salários', PATRIMONIO: 'Património', DELEGADO: 'Delegados de Disciplina', CALENDARIO: 'Calendário escolar', TRANSFERENCIA: 'Transferências e anulações'
 };
 
+const HOM_SECTORES = { PEDAGOGICO: 'Sector Pedagógico', SECRETARIA: 'Secretaria', FINANCAS: 'Finanças' };
+
 function homEsc(t) {
   const d = document.createElement('div');
   d.textContent = t == null ? '' : String(t);
@@ -33,7 +35,46 @@ async function carregarHomologacao() {
     homDados.sectores.map(s => `<option value="${homEsc(s.id)}">${homEsc(s.nome)} (${s.itens.length})</option>`).join('');
   sel.value = guarda;
   homAoMudarSector();
+  if (document.getElementById('homAbaDecididos')?.classList.contains('active')) homMostrarAba('decididos');
+  else homAtualizarContagemDecididos();
 }
+
+// «Já decididos»: o que o Director já homologou/aprovou ou rejeitou, SEPARADO por sector (Pedagógico, Secretaria, Finanças).
+function homGarantirDecididos() {
+  return new Promise((resolve) => {
+    if (window.hdMontar) return resolve();
+    const s = document.createElement('script');
+    s.src = '/js/modules/painel-escola/respostas-homologacao.js?v=' + encodeURIComponent((typeof sigeCurrentBuild === 'function' && sigeCurrentBuild()) || Date.now());
+    s.onload = () => resolve();
+    s.onerror = () => resolve();
+    document.head.appendChild(s);
+  });
+}
+
+async function homAtualizarContagemDecididos() {
+  try {
+    const r = await apiFetch('/api/v1/pedagogico/homologacao/decididos/?limite=1', { noCache: true });
+    const total = r && r.success ? (r.data.sectores || []).reduce((n, s) => n + s.total, 0) : 0;
+    const el = document.getElementById('homDecididosTotal');
+    if (el) el.textContent = total;
+  } catch (_) { /* extra: nunca interrompe a página */ }
+}
+
+async function homMostrarAba(aba) {
+  const dec = aba === 'decididos';
+  document.getElementById('homPainelPendentes').style.display = dec ? 'none' : '';
+  document.getElementById('homPainelDecididos').style.display = dec ? '' : 'none';
+  document.getElementById('homAbaPendentes').classList.toggle('active', !dec);
+  document.getElementById('homAbaDecididos').classList.toggle('active', dec);
+  if (dec) {
+    await homGarantirDecididos();
+    if (window.hdMontar) window.hdMontar('hdRaizDirector', true, (d) => {
+      const el = document.getElementById('homDecididosTotal');
+      if (el) el.textContent = (d.sectores || []).reduce((n, s) => n + s.total, 0);
+    });
+  }
+}
+window.homMostrarAba = homMostrarAba;
 
 function homItensDoSector() {
   const s = document.getElementById('homSector').value;
@@ -84,8 +125,11 @@ async function homDecidir(n, homologar) {
       const motivo = prompt('Motivo da rejeição (mínimo 5 caracteres):');
       if (motivo === null) return;
       corpo.motivo = motivo.trim();
-    } else if (!confirm(`Rejeitar «${i.titulo}»?`)) {
-      return;
+    } else {
+      // motivo opcional: o sector que submeteu vê-o na resposta
+      const motivo = prompt(`Rejeitar «${i.titulo}»?\nMotivo (opcional — o ${HOM_SECTORES[i.sector] || 'sector'} vê-o na resposta):`);
+      if (motivo === null) return;
+      corpo.motivo = motivo.trim();
     }
   } else if (!confirm(`Homologar «${i.titulo}»?`)) {
     return;
@@ -93,7 +137,7 @@ async function homDecidir(n, homologar) {
   try {
     const r = await apiFetch(accao.url, { method: 'POST', body: JSON.stringify(corpo) });
     if (r && r.success !== false) {
-      mostrarToast(r.message || (homologar ? 'Homologado.' : 'Rejeitado.'), 'success');
+      mostrarToast((r.message || (homologar ? 'Homologado.' : 'Rejeitado.')) + ` Resposta enviada ao ${HOM_SECTORES[i.sector] || 'sector'}.`, 'success');
     } else {
       mostrarToast((r && r.message) || 'Não foi possível concluir.', 'danger');
     }
@@ -128,8 +172,10 @@ async function homDecidirLote(decisao, todos) {
   const verbo = homologar ? 'Homologar' : 'Rejeitar';
   if (!confirm(`${verbo} ${alvo.length} item(ns)${todos ? ' (todos os do filtro actual)' : ''}? Esta decisão aplica-se a cada um deles.`)) return;
   let motivo = '';
-  if (!homologar && alvo.some(i => i.rejeitar_pede_motivo)) {
-    const m = prompt('Motivo da rejeição (mínimo 5 caracteres), para os itens que o exigem:');
+  if (!homologar) {
+    const exige = alvo.some(i => i.rejeitar_pede_motivo);
+    const m = prompt(exige ? 'Motivo da rejeição (mínimo 5 caracteres nas transferências; os sectores vêem-no na resposta):'
+                           : 'Motivo da rejeição (opcional — os sectores vêem-no na resposta):');
     if (m === null) return;
     motivo = m.trim();
   }
@@ -137,7 +183,7 @@ async function homDecidirLote(decisao, todos) {
   for (const i of alvo) {
     const accao = homologar ? i.homologar : i.rejeitar;
     const corpo = { ...(accao.corpo || {}) };
-    if (!homologar && i.rejeitar_pede_motivo) corpo.motivo = motivo;
+    if (!homologar && motivo) corpo.motivo = motivo;
     try {
       const r = await apiFetch(accao.url, { method: 'POST', body: JSON.stringify(corpo) });
       if (r && r.success !== false) feitos++; else falhas.push(`${i.titulo}: ${(r && r.message) || 'não concluído'}`);

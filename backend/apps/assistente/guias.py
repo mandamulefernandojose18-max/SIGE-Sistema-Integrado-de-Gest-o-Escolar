@@ -111,7 +111,12 @@ GUIAS = [
               'e Planos & Tabela de Propinas (valor, periodicidade, dia de vencimento e multa por atraso). O sistema bloqueia faturas duplicadas. '
               'No topo vê sempre o Total Pago, o Pendente (ainda por vencer) e o Total em Atraso (cobranças vencidas e não pagas, com o número de alunos em atraso); '
               'o filtro por estado (Todos, Pagos, Pendentes, Em atraso) mostra no rodapé da tabela os totais do que está visível. '
-              'O botão PDF emite o Relatório Financeiro com o Resumo Financeiro (total pago, pendente, em atraso, em aberto e taxa de cobrança); o Excel e o Word incluem os mesmos totais.'},
+              'O botão PDF emite o Relatório Financeiro com o Resumo Financeiro (total pago, pendente, em atraso, em aberto e taxa de cobrança); o Excel e o Word incluem os mesmos totais. '
+              'Os botões Pagamento de Matrículas, Gerar Mensalidades do Mês e Gerar Nova Inscrição de Exame estão em Alunos & Matrículas e só aparecem à Direcção e às Finanças (a Secretaria consulta). '
+              'Cada um cria uma cobrança pendente por aluno activo com turma do âmbito escolhido (Classe → Turma, ou a escola inteira) e nunca repete a factura de um aluno: as referências são MATRIC-AAAA, AAAA-MM e EXAME-AAAA-1E ou 2E. '
+              'No fim aparece o resultado (quantas foram geradas, quantas já existiam, o total em MZN e os alunos activos sem turma, que não são cobrados) e o botão Ver as cobranças geradas abre Propinas & Mensalidades já no ano certo e na referência criada. '
+              'Nessa página os filtros em cascata Tipo → Referência e Classe → Turma, a pesquisa por aluno ou matrícula e o estado mostram só o que interessa; a tabela mostra 100 linhas de cada vez (Mostrar mais) e os ficheiros PDF, Excel e Word levam todas as linhas filtradas. '
+              'Cada geração fica registada na Auditoria de Operações.'},
     {'id': 'despesas', 'destino': 'despesas', 'rotulo': 'Abrir Receitas & Despesas',
      'chaves': [' registar despesa', ' aprovar despesa', ' folha de salario', ' patrimonio', ' receitas e despesas'],
      'texto': 'Receitas e despesas são registadas pelo Financeiro e aprovadas exclusivamente pelo Director da Escola (separação de funções: o Financeiro não aprova). '
@@ -326,7 +331,14 @@ GUIAS = [
               'Em "Encarregado de Educação é" escolha Pai, Mãe, Eu próprio ou Outro: Pai e Mãe preenchem o nome sozinhos, "Eu próprio" usa os dados do aluno e "Outro" preenche-se à mão. Regista-se também a profissão.'},    {'id': 'homologacao_guia', 'destino': 'homologacao', 'rotulo': 'Abrir a Homologação',
      'chaves': [' homologacao', ' homologar', ' o que falta homologar', ' por homologar', ' quem homologa', ' pendentes de homologacao', ' aguarda homologacao'],
      'texto': 'Só o Director da Escola homologa. Em Homologação (Sector Pedagógico, Secretaria e Finanças) aparece sozinho tudo o que está à espera: nomeações de Directores de Classe, de Turma e Delegados, horários, '
-              'eventos propostos do calendário, transferências/anulações de matrícula, receitas/despesas, vencimentos e património. Ao entrar no sistema surge uma janela de aviso, e uma faixa no topo e o número no menu mantêm-se enquanto houver pendentes. Pode decidir um a um, os marcados ou todos de uma vez.'},    # ---- Painel do Super Admin (plataforma)
+              'eventos propostos do calendário, transferências/anulações de matrícula, receitas/despesas, vencimentos e património. Ao entrar no sistema surge uma janela de aviso, e uma faixa no topo e o número no menu mantêm-se enquanto houver pendentes. Pode decidir um a um, os marcados ou todos de uma vez. '
+              'Ao rejeitar pode escrever o motivo (obrigatório nas transferências): o sector que submeteu vê-o na resposta. '
+              'No separador «Já decididos» fica guardado tudo o que já homologou, aprovou ou rejeitou, SEPARADO por sector (Pedagógico, Secretaria e Finanças): vê quantos e quais, com os filtros Sector, Tipo e Decisão.'},
+    {'id': 'respostas_homologacao_guia', 'destino': 'respostas-homologacao', 'rotulo': 'Abrir as Respostas do Director',
+     'chaves': [' respostas do director', ' resposta do director', ' o director homologou', ' o director aprovou', ' o director rejeitou', ' foi homologado', ' foi aprovado', ' foi rejeitado', ' ja homologou', ' ja aprovou'],
+     'texto': 'Quando o Director da Escola homologa, aprova ou rejeita o que o seu sector submeteu (Sector Pedagógico, Secretaria ou Finanças), recebe a resposta de forma visível: uma janela ao entrar no sistema, uma faixa no topo de todas as páginas, '
+              'o número no menu e no separador do navegador. Em «Respostas do Director (Homologação)» vê quantos e quais já foram homologados/aprovados ou rejeitados (com o motivo da rejeição), só os do seu sector, com os filtros Tipo e Decisão. '
+              'Abrir a página marca as respostas como vistas e o aviso desaparece.'},    # ---- Painel do Super Admin (plataforma)
     {'id': 'saas_painel', 'destino': 'saas', 'rotulo': 'Abrir o Painel Master',
      'chaves': [' painel master', ' o que mostra o painel', ' metricas', ' churn', ' escolas vencidas'],
      'texto': 'O Painel Master SaaS (exclusivo do Super Admin) mostra em tempo real o MRR, o ARR, o churn, as escolas activas e vencidas e o total de alunos e professores na plataforma, '
@@ -423,6 +435,7 @@ NAVEGACAO = {
     'atribuicoes-cargos': ('Cadastro de (DT, DC, Delegado) e suas Actividades', [' actividades dos cargos', ' atividades dos cargos', ' cadastro de dt', ' suas actividades']),
     'minhas-atividades': ('As Minhas Actividades de Cargo', [' minhas atividades', ' minhas actividades']),
     'homologacao': ('a Homologação (Sector Pedagógico e Secretaria)', [' homologacao', ' por homologar']),
+    'respostas-homologacao': ('as Respostas do Director (Homologação)', [' respostas do director', ' resposta do director']),
     'regras-pedagogicas': ('as Definições de Regras Pedagógicas', [' regras pedagogicas', ' regras de aprovacao', ' regras de transicao']),
     'coordenadores-pedagogicos': ('os Coordenadores de Classes, Turmas e Disciplinas', [' coordenadores', ' delegados de disciplina']),
     'estatistica-pedagogica': ('a Estatística do Aproveitamento Pedagógico', [' aproveitamento pedagogico']),

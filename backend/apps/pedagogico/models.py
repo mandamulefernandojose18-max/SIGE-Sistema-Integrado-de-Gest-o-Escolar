@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.utils import timezone
 
 TIPO_REGRA_CHOICES = [
     ('APROVACAO', 'Aprovação (classes com exame)'),
@@ -71,3 +72,45 @@ class DelegadoDisciplina(models.Model):
 
     def __str__(self):
         return f'Delegado de {self.disciplina_nome} · {self.professor_id}'
+
+
+class DecisaoHomologacao(models.Model):
+    """Registo permanente de cada homologação/aprovação (ou rejeição) feita pelo Director da Escola.
+
+    Fica separado por sector de proveniência (Pedagógico, Secretaria, Finanças): o Director vê quantos e quais
+    decidiu em cada sector e o sector que submeteu recebe a resposta (ver `homologacao.respostas`).
+    """
+    SECTORES = [('PEDAGOGICO', 'Sector Pedagógico'), ('SECRETARIA', 'Secretaria'), ('FINANCAS', 'Finanças')]
+    DECISOES = [('HOMOLOGADO', 'Homologado / aprovado'), ('REJEITADO', 'Rejeitado')]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='decisoes_homologacao')
+    sector = models.CharField(max_length=20, choices=SECTORES)
+    tipo = models.CharField(max_length=30)
+    ref_id = models.CharField(max_length=80, blank=True, default='')
+    titulo = models.CharField(max_length=255)
+    detalhe = models.CharField(max_length=500, blank=True, default='')
+    proposto_por = models.CharField(max_length=255, blank=True, default='')
+    decisao = models.CharField(max_length=12, choices=DECISOES)
+    decidido_por = models.CharField(max_length=255, blank=True, default='')
+    motivo = models.TextField(blank=True, default='')
+    decidido_em = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'sige_decisoes_homologacao'
+        verbose_name = 'Decisão de Homologação'
+        verbose_name_plural = 'Decisões de Homologação'
+        ordering = ['-decidido_em']
+        indexes = [models.Index(fields=['escola', 'sector', '-decidido_em'])]
+
+    def __str__(self):
+        return f'{self.get_decisao_display()} · {self.titulo}'
+
+
+class VistoHomologacao(models.Model):
+    """Até quando cada utilizador de um sector já viu as respostas do Director (as posteriores são «novas»)."""
+    user = models.OneToOneField('accounts.Usuario', on_delete=models.CASCADE, related_name='visto_homologacao')
+    visto_em = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'sige_visto_homologacao'

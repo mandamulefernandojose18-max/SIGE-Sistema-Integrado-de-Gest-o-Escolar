@@ -55,3 +55,56 @@ class TestCobrancasMatriculas:
 
     def test_valor_negativo_recusado(self):
         assert self.gerar(valor=-1).status_code == 400
+
+    def test_valor_zero_recusado(self):
+        res = self.gerar(valor=0)
+        assert res.status_code == 400
+        assert not Pagamento.objects.filter(escola=self.escola).exists()
+
+    def test_referencia_invalida_recusada(self):
+        for ref in ('Janeiro', '2026-13', 'MATRIC-26', 'EXAME-2026-3E', ''):
+            assert self.gerar(mes_referencia=ref).status_code == 400, ref
+        assert not Pagamento.objects.filter(escola=self.escola).exists()
+
+    def test_resposta_traz_resumo_para_mostrar_o_resultado(self):
+        res = self.gerar(mes_referencia='2026-03', descricao='Mensalidade de 2026-03')
+        assert res.status_code == 200, res.data
+        assert res.data['tipo'] == 'MENSALIDADE'
+        assert res.data['referencia'] == '2026-03'
+        assert res.data['totalGerados'] == 2
+        assert res.data['valorTotal'] == 1000.0
+        assert res.data['anoLetivo'] == '2026'
+
+    def test_alunos_activos_sem_turma_sao_avisados(self):
+        Aluno.objects.create(escola=self.escola, turma=None, matricula='SEM', nome='Sem Turma',
+                             data_nascimento='2009-01-01', genero='M')
+        res = self.gerar()
+        assert res.status_code == 200
+        assert res.data['semTurma'] == 1
+        assert 'sem turma' in res.data['message']
+        assert not Pagamento.objects.filter(aluno__matricula='SEM').exists()
+
+    def test_listagem_devolve_classe_turma_e_tipo(self):
+        self.gerar(classe='12ª Classe', mes_referencia='EXAME-2026-1E')
+        lista = self.client.get('/api/v1/pagamentos/?ano_letivo=2026').data['data']
+        assert len(lista) == 1
+        assert lista[0]['tipo'] == 'EXAME'
+        assert lista[0]['classe'] == '12ª Classe'
+        assert lista[0]['turma_id'] == str(self.t12.id)
+
+    def test_geracao_fica_na_auditoria(self):
+        from apps.accounts.models import LogAuditoria
+        self.gerar()
+        log = LogAuditoria.objects.filter(entidade='PAGAMENTO', acao='GERACAO_LOTE', escola=self.escola).first()
+        assert log is not None and 'MATRIC-2026' in log.descricao
+
+    def test_secretaria_nao_gera_cobrancas(self):
+        Usuario.objects.create_user(email='sec.a@sige.edu.mz', password='PassA123!',
+                                    role='SECRETARIA', escola=self.escola)
+        c = APIClient()
+        r = c.post('/api/v1/auth/login/', {'email': 'sec.a@sige.edu.mz', 'password': 'PassA123!'}, format='json')
+        c.credentials(HTTP_AUTHORIZATION=f"Bearer {r.data['token']}")
+        res = c.post('/api/v1/pagamentos/gerar-turma/', {'mes_referencia': 'MATRIC-2026', 'valor': 500,
+                     'data_vencimento': '2026-12-20', 'descricao': 'Taxa'}, format='json')
+        assert res.status_code == 403
+        assert not Pagamento.objects.filter(escola=self.escola).exists()

@@ -105,7 +105,7 @@
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold mb-0"><i class="bi bi-wallet2 me-2"></i>Gestão de Propinas & Mensalidades (MZN)</h5>
                 <div class="d-flex gap-2 align-items-center flex-wrap">
-                  <select id="filtroEstadoPagamentos" class="form-select form-select-sm w-auto" onchange="renderizarTabelaPagamentos()" title="Filtrar por estado">
+                  <select id="filtroEstadoPagamentos" class="form-select form-select-sm w-auto" onchange="pagamentosFiltroAlterado()" title="Filtrar por estado">
                     <option value="">Todos os estados</option><option value="PAGO">Pagos</option><option value="PENDENTE">Pendentes</option><option value="ATRASADO">Em atraso</option>
                   </select>
                   <div class="btn-group btn-group-sm">
@@ -119,6 +119,21 @@
                   <button class="btn btn-outline-primary btn-sm" onclick="modalGerarMensalidadesTurma()"><i class="bi bi-calendar-plus me-1"></i> Gerar em Lote para Turma</button>
                   <button class="btn btn-primary btn-sm" onclick="modalNovoPagamento()"><i class="bi bi-plus-lg me-1"></i> Nova Cobrança</button>
                 </div>
+              </div>
+              <!-- Filtros em cascata: Tipo → Referência, Classe → Turma (altura constante para qualquer número de cobranças) -->
+              <div class="row g-2 align-items-end mb-3 no-print" id="filtrosPagamentos">
+                <div class="col-6 col-md-2"><label class="form-label small fw-bold text-muted mb-1">1. Tipo</label>
+                  <select id="filtroTipoPagamentos" class="form-select form-select-sm" onchange="pagamentosFiltroAlterado()"><option value="">Todos os tipos</option></select></div>
+                <div class="col-6 col-md-2"><label class="form-label small fw-bold text-muted mb-1">2. Referência</label>
+                  <select id="filtroRefPagamentos" class="form-select form-select-sm" onchange="pagamentosFiltroAlterado()"><option value="">Todas as referências</option></select></div>
+                <div class="col-6 col-md-2"><label class="form-label small fw-bold text-muted mb-1">3. Classe</label>
+                  <select id="filtroClassePagamentos" class="form-select form-select-sm" onchange="pagamentosFiltroAlterado()"><option value="">Todas as classes</option></select></div>
+                <div class="col-6 col-md-2"><label class="form-label small fw-bold text-muted mb-1">4. Turma</label>
+                  <select id="filtroTurmaPagamentos" class="form-select form-select-sm" onchange="pagamentosFiltroAlterado()"><option value="">Todas as turmas</option></select></div>
+                <div class="col-8 col-md-3"><label class="form-label small fw-bold text-muted mb-1">Aluno / Nº de matrícula</label>
+                  <input type="search" id="filtroBuscaPagamentos" class="form-control form-control-sm" placeholder="Pesquisar" oninput="clearTimeout(window._pagBuscaT); window._pagBuscaT = setTimeout(pagamentosFiltroAlterado, 250)"></div>
+                <div class="col-4 col-md-1"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="pagamentosLimparFiltros()" title="Limpar filtros"><i class="bi bi-x-circle"></i></button></div>
+                <div class="col-12"><span id="contagemPagamentos" class="small text-muted"></span></div>
               </div>
               <div class="table-responsive">
                 <table class="table table-hover align-middle">

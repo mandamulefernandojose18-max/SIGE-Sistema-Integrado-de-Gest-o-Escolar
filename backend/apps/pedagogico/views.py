@@ -444,6 +444,48 @@ class HomologacaoView(_BaseHomologacao):
         return Response({'success': True, 'data': dados})
 
 
+class _BaseResposta(APIView):
+    """Respostas do Director: abertas também às Finanças (o `_Base` pedagógico não as admite); cada vista filtra pelo sector."""
+    permission_classes = [IsAuthenticated]
+
+
+class HomologacaoDecididosView(_BaseResposta):
+    """Já homologado/aprovado ou rejeitado, SEPARADO por sector.
+
+    O Director vê os três sectores (Pedagógico, Secretaria e Finanças); cada sector só vê as respostas às suas
+    submissões. `?so_total=1` devolve apenas o que ainda não viu (alimenta o aviso visível e o contador no menu).
+    """
+
+    def get(self, request):
+        from . import homologacao as hom
+        escola = _escola(request)
+        if not escola:
+            return _erro('Instituição de ensino não identificada.')
+        if hom.sector_do_utilizador(request.user) == '':
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Só o Director e os sectores que submetem para homologação veem estas respostas.')
+        p = request.query_params
+        try:
+            limite, offset = int(p.get('limite') or 100), int(p.get('offset') or 0)
+        except ValueError:
+            return _erro('Paginação inválida.')
+        dados = hom.decididos(escola, request.user, sector=p.get('sector') or None, tipo=p.get('tipo') or None,
+                              decisao=(p.get('decisao') or '').upper() or None, limite=limite, offset=offset,
+                              so_total=bool(p.get('so_total')))
+        return Response({'success': True, 'data': dados})
+
+
+class HomologacaoVistasView(_BaseResposta):
+    """O sector marcou como vistas as respostas do Director (apaga o aviso)."""
+
+    def post(self, request):
+        from . import homologacao as hom
+        if not hom.sector_do_utilizador(request.user):
+            return Response({'success': True})   # a Direcção não tem respostas por ver
+        hom.marcar_vistas(request.user)
+        return Response({'success': True})
+
+
 def _quem_homologa(request, escola):
     return getattr(request.user, 'nome', None) or getattr(escola, 'director_nome', None) or 'Director da Escola'
 
@@ -451,6 +493,11 @@ def _quem_homologa(request, escola):
 def _decisao(request):
     d = str(request.data.get('decisao') or '').upper()
     return d if d in ('HOMOLOGAR', 'REJEITAR') else None
+
+
+def _motivo(request):
+    """Motivo (opcional) que o Director escreve ao rejeitar: vai na resposta ao sector que submeteu."""
+    return str(request.data.get('motivo') or '').strip()[:1000]
 
 
 class HomologarDirectorClasseView(_BaseHomologacao):
@@ -461,7 +508,7 @@ class HomologarDirectorClasseView(_BaseHomologacao):
         classe, ano = str(request.data.get('classe') or '').strip(), str(request.data.get('ano_letivo') or '').strip()
         if not d or not classe or not ano:
             return _erro('Indique a classe, o ano lectivo e a decisão.')
-        n = hom.decidir_director_classe(escola, classe, ano, d == 'HOMOLOGAR', _quem_homologa(request, escola))
+        n = hom.decidir_director_classe(escola, classe, ano, d == 'HOMOLOGAR', _quem_homologa(request, escola), _motivo(request))
         if not n:
             return _erro('Não há nomeação pendente para esta classe.', status.HTTP_404_NOT_FOUND)
         return Response({'success': True, 'message': 'Director de Classe homologado.' if d == 'HOMOLOGAR' else 'Nomeação recusada.'})
@@ -475,7 +522,7 @@ class HomologarDirectorTurmaView(_BaseHomologacao):
         turma = Turma.objects.filter(id=request.data.get('turma_id'), escola=escola).first() if request.data.get('turma_id') else None
         if not d or not turma:
             return _erro('Indique a turma e a decisão.')
-        if not hom.decidir_director_turma(turma, d == 'HOMOLOGAR', _quem_homologa(request, escola)):
+        if not hom.decidir_director_turma(turma, d == 'HOMOLOGAR', _quem_homologa(request, escola), _motivo(request)):
             return _erro('Não há nomeação pendente para esta turma.', status.HTTP_404_NOT_FOUND)
         return Response({'success': True, 'message': 'Director de Turma homologado.' if d == 'HOMOLOGAR' else 'Nomeação recusada.'})
 
@@ -495,12 +542,15 @@ class HomologarHorariosView(_BaseHomologacao):
 class HomologarCalendarioView(_BaseHomologacao):
     def post(self, request):
         from apps.documentos.models import CalendarioEscolar
+        from . import homologacao as hom
         escola = _escola(request)
         d = _decisao(request)
-        ev = CalendarioEscolar.objects.filter(id=request.data.get('id'), escola=escola, status_aprovacao='PROPOSTO_DAP').first() \
-            if request.data.get('id') else None
+        ev = CalendarioEscolar.objects.filter(id=request.data.get('id'), escola=escola, status_aprovacao='PROPOSTO_DAP') \
+            .select_related('criado_por').first() if request.data.get('id') else None
         if not d or not ev:
             return _erro('Evento proposto não encontrado.', status.HTTP_404_NOT_FOUND)
+        quem = _quem_homologa(request, escola)
+        hom.registar_calendario(escola, ev, d == 'HOMOLOGAR', quem, _motivo(request))   # antes de a rejeição apagar o evento
         if d == 'HOMOLOGAR':
             ev.status_aprovacao = 'APROVADO_DIRECTOR'
             ev.aprovado_por = request.user
@@ -516,6 +566,6 @@ class HomologarDelegadoView(_BaseHomologacao):
         d = _decisao(request)
         if not d or not request.data.get('id'):
             return _erro('Indique o delegado e a decisão.')
-        if not hom.decidir_delegado(escola, request.data.get('id'), d == 'HOMOLOGAR', _quem_homologa(request, escola)):
+        if not hom.decidir_delegado(escola, request.data.get('id'), d == 'HOMOLOGAR', _quem_homologa(request, escola), _motivo(request)):
             return _erro('Não há nomeação pendente para este delegado.', status.HTTP_404_NOT_FOUND)
         return Response({'success': True, 'message': 'Delegado de Disciplina homologado.' if d == 'HOMOLOGAR' else 'Nomeação recusada.'})

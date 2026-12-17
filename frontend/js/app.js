@@ -2764,6 +2764,17 @@ const MENUS_POR_PAINEL = {
   }
 });
 
+// Respostas do Director: os sectores que submetem para homologação/aprovação (Pedagógico, Secretaria, Finanças) vêem o que
+// já foi homologado/aprovado ou rejeitado, separado do que é dos outros sectores.
+['painel-pedagogico', 'painel-secretaria', 'painel-financeiro'].forEach(p => {
+  const menu = MENUS_POR_PAINEL[p];
+  if (menu && !menu.some(m => m.id === 'respostas-homologacao')) {
+    const idx = menu.findIndex(m => m.id === 'prontidao') >= 0 ? menu.findIndex(m => m.id === 'prontidao') : menu.findIndex(m => m.id === 'dashboard');
+    const ref = menu[idx >= 0 ? idx : 0];
+    menu.splice(idx >= 0 ? idx + 1 : 0, 0, { id: 'respostas-homologacao', titulo: 'Respostas do Director (Homologação)', icone: 'bi-reply-all-fill text-success', categoria: ref ? ref.categoria : 'Visão Geral' });
+  }
+});
+
 // Assistente Virtual (nível 0, só leitura): disponível a todos os perfis da escola; a API aplica as permissões.
 ['painel-superadmin', 'painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-professor', 'painel-aluno', 'painel-financeiro', 'painel-escola'].forEach(p => {
   const menu = MENUS_POR_PAINEL[p];
@@ -2924,6 +2935,94 @@ function sigePintarBadgeProntidao() {
   b.title = `${n} etapa(s) obrigatória(s) de configuração por concluir`;
 }
 window.sigePintarBadgeProntidao = sigePintarBadgeProntidao;
+
+// Respostas do Director (homologação/aprovação): o sector que submeteu (Pedagógico, Secretaria, Finanças) é avisado de forma
+// visível quando o Director homologa/aprova ou rejeita: janela ao entrar, faixa em todas as páginas, número no menu e no separador.
+window._sigeRespostas = { t: 0, novas: 0, hom: 0, rej: 0, ultima: null };
+const SIGE_PERFIS_RESPOSTAS = ['DAP', 'CHEFE_SECRETARIA', 'SECRETARIA', 'FINANCEIRO'];
+
+async function sigeAtualizarRespostas(forcar) {
+  const R = window._sigeRespostas;
+  if (!state.user || !state.token || !SIGE_PERFIS_RESPOSTAS.includes(state.user.role)) return;
+  if (!forcar && Date.now() - R.t < 60000) return;   // no máximo de minuto a minuto
+  R.t = Date.now();
+  const anterior = R.novas;
+  try {
+    const r = await apiFetch('/api/v1/pedagogico/homologacao/decididos/?so_total=1', { noCache: true });
+    const d = (r && r.data) || {};
+    R.novas = d.novas || 0; R.hom = d.homologadas_novas || 0; R.rej = d.rejeitadas_novas || 0; R.ultima = d.ultima || null;
+  } catch (_) { return; /* extra: nunca interrompe o sistema */ }
+  sigePintarBadgeRespostas();
+  sigeAvisoRespostas(anterior);
+}
+window.sigeAtualizarRespostas = sigeAtualizarRespostas;
+
+function sigeAvisoRespostas(anterior) {
+  const R = window._sigeRespostas;
+  if (!state.user || !SIGE_PERFIS_RESPOSTAS.includes(state.user.role)) return;
+  const resumo = `${R.hom ? `${R.hom} homologado(s)/aprovado(s)` : ''}${R.hom && R.rej ? ' · ' : ''}${R.rej ? `${R.rej} rejeitado(s)` : ''}`;
+  const u = R.ultima;
+  const detalhe = u ? `${u.titulo} — ${u.decisao === 'REJEITADO' ? 'rejeitado' : 'homologado/aprovado'} por ${u.decidido_por || 'Director'}${u.motivo ? `. Motivo: ${u.motivo}` : ''}` : '';
+  // 1) título do separador do navegador
+  const base = (document.title || 'SIGE').replace(/^\(\d+\)\s*/, '');
+  document.title = R.novas ? `(${R.novas}) ${base}` : base;
+  // 2) faixa no topo de todas as páginas enquanto houver respostas por ver
+  let faixa = document.getElementById('sigeFaixaRespostas');
+  const naPagina = state.viewActual === 'respostas-homologacao' || (document.getElementById('view-respostas-homologacao') || {}).style?.display === 'block';
+  if (!R.novas || naPagina) { if (faixa) faixa.remove(); }
+  else {
+    if (!faixa) {
+      faixa = document.createElement('div');
+      faixa.id = 'sigeFaixaRespostas';
+      faixa.setAttribute('role', 'alert');
+      const alvo = document.getElementById('conteudo-modulo') || document.querySelector('main.content-area');
+      if (alvo && alvo.parentElement) alvo.parentElement.insertBefore(faixa, alvo); else if (alvo) alvo.prepend(faixa);
+    }
+    faixa.className = `alert ${R.rej ? 'alert-warning border-warning' : 'alert-success border-success'} d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 shadow-sm`;
+    faixa.innerHTML = `<span><i class="bi bi-reply-all-fill me-2 ${R.rej ? 'text-danger' : 'text-success'}"></i><strong>O Director respondeu: ${escapeHtml(resumo)}</strong>` +
+      `${detalhe ? ` <span class="text-muted small d-block d-md-inline">(${escapeHtml(detalhe)})</span>` : ''}</span>` +
+      `<button type="button" class="btn btn-sm ${R.rej ? 'btn-warning' : 'btn-success'} fw-bold" onclick="navegarPara('respostas-homologacao')"><i class="bi bi-eye me-1"></i>Ver respostas</button>`;
+  }
+  // 3) janela ao entrar (uma vez por quantidade); depois, aviso rápido a cada resposta nova
+  let visto = 0;
+  try { visto = parseInt(sessionStorage.getItem('sige_resp_visto') || '0', 10) || 0; } catch (_) {}
+  if (R.novas < visto) { try { sessionStorage.setItem('sige_resp_visto', String(R.novas)); } catch (_) {} }
+  if (R.novas > visto && !naPagina) {
+    try { sessionStorage.setItem('sige_resp_visto', String(R.novas)); } catch (_) {}
+    if (anterior > 0 && R.novas > anterior && typeof mostrarToast === 'function') {
+      mostrarToast(`O Director respondeu: ${detalhe || resumo}`, R.rej ? 'warning' : 'success');
+    } else if (typeof abrirModal === 'function' && !document.querySelector('.modal.show')) {
+      abrirModal('O Director respondeu às suas submissões', `
+        <div class="text-center mb-3"><i class="bi bi-reply-all-fill ${R.rej ? 'text-warning' : 'text-success'}" style="font-size:2.2rem"></i></div>
+        <p class="mb-2">Há <strong>${R.novas}</strong> resposta(s) nova(s): <strong>${escapeHtml(resumo)}</strong>.</p>
+        ${detalhe ? `<p class="small text-muted mb-3">Última: ${escapeHtml(detalhe)}</p>` : ''}
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Mais tarde</button>
+          <button type="button" class="btn btn-success fw-bold" onclick="fecharModal(); navegarPara('respostas-homologacao')"><i class="bi bi-eye me-1"></i>Ver respostas agora</button>
+        </div>`);
+    }
+  }
+}
+window.sigeAvisoRespostas = sigeAvisoRespostas;
+
+function sigePintarBadgeRespostas() {
+  const link = document.getElementById('nav-respostas-homologacao');
+  if (!link) return;
+  let b = document.getElementById('sigeBadgeRespostas');
+  const n = window._sigeRespostas.novas;
+  if (!n) { if (b) b.remove(); return; }
+  if (!b || b.parentElement !== link) {
+    if (b) b.remove();
+    b = document.createElement('span');
+    b.id = 'sigeBadgeRespostas';
+    link.appendChild(b);
+  }
+  b.className = `badge rounded-pill ms-auto ${window._sigeRespostas.rej ? 'bg-danger' : 'bg-success'}`;
+  b.textContent = n;
+  b.title = `${n} resposta(s) nova(s) do Director`;
+}
+window.sigePintarBadgeRespostas = sigePintarBadgeRespostas;
+setInterval(() => { if (document.visibilityState !== 'hidden') sigeAtualizarRespostas(false); }, 60000);
 
 function sigePintarBadgeAlertas() {
   const link = document.getElementById('nav-assistente');
@@ -4240,6 +4339,7 @@ async function navegarPara(viewId) {
   sigePintarBadgeAlertas(); sigeAtualizarAlertas(false);
   sigePintarBadgeHomologacao(); sigeAvisoHomologacao(window._sigeHomolog.total); sigeAtualizarHomologacao(false);   // alertas proactivos: contador no menu do Assistente
   sigePintarBadgeProntidao(); sigeAtualizarProntidao(false);   // etapas de configuração por concluir: contador no menu
+  sigePintarBadgeRespostas(); sigeAvisoRespostas(window._sigeRespostas.novas); sigeAtualizarRespostas(false);   // respostas do Director aos sectores
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
 
   // Marcar link como ativo na sidebar e sincronizar submenu da Área Pedagógica
@@ -4309,7 +4409,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4373,6 +4473,7 @@ async function navegarPara(viewId) {
   if (viewId === 'cadastro-professores' && typeof window.carregarCadastroProfessores === 'function') window.carregarCadastroProfessores();
   if (viewId === 'guias-marcha' && typeof window.carregarGuiasMarcha === 'function') window.carregarGuiasMarcha();
   if (viewId === 'prontidao' && typeof window.carregarProntidao === 'function') window.carregarProntidao(false);
+  if (viewId === 'respostas-homologacao' && typeof window.carregarRespostasHomologacao === 'function') window.carregarRespostasHomologacao();
   if (viewId === 'acessos') carregarLogsAcesso();
   if (viewId === 'prompt-gateway') carregarPromptGateway();
 
@@ -7739,6 +7840,7 @@ async function eliminarTurma(turmaId, nome) {
 // ==================== 4. ALUNOS ====================
 async function carregarAlunos() {
   try {
+    sigeAjustarBarraCobrancas();
     const anoAtivo = state.tenant?.ano_letivo_ativo || '2026';
     if (!state.filtroAlunoAno) {
       state.filtroAlunoAno = anoAtivo;
@@ -14954,9 +15056,75 @@ const COBRANCAS_MATRICULA = {
   EXAME: { titulo: 'Gerar Nova Inscrição de Exame', botao: 'Gerar Inscrição de Exame', icone: 'bi-journal-check' }
 };
 
+// Só a Direcção e as Finanças geram cobranças (a Secretaria consulta): o botão nem aparece aos outros perfis
+const PERFIS_GERAM_COBRANCAS = ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'FINANCEIRO'];
+function sigePodeGerarCobrancas() {
+  return PERFIS_GERAM_COBRANCAS.includes(state.user?.role) || !!state.user?.is_superuser;
+}
+function sigeAjustarBarraCobrancas() {
+  const barra = document.getElementById('barraCobrancasMatriculas');
+  if (!barra) return;
+  const pode = sigePodeGerarCobrancas();
+  barra.classList.toggle('d-flex', pode);
+  barra.classList.toggle('d-none', !pode);
+}
+window.sigeAjustarBarraCobrancas = sigeAjustarBarraCobrancas;
+
+// Resultado da geração: o que foi criado, onde ficou guardado e como o abrir
+function mostrarResultadoCobrancas(res, cfg, ano) {
+  const d = res || {};
+  const gerados = Number(d.totalGerados || 0);
+  const existentes = Number(d.totalExistentes || 0);
+  const semTurma = Number(d.semTurma || 0);
+  const ref = d.referencia || '';
+  window._sigeUltimaGeracaoCobrancas = { tipo: d.tipo || '', referencia: ref, classe: d.classe || '', turmaId: d.turmaId || '', ano };
+  abrirModal(cfg.titulo, `
+    <div class="text-center mb-3">
+      <i class="bi bi-check-circle-fill text-success" style="font-size:2.4rem"></i>
+      <h5 class="fw-bold mt-2 mb-0">${gerados} cobrança${gerados === 1 ? '' : 's'} gerada${gerados === 1 ? '' : 's'}</h5>
+      <div class="text-muted small">Referência <code>${escapeHtml(ref)}</code> &bull; Total ${formatarMoedaTexto(d.valorTotal || 0)}</div>
+    </div>
+    <ul class="list-group list-group-flush small mb-3">
+      <li class="list-group-item d-flex justify-content-between"><span>Alunos no âmbito escolhido</span><strong>${Number(d.totalAlunos || 0)}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span>Cobranças novas (pendentes)</span><strong class="text-success">${gerados}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span>Já tinham esta factura</span><strong>${existentes}</strong></li>
+      ${semTurma ? `<li class="list-group-item d-flex justify-content-between text-danger"><span>Alunos activos sem turma (não cobrados)</span><strong>${semTurma}</strong></li>` : ''}
+    </ul>
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModal()">Fechar</button>
+      <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="verCobrancasGeradas()"><i class="bi bi-cash-coin me-1"></i>Ver as cobranças geradas</button>
+    </div>
+  `);
+}
+
+// Abre Propinas & Mensalidades já no ano certo e com a referência gerada seleccionada (sem passar por Buscar à mão)
+async function verCobrancasGeradas() {
+  const g = window._sigeUltimaGeracaoCobrancas;
+  fecharModal();
+  if (!g) return;
+  window._sigeFiltroPagamentosInicial = { tipo: g.tipo, ref: g.referencia, classe: g.classe, turmaId: g.turmaId };
+  try {
+    await navegarPara('pagamentos');
+    const viewEl = document.getElementById('view-pagamentos');
+    const sel = viewEl?.querySelector('.sige-select-ano-lectivo');
+    if (!sel) return;
+    const ano = String(g.ano || state.tenant?.ano_letivo_ativo || '');
+    if (ano && !Array.from(sel.options).some(o => o.value === ano)) sel.add(new Option(ano, ano));
+    sel.value = ano;
+    await window.aoClicarBuscarAnoMestreView('pagamentos');
+  } catch (err) {
+    mostrarAlerta(err.message || 'Não foi possível abrir as cobranças geradas.', 'warning', 'Aviso');
+  }
+}
+window.verCobrancasGeradas = verCobrancasGeradas;
+
 async function modalCobrancaMatriculas(tipo) {
   const cfg = COBRANCAS_MATRICULA[tipo];
   if (!cfg) return;
+  if (!sigePodeGerarCobrancas()) {
+    mostrarAlerta('Só a Direcção e as Finanças geram cobranças. A Secretaria consulta-as em Propinas & Recibos.', 'info', cfg.titulo);
+    return;
+  }
   let turmas = [], planos = [], classesExame = null;
   try {
     const pedidos = [
@@ -15076,10 +15244,14 @@ async function modalCobrancaMatriculas(tipo) {
   $('formCobrancaMatriculas').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type="submit"]');
+    if (btn && btn.disabled) return;   // um só pedido de cada vez (duplo clique)
+    const valorNum = Number($('cmValor').value);
+    if (!(valorNum > 0)) { window.SIGE_DEP ? window.SIGE_DEP.orientar($('cmValor'), 'Indique o valor da cobrança (superior a zero).') : mostrarAlerta('Indique o valor da cobrança (superior a zero).', 'warning', 'Aviso'); return; }
     if (btn) btn.disabled = true;
     try {
       const res = await apiFetch('/api/v1/pagamentos/gerar-turma', {
         method: 'POST',
+        timeout: 180000,   // turmas grandes / escola inteira
         body: JSON.stringify({
           turma_id: $('cmTurma').value || null,
           classe: $('cmClasse').value || '',
@@ -15093,8 +15265,10 @@ async function modalCobrancaMatriculas(tipo) {
         })
       });
       if (res.success) {
+        // A lista de Propinas desta sessão fica desactualizada: obriga a recarregar ao abrir
+        window.listaUltimosPagamentos = null;
         mostrarNotificacao(res.message || 'Cobranças geradas com sucesso!', 'success');
-        fecharModal();
+        mostrarResultadoCobrancas(res, cfg, ano);
       } else {
         mostrarAlerta(res.message || 'Não foi possível gerar as cobranças.', 'warning', 'Aviso');
       }
@@ -19279,6 +19453,103 @@ function calcularTotaisPagamentos(lista) {
   return t;
 }
 
+// ---------------------------------------------------------------------------
+// Propinas & Mensalidades: filtros em cascata (Tipo → Referência, Classe → Turma) + pesquisa + estado.
+// Altura constante para qualquer n: só selectores compactos; a tabela mostra por janelas de PAG_JANELA linhas.
+// ---------------------------------------------------------------------------
+const PAG_JANELA = 100;
+const PAG_TIPOS = { MATRICULA: 'Matrículas', MENSALIDADE: 'Mensalidades', EXAME: 'Inscrições de Exame', OUTRO: 'Avulsas' };
+
+function pagTipoDe(p) {
+  if (p?.tipo) return p.tipo;
+  const ref = String(p?.mes_referencia || '').trim();
+  if (/^MATRIC-\d{4}$/.test(ref)) return 'MATRICULA';
+  if (/^EXAME-\d{4}-[12]E$/.test(ref)) return 'EXAME';
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(ref)) return 'MENSALIDADE';
+  return 'OUTRO';
+}
+const pagClasseDe = p => String(p?.classe || p?.aluno?.turma?.grau_ano || '').trim();
+const pagTurmaIdDe = p => String(p?.turma_id || p?.aluno?.turma?.id || '');
+const pagTurmaNomeDe = p => String(p?.turma_nome || p?.aluno?.turma?.nome || '');
+
+function pagFiltrosActuais() {
+  const v = id => document.getElementById(id)?.value || '';
+  return {
+    tipo: v('filtroTipoPagamentos'), ref: v('filtroRefPagamentos'), classe: v('filtroClassePagamentos'),
+    turma: v('filtroTurmaPagamentos'), busca: v('filtroBuscaPagamentos').trim().toLowerCase(), estado: v('filtroEstadoPagamentos')
+  };
+}
+
+function pagamentosAplicarFiltros(lista) {
+  const f = pagFiltrosActuais();
+  const norm = s => String(s || '').toLowerCase();
+  return (lista || []).filter(p => {
+    if (f.tipo && pagTipoDe(p) !== f.tipo) return false;
+    if (f.ref && String(p.mes_referencia) !== f.ref) return false;
+    if (f.classe && pagClasseDe(p) !== f.classe) return false;
+    if (f.turma && pagTurmaIdDe(p) !== f.turma) return false;
+    if (f.busca) {
+      const alvo = `${norm(p.aluno?.nome || p.aluno_nome)} ${norm(p.aluno?.apelido)} ${norm(p.aluno?.matricula || p.aluno_matricula)}`;
+      if (!alvo.includes(f.busca)) return false;
+    }
+    if (f.estado && estadoEfectivoPagamento(p) !== f.estado) return false;
+    return true;
+  });
+}
+
+// Preenche os selectores a partir das cobranças carregadas; mantém a escolha se ainda existir
+function pagamentosPrepararFiltros(lista, usarPredefinido) {
+  const set = (id, opcoes, rotuloTodos, valor) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = `<option value="">${rotuloTodos}</option>` + opcoes.map(([v, t]) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`).join('');
+    el.value = opcoes.some(([v]) => v === valor) ? valor : '';
+    el.disabled = opcoes.length === 0;
+  };
+  const dados = lista || [];
+  const ini = usarPredefinido ? (window._sigeFiltroPagamentosInicial || null) : null;
+  if (ini) window._sigeFiltroPagamentosInicial = null;
+  const cur = ini ? { tipo: ini.tipo || '', ref: ini.ref || '', classe: ini.classe || '', turma: ini.turmaId || '' } : pagFiltrosActuais();
+
+  const tipos = Array.from(new Set(dados.map(pagTipoDe))).map(t => [t, PAG_TIPOS[t] || t]);
+  set('filtroTipoPagamentos', tipos, 'Todos os tipos', cur.tipo);
+  const tipoSel = document.getElementById('filtroTipoPagamentos')?.value || '';
+
+  const refs = Array.from(new Set(dados.filter(p => !tipoSel || pagTipoDe(p) === tipoSel).map(p => String(p.mes_referencia || ''))))
+    .filter(Boolean).sort().reverse().map(r => [r, r]);
+  set('filtroRefPagamentos', refs, 'Todas as referências', cur.ref);
+
+  const numClasse = c => { const m = String(c).match(/\d+/); return m ? Number(m[0]) : 999; };
+  const classes = Array.from(new Set(dados.map(pagClasseDe).filter(Boolean)))
+    .sort((a, b) => numClasse(a) - numClasse(b) || a.localeCompare(b)).map(c => [c, c]);
+  set('filtroClassePagamentos', classes, 'Todas as classes', cur.classe);
+  const classeSel = document.getElementById('filtroClassePagamentos')?.value || '';
+
+  const turmasMap = new Map();
+  dados.filter(p => !classeSel || pagClasseDe(p) === classeSel).forEach(p => { const id = pagTurmaIdDe(p); if (id) turmasMap.set(id, pagTurmaNomeDe(p) || id); });
+  const turmas = Array.from(turmasMap.entries()).sort((a, b) => a[1].localeCompare(b[1], 'pt', { numeric: true }));
+  set('filtroTurmaPagamentos', turmas, classeSel ? `Todas as turmas da ${classeSel}` : 'Todas as turmas', cur.turma);
+}
+
+// Alterou-se um filtro: refaz a cascata (Tipo → Referência, Classe → Turma), volta à 1.ª janela e redesenha
+function pagamentosFiltroAlterado() {
+  window._pagLimite = PAG_JANELA;
+  pagamentosPrepararFiltros(window.listaUltimosPagamentos || [], false);
+  if (typeof renderizarTabelaPagamentos === 'function') renderizarTabelaPagamentos();
+}
+function pagamentosLimparFiltros() {
+  ['filtroTipoPagamentos', 'filtroRefPagamentos', 'filtroClassePagamentos', 'filtroTurmaPagamentos', 'filtroBuscaPagamentos', 'filtroEstadoPagamentos']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  pagamentosFiltroAlterado();
+}
+function pagamentosMostrarMais() {
+  window._pagLimite = (window._pagLimite || PAG_JANELA) + PAG_JANELA;
+  if (typeof renderizarTabelaPagamentos === 'function') renderizarTabelaPagamentos();
+}
+window.pagamentosFiltroAlterado = pagamentosFiltroAlterado;
+window.pagamentosLimparFiltros = pagamentosLimparFiltros;
+window.pagamentosMostrarMais = pagamentosMostrarMais;
+
 // Linhas do «Resumo financeiro» que vão no fim de cada relatório (PDF/Excel/Word)
 function totaisPagamentosParaRelatorio(t, opcoes) {
   const mzn = v => `${formatarMoeda ? String(formatarMoeda(v)).replace(/<[^>]+>/g, '').trim() : v}`;
@@ -19311,13 +19582,22 @@ async function exportarPagamentosFormato(formato) {
   // Os totais acompanham exactamente as linhas visíveis (ano e estado escolhidos)
   const visiveis = typeof pagamentosFiltradosPorEstado === 'function' ? pagamentosFiltradosPorEstado() : (window.listaUltimosPagamentos || []);
   const totais = totaisPagamentosParaRelatorio(calcularTotaisPagamentos(visiveis));
-  await window.SigeExport.exportarTabelaHtml(table, formato, {
-    titulo: 'Relatório Financeiro de Cobranças & Propinas',
-    subtitulo: /^\d/.test(ano) ? `Ano Lectivo ${ano}` : ano,
-    orientacao: 'landscape',
-    nomeFicheiro: `Relatorio_Pagamentos_${sufixo}.${ext}`,
-    totais
-  });
+  // A tabela mostra por janelas; o ficheiro leva sempre todas as linhas filtradas
+  const limiteAntes = window._pagLimite;
+  window._pagLimite = Infinity;
+  renderizarTabelaPagamentos();
+  try {
+    await window.SigeExport.exportarTabelaHtml(table, formato, {
+      titulo: 'Relatório Financeiro de Cobranças & Propinas',
+      subtitulo: /^\d/.test(ano) ? `Ano Lectivo ${ano}` : ano,
+      orientacao: 'landscape',
+      nomeFicheiro: `Relatorio_Pagamentos_${sufixo}.${ext}`,
+      totais
+    });
+  } finally {
+    window._pagLimite = limiteAntes || PAG_JANELA;
+    renderizarTabelaPagamentos();
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -23,10 +23,12 @@ _PEDAGOGICO = {
     'presencas', 'ocorrencias', 'transferencias', 'material-escolar', 'comunicados', 'crm',
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
     'coordenadores-pedagogicos', 'regras-pedagogicas', 'funcionarios-secretaria', 'categorias-deficiencias', 'prontidao',
+    'respostas-homologacao',
 }
 _SECRETARIA = {
     'dashboard', 'alunos', 'transferencias', 'presencas', 'turmas', 'pautas', 'certificados', 'impressao', 'calendario', 'horarios',
     'professores', 'pagamentos', 'ocorrencias', 'comunicados', 'crm', 'cadastro-professores', 'termos-exame', 'guias-marcha', 'prontidao',
+    'respostas-homologacao',
 }
 _PROFESSOR = {
     'caderneta', 'presencas', 'sumarios', 'ocorrencias', 'horarios', 'pautas', 'exames', 'provas-anti-ia', 'folha-resposta',
@@ -36,7 +38,8 @@ _PROFESSOR = {
 _ALUNO = {
     'aluno-perfil', 'aluno-notas', 'aluno-faltas', 'aluno-calendario', 'horarios', 'aluno-pagamentos', 'material-escolar', 'comunicados',
 }
-_FINANCEIRO = {'dashboard', 'pagamentos', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados'}
+_FINANCEIRO = {'dashboard', 'pagamentos', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados',
+               'respostas-homologacao'}
 _SUPERADMIN = {'saas', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos', 'assistente-relatorio'}
 
 MODULOS_POR_PERFIL = {

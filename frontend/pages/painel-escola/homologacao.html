@@ -16,6 +16,14 @@
       </div>
     </div>
 
+    <ul class="nav nav-tabs mb-3" id="homAbas">
+      <li class="nav-item"><button type="button" class="nav-link active" id="homAbaPendentes" onclick="homMostrarAba('pendentes')"><i class="bi bi-hourglass-split me-1"></i>À espera de decisão</button></li>
+      <li class="nav-item"><button type="button" class="nav-link" id="homAbaDecididos" onclick="homMostrarAba('decididos')"><i class="bi bi-check2-all me-1"></i>Já decididos <span id="homDecididosTotal" class="badge bg-secondary ms-1">0</span></button></li>
+    </ul>
+
+    <div id="homPainelDecididos" style="display: none;"><div id="hdRaizDirector"></div></div>
+
+    <div id="homPainelPendentes">
     <div class="row g-2 mb-3">
       <div class="col-md-4">
         <label class="form-label small fw-bold mb-1">1. Sector</label>
@@ -43,6 +51,7 @@
 
     <div id="homLista" class="border rounded bg-white" style="height: 420px; overflow-y: auto;">
       <div class="p-3 text-muted small">A carregar...</div>
+    </div>
     </div>
   </div>
 </section>

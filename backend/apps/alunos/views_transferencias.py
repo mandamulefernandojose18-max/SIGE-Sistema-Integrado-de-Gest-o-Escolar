@@ -251,6 +251,8 @@ class TransferenciaAnulacaoViewSet(mixins.CreateModelMixin, mixins.ListModelMixi
         extra = ' com dispensa de quitação: ' + t.quitacao_justificacao if t.quitacao_dispensada else ''
         registrar_auditoria(user, t.escola, 'TRANSFERENCIA', 'APROVACAO', t.id,
                             f'Homologação de {t.get_tipo_display()} ({t.numero_guia_oficial}) pelo Director{extra}{_sufixo_auditoria(user)}')
+        from apps.pedagogico import homologacao as hom
+        hom.registar_transferencia(t, True, user)   # resposta à Secretaria (também na aprovação em lote)
         return t
 
     @action(detail=True, methods=['post'], url_path='aprovar')
@@ -290,6 +292,8 @@ class TransferenciaAnulacaoViewSet(mixins.CreateModelMixin, mixins.ListModelMixi
         self._encerrar(t, 'REJEITADO', request.user, motivo)
         registrar_auditoria(request.user, t.escola, 'TRANSFERENCIA', 'REJEICAO', t.id,
                             f'Rejeição de {t.get_tipo_display()}: {motivo}{_sufixo_auditoria(request.user)}')
+        from apps.pedagogico import homologacao as hom
+        hom.registar_transferencia(t, False, request.user, motivo)   # resposta à Secretaria, com o motivo
         return Response({'success': True, 'data': self.get_serializer(t).data})
 
     @action(detail=True, methods=['post'], url_path='cancelar')

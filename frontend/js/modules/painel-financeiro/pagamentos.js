@@ -31,24 +31,30 @@ async function carregarPagamentos(anoParam) {
 
     if (resP.success) {
       window.listaUltimosPagamentos = resP.data || [];
+      window._pagLimite = PAG_JANELA;
+      pagamentosPrepararFiltros(window.listaUltimosPagamentos, true);   // inclui a referência acabada de gerar, se vier de lá
       renderizarTabelaPagamentos();
       carregarPlanosEscola();
     }
-  } catch (err) {}
+  } catch (err) {
+    console.warn('[PAGAMENTOS] Falha ao carregar cobranças:', err);
+    const tb = document.getElementById('tabelaPagamentos');
+    if (tb) tb.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Não foi possível carregar as cobranças${err && err.message ? ': ' + escapeHtml(err.message) : ''}. <button class="btn btn-sm btn-outline-primary ms-2" onclick="carregarPagamentos(window.anoPagamentosActual)">Tentar de novo</button></td></tr>`;
+  }
 }
 
-// Filtro compacto por estado (altura constante, sem listas de botões): Todos / Pagos / Pendentes / Em atraso
+// Filtros compactos em cascata (Tipo → Referência, Classe → Turma), pesquisa e estado: ver app.js
 function pagamentosFiltradosPorEstado() {
-  const filtro = document.getElementById('filtroEstadoPagamentos')?.value || '';
-  const lista = window.listaUltimosPagamentos || [];
-  if (!filtro) return lista;
-  return lista.filter(p => estadoEfectivoPagamento(p) === filtro);
+  return pagamentosAplicarFiltros(window.listaUltimosPagamentos || []);
 }
 
 function renderizarTabelaPagamentos() {
   const tbody = document.getElementById('tabelaPagamentos');
   if (!tbody) return;
   const lista = pagamentosFiltradosPorEstado();
+  const limite = window._pagLimite || PAG_JANELA;
+  const contador = document.getElementById('contagemPagamentos');
+  if (contador) contador.textContent = `${lista.length} de ${(window.listaUltimosPagamentos || []).length} cobranças`;
   const t = calcularTotaisPagamentos(lista);
   const rodape = document.getElementById('rodapeTotaisPagamentos');
   if (rodape) {
@@ -62,18 +68,23 @@ function renderizarTabelaPagamentos() {
       </td></tr>`;
   }
   if (lista.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>Sem cobranças para o ano e estado seleccionados.</td></tr>`;
+    const haDados = (window.listaUltimosPagamentos || []).length > 0;
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i>${haDados
+      ? 'Nenhuma cobrança corresponde aos filtros escolhidos. <button class="btn btn-sm btn-outline-secondary ms-2" onclick="pagamentosLimparFiltros()">Limpar filtros</button>'
+      : 'Sem cobranças registadas para o ano seleccionado.'}</td></tr>`;
     return;
   }
   {
-      tbody.innerHTML = lista.map(p => { const est = estadoEfectivoPagamento(p); const aberto = est === 'PENDENTE' || est === 'ATRASADO'; return `
+      const maisLinhas = lista.length > limite
+        ? `<tr><td colspan="8" class="text-center py-3"><button class="btn btn-outline-primary btn-sm" onclick="pagamentosMostrarMais()"><i class="bi bi-chevron-double-down me-1"></i>Mostrar mais (${Math.min(PAG_JANELA, lista.length - limite)} de ${lista.length - limite} restantes)</button></td></tr>` : '';
+      tbody.innerHTML = lista.slice(0, limite).map(p => { const est = estadoEfectivoPagamento(p); const aberto = est === 'PENDENTE' || est === 'ATRASADO'; return `
         <tr>
-          <td><strong>${p.aluno?.nome || (p.aluno_nome || '-')}</strong></td>
-          <td>${p.descricao}</td>
+          <td><strong>${escapeHtml(p.aluno?.nome || (p.aluno_nome || '-'))}</strong>${pagTurmaNomeDe(p) ? `<div class="small text-muted">${escapeHtml(pagClasseDe(p))} &bull; ${escapeHtml(pagTurmaNomeDe(p))}</div>` : ''}</td>
+          <td>${escapeHtml(p.descricao)}</td>
           <td>
-            ${p.plano ? `<span class="badge bg-primary bg-opacity-10 text-primary border border-primary"><i class="bi bi-tag me-1"></i>${p.plano.nome}</span>` : '<span class="text-muted small">Avulso</span>'}
+            ${p.plano ? `<span class="badge bg-primary bg-opacity-10 text-primary border border-primary"><i class="bi bi-tag me-1"></i>${escapeHtml(p.plano.nome)}</span>` : '<span class="text-muted small">Avulso</span>'}
           </td>
-          <td><code>${p.mes_referencia}</code></td>
+          <td><code>${escapeHtml(p.mes_referencia)}</code></td>
           <td><strong class="${est === 'ATRASADO' ? 'text-danger' : 'text-success'}">${formatarMoeda(p.valor)}</strong></td>
           <td>${new Date(p.data_vencimento).toLocaleDateString('pt-PT')}</td>
           <td>
@@ -98,7 +109,7 @@ function renderizarTabelaPagamentos() {
             </div>
           </td>
         </tr>
-      `; }).join('');
+      `; }).join('') + maisLinhas;
   }
 }
 
@@ -358,7 +369,7 @@ async function modalGerarMensalidadesTurma() {
       <div class="row g-2 mb-3">
         <div class="col-6">
           <label class="form-label small fw-semibold">Mês Ref. (AAAA-MM) *</label>
-          <input type="text" id="mlotMes" class="form-control" value="" required>
+          <input type="month" id="mlotMes" class="form-control" value="" required>
         </div>
         <div class="col-6">
           <label class="form-label small fw-semibold">Valor da Propina (MZN) *</label>
@@ -400,6 +411,7 @@ async function modalGerarMensalidadesTurma() {
 
       const res = await apiFetch('/api/v1/pagamentos/gerar-turma', {
         method: 'POST',
+        timeout: 180000,
         body: JSON.stringify({
           turma_id: turmaId,
           plano_id: planoId,
