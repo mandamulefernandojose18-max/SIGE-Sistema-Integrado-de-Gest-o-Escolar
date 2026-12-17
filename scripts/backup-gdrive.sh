@@ -110,6 +110,9 @@ if [ ! -t 1 ]; then
     exec >>"${LOG}" 2>&1
 fi
 
+# Nenhum comando (docker exec, rclone) deve ler do terminal/stdin de quem lançou o script.
+exec </dev/null
+
 umask 077
 TMP="$(mktemp -d "${BACKUP_DIR}/gdrive_tmp.XXXXXX")"
 FASE="início"
