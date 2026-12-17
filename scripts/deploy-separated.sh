@@ -134,10 +134,14 @@ docker compose exec -T backend python manage.py shell -c "from common.utils.geog
 # Os ficheiros supabase/migrations/*.sql já estão aplicados na base e viajam nos dumps.
 # NÃO voltar a corrê-los no deploy: o 20261017 repõe uma versão antiga de confirmar_pagamento.
 
-# Cron: rotina diária SaaS (00:05) e backup da base principal para o Supabase (de 6 em 6 horas, ao minuto 40)
-(crontab -l 2>/dev/null | grep -v "job_assinaturas.js" | grep -v "executar_rotina_diaria_saas_python" | grep -v "backup-supabase.sh"; \
+# Cron: rotina diária SaaS (00:05), backup da base principal para o Supabase (de 6 em 6 horas, ao minuto 40)
+# e backup HORÁRIO cifrado de tudo para o Google Drive (minuto 15 de cada hora; só actua depois de configurado com
+# scripts/configurar-backup-gdrive.ps1 — antes disso regista «NAO-CONFIGURADO» e não faz nada).
+(crontab -l 2>/dev/null | grep -v "job_assinaturas.js" | grep -v "executar_rotina_diaria_saas_python" | grep -v "backup-supabase.sh" | grep -v "backup-gdrive.sh"; \
  echo "5 0 * * * cd /var/www/sige && docker compose exec -T backend python manage.py shell -c \"from apps.tenants.saas_services import executar_rotina_diaria_saas_python; print(executar_rotina_diaria_saas_python())\" >> /var/log/sige_saas_cron.log 2>&1"; \
- echo "40 */6 * * * /bin/bash /var/www/sige/scripts/backup-supabase.sh >> /var/log/sige_backup.log 2>&1") | crontab - || true
+ echo "40 */6 * * * /bin/bash /var/www/sige/scripts/backup-supabase.sh >> /var/log/sige_backup.log 2>&1"; \
+ echo "15 * * * * /bin/bash /var/www/sige/scripts/backup-gdrive.sh >/dev/null 2>&1") | crontab - || true
+bash scripts/backup-gdrive.sh --estado || log_warn "Backup horário para o Google Drive: ver o estado acima (configurar com scripts/configurar-backup-gdrive.ps1)."
 
 
 # Health check isolado da API

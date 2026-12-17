@@ -19,7 +19,7 @@ from typing import Callable, Optional
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
-from . import guias
+from . import guias, guias_seguranca
 
 GESTAO = {'SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA'}
 PROPRIO = {'ALUNO', 'ENCARREGADO'}
@@ -718,7 +718,7 @@ CAPACIDADES = [
     *[Capacidade(n, 'regra', list(ch), _regra(n)) for n, ch in REGRAS.items()],
     Capacidade('faq_aprovacao', 'regra', [' aprov', ' reprov', ' transit', ' passar de classe', ' retid', ' regras de aprovacao', ' regras para passar', ' regra para passar', ' condicoes para passar'], h_aprovacao),
     # guias por módulo
-    *[Capacidade('guia_' + g['id'], 'guia', g['chaves'], _guia(g), destino=g.get('destino'), rotulo=g.get('rotulo')) for g in guias.GUIAS],
+    *[Capacidade('guia_' + g['id'], 'guia', g['chaves'], _guia(g), destino=g.get('destino'), rotulo=g.get('rotulo')) for g in guias.GUIAS + guias_seguranca.GUIAS_SEGURANCA],
 ]
 
 # Ajustes de segurança e de apresentação por capacidade (a regra geral está em `permitido`).

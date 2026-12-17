@@ -194,6 +194,12 @@ Rotina agendada via Cron na máquina virtual:
 pg_dump -U sige_user -d sige_db -F c -b -v -f "/backups/sige_db_$(date +%Y%m%d_%H%M%S).dump"
 ```
 
+### 6.1.1. Backups em produção (estado real)
+A produção tem três camadas, todas por `cron` na VM (ver `scripts/deploy-separated.sh`):
+- **De 6 em 6 horas** (minuto 40): `scripts/backup-supabase.sh` — cópia local (últimas 8) e réplica da base no Supabase.
+- **De hora em hora** (minuto 15): `scripts/backup-gdrive.sh` — **tudo** (base de dados, `backend/media`, `.env`, DuckDNS e crontab) **cifrado** para o Google Drive, com retenção de 48 h / 30 dias / 90 dias. Configuração única com `scripts/configurar-backup-gdrive.ps1`; estado com `bash scripts/backup-gdrive.sh --estado`; ensaio mensal com `bash scripts/restaurar-backup-gdrive.sh ensaio`. Guia completo: `docs/BACKUP_GOOGLE_DRIVE.md`.
+- A auditoria de segurança de 17/12/2026 e as correcções propostas estão em `docs/AUDITORIA_SEGURANCA_2026-12.md`.
+
 ### 6.2. Procedimento de Restauração em Caso de Desastre
 ```bash
 # Restaurar o banco a partir do arquivo comprimido

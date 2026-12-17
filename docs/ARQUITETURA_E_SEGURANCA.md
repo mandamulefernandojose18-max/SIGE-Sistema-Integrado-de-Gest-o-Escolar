@@ -278,3 +278,7 @@ Duas camadas, ambas no servidor (esconder botões no painel não é segurança):
 2. **Permissões por recurso** (`PorPerfil`): a escrita da equipa segue a matriz oficial; o que não está declarado é recusado.
 
 A tabela completa está na secção 25 da documentação do sistema.
+
+## Auditoria de segurança e backup horário (17/12/2026)
+
+A auditoria completa (achados por gravidade, correcções propostas e o que já está bem) está em `docs/AUDITORIA_SEGURANCA_2026-12.md`. Os backups passaram a ter uma terceira camada: cópia **horária e cifrada** de todos os dados para o Google Drive (token com âmbito mínimo `drive.file`), descrita em `docs/BACKUP_GOOGLE_DRIVE.md`.
