@@ -63,7 +63,8 @@ GUIAS = [
      'chaves': [' lancar nota', ' lancar as notas', ' lancamento de nota', ' caderneta', ' como lanco', ' registar nota'],
      'texto': 'As notas são lançadas na Caderneta pelo professor da disciplina: no ano lectivo certo aparecem as suas turmas e o botão "Lançar as notas". '
               'Só o professor lança notas e só nas suas turmas (os outros perfis consultam e exportam). A MT só é apurada com a 1.ª e 2.ª ACS e a AT. '
-              'Fora do prazo, ou com a pauta fechada, a Direcção/DAP pode conceder um desbloqueio temporário.'},
+              'Fora do prazo, ou com a pauta fechada, a Direcção/DAP pode conceder um desbloqueio temporário. '
+              'No ecrã, a Caderneta e a Pauta mostram os cabeçalhos dos três trimestres sempre legíveis e não têm moldura exterior, só as linhas interiores.'},
     {'id': 'desbloqueio', 'destino': 'desbloqueio', 'rotulo': 'Abrir Desbloqueio de Trimestre',
      'chaves': [' desbloque', ' prazo de notas', ' prazos de lancamento', ' reabrir trimestre', ' fora do prazo'],
      'texto': 'Em Desbloqueio de Trimestre (DAP e Director) definem-se as datas de abertura e encerramento do lançamento de notas dos 3 trimestres, '

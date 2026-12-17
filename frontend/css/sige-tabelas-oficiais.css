@@ -1,0 +1,32 @@
+/* SIGE — o tema da escola pinta .bg-primary a cor cheia (!important) e anulava .bg-opacity-10/25:
+   o cabeçalho «Iº TRIMESTRE» ficava com fundo e texto da mesma cor (invisível). Aqui a transparência volta a valer. */
+html body .bg-primary[class*="bg-opacity-"] {
+  background-color: color-mix(in srgb, var(--primary-color, #1e3a8a) calc(var(--bs-bg-opacity, 1) * 100%), transparent) !important;
+}
+
+/* SIGE — Caderneta e Pauta: sem moldura exterior (só as linhas interiores entre células). */
+.caderneta-tabela,
+.pauta-tabela {
+  border-collapse: collapse;
+  border: 0 !important;
+}
+.caderneta-tabela > :is(thead, tbody, tfoot) > tr > :first-child,
+.pauta-tabela > :is(thead, tbody, tfoot) > tr > :first-child {
+  border-left-width: 0;
+}
+.caderneta-tabela > :is(thead, tbody, tfoot) > tr > :last-child,
+.pauta-tabela > :is(thead, tbody, tfoot) > tr > :last-child {
+  border-right-width: 0;
+}
+.caderneta-tabela > thead > tr:first-child > *,
+.pauta-tabela > thead > tr:first-child > * {
+  border-top-width: 0;
+}
+.caderneta-tabela > tfoot > tr:last-child > *,
+.pauta-tabela > tfoot > tr:last-child > * {
+  border-bottom-width: 0;
+}
+.caderneta-tabela > tbody:last-child > tr:last-child > *,
+.pauta-tabela > tbody:last-child > tr:last-child > * {
+  border-bottom-width: 0;
+}
