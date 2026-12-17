@@ -346,8 +346,16 @@ class AlterarMinhaSenhaView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
         cache.delete(chave_falhas)
 
+        # A nova senha tem de ser realmente nova: repetir a inicial (telefone, data de nascimento ou código) deixaria
+        # a conta em 1.º acesso e a trocar de senha em ciclo.
+        if _e_senha_inicial(user, nova_senha):
+            return Response({
+                'success': False,
+                'message': 'A nova palavra-passe não pode ser igual à inicial (telefone, data de nascimento ou código). Escolha outra.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
         user.set_password(nova_senha)
-        user.senha_redefinida = not _e_senha_inicial(user, nova_senha)
+        user.senha_redefinida = True
         user.save(update_fields=['password', 'senha_redefinida'])
 
         return Response({

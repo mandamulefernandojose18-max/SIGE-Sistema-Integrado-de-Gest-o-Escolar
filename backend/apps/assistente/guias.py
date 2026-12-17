@@ -361,9 +361,12 @@ GUIAS = [
               'No Espaço do Aluno pode consultar o seu perfil e as notas publicadas; os documentos oficiais levam código e QR de verificação.'},
     {'id': 'recuperar_acesso', 'destino': None,
      'chaves': [' esqueci a senha', ' esqueci a palavra', ' perdi a senha', ' nao consigo entrar', ' nao consigo aceder', ' recuperar acesso', ' trocar a senha', ' alterar a senha',
-                ' mudar a senha', ' conta bloqueada'],
+                ' mudar a senha', ' conta bloqueada', ' primeiro acesso', ' senha inicial', ' defina a sua palavra-passe', ' senha igual a inicial', ' obrigado a trocar'],
      'texto': 'Se não consegue entrar, use "Esqueci a senha" no ecrã de login. Se continuar sem acesso, peça a redefinição da palavra-passe à Direcção ou à Secretaria da escola, '
-              'que gerem as contas. Pode alterar a sua própria senha em "Meu Perfil & Alterar Senha", no fundo do menu.'},
+              'que gerem as contas. Pode alterar a sua própria senha em "Meu Perfil & Alterar Senha", no fundo do menu. '
+              'No primeiro acesso a senha inicial é a data de nascimento (aluno, no formato dd.mm.aaaa) ou o número de telefone registado (restantes perfis; sem telefone, o próprio código). '
+              'Ao entrar com ela abre-se a janela "Defina a sua palavra-passe", que não se pode fechar: escreva a senha inicial como senha actual e escolha uma nova com pelo menos 8 caracteres, '
+              'diferente da inicial. Só depois o sistema abre.'},
     {'id': 'sair_sistema', 'destino': None,
      'chaves': [' sair do sistema', ' terminar sessao', ' terminar a sessao', ' botao sair', ' logout'],
      'texto': 'Para sair, clique em "Sair do Sistema", no canto superior direito do ecrã (no telemóvel aparece só o ícone). '
