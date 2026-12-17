@@ -93,6 +93,31 @@ class TestRecibosPagamentoStatus:
         assert num_paginas == 1, f"Recibo pago deve ter exatamente 1 página (obtido: {num_paginas})"
         assert len(pdf_bytes) > 2000
 
+    def test_recibo_com_dados_compridos_cabe_sempre_numa_so_pagina(self):
+        """Descrição, nomes e designação da escola compridos não podem empurrar o recibo para uma 2.ª página."""
+        import re
+        self.escola.nome = 'Escola Secundária Geral Comunitária de Muito Longo Nome da Cidade de Massinga e Arredores'
+        self.escola.save()
+        aluno = Aluno.objects.create(
+            escola=self.escola, turma=self.turma, matricula='MAT-2026-777', nome='Fernando José Manuel',
+            apelido='Mandamule Cossa Sitoe Muianga', data_nascimento='2009-05-15', genero='M')
+        descricoes = ['Taxa de Matrícula 2026 - 12ª Classe ' + 'descrição longa ' * 12, 'x' * 250]
+        for i, desc in enumerate(descricoes):
+            for estado, extra in (('PENDENTE', {}), ('PAGO', {'valor_pago': 123456789, 'data_pagamento': timezone.now(),
+                                                              'metodo_pagamento': 'TRANSFERENCIA', 'recibo_numero': 'REC-2026-00042'})):
+                pag = Pagamento.objects.create(
+                    escola=self.escola, aluno=aluno, descricao=desc[:255], mes_referencia=f'2026-{i + 1:02d}-{estado[:2]}'[:20],
+                    valor=123456789, status=estado, data_vencimento=timezone.now(), **extra)
+                pdf = gerar_recibo_pdf(pag, self.escola)
+                paginas = len(re.findall(rb'/Type\s*/Page\b', pdf))
+                assert paginas == 1, f'{estado} / descrição {len(desc)} caracteres: {paginas} páginas'
+
+    def test_recibo_normal_mantem_o_aspecto_padrao_sem_reduzir(self):
+        """Com dados normais o recibo continua no modo padrão (12 pt): o modo denso só entra quando não couber."""
+        from apps.documentos.services import pdf_service as ps
+        els = ps.elementos_recibo_numa_pagina(self.pagamento_nao_pago, self.escola)
+        assert any(type(e).__name__ == 'Paragraph' for e in els), 'modo padrão (Paragraph com 12 pt)'
+
     def test_recibo_nao_pago_docx(self):
         docx_bytes = gerar_recibo_docx(self.pagamento_nao_pago, self.escola)
         doc = docx.Document(io.BytesIO(docx_bytes))

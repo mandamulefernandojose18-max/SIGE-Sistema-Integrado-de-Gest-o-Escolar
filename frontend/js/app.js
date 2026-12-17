@@ -15665,11 +15665,17 @@ function imprimirElementoRecibo(elementId, titulo) {
         </style>
       </head>
       <body>
-        <div style="position: relative;">
+        <div id="recFolha" style="position: relative;">
           ${el.innerHTML}
         </div>
         <script>
-          window.onload = function() { window.print(); };
+          // O recibo imprime-se sempre numa só folha A4: se o conteúdo for mais alto que a área útil, reduz-se à medida
+          window.onload = function() {
+            var f = document.getElementById('recFolha');
+            var util = Math.floor((297 - 16) / 25.4 * 96) - 6;   // A4 menos margens de 8 mm, em px
+            if (f && f.scrollHeight > util) f.style.zoom = String(Math.max(0.4, util / f.scrollHeight));
+            window.print();
+          };
         <\/script>
       </body>
       </html>

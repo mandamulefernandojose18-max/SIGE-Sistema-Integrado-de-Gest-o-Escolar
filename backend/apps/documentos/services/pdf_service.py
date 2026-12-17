@@ -2746,10 +2746,21 @@ def gerar_ficha_pdf(aluno, escola, orientacao='portrait') -> bytes:
 
 # ==================== 7. RECIBO DE PAGAMENTO (VERTICAL) ====================
 
-def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
+def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=1.0, denso=False):
+    """Elementos do recibo.
+
+    Por omissão segue a norma geral dos PDF do SIGE (12 pt, entrelinha 18). Quando o conteúdo não cabe numa só página
+    (descrição, nomes ou designação da escola compridos) usa-se o modo `denso` (o mesmo das pautas e actas: tamanhos
+    pedidos, sem a padronização de 12 pt), com `escala` ≤ 1 a reduzir letras e espaços por degraus.
+    """
     from .numero_extenso import formatar_valor_com_extenso
+    # No modo denso, Paragraph / ParagraphStyle / TableStyle passam a respeitar os tamanhos pedidos
+    Paragraph, ParagraphStyle, TableStyle = (
+        (_paragrafo_denso, _estilo_denso, _ReportLabTableStyle) if denso
+        else (globals()['Paragraph'], globals()['ParagraphStyle'], globals()['TableStyle']))
     styles = getSampleStyleSheet()
     elements = []
+    fs = lambda x: round(x * escala, 2)   # corpo e entrelinha à escala
 
     # Determinação estrita do estado de liquidação e conformidade de pagamento
     status_raw = str(getattr(pagamento, 'status', '')).upper().strip()
@@ -2770,7 +2781,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
 
     # Dados de contacto institucional no cabeçalho
     info_inst = f"NUIT: <b>{nuit}</b> &bull; Tel: <b>{telefone}</b> &bull; Email: <b>{email}</b> &bull; Localização: <b>{distrito}, {provincia}</b>"
-    elements.append(Paragraph(info_inst, ParagraphStyle('RecInst', parent=styles['Normal'], alignment=1, fontSize=8, leading=10, fontName='Times-Roman', textColor=colors.HexColor('#475569'))))
+    elements.append(Paragraph(info_inst, ParagraphStyle('RecInst', parent=styles['Normal'], alignment=1, fontSize=fs(8), leading=fs(10), fontName='Times-Roman', textColor=colors.HexColor('#475569'))))
     elements.append(Spacer(1, 0.15 * cm))
 
     # Número do recibo e título
@@ -2797,18 +2808,18 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
 
     valor_cobrado_str = f"<b>{formatar_valor_com_extenso(pagamento.valor, 'MT')}</b>"
 
-    style_title = ParagraphStyle('RecTitle', parent=styles['Normal'], alignment=1, fontSize=11, leading=13, fontName='Times-Bold')
+    style_title = ParagraphStyle('RecTitle', parent=styles['Normal'], alignment=1, fontSize=fs(11), leading=fs(13), fontName='Times-Bold')
     elements.append(Paragraph(titulo_doc, style_title))
     elements.append(Spacer(1, 0.15 * cm))
 
     # Banner visual de estado (PAGO vs NÃO PAGO)
-    t_banner = Table([[Paragraph(banner_html, ParagraphStyle('BannerP', parent=styles['Normal'], alignment=1, fontSize=9.5, leading=11))]], colWidths=[18.0 * cm])
+    t_banner = Table([[Paragraph(banner_html, ParagraphStyle('BannerP', parent=styles['Normal'], alignment=1, fontSize=fs(9.5), leading=fs(11)))]], colWidths=[18.0 * cm])
     t_banner.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), banner_bg),
         ('BOX', (0, 0), (-1, -1), 1.0, banner_border),
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('TOPPADDING', (0, 0), (-1, -1), 2.5),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
+        ('TOPPADDING', (0, 0), (-1, -1), fs(2.5)),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), fs(2.5)),
     ]))
     elements.append(t_banner)
     elements.append(Spacer(1, 0.15 * cm))
@@ -2825,8 +2836,8 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
     turno_sala = f"{getattr(aluno.turma, 'turno', '---')} &bull; Sala: {getattr(aluno.turma, 'sala', '---')}" if aluno and aluno.turma else '---'
     encarregado = getattr(aluno, 'encarregado_nome', '') or getattr(aluno, 'nome_pai', '') or getattr(aluno, 'nome_mae', '') or '---' if aluno else '---'
 
-    style_l = ParagraphStyle('RL', fontName='Times-Bold', fontSize=8.5, leading=10.5)
-    style_v = ParagraphStyle('RV', fontName='Times-Roman', fontSize=8.5, leading=10.5)
+    style_l = ParagraphStyle('RL', fontName='Times-Bold', fontSize=fs(8.5), leading=fs(10.5))
+    style_v = ParagraphStyle('RV', fontName='Times-Roman', fontSize=fs(8.5), leading=fs(10.5))
 
     # Tabela compacta de 4 colunas (largura total 18cm)
     tabela_data = [
@@ -2855,8 +2866,8 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
         ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f8fafc')),
         ('BACKGROUND', (2, 0), (2, -1), colors.HexColor('#f8fafc')),
-        ('TOPPADDING', (0, 0), (-1, -1), 2.2),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2.2),
+        ('TOPPADDING', (0, 0), (-1, -1), fs(2.2)),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), fs(2.2)),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
     ]))
     elements.append(t)
@@ -2881,12 +2892,12 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
         aviso_border = colors.HexColor('#86efac')
         aviso_color = colors.HexColor('#166534')
 
-    t_aviso = Table([[Paragraph(f"<font color='{aviso_color}'>{aviso_texto}</font>", ParagraphStyle('AvisoP', fontName='Times-Roman', fontSize=7.5, leading=9.5))]], colWidths=[18.0 * cm])
+    t_aviso = Table([[Paragraph(f"<font color='{aviso_color}'>{aviso_texto}</font>", ParagraphStyle('AvisoP', fontName='Times-Roman', fontSize=fs(7.5), leading=fs(9.5)))]], colWidths=[18.0 * cm])
     t_aviso.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), aviso_bg),
         ('BOX', (0, 0), (-1, -1), 0.8, aviso_border),
-        ('TOPPADDING', (0, 0), (-1, -1), 2.5),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
+        ('TOPPADDING', (0, 0), (-1, -1), fs(2.5)),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), fs(2.5)),
         ('LEFTPADDING', (0, 0), (-1, -1), 5),
         ('RIGHTPADDING', (0, 0), (-1, -1), 5),
     ]))
@@ -2897,7 +2908,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
     carimbo_dt = datetime.datetime.now().strftime('%d/%m/%Y às %H:%M:%S')
     p_autenticacao = Paragraph(
         f"Processado por Computador aos {carimbo_dt} &bull; Autenticação Digital SIGE &bull; Documento Sincronizado",
-        ParagraphStyle('Autenticacao', parent=styles['Normal'], alignment=1, fontSize=7, leading=9, fontName='Times-Italic', textColor=colors.HexColor('#64748b'))
+        ParagraphStyle('Autenticacao', parent=styles['Normal'], alignment=1, fontSize=fs(7), leading=fs(9), fontName='Times-Italic', textColor=colors.HexColor('#64748b'))
     )
     sig_data = [
         ["A Secretaria / Tesouraria", "O Utente / Pagador"],
@@ -2908,7 +2919,8 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
     t_sig.setStyle(TableStyle([
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('FONTNAME', (0, 0), (-1, -1), 'Times-Roman'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8.5),
+        ('FONTSIZE', (0, 0), (-1, -1), fs(8.5)),
+        ('LEADING', (0, 0), (-1, -1), fs(10.5)),
         ('TOPPADDING', (0, 0), (-1, -1), 1),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 1),
     ]))
@@ -2923,8 +2935,50 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait'):
     return elements
 
 
+# O recibo é sempre de UMA só página. Primeiro tenta-se o aspecto normal (12 pt); se o conteúdo não couber, passa-se ao
+# modo denso e reduzem-se letras e espaços por degraus até caber. (escala, denso)
+ESCALAS_RECIBO = ((1.0, False), (1.0, True), (0.92, True), (0.84, True), (0.76, True), (0.68, True), (0.6, True), (0.52, True))
+
+
+def _altura_dos_elementos(elementos, largura):
+    """Altura total dos elementos (sem o espaçador que empurra o fecho para baixo, que é o que sobra da página)."""
+    total = 0
+    for el in elementos:
+        if isinstance(el, PushToBottomSpacer):
+            continue
+        try:
+            _, h = el.wrap(largura, 10000)
+        except Exception:
+            continue
+        total += h + getattr(el, 'spaceBefore', 0) + getattr(el, 'spaceAfter', 0)
+    return total
+
+
+def elementos_recibo_numa_pagina(pagamento, escola, orientacao='portrait', margem_vertical=1.0 * cm, margem_lateral=1.5 * cm):
+    """Elementos do recibo na primeira escala em que cabem numa só página (para o recibo avulso e para os lotes)."""
+    largura_pag, altura_pag = obter_tamanho_pagina(orientacao, padrao='portrait')
+    util_h = altura_pag - 2 * margem_vertical - 12 - 4      # 12 = enchimento da moldura; 4 = folga de arredondamento
+    util_w = largura_pag - 2 * margem_lateral - 12
+    elementos = []
+    for escala, denso in ESCALAS_RECIBO:
+        elementos = construir_elementos_recibo(pagamento, escola, orientacao=orientacao, escala=escala, denso=denso)
+        if _altura_dos_elementos(elementos, util_w) <= util_h:
+            break
+    return elementos
+
+
 @documento('recibo')
 def gerar_recibo_pdf(pagamento, escola, orientacao='portrait') -> bytes:
+    pdf = b''
+    for escala, denso in ESCALAS_RECIBO:
+        pdf, paginas = _montar_recibo_pdf(pagamento, escola, orientacao, escala, denso)
+        if paginas == 1:
+            break
+    return pdf
+
+
+def _montar_recibo_pdf(pagamento, escola, orientacao, escala, denso=False):
+    """Um recibo à escala dada. Devolve (bytes do PDF, número de páginas)."""
     buffer = io.BytesIO()
     page_size = obter_tamanho_pagina(orientacao, padrao='portrait')
     doc = SimpleDocTemplate(
@@ -2935,7 +2989,8 @@ def gerar_recibo_pdf(pagamento, escola, orientacao='portrait') -> bytes:
         topMargin=1.0 * cm,
         bottomMargin=1.0 * cm
     )
-    elements = construir_elementos_recibo(pagamento, escola, orientacao=orientacao)
+    elements = construir_elementos_recibo(pagamento, escola, orientacao=orientacao, escala=escala, denso=denso)
+    paginas = {'n': 0}
 
     status_raw = str(getattr(pagamento, 'status', '')).upper().strip()
     valor_pago_val = float(getattr(pagamento, 'valor_pago', 0) or 0)
@@ -2944,6 +2999,7 @@ def gerar_recibo_pdf(pagamento, escola, orientacao='portrait') -> bytes:
 
     # Marca d'água no canvas: 'NÃO PAGO' ou 'PAGO'
     def desenhar_recibo_background(canvas, d_doc):
+        paginas['n'] += 1
         desenhar_moldura_e_marca_dagua(canvas, d_doc, moldura='simples', marca_dagua=True, escola=escola)
         canvas.saveState()
         w, h = d_doc.pagesize
@@ -2964,7 +3020,7 @@ def gerar_recibo_pdf(pagamento, escola, orientacao='portrait') -> bytes:
 
     doc.build(elements, onFirstPage=desenhar_recibo_background, onLaterPages=desenhar_recibo_background)
     buffer.seek(0)
-    return buffer.getvalue()
+    return buffer.getvalue(), paginas['n']
 
 
 # ==================== 8. CADERNETA DE AVALIAÇÃO CONTÍNUA DO PROFESSOR (PDF HORIZONTAL) ====================
@@ -3712,11 +3768,7 @@ def gerar_lote_pdf(turma, escola, tipo_documento, alunos_documentos, orientacao=
             if not pag_obj:
                 elements.pop()  # retira a quebra de página deste aluno sem pagamento
                 continue
-            elem_aluno = construir_elementos_recibo(
-                pagamento=pag_obj,
-                escola=escola,
-                orientacao=orientacao
-            )
+            elem_aluno = elementos_recibo_numa_pagina(pag_obj, escola, orientacao=orientacao)
         else: # BOLETIM padrão
             elem_aluno = construir_elementos_boletim(
                 aluno=aluno_obj,
