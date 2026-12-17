@@ -71,6 +71,9 @@ class Usuario(AbstractUser):
     # Cópia CIFRADA da senha inicial aleatória, só para a Direcção/Super Admin a entregarem a quem ainda não entrou.
     # Apaga-se sozinha quando o utilizador escolhe a sua (ver save). Nunca é serializada. Ver common/utils/senha_inicial.py
     senha_inicial_cifrada = models.TextField(blank=True, default='')
+    # Cópia CIFRADA da senha actual (a escolhida pela pessoa), só para o Super Admin a recuperar se ela a esquecer
+    # (v2.9.219, decisão do dono do sistema). Nunca é serializada; contas SUPERADMIN nunca a guardam.
+    senha_visivel_cifrada = models.TextField(blank=True, default='')
     # Função do funcionário na Secretaria (Chefe da Secretaria, Administrativo, ...); vazio nos outros perfis.
     funcao = models.CharField(max_length=80, blank=True, default='')
     # Ficha pessoal do funcionário (ver common/utils/ficha_pessoal.py)
@@ -126,6 +129,19 @@ class Usuario(AbstractUser):
                     f"O código de acesso '{self.codigo_acesso}' já está atribuído a outro utilizador, aluno ou funcionário no sistema."
                 )
 
+    def set_password(self, raw_password):
+        super().set_password(raw_password)
+        # Guarda a cópia cifrada da senha actual para o Super Admin (nunca a do próprio Super Admin).
+        if raw_password and self.role != 'SUPERADMIN' and not self.is_superuser:
+            from common.utils.senha_inicial import cifrar_visivel
+            self.senha_visivel_cifrada = cifrar_visivel(str(raw_password))
+        else:
+            self.senha_visivel_cifrada = ''
+
+    def set_unusable_password(self):
+        super().set_unusable_password()
+        self.senha_visivel_cifrada = ''
+
     # Perfis de funcionário sem cadastro próprio (aluno/professor/encarregado têm o código no seu registo)
     PERFIS_COM_CODIGO_AUTOMATICO = ('ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA', 'FINANCEIRO')
 
@@ -144,7 +160,7 @@ class Usuario(AbstractUser):
             self.senha_inicial_cifrada = ''
         campos = kwargs.get('update_fields')
         if campos is not None and ({'password', 'senha_redefinida'} & set(campos)):
-            kwargs['update_fields'] = set(campos) | {'senha_inicial_cifrada'}
+            kwargs['update_fields'] = set(campos) | {'senha_inicial_cifrada', 'senha_visivel_cifrada'}
         self.full_clean()
         super().save(*args, **kwargs)
 

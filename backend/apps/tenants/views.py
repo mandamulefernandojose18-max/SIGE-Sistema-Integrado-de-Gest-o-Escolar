@@ -1285,6 +1285,23 @@ class ToggleNotasView(APIView):
             }
         })
 
+def _senha_actual_para_super_admin(u):
+    """A senha actual do utilizador para o Cofre do Super Admin: a cópia cifrada (a que a pessoa escolheu) ou, se a
+    conta ainda está no 1.º acesso, a senha inicial. Vazio se a pessoa a mudou antes de existir a cópia (repõe-se)."""
+    from common.utils.senha_inicial import decifrar_visivel, senha_inicial_efectiva
+    if getattr(u, 'role', '') == 'SUPERADMIN':
+        return ''
+    return decifrar_visivel(getattr(u, 'senha_visivel_cifrada', '')) or ('' if u.senha_redefinida else senha_inicial_efectiva(u))
+
+
+def _auditar_consulta_cofre(request, escola):
+    from apps.accounts.audit import registrar_auditoria
+    fwd = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    registrar_auditoria(
+        usuario=request.user, escola=escola, entidade='COFRE', acao='CONSULTA_SENHAS',
+        descricao=f'{request.user.nome or request.user.email} consultou as senhas do Cofre' + (f' da escola {escola.nome}.' if escola else ' (todas as escolas).'),
+        ip=(fwd.split(',')[0].strip() if fwd else request.META.get('REMOTE_ADDR')) or '127.0.0.1')
+
 class UsuariosCredenciaisView(APIView):
     # Os códigos de acesso (que são a senha inicial) só se consultam na Direcção; a secretaria redefine senhas, não as lê.
     permission_classes = [IsAuthenticated, IsEscolaAdmin, PorPerfil]
@@ -1326,6 +1343,8 @@ class UsuariosCredenciaisView(APIView):
                     # O Super Admin vê a senha inicial de TODOS os perfis e escolas (para recuperar quem a esquecer).
                     item['senha_inicial'] = '' if u.senha_redefinida else senha_inicial_efectiva(u)
                     item['regra_senha_inicial'] = '' if u.senha_redefinida else regra_senha_inicial(u, consultar=False)
+                    item['senha_actual'] = _senha_actual_para_super_admin(u)
+                _auditar_consulta_cofre(request, None)
                 return Response({
                     'success': True,
                     'data': dados,
@@ -1344,6 +1363,10 @@ class UsuariosCredenciaisView(APIView):
             ver_tudo = getattr(request.user, 'role', '') == 'SUPERADMIN'      # o Super Admin vê todas; a Direcção só as da Direcção
             item['senha_inicial'] = senha_inicial_efectiva(u) if (not u.senha_redefinida and (ver_tudo or e_direccao(u))) else ''
             item['regra_senha_inicial'] = '' if u.senha_redefinida else regra_senha_inicial(u, consultar=False)
+            if ver_tudo:
+                item['senha_actual'] = _senha_actual_para_super_admin(u)
+        if ver_tudo:
+            _auditar_consulta_cofre(request, escola)
         return Response({
             'success': True,
             'data': dados

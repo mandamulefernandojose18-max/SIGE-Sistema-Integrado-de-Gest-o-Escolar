@@ -366,3 +366,64 @@ def test_super_admin_repoe_a_senha_de_qualquer_utilizador(escola):
     nova = r.json()['senha_inicial']
     alvo2.refresh_from_db()
     assert FORMATO.match(nova) and alvo2.check_password(nova)
+
+# ------------------------------------------------------------------ senha actual visível ao Super Admin (v2.9.219)
+def _cliente_sa(escola=None):
+    sa = Usuario.objects.filter(role='SUPERADMIN', email='sa.visivel@sige.mz').first() or \
+        Usuario.objects.create_superuser(email='sa.visivel@sige.mz', password='SenhaDoDono-2026!')
+    c = APIClient(raise_request_exception=False)
+    extra = {'HTTP_X_TENANT_ID': str(escola.id)} if escola else {}
+    c.credentials(HTTP_AUTHORIZATION=f'Bearer {RefreshToken.for_user(sa).access_token}', **extra)
+    return c
+
+
+@pytest.mark.django_db
+def test_senha_escolhida_fica_cifrada_e_o_super_admin_le_a(escola):
+    u = _com_inicial(escola, 'PROFESSOR', telefone='841234567')
+    c = APIClient(raise_request_exception=False)
+    c.credentials(HTTP_AUTHORIZATION=f'Bearer {RefreshToken.for_user(u).access_token}', HTTP_X_TENANT_ID=str(escola.id))
+    r = c.post('/api/v1/auth/minha-senha', {'senha_atual': '841234567', 'nova_senha': 'MinhaEscolha#2026'}, format='json')
+    assert r.status_code == 200, r.content
+    u.refresh_from_db()
+    assert u.senha_redefinida and u.senha_visivel_cifrada and 'MinhaEscolha' not in u.senha_visivel_cifrada
+    assert si.decifrar_visivel(u.senha_visivel_cifrada) == 'MinhaEscolha#2026'
+
+    sa = _cliente_sa()
+    itens = {i['id']: i for i in sa.get('/api/v1/escola-admin/usuarios-credenciais?tamanho=100').json()['data']}
+    assert itens[str(u.id)]['senha_actual'] == 'MinhaEscolha#2026' and itens[str(u.id)]['senha_inicial'] == ''
+    assert 'senha_visivel_cifrada' not in itens[str(u.id)]
+    # com uma escola escolhida o Super Admin vê o mesmo
+    itens = {i['id']: i for i in _cliente_sa(escola).get('/api/v1/escola-admin/usuarios-credenciais').json()['data']}
+    assert itens[str(u.id)]['senha_actual'] == 'MinhaEscolha#2026'
+
+
+@pytest.mark.django_db
+def test_a_direccao_nao_ve_a_senha_escolhida_pelos_outros(escola):
+    dir_ = _direccao(escola)
+    u = _com_inicial(escola, 'PROFESSOR', telefone='841234567')
+    u.set_password('MinhaEscolha#2026')
+    u.senha_redefinida = True
+    u.save()
+    dados = dir_.get('/api/v1/escola-admin/usuarios-credenciais').json()['data']
+    assert all('senha_actual' not in i for i in dados)
+    assert 'MinhaEscolha#2026' not in str(dados)
+
+
+@pytest.mark.django_db
+def test_super_admin_repondo_a_senha_ve_a_nova_e_nunca_se_guarda_a_do_proprio_super_admin(escola):
+    sa_user = Usuario.objects.create_superuser(email='sa.proprio@sige.mz', password='SenhaDoDono-2026!')
+    assert sa_user.senha_visivel_cifrada == ''
+    u = _com_inicial(escola, 'DAP')
+    u.set_password('Outra#Senha2026')
+    u.save()
+    assert si.decifrar_visivel(Usuario.objects.get(pk=u.pk).senha_visivel_cifrada) == 'Outra#Senha2026'
+    u.set_unusable_password()
+    assert u.senha_visivel_cifrada == ''
+
+
+@pytest.mark.django_db
+def test_a_consulta_do_super_admin_fica_na_auditoria(escola):
+    from apps.accounts.models import LogAuditoria
+    _com_inicial(escola, 'DAP')
+    assert _cliente_sa().get('/api/v1/escola-admin/usuarios-credenciais?tamanho=100').status_code == 200
+    assert LogAuditoria.objects.filter(acao='CONSULTA_SENHAS', entidade='COFRE').exists()

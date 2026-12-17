@@ -573,7 +573,8 @@ def _atribuir_codigo_a_conta(usuario, codigo):
         from common.utils.senha_inicial import garantir_senha_inicial
         garantir_senha_inicial(usuario)
         Usuario.objects.filter(pk=usuario.pk).update(codigo_acesso=codigo, password=usuario.password,
-                                                     senha_inicial_cifrada=usuario.senha_inicial_cifrada)
+                                                     senha_inicial_cifrada=usuario.senha_inicial_cifrada,
+                                                     senha_visivel_cifrada=usuario.senha_visivel_cifrada)
     else:
         Usuario.objects.filter(pk=usuario.pk).update(codigo_acesso=codigo)
 

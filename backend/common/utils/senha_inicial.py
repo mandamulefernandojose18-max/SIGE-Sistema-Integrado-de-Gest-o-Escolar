@@ -45,23 +45,37 @@ def _normalizar(texto) -> str:
 
 # --------------------------------------------------------------------------- cifra da cópia
 
-def _fernet():
+def _fernet(proposito='sige-senha-inicial'):
     from cryptography.fernet import Fernet
     segredo = getattr(settings, 'SENHA_INICIAL_CHAVE', '') or settings.SECRET_KEY
-    chave = base64.urlsafe_b64encode(hashlib.sha256(('sige-senha-inicial|' + segredo).encode('utf-8')).digest())
+    chave = base64.urlsafe_b64encode(hashlib.sha256((proposito + '|' + segredo).encode('utf-8')).digest())
     return Fernet(chave)
 
 
-def cifrar(senha: str) -> str:
-    return _fernet().encrypt(senha.encode('utf-8')).decode('ascii')
+def cifrar(senha: str, proposito='sige-senha-inicial') -> str:
+    return _fernet(proposito).encrypt(senha.encode('utf-8')).decode('ascii')
 
 
-def decifrar(token: str):
+def decifrar(token: str, proposito='sige-senha-inicial'):
     """A senha em claro, ou ``None`` se o texto cifrado não se consegue ler (chave diferente / dado corrompido)."""
     try:
-        return _fernet().decrypt(token.encode('ascii')).decode('utf-8')
+        return _fernet(proposito).decrypt(token.encode('ascii')).decode('utf-8')
     except Exception:
         return None
+
+
+# Cópia da senha ACTUAL (a que a pessoa escolheu), só para o Super Admin a poder recuperar se ela a esquecer.
+# Decisão do dono do sistema (v2.9.219). Chave derivada com outro «propósito»; nunca é serializada para a API de
+# utilizadores; só o Cofre do Super Admin a lê. Contas SUPERADMIN nunca a guardam.
+PROPOSITO_VISIVEL = 'sige-senha-visivel'
+
+
+def cifrar_visivel(senha: str) -> str:
+    return cifrar(senha, PROPOSITO_VISIVEL)
+
+
+def decifrar_visivel(token: str):
+    return decifrar(token, PROPOSITO_VISIVEL) if token else None
 
 
 # --------------------------------------------------------------------------- regra antiga (contas anteriores)

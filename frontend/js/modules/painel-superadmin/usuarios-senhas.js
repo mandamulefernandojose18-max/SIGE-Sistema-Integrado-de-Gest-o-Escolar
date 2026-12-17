@@ -97,9 +97,9 @@ function renderizarTabelaCofreUsuarios(lista) {
         <td>
           <span class="badge bg-dark text-white font-monospace">${_escCofre(u.codigo_acesso || '-')}</span>
           <div class="mt-1">${badgeSenha}</div>
-          <div class="mt-1 small">${u.senha_inicial
-            ? 'Senha: <code class="user-select-all">' + _escCofre(u.senha_inicial) + '</code>'
-            : '<span class="text-muted">Senha mudada pelo utilizador</span>'}</div>
+          <div class="mt-1 small">${(u.senha_actual || u.senha_inicial)
+            ? (u.senha_inicial ? 'Senha inicial: ' : 'Senha actual: ') + '<code class="user-select-all">' + _escCofre(u.senha_actual || u.senha_inicial) + '</code>'
+            : '<span class="text-muted">Senha mudada antes de haver cópia: reponha em Gerir Senha</span>'}</div>
         </td>
         <td><strong>${_escCofre(u.nome || '-')}</strong></td>
         <td><small>${_escCofre(u.escola_nome || (u.role === 'SUPERADMIN' ? 'Plataforma' : '-'))}</small></td>
