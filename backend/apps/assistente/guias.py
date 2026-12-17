@@ -159,6 +159,11 @@ GUIAS = [
               'retirar de todos. A tabela «Documento» mostra o que sai em cada um e deixa mudar um de cada vez, incluindo o Emblema Nacional ou «Sem marca». O olho ao lado de cada documento descarrega uma amostra em PDF (sem alunos nem notas) para ver o cabeçalho e a marca de água antes de emitir. Tudo fica gravado na hora e vale para os documentos emitidos a seguir. '
               'A marca de água só sai em PDF; as folhas de resposta nunca a levam, por causa da leitura óptica; em pautas, listas, guias, termos, fichas e mapas só aparece se a escolher. '
               'Ao eliminar uma imagem, os documentos que a usavam voltam ao Emblema Nacional.'},
+    {'id': 'moldura_documentos_guia', 'destino': 'certificados', 'rotulo': 'Abrir Certificados',
+     'chaves': [' moldura', ' borda dos documentos', ' bordas dos documentos', ' borda do certificado', ' losangos', ' margem dos documentos', ' linha a volta do documento'],
+     'texto': 'Os documentos oficiais em PDF (certificados, declarações, boletins e semelhantes) saem com a moldura «Losangos»: uma linha exterior fina, uma faixa de pequenos losangos azuis e uma linha interior ainda mais fina, '
+              'toda em azul institucional. Cabe na margem de 1 cm, por isso nunca toca no texto nem nas tabelas, e é desenhada em vectores (fica nítida ao imprimir e na fotocópia a preto e branco). '
+              'É igual para todas as escolas e não se configura; só a marca de água e o cabeçalho (logótipos) dependem de cada instituição. A folha de resposta não leva moldura nova, por causa da leitura óptica.'},
     {'id': 'direccao_escola_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',
      'chaves': [' direccao da escola', ' adicionar director', ' editar director', ' director adjunto', ' outro director', ' director pedagogico', ' adicionar chefe da secretaria'],
      'texto': 'Em Definições da escola, no cartão «Direcção da Escola», vê todos os membros da Direcção (Director da Escola, Directores Adjuntos, Directores Pedagógicos e Chefe da Secretaria). '

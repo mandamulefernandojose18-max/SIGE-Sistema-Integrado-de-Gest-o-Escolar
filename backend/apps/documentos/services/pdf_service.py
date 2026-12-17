@@ -534,28 +534,76 @@ def resolver_marca_dagua_escola(escola):
         return ImageReader(EMBLEMA_PATH)
     return None
 
+COR_MOLDURA = '#1E3A8A'          # azul institucional (o mesmo das tabelas)
+MOLDURA_LINHA_EXTERIOR = 0.6 * cm         # 6 mm do bordo do papel
+MOLDURA_LINHA_INTERIOR = 0.96 * cm        # 9,6 mm do bordo do papel
+MOLDURA_CENTRO_LOSANGOS = 0.78 * cm       # a faixa de losangos fica a 7,8 mm do bordo
+MOLDURA_LOSANGO_METADE = 0.11 * cm        # meia diagonal: losangos de 2,2 mm
+MOLDURA_PASSO_LOSANGOS = 0.46 * cm        # distancia desejada entre losangos
+
+
+def centros_losangos_moldura(largura, altura):
+    """Centros (x, y) dos losangos da moldura de uma pagina `largura` x `altura` (pontos).
+
+    Percorre os quatro lados com passo uniforme (o mais proximo de 4,6 mm), com um losango em cada
+    canto; funciona em A4 vertical e horizontal.
+    """
+    c = MOLDURA_CENTRO_LOSANGOS
+    n_h = max(1, round((largura - 2 * c) / MOLDURA_PASSO_LOSANGOS))
+    n_v = max(1, round((altura - 2 * c) / MOLDURA_PASSO_LOSANGOS))
+    passo_h = (largura - 2 * c) / n_h
+    passo_v = (altura - 2 * c) / n_v
+    pontos = []
+    for k in range(n_h + 1):
+        x = c + k * passo_h
+        pontos.append((x, c))
+        pontos.append((x, altura - c))
+    for k in range(1, n_v):
+        y = c + k * passo_v
+        pontos.append((c, y))
+        pontos.append((largura - c, y))
+    return pontos
+
+
+def desenhar_moldura_losangos(canvas, largura, altura):
+    """Moldura oficial «Losangos»: linha exterior fina (1 pt), faixa de pequenos losangos e linha interior (0,6 pt), em azul institucional.
+
+    Cabe na margem de 1 cm das paginas A4; so desenha vectores (sem imagens), por isso mantem-se nitida a
+    qualquer ampliacao e na fotocopia a preto e branco.
+    """
+    cor = colors.HexColor(COR_MOLDURA)
+    canvas.setStrokeColor(cor)
+    canvas.setFillColor(cor)
+    e = MOLDURA_LINHA_EXTERIOR
+    canvas.setLineWidth(1.0)
+    canvas.rect(e, e, largura - 2 * e, altura - 2 * e, stroke=1, fill=0)
+    i = MOLDURA_LINHA_INTERIOR
+    canvas.setLineWidth(0.6)
+    canvas.rect(i, i, largura - 2 * i, altura - 2 * i, stroke=1, fill=0)
+    m = MOLDURA_LOSANGO_METADE
+    caminho = canvas.beginPath()
+    for x, y in centros_losangos_moldura(largura, altura):
+        caminho.moveTo(x, y - m)
+        caminho.lineTo(x + m, y)
+        caminho.lineTo(x, y + m)
+        caminho.lineTo(x - m, y)
+        caminho.close()
+    canvas.drawPath(caminho, stroke=0, fill=1)
+
+
 def desenhar_moldura_e_marca_dagua(canvas, doc, moldura='simples', marca_dagua=True, escola=None):
     """
     Desenha no canvas do ReportLab a moldura periférica oficial e a marca d'água central.
-    - moldura='dupla': Borda dupla ornamental oficial para Certificado de Habilitações.
-    - moldura='simples': Borda retangular única oficial para Declarações e Boletins.
-    Ajustada para harmonizar com a margem inferior de 1.0 cm.
+    - moldura 'simples' ou 'dupla' (certificados, declarações, boletins...): a moldura oficial «Losangos»
+      (ver `desenhar_moldura_losangos`); os dois nomes mantêm-se para não mexer nos pontos de chamada.
+    - moldura=None ou 'nenhuma': sem moldura.
+    A moldura cabe na margem de 1.0 cm dos documentos.
     """
     canvas.saveState()
     width, height = doc.pagesize
 
-    if moldura == 'dupla':
-        # Linha externa mais espessa
-        canvas.setStrokeColor(colors.HexColor('#111111'))
-        canvas.setLineWidth(2.0)
-        canvas.rect(0.65 * cm, 0.65 * cm, width - 1.3 * cm, height - 1.3 * cm)
-        # Linha interna mais fina
-        canvas.setLineWidth(0.7)
-        canvas.rect(0.82 * cm, 0.82 * cm, width - 1.64 * cm, height - 1.64 * cm)
-    elif moldura == 'simples':
-        canvas.setStrokeColor(colors.HexColor('#222222'))
-        canvas.setLineWidth(1.2)
-        canvas.rect(0.7 * cm, 0.7 * cm, width - 1.4 * cm, height - 1.4 * cm)
+    if moldura and moldura != 'nenhuma':
+        desenhar_moldura_losangos(canvas, width, height)
 
     # Marca d'água suave no centro
     if marca_dagua:

@@ -48,6 +48,7 @@ Ponto único de aplicação: `backend/apps/documentos/services/pdf_service.py` (
 | 4 | **Linhas**: moldura exterior mais grossa (≈1,2 pt) em azul institucional, linha dupla/mais grossa por baixo do cabeçalho, linhas interiores finas (0,4 pt) e cinzentas, zebra suave nas linhas de dados |
 | 5 | Notas negativas a vermelho; números por extenso nas actas |
 | 6 | Logótipo/emblema oficial no topo; nenhum documento sem o logótipo escolhido pela escola |
+| 8 | **Moldura da página dos documentos oficiais** (certificados, declarações, boletins e semelhantes): moldura «Losangos» em azul `1E3A8A`, só vectores: linha exterior de 1 pt a 6 mm do bordo, faixa de losangos de 2,2 mm a 7,8 mm (passo ≈ 4,6 mm, um em cada canto) e linha interior de 0,6 pt a 9,6 mm; cabe na margem de 1 cm. Ponto único: `desenhar_moldura_losangos` em `pdf_service.py` (chamada por `desenhar_moldura_e_marca_dagua`). A folha de resposta não leva esta moldura (leitura óptica) |
 | 7 | **Formulários de preenchimento** (ex.: folha de resposta) desenhados directamente no canvas podem usar corpos menores para caberem **numa só página A4**, mas mantêm Times New Roman, cabeçalhos centrados/legíveis e nada sobreposto |
 
 ## 3. Lista de verificação antes de entregar uma exportação
