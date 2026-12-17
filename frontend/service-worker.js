@@ -68,7 +68,6 @@ function respostaSemLigacao() {
   <div class="selo" aria-hidden="true">!</div>
   <h1>Sem ligação à internet</h1>
   <p>O SIGE funciona apenas online. Verifique os dados móveis ou o Wi-Fi e volte a tentar.</p>
-  <p>O que já foi gravado continua guardado no servidor.</p>
   <a href="">Tentar novamente</a>
 </main>
 <script nonce="${nonce}">addEventListener('online', function () { location.reload(); });</script>
