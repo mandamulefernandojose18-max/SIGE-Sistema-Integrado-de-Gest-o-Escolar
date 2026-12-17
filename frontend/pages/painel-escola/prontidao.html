@@ -1,0 +1,35 @@
+<!-- ===================================================================== -->
+<!-- SIGE - Estado de Configuração (Direcção, Sector Pedagógico, Secretaria) -->
+<!-- Dados 100% reais vindos da API; cada etapa em falta mostra quem a       -->
+<!-- resolve, onde e os passos. O número de etapas por sector é fixo, e os   -->
+<!-- exemplos são no máximo 5: a altura não cresce com o número de registos. -->
+<!-- ===================================================================== -->
+<section id="view-prontidao" class="modulo-view" style="display: none;">
+  <div class="card p-4 bg-white">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <h5 class="fw-bold mb-0"><i class="bi bi-clipboard-check-fill text-success me-2"></i>Estado de Configuração</h5>
+        <div id="prContexto" class="small text-muted"></div>
+      </div>
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <select id="prSector" class="form-select form-select-sm" style="width: auto; display: none;" aria-label="Sector" onchange="prMudarSector()"></select>
+        <select id="prFiltro" class="form-select form-select-sm" style="width: auto;" aria-label="Mostrar" onchange="prDesenhar()">
+          <option value="todas">Todas as etapas</option>
+          <option value="pendentes">Só pendentes</option>
+          <option value="recomendadas">Só recomendações</option>
+          <option value="concluidas">Só concluídas</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="carregarProntidao(true)"><i class="bi bi-arrow-clockwise me-1"></i> Verificar de novo</button>
+      </div>
+    </div>
+
+    <div id="prEstado" class="alert alert-light border text-muted mb-0">A verificar a configuração...</div>
+
+    <div id="prConteudo" style="display: none;">
+      <div id="prResumoSectores" class="row g-2 mb-3"></div>
+      <div id="prBanner" class="mb-3"></div>
+      <div id="prProximo" class="mb-3"></div>
+      <div id="prLista"></div>
+    </div>
+  </div>
+</section>

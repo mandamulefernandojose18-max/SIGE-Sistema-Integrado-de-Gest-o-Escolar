@@ -13,6 +13,7 @@
     'escola': ['gestao', 'building-gear'],
     'assinatura-escola': ['gestao', 'credit-card-2-front-fill'],
     'homologacao': ['gestao', 'patch-check-fill'],
+    'prontidao': ['gestao', 'clipboard-check-fill'],
     'usuarios-senhas': ['gestao', 'key-fill'],
     'auditoria': ['gestao', 'fingerprint'],
     'acessos': ['gestao', 'fingerprint'],

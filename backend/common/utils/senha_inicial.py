@@ -1,23 +1,23 @@
-﻿"""Palavra-passe inicial (1.Âº acesso) dos utilizadores do SIGE.
+﻿"""Palavra-passe inicial (1.º acesso) dos utilizadores do SIGE.
 
-O utilizador entra com o cÃ³digo ``escola.ordem`` (ver ``codigo_utilizador``) e, enquanto nÃ£o escolher a sua
-prÃ³pria palavra-passe (``senha_redefinida=False``), com a senha inicial.
+O utilizador entra com o código ``escola.ordem`` (ver ``codigo_utilizador``) e, enquanto não escolher a sua
+própria palavra-passe (``senha_redefinida=False``), com a senha inicial.
 
-Senha inicial ALEATÃ“RIA (v2.9.214)
+Senha inicial ALEATÓRIA (v2.9.214)
 ----------------------------------
-Cada conta nova recebe uma senha gerada ao acaso, no formato ``XXXX-XXXX`` (alfabeto sem 0/O, 1/I/L, para nÃ£o
-haver confusÃ£o ao ler no papel). Deixou de se formar com dados pessoais (data de nascimento, telefone), que
+Cada conta nova recebe uma senha gerada ao acaso, no formato ``XXXX-XXXX`` (alfabeto sem 0/O, 1/I/L, para não
+haver confusão ao ler no papel). Deixou de se formar com dados pessoais (data de nascimento, telefone), que
 qualquer colega ou familiar conhece.
 
-* A senha guarda-se no hash (como qualquer senha) E, **cifrada**, em ``Usuario.senha_inicial_cifrada``, sÃ³ para a
-  DirecÃ§Ã£o e o Super Admin a poderem entregar a quem ainda nÃ£o entrou. A cÃ³pia apaga-se sozinha quando o
-  utilizador escolhe a sua senha (``Usuario.save``): depois disso ela nÃ£o existe em lado nenhum, a nÃ£o ser o hash.
-* Na entrada aceita-se a senha em maiÃºsculas ou minÃºsculas e com ou sem hÃ­fen.
-* Contas anteriores a esta regra (sem cÃ³pia cifrada e ainda em 1.Âº acesso) mantÃªm a regra antiga (aluno: data de
-  nascimento ``dd.mm.aaaa``; restantes: telefone) atÃ© serem convertidas com
+* A senha guarda-se no hash (como qualquer senha) E, **cifrada**, em ``Usuario.senha_inicial_cifrada``, só para a
+  Direcção e o Super Admin a poderem entregar a quem ainda não entrou. A cópia apaga-se sozinha quando o
+  utilizador escolhe a sua senha (``Usuario.save``): depois disso ela não existe em lado nenhum, a não ser o hash.
+* Na entrada aceita-se a senha em maiúsculas ou minúsculas e com ou sem hífen.
+* Contas anteriores a esta regra (sem cópia cifrada e ainda em 1.º acesso) mantêm a regra antiga (aluno: data de
+  nascimento ``dd.mm.aaaa``; restantes: telefone) até serem convertidas com
   ``python manage.py gerar_senhas_iniciais_aleatorias --aplicar``.
-* Se a cÃ³pia cifrada existir mas nÃ£o puder ser lida (chave mudada), a senha inicial deixa de ser aceite
-  (nunca se recai na regra antiga): repÃµe-se em Â«Gerir SenhaÂ».
+* Se a cópia cifrada existir mas não puder ser lida (chave mudada), a senha inicial deixa de ser aceite
+  (nunca se recai na regra antiga): repõe-se em «Gerir Senha».
 """
 import base64
 import hashlib
@@ -26,7 +26,7 @@ import secrets
 
 from django.conf import settings
 
-# Sem 0/O, 1/I/L (confundem-se em papel e no ecrÃ£).
+# Sem 0/O, 1/I/L (confundem-se em papel e no ecrã).
 ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 TAMANHO = 8
 
@@ -38,11 +38,11 @@ def gerar_senha_aleatoria() -> str:
 
 
 def _normalizar(texto) -> str:
-    """Para comparar: maiÃºsculas e sÃ³ letras e dÃ­gitos (ignora hÃ­fen, espaÃ§os e maiÃºsculas/minÃºsculas)."""
+    """Para comparar: maiúsculas e só letras e dígitos (ignora hífen, espaços e maiúsculas/minúsculas)."""
     return re.sub(r'[^A-Za-z0-9]', '', str(texto or '')).upper()
 
 
-# --------------------------------------------------------------------------- cifra da cÃ³pia
+# --------------------------------------------------------------------------- cifra da cópia
 
 def _fernet():
     from cryptography.fernet import Fernet
@@ -56,7 +56,7 @@ def cifrar(senha: str) -> str:
 
 
 def decifrar(token: str):
-    """A senha em claro, ou ``None`` se o texto cifrado nÃ£o se consegue ler (chave diferente / dado corrompido)."""
+    """A senha em claro, ou ``None`` se o texto cifrado não se consegue ler (chave diferente / dado corrompido)."""
     try:
         return _fernet().decrypt(token.encode('ascii')).decode('utf-8')
     except Exception:
@@ -70,7 +70,7 @@ def _so_digitos(texto) -> str:
 
 
 def _telefone_normal(texto) -> str:
-    """SÃ³ dÃ­gitos, sem o indicativo de MoÃ§ambique (+258 / 00258): 84 123 4567, +258841234567 e 841234567 coincidem."""
+    """Só dígitos, sem o indicativo de Moçambique (+258 / 00258): 84 123 4567, +258841234567 e 841234567 coincidem."""
     d = _so_digitos(texto)
     if d.startswith('00258') and len(d) > 9:
         d = d[5:]
@@ -117,12 +117,12 @@ def _confere_senha_antiga(usuario, senha: str) -> bool:
 # --------------------------------------------------------------------------- API
 
 def tem_senha_aleatoria(usuario) -> bool:
-    """True se a conta tem a cÃ³pia cifrada da senha inicial aleatÃ³ria (ou seja, jÃ¡ nÃ£o usa a regra antiga)."""
+    """True se a conta tem a cópia cifrada da senha inicial aleatória (ou seja, já não usa a regra antiga)."""
     return bool(getattr(usuario, 'senha_inicial_cifrada', ''))
 
 
 def senha_inicial_de(usuario) -> str:
-    """A senha inicial da conta, tal como Ã© entregue ao utilizador ('' se nÃ£o houver)."""
+    """A senha inicial da conta, tal como é entregue ao utilizador ('' se não houver)."""
     cifrada = getattr(usuario, 'senha_inicial_cifrada', '')
     if cifrada:
         return decifrar(cifrada) or ''
@@ -130,14 +130,14 @@ def senha_inicial_de(usuario) -> str:
 
 
 def senha_inicial_efectiva(usuario) -> str:
-    """A senha inicial que vale hoje: a aleatÃ³ria ou, nas contas antigas, a regra antiga (ou o cÃ³digo de acesso)."""
+    """A senha inicial que vale hoje: a aleatória ou, nas contas antigas, a regra antiga (ou o código de acesso)."""
     if tem_senha_aleatoria(usuario):
         return senha_inicial_de(usuario)
     return senha_inicial_de(usuario) or (getattr(usuario, 'codigo_acesso', '') or '').strip()
 
 
 def confere_senha_inicial(usuario, senha) -> bool:
-    """True se ``senha`` Ã© a senha inicial da conta."""
+    """True se ``senha`` é a senha inicial da conta."""
     senha = str(senha or '').strip()
     if not senha:
         return False
@@ -148,19 +148,19 @@ def confere_senha_inicial(usuario, senha) -> bool:
 
 
 def garantir_senha_inicial(usuario) -> str:
-    """Como ``definir_senha_inicial`` mas sÃ³ gera se a conta ainda nÃ£o tem senha aleatÃ³ria.
+    """Como ``definir_senha_inicial`` mas só gera se a conta ainda não tem senha aleatória.
 
-    Para os pontos onde o cÃ³digo da conta muda (recodificaÃ§Ã£o, auto-cura, sincronizaÃ§Ã£o): a senha aleatÃ³ria nÃ£o
-    depende do cÃ³digo, por isso a que jÃ¡ foi entregue continua a valer. Contas antigas (regra antiga) convertem-se aqui."""
+    Para os pontos onde o código da conta muda (recodificação, auto-cura, sincronização): a senha aleatória não
+    depende do código, por isso a que já foi entregue continua a valer. Contas antigas (regra antiga) convertem-se aqui."""
     if tem_senha_aleatoria(usuario) and senha_inicial_de(usuario):
         return senha_inicial_de(usuario)
     return definir_senha_inicial(usuario)
 
 
 def definir_senha_inicial(usuario) -> str:
-    """Gera uma senha inicial aleatÃ³ria, grava-a no hash e na cÃ³pia cifrada (sem guardar o registo).
+    """Gera uma senha inicial aleatória, grava-a no hash e na cópia cifrada (sem guardar o registo).
 
-    Devolve a senha em claro (para mostrar uma vez, se for preciso). A conta fica em 1.Âº acesso."""
+    Devolve a senha em claro (para mostrar uma vez, se for preciso). A conta fica em 1.º acesso."""
     senha = gerar_senha_aleatoria()
     usuario.set_password(senha)
     usuario.senha_inicial_cifrada = cifrar(senha)

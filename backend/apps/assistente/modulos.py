@@ -15,17 +15,18 @@ _DIRECCAO = {
     'certificados', 'ocorrencias', 'impressao', 'pagamentos', 'despesas', 'comunicados', 'crm', 'assistente-relatorio',
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
     'coordenadores-pedagogicos', 'regras-pedagogicas', 'homologacao', 'funcionarios-secretaria', 'categorias-deficiencias',
+    'prontidao',
 }
 _PEDAGOGICO = {
     'estatisticas-aproveitamento', 'calendario', 'turmas', 'horarios', 'professores', 'atribuicoes-cargos', 'plano-curricular',
     'desbloqueio', 'caderneta', 'pautas', 'exames', 'calendario-exames', 'provas-anti-ia', 'folha-resposta', 'sumarios', 'alunos',
     'presencas', 'ocorrencias', 'transferencias', 'material-escolar', 'comunicados', 'crm',
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
-    'coordenadores-pedagogicos', 'regras-pedagogicas', 'funcionarios-secretaria', 'categorias-deficiencias',
+    'coordenadores-pedagogicos', 'regras-pedagogicas', 'funcionarios-secretaria', 'categorias-deficiencias', 'prontidao',
 }
 _SECRETARIA = {
     'dashboard', 'alunos', 'transferencias', 'presencas', 'turmas', 'pautas', 'certificados', 'impressao', 'calendario', 'horarios',
-    'professores', 'pagamentos', 'ocorrencias', 'comunicados', 'crm', 'cadastro-professores', 'termos-exame', 'guias-marcha',
+    'professores', 'pagamentos', 'ocorrencias', 'comunicados', 'crm', 'cadastro-professores', 'termos-exame', 'guias-marcha', 'prontidao',
 }
 _PROFESSOR = {
     'caderneta', 'presencas', 'sumarios', 'ocorrencias', 'horarios', 'pautas', 'exames', 'provas-anti-ia', 'folha-resposta',

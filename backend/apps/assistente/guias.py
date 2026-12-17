@@ -194,6 +194,17 @@ GUIAS = [
               'Só pode haver um Chefe da Secretaria activo (o nome dele passa para os documentos oficiais). Pode editar, desactivar e reactivar funcionários; filtre por função e estado. '
               'O formulário pede a ficha completa: nome, género, data de nascimento, naturalidade, filiação (pai e mãe), categoria, área de formação, NUIT (9 dígitos), deficiência e fotografia (opcional). '
               'Os botões PDF e Excel, no topo da página, exportam a lista de funcionários com os filtros que estiver a usar (função, estado e pesquisa); o código de acesso e a fotografia nunca saem no documento.'},
+    {'id': 'prontidao_guia', 'destino': 'prontidao', 'rotulo': 'Abrir o Estado de Configuração',
+     'chaves': [' estado de configuracao', ' prontidao', ' esta tudo configurado', ' tudo configurado', ' o que falta configurar', ' o que falta para funcionar',
+                ' sistema pronto', ' sector pronto', ' escola pronta', ' etapas de configuracao', ' configuracao incompleta', ' por onde comecar',
+                ' o que devo configurar', ' pronto a funcionar'],
+     'texto': 'Em Estado de Configuração (Direcção, Sector Pedagógico e Secretaria) o sistema verifica sozinho, com os registos reais da escola, se tudo o que o seu sector precisa está configurado. '
+              'Cada sector tem uma lista de etapas pela ordem de trabalho: as obrigatórias decidem se o sector está pronto a funcionar; as recomendadas são avisos que não o impedem. '
+              'Cada etapa mostra o estado (Concluído, Incompleto ou Em falta), o que falta, os passos numerados para resolver e um botão que abre a página certa. '
+              'Se a etapa depende de outro sector, em vez do botão aparece «Aguarde ... pelo Sector Pedagógico / pela Secretaria / pela Direcção da Escola», e uma etapa que depende de outra ainda por fazer indica «Complete primeiro ...». '
+              'O Director vê os três sectores e um resumo com a percentagem de cada um; o DAP vê o Sector Pedagógico; a Chefe da Secretaria e os funcionários da Secretaria vêem a Secretaria. '
+              'Só entram as etapas de páginas incluídas no plano da escola. O número de etapas por concluir aparece no menu, e há um aviso uma vez por sessão enquanto houver etapas obrigatórias por concluir; '
+              'o botão Verificar de novo actualiza o estado depois de resolver uma etapa.'},
     {'id': 'guias_marcha_guia', 'destino': 'guias-marcha', 'rotulo': 'Abrir Guias de Marcha',
      'chaves': [' guia de marcha', ' guias de marcha', ' guia de ferias', ' guia de orientacao', ' guia de servico', ' emitir guia de marcha'],
      'texto': 'Em Guias de Marcha (portal da Secretaria) emite em PDF as guias dos funcionários (docentes, Secretaria e Direcção). '
@@ -420,6 +431,7 @@ NAVEGACAO = {
     'categorias-deficiencias': ('as Categorias e Deficiências', [' categorias e deficiencias', ' tipos de deficiencia']),
     'cadastro-professores': ('o Cadastro de Todos os Professores', [' cadastro de professores', ' ficha do professor']),
     'guias-marcha': ('as Guias de Marcha', [' guia de marcha', ' guias de marcha']),
+    'prontidao': ('o Estado de Configuração', [' estado de configuracao', ' prontidao']),
     'auditoria': ('a Auditoria', [' auditoria']),
     'assinatura-escola': ('a Assinatura do Sistema', [' assinatura', ' subscricao']),
     'prompt-gateway': ('o Gateway SMS', [' gateway', ' sms']),

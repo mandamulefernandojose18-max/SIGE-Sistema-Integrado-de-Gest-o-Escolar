@@ -2750,6 +2750,17 @@ const MENUS_POR_PAINEL = {
   }
 });
 
+// Estado de Configuração: o sistema verifica, por sector, se tudo está configurado e mostra as etapas que faltam.
+// Só Direcção, Sector Pedagógico e Secretaria (a API recusa os outros perfis).
+['painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-escola'].forEach(p => {
+  const menu = MENUS_POR_PAINEL[p];
+  if (menu && !menu.some(m => m.id === 'prontidao')) {
+    const idx = menu.findIndex(m => m.id === 'dashboard');
+    const ref = menu[idx >= 0 ? idx : 0];
+    menu.splice(idx >= 0 ? idx + 1 : 0, 0, { id: 'prontidao', titulo: 'Estado de Configuração', icone: 'bi-clipboard-check-fill text-success', categoria: ref ? ref.categoria : 'Visão Geral' });
+  }
+});
+
 // Assistente Virtual (nível 0, só leitura): disponível a todos os perfis da escola; a API aplica as permissões.
 ['painel-superadmin', 'painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-professor', 'painel-aluno', 'painel-financeiro', 'painel-escola'].forEach(p => {
   const menu = MENUS_POR_PAINEL[p];
@@ -2861,6 +2872,55 @@ function sigePintarBadgeHomologacao() {
   b.title = `${total} item(ns) à espera da sua homologação`;
 }window.sigePintarBadgeHomologacao = sigePintarBadgeHomologacao;
 setInterval(() => { if (document.visibilityState !== 'hidden') sigeAtualizarHomologacao(false); }, 60000);
+
+// Estado de Configuração: o número de etapas obrigatórias por concluir aparece sozinho no menu e, uma vez por sessão, num aviso.
+window._sigeProntidao = { t: 0, pendentes: 0 };
+const SIGE_PERFIS_PRONTIDAO = ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA'];
+
+function sigeProntidaoDefinir(dados) {
+  const P = window._sigeProntidao;
+  P.t = Date.now();
+  P.pendentes = (dados && dados.sectores || []).reduce((n, s) => n + (s.pendentes || 0), 0);
+  sigePintarBadgeProntidao();
+  let avisado = false;
+  try { avisado = sessionStorage.getItem('sige_pront_aviso') === '1'; } catch (_) {}
+  const naPagina = state.viewActual === 'prontidao';
+  if (P.pendentes > 0 && !avisado && !naPagina && typeof mostrarToast === 'function') {
+    try { sessionStorage.setItem('sige_pront_aviso', '1'); } catch (_) {}
+    mostrarToast(`A configuração está incompleta: ${P.pendentes} etapa(s) obrigatória(s) por concluir. Abra «Estado de Configuração».`, 'warning');
+  }
+}
+window.sigeProntidaoDefinir = sigeProntidaoDefinir;
+
+async function sigeAtualizarProntidao(forcar) {
+  const P = window._sigeProntidao;
+  if (!state.user || !state.token || !SIGE_PERFIS_PRONTIDAO.includes(state.user.role)) return;
+  if (!forcar && Date.now() - P.t < 300000) return;   // no máximo de 5 em 5 minutos
+  P.t = Date.now();
+  try {
+    const r = await apiFetch('/api/v1/escola-admin/prontidao/', { noCache: true });
+    if (r && r.success) sigeProntidaoDefinir(r.data);
+  } catch (_) { /* extra: nunca interrompe o sistema */ }
+}
+window.sigeAtualizarProntidao = sigeAtualizarProntidao;
+
+function sigePintarBadgeProntidao() {
+  const link = document.getElementById('nav-prontidao');
+  if (!link) return;
+  let b = document.getElementById('sigeBadgeProntidao');
+  const n = window._sigeProntidao.pendentes;
+  if (!n) { if (b) b.remove(); return; }
+  if (!b || b.parentElement !== link) {
+    if (b) b.remove();
+    b = document.createElement('span');
+    b.id = 'sigeBadgeProntidao';
+    link.appendChild(b);
+  }
+  b.className = 'badge rounded-pill ms-auto bg-warning text-dark';
+  b.textContent = n;
+  b.title = `${n} etapa(s) obrigatória(s) de configuração por concluir`;
+}
+window.sigePintarBadgeProntidao = sigePintarBadgeProntidao;
 
 function sigePintarBadgeAlertas() {
   const link = document.getElementById('nav-assistente');
@@ -4176,6 +4236,7 @@ async function navegarPara(viewId) {
   sigeAtualizarBarraEducando(viewId);   // encarregado com vários educandos: seletor no topo das páginas do portal
   sigePintarBadgeAlertas(); sigeAtualizarAlertas(false);
   sigePintarBadgeHomologacao(); sigeAvisoHomologacao(window._sigeHomolog.total); sigeAtualizarHomologacao(false);   // alertas proactivos: contador no menu do Assistente
+  sigePintarBadgeProntidao(); sigeAtualizarProntidao(false);   // etapas de configuração por concluir: contador no menu
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
 
   // Marcar link como ativo na sidebar e sincronizar submenu da Área Pedagógica
@@ -4245,7 +4306,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4308,6 +4369,7 @@ async function navegarPara(viewId) {
   if (viewId === 'categorias-deficiencias' && typeof window.carregarCategoriasDeficiencias === 'function') window.carregarCategoriasDeficiencias();
   if (viewId === 'cadastro-professores' && typeof window.carregarCadastroProfessores === 'function') window.carregarCadastroProfessores();
   if (viewId === 'guias-marcha' && typeof window.carregarGuiasMarcha === 'function') window.carregarGuiasMarcha();
+  if (viewId === 'prontidao' && typeof window.carregarProntidao === 'function') window.carregarProntidao(false);
   if (viewId === 'acessos') carregarLogsAcesso();
   if (viewId === 'prompt-gateway') carregarPromptGateway();
 
@@ -18192,6 +18254,8 @@ async function reporSenhaParaCodigoOficial(userId, codigoAcesso) {
       body: JSON.stringify({ repor_codigo: true })
     });
     fecharModal();
+    // A senha nova aparece uma vez aqui e fica no Cofre (coluna da senha inicial) até a pessoa a mudar.
+    alert(res?.message || `Senha inicial nova gerada para ${codigoAcesso}.`);
     carregarCofreUsuarios();
   } catch (err) {
     alert(err.message || 'Erro ao gerar a senha inicial nova');
@@ -18254,8 +18318,6 @@ function renderizarPautaGeralImpressao(d) {
 
     const nomeCompletoAluno = (a.nomeCompleto || `${a.nome || ''} ${a.apelido || ''}`.trim()).toUpperCase();
 
-    // A senha nova aparece uma vez aqui e fica no Cofre (coluna da senha inicial) até a pessoa a mudar.
-    alert(res?.message || `Senha inicial nova gerada para ${codigoAcesso}.`);
     return `
       <tr>
         <td><strong>${a.numero || (idx + 1)}</strong></td>

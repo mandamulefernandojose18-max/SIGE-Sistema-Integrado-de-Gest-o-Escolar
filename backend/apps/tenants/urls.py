@@ -22,6 +22,7 @@ from .direccao_views import DireccaoEscolaView, DireccaoEscolaDetalheView
 from .plano_views import MeuPlanoView, PedirMudancaPlanoView
 from .administradores_views import AdministradoresView, AdministradorDetalheView
 from .guias_marcha_views import GuiasMarchaView, GuiasMarchaPDFView
+from .prontidao_views import ProntidaoView
 from .folha_acessos import FolhaAcessosOpcoesView, FolhaAcessosPDFView
 from .secretaria_views import FuncionariosSecretariaView,FuncionarioSecretariaDetalheView, FuncionariosSecretariaExportarView
 from .catalogos_views import (
@@ -100,11 +101,11 @@ escola_admin_urls = [
     path('toggle-notas/', ToggleNotasView.as_view(), name='escola_toggle_notas'),
     path('usuarios-credenciais', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais_no_slash'),
     path('usuarios-credenciais/', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais'),
-    path('guias-marcha', GuiasMarchaView.as_view(), name='escola_guias_marcha_no_slash'),
     path('folha-acessos/turmas', FolhaAcessosOpcoesView.as_view(), name='escola_folha_acessos_turmas_no_slash'),
     path('folha-acessos/turmas/', FolhaAcessosOpcoesView.as_view(), name='escola_folha_acessos_turmas'),
     path('folha-acessos/pdf', FolhaAcessosPDFView.as_view(), name='escola_folha_acessos_pdf_no_slash'),
     path('folha-acessos/pdf/', FolhaAcessosPDFView.as_view(), name='escola_folha_acessos_pdf'),
+    path('guias-marcha', GuiasMarchaView.as_view(), name='escola_guias_marcha_no_slash'),
     path('guias-marcha/', GuiasMarchaView.as_view(), name='escola_guias_marcha'),
     path('guias-marcha/pdf', GuiasMarchaPDFView.as_view(), name='escola_guias_marcha_pdf_no_slash'),
     path('guias-marcha/pdf/', GuiasMarchaPDFView.as_view(), name='escola_guias_marcha_pdf'),
@@ -128,6 +129,8 @@ escola_admin_urls = [
     path('tipos-deficiencia/', TiposDeficienciaView.as_view(), name='escola_deficiencias'),
     path('tipos-deficiencia/<uuid:pk>', TipoDeficienciaDetalheView.as_view(), name='escola_deficiencia_det_no_slash'),
     path('tipos-deficiencia/<uuid:pk>/', TipoDeficienciaDetalheView.as_view(), name='escola_deficiencia_det'),
+    path('prontidao', ProntidaoView.as_view(), name='escola_prontidao_no_slash'),
+    path('prontidao/', ProntidaoView.as_view(), name='escola_prontidao'),
     path('classes-exames', ClassesExamesConfigView.as_view(), name='escola_classes_exames_no_slash'),
     path('classes-exames/', ClassesExamesConfigView.as_view(), name='escola_classes_exames'),
     path('', include(escola_router.urls)),
