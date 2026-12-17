@@ -1698,7 +1698,7 @@ window.validarLogoInstituicaoParaDownload = validarLogoInstituicaoParaDownload;
 // Ficheiros que não são documentos emitidos pela escola (aluno, carregados por terceiros, Blindagem Anti-IA)
 const CARIMBO_EXCLUIDOS = ['/alunos/me/', '/provas-anti-ia', '/escudo/', '/ferramentas/', 'download_anexo',
   'download_documento_oficial', 'modelo_csv', '/material-escolar', '/comprovativo', '/cofre', '/auth/',
-  '/saas', '/superadmin', '/certificados/', '/folha-resposta', '/folha-acessos'];
+  '/saas', '/superadmin', '/certificados/', '/folha-resposta', '/folha-acessos', '/usuarios-credenciais'];
 const CARIMBO_ULTIMO_SEGMENTO = ['pdf', 'xlsx', 'docx', 'zip', 'export-xlsx', 'acta-pdf', 'acta-docx', 'acta-xlsx'];
 function documentoAdmiteCarimbo(url) {
   const u = String(url || '');

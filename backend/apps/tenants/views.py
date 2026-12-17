@@ -1285,22 +1285,59 @@ class ToggleNotasView(APIView):
             }
         })
 
-def _senha_actual_para_super_admin(u):
-    """A senha actual do utilizador para o Cofre do Super Admin: a cópia cifrada (a que a pessoa escolheu) ou, se a
-    conta ainda está no 1.º acesso, a senha inicial. Vazio se a pessoa a mudou antes de existir a cópia (repõe-se)."""
-    from common.utils.senha_inicial import decifrar_visivel, senha_inicial_efectiva
-    if getattr(u, 'role', '') == 'SUPERADMIN':
-        return ''
-    return decifrar_visivel(getattr(u, 'senha_visivel_cifrada', '')) or ('' if u.senha_redefinida else senha_inicial_efectiva(u))
+# Sectores / portais do Cofre do Super Admin: id -> (rótulo, perfis). O filtro «sector» vem depois da escola.
+SECTORES_COFRE = {
+    'direccao': ('Direcção', ('ADMIN_ESCOLA', 'DIRECTOR_ESCOLA')),
+    'pedagogico': ('Sector Pedagógico', ('DAP',)),
+    'secretaria': ('Secretaria', ('CHEFE_SECRETARIA', 'SECRETARIA')),
+    'financas': ('Finanças', ('FINANCEIRO',)),
+    'professores': ('Portal do Professor', ('PROFESSOR',)),
+    'alunos': ('Portal do Aluno', ('ALUNO',)),
+    'encarregados': ('Portal do Encarregado', ('ENCARREGADO',)),
+}
+LIMITE_EXPORTACAO_COFRE = 10000
 
 
-def _auditar_consulta_cofre(request, escola):
+def _filtrar_cofre_super_admin(params):
+    """Filtros em cascata do Cofre do Super Admin: Escola → Sector/Portal → pesquisa.
+
+    Devolve ``(queryset, escola, rotulo_do_sector, termo, erro)``; ``erro`` vazio se tudo estiver bem."""
+    qs = Usuario.objects.select_related('escola').order_by('-date_joined')
+    escola = None
+    escola_id = (params.get('escola') or '').strip()
+    if escola_id:
+        try:
+            escola = Escola.objects.filter(id=uuid.UUID(escola_id)).first()
+        except ValueError:
+            return None, None, '', '', 'Escola inválida.'
+        if not escola:
+            return None, None, '', '', 'Escola não encontrada.'
+        qs = qs.filter(escola=escola)
+    sector = (params.get('sector') or '').strip()
+    rotulo = ''
+    if sector:
+        if sector not in SECTORES_COFRE:
+            return None, None, '', '', 'Sector ou portal inválido.'
+        rotulo, perfis = SECTORES_COFRE[sector]
+        qs = qs.filter(role__in=perfis)
+    role = (params.get('role') or '').strip()
+    if role:
+        qs = qs.filter(role=role)
+    termo = (params.get('q') or '').strip()
+    if termo:
+        qs = qs.filter(Q(nome__icontains=termo) | Q(email__icontains=termo) | Q(codigo_acesso__icontains=termo))
+    return qs, escola, rotulo, termo, ''
+
+
+def _auditar_consulta_cofre(request, escola, acao='CONSULTA_SENHAS', detalhe=''):
     from apps.accounts.audit import registrar_auditoria
     fwd = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    verbo = 'exportou as senhas do Cofre' if acao == 'EXPORTAR_SENHAS' else 'consultou as senhas do Cofre'
     registrar_auditoria(
-        usuario=request.user, escola=escola, entidade='COFRE', acao='CONSULTA_SENHAS',
-        descricao=f'{request.user.nome or request.user.email} consultou as senhas do Cofre' + (f' da escola {escola.nome}.' if escola else ' (todas as escolas).'),
+        usuario=request.user, escola=escola, entidade='COFRE', acao=acao,
+        descricao=f'{request.user.nome or request.user.email} {verbo}' + (f' da escola {escola.nome}' if escola else ' (pesquisa em todas as escolas)') + (f' — {detalhe}' if detalhe else '') + '.',
         ip=(fwd.split(',')[0].strip() if fwd else request.META.get('REMOTE_ADDR')) or '127.0.0.1')
+
 
 class UsuariosCredenciaisView(APIView):
     # Os códigos de acesso (que são a senha inicial) só se consultam na Direcção; a secretaria redefine senhas, não as lê.
@@ -1309,42 +1346,39 @@ class UsuariosCredenciaisView(APIView):
 
     def get(self, request):
         from common.utils.tenant import get_tenant_escola
+        from common.utils.senha_inicial import e_direccao, regra_senha_inicial, senha_inicial_efectiva, senhas_em_lote
         escola = get_tenant_escola(request)
-        if not escola:
-            if getattr(request.user, 'role', '') == 'SUPERADMIN':
-                # Visão global paginada no servidor com filtros em cascata (Escola → Perfil → pesquisa).
-                qs = Usuario.objects.select_related('escola').order_by('-date_joined')
-                escola_id = (request.query_params.get('escola') or '').strip()
-                role = (request.query_params.get('role') or '').strip()
-                termo = (request.query_params.get('q') or '').strip()
-                if escola_id:
-                    try:
-                        qs = qs.filter(escola_id=uuid.UUID(escola_id))
-                    except ValueError:
-                        return Response({'success': False, 'message': 'Escola inválida.'}, status=status.HTTP_400_BAD_REQUEST)
-                if role:
-                    qs = qs.filter(role=role)
-                if termo:
-                    qs = qs.filter(Q(nome__icontains=termo) | Q(email__icontains=termo) | Q(codigo_acesso__icontains=termo))
+        eh_super_admin = getattr(request.user, 'role', '') == 'SUPERADMIN'
+        # O Super Admin que traz filtros (ecrã do Cofre) usa sempre a vista filtrada, mesmo com uma escola seleccionada no painel.
+        com_filtros = eh_super_admin and any(k in request.query_params for k in ('escola', 'sector', 'q', 'pagina', 'tamanho', 'role'))
+        if com_filtros or not escola:
+            if eh_super_admin:
+                # Visão do Super Admin, paginada no servidor, só depois de escolher a escola (Escola → Sector/Portal →
+                # pesquisa) ou de pesquisar por código, nome ou e-mail: nunca a lista de todos os utilizadores de uma vez.
+                qs, esc, _rotulo, termo, erro = _filtrar_cofre_super_admin(request.query_params)
+                if erro:
+                    return Response({'success': False, 'message': erro}, status=status.HTTP_400_BAD_REQUEST)
                 try:
                     tamanho = max(1, min(int(request.query_params.get('tamanho', 25)), 100))
                     pagina = max(1, int(request.query_params.get('pagina', 1)))
                 except (TypeError, ValueError):
                     tamanho, pagina = 25, 1
+                if not esc and len(termo) < 3:
+                    return Response({'success': True, 'data': [], 'exige_filtro': True,
+                                     'meta': {'total': 0, 'pagina': 1, 'paginas': 1, 'tamanho': tamanho}})
                 total = qs.count()
                 paginas = max(1, -(-total // tamanho))
                 pagina = min(pagina, paginas)
                 usuarios = list(qs[(pagina - 1) * tamanho: pagina * tamanho])
                 dados = UsuarioSerializer(usuarios, many=True).data
-                # A senha inicial só se vê enquanto o utilizador não a mudou: depois disso a senha existe
-                # apenas no hash (irreversível) e repõe-se em «Gerir Senha».
-                from common.utils.senha_inicial import e_direccao, regra_senha_inicial, senha_inicial_efectiva
+                senhas = senhas_em_lote(usuarios)
                 for item, u in zip(dados, usuarios):
-                    # O Super Admin vê a senha inicial de TODOS os perfis e escolas (para recuperar quem a esquecer).
+                    # O Super Admin vê a senha inicial de TODOS os perfis e escolas e a senha actual escolhida
+                    # (para recuperar quem a esquecer); depois de a mudar, a senha inicial deixa de existir.
                     item['senha_inicial'] = '' if u.senha_redefinida else senha_inicial_efectiva(u)
                     item['regra_senha_inicial'] = '' if u.senha_redefinida else regra_senha_inicial(u, consultar=False)
-                    item['senha_actual'] = _senha_actual_para_super_admin(u)
-                _auditar_consulta_cofre(request, None)
+                    item['senha_actual'] = senhas.get(u.id, ('', ''))[0]
+                _auditar_consulta_cofre(request, esc)
                 return Response({
                     'success': True,
                     'data': dados,
@@ -1357,20 +1391,67 @@ class UsuariosCredenciaisView(APIView):
             logger.warning(f"Erro ao sincronizar contas institucionais da escola {escola}: {e}")
         usuarios = list(Usuario.objects.filter(escola=escola).order_by('-date_joined'))
         dados = UsuarioSerializer(usuarios, many=True).data
+        ver_tudo = getattr(request.user, 'role', '') == 'SUPERADMIN'      # o Super Admin vê todas; a Direcção só as da Direcção
+        senhas = senhas_em_lote(usuarios) if ver_tudo else {}
         # A Direcção entrega a senha inicial (aleatória) às contas da Direcção que ainda não entraram; a secretaria não chega aqui.
-        from common.utils.senha_inicial import e_direccao, regra_senha_inicial, senha_inicial_efectiva
         for item, u in zip(dados, usuarios):
-            ver_tudo = getattr(request.user, 'role', '') == 'SUPERADMIN'      # o Super Admin vê todas; a Direcção só as da Direcção
             item['senha_inicial'] = senha_inicial_efectiva(u) if (not u.senha_redefinida and (ver_tudo or e_direccao(u))) else ''
             item['regra_senha_inicial'] = '' if u.senha_redefinida else regra_senha_inicial(u, consultar=False)
             if ver_tudo:
-                item['senha_actual'] = _senha_actual_para_super_admin(u)
+                item['senha_actual'] = senhas.get(u.id, ('', ''))[0]
         if ver_tudo:
             _auditar_consulta_cofre(request, escola)
         return Response({
             'success': True,
             'data': dados
         })
+
+
+class UsuariosCredenciaisExportarView(APIView):
+    """Exporta o Cofre do Super Admin em PDF ou Excel com os mesmos filtros do ecrã (escola obrigatória → sector/portal → pesquisa)."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from django.http import HttpResponse
+        from apps.documentos.services import cofre_docs
+        from apps.documentos.services.pdf_service import DocumentoSemLogoError
+        from common.utils.senha_inicial import senhas_em_lote
+
+        if getattr(request.user, 'role', '') != 'SUPERADMIN':
+            return Response({'success': False, 'message': 'Só o Super Administrador exporta o Cofre.'}, status=status.HTTP_403_FORBIDDEN)
+        formato = str(request.query_params.get('formato') or 'pdf').lower()
+        if formato not in ('pdf', 'xlsx'):
+            return Response({'success': False, 'message': 'Formato inválido: use pdf ou xlsx.'}, status=status.HTTP_400_BAD_REQUEST)
+        qs, escola, rotulo, termo, erro = _filtrar_cofre_super_admin(request.query_params)
+        if erro:
+            return Response({'success': False, 'message': erro}, status=status.HTTP_400_BAD_REQUEST)
+        if not escola:
+            return Response({'success': False, 'message': 'Seleccione a escola para exportar.'}, status=status.HTTP_400_BAD_REQUEST)
+        total = qs.count()
+        if total > LIMITE_EXPORTACAO_COFRE:
+            return Response({'success': False, 'message': f'Há {total} utilizadores: escolha um sector ou portal para exportar (máximo {LIMITE_EXPORTACAO_COFRE}).'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        usuarios = list(qs.order_by('role', 'nome'))
+        senhas = senhas_em_lote(usuarios)
+        partes = [f'escola {escola.nome}', f'sector/portal {rotulo}' if rotulo else 'todos os sectores e portais']
+        if termo:
+            partes.append(f'pesquisa «{termo}»')
+        try:
+            if formato == 'pdf':
+                conteudo = cofre_docs.gerar_cofre_pdf(escola, usuarios, senhas, '; '.join(partes))
+                tipo = 'application/pdf'
+            else:
+                conteudo = cofre_docs.gerar_cofre_xlsx(escola, usuarios, senhas, '; '.join(partes))
+                tipo = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        except DocumentoSemLogoError as e:
+            return Response({'success': False, 'detail': str(e), 'message': str(e)}, status=status.HTTP_409_CONFLICT)
+        _auditar_consulta_cofre(request, escola, acao='EXPORTAR_SENHAS', detalhe=f'{len(usuarios)} utilizador(es), {formato.upper()}, ' + (rotulo or 'todos os sectores'))
+        nome = ''.join(c if c.isalnum() else '_' for c in f'Cofre_{escola.codigo_escola or escola.nome}_{rotulo or "Todos"}')[:70]
+        resp = HttpResponse(conteudo, content_type=tipo)
+        resp['Content-Disposition'] = f'attachment; filename="{nome}.{formato}"'
+        resp['Cache-Control'] = 'no-store, private'      # contém senhas: nunca fica em cache
+        resp['Pragma'] = 'no-cache'
+        return resp
 
 class AnoLectivoViewSet(viewsets.ModelViewSet):
     serializer_class = AnoLectivoSerializer

@@ -58,19 +58,33 @@ class TestLogsAcesso:
 
 @pytest.mark.django_db
 class TestCofreSuperAdmin:
-    def test_filtra_por_escola_perfil_e_pesquisa_com_paginacao(self, cenario):
+    def test_sem_escola_nem_pesquisa_nao_lista_ninguem(self, cenario):
         c = cenario['client']
-        r = c.get('/api/v1/escola-admin/usuarios-credenciais?tamanho=2')
-        assert r.status_code == 200
-        assert len(r.data['data']) == 2
-        assert r.data['meta']['total'] == 3 and r.data['meta']['paginas'] == 2
+        for url in ('/api/v1/escola-admin/usuarios-credenciais?tamanho=2',
+                    '/api/v1/escola-admin/usuarios-credenciais?role=PROFESSOR',
+                    '/api/v1/escola-admin/usuarios-credenciais?sector=professores',
+                    '/api/v1/escola-admin/usuarios-credenciais?q=pr'):          # pesquisa curta demais
+            r = c.get(url)
+            assert r.status_code == 200 and r.data['data'] == [] and r.data['exige_filtro'] is True, url
 
+    def test_filtra_por_escola_sector_e_pesquisa_com_paginacao(self, cenario):
+        c = cenario['client']
         r = c.get(f"/api/v1/escola-admin/usuarios-credenciais?escola={cenario['a'].id}")
         assert [u['email'] for u in r.data['data']] == ['admin.a@sige.mz']
         assert r.data['data'][0]['escola_nome'] == 'Escola A Teste'
 
-        r = c.get('/api/v1/escola-admin/usuarios-credenciais?role=PROFESSOR')
-        assert r.data['meta']['total'] == 1
+        r = c.get(f"/api/v1/escola-admin/usuarios-credenciais?escola={cenario['b'].id}&tamanho=1")
+        assert r.status_code == 200 and len(r.data['data']) == 1
+        assert r.data['meta']['total'] == 1 and r.data['meta']['paginas'] == 1
+
+        # Escola → Sector / Portal
+        r = c.get(f"/api/v1/escola-admin/usuarios-credenciais?escola={cenario['b'].id}&sector=professores")
+        assert r.data['meta']['total'] == 1 and r.data['data'][0]['role'] == 'PROFESSOR'
+        r = c.get(f"/api/v1/escola-admin/usuarios-credenciais?escola={cenario['a'].id}&sector=professores")
+        assert r.data['meta']['total'] == 0
+        assert c.get(f"/api/v1/escola-admin/usuarios-credenciais?escola={cenario['a'].id}&sector=inventado").status_code == 400
+
+        # Pesquisa por si só (3 ou mais letras) funciona em todas as escolas
         r = c.get('/api/v1/escola-admin/usuarios-credenciais?q=prof.b')
         assert r.data['meta']['total'] == 1
 
@@ -81,18 +95,19 @@ class TestCofreSuperAdmin:
         alvo.telefone = '841234567'
         alvo.senha_redefinida = False
         alvo.save()
-        r = c.get('/api/v1/escola-admin/usuarios-credenciais?role=PROFESSOR')
+        url = f"/api/v1/escola-admin/usuarios-credenciais?escola={alvo.escola_id}&sector=professores"
+        r = c.get(url)
         assert r.data['data'][0]['senha_inicial'] == '841234567'
         alvo.senha_redefinida = True
         alvo.save()
-        r = c.get('/api/v1/escola-admin/usuarios-credenciais?role=PROFESSOR')
+        r = c.get(url)
         assert r.data['data'][0]['senha_inicial'] == ''
 
     def test_escola_invalida_devolve_400(self, cenario):
         assert cenario['client'].get('/api/v1/escola-admin/usuarios-credenciais?escola=xx').status_code == 400
 
     def test_tamanho_maximo_100(self, cenario):
-        r = cenario['client'].get('/api/v1/escola-admin/usuarios-credenciais?tamanho=100000')
+        r = cenario['client'].get(f"/api/v1/escola-admin/usuarios-credenciais?escola={cenario['b'].id}&tamanho=100000")
         assert r.data['meta']['tamanho'] == 100
 
 

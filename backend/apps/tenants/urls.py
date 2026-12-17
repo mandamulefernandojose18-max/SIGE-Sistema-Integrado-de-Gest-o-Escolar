@@ -11,7 +11,7 @@ from .views import (
     ToggleNotasView,
     PortalExportacaoView,
     ParametrosGeraisView,
-    UsuariosCredenciaisView,
+    UsuariosCredenciaisView, UsuariosCredenciaisExportarView,
     MinhaEscolaComprovativoView,
     AnoLectivoViewSet,
     ClassesExamesConfigView
@@ -101,6 +101,8 @@ escola_admin_urls = [
     path('toggle-notas/', ToggleNotasView.as_view(), name='escola_toggle_notas'),
     path('usuarios-credenciais', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais_no_slash'),
     path('usuarios-credenciais/', UsuariosCredenciaisView.as_view(), name='escola_usuarios_credenciais'),
+    path('usuarios-credenciais/exportar', UsuariosCredenciaisExportarView.as_view(), name='escola_usuarios_credenciais_exportar_no_slash'),
+    path('usuarios-credenciais/exportar/', UsuariosCredenciaisExportarView.as_view(), name='escola_usuarios_credenciais_exportar'),
     path('folha-acessos/turmas', FolhaAcessosOpcoesView.as_view(), name='escola_folha_acessos_turmas_no_slash'),
     path('folha-acessos/turmas/', FolhaAcessosOpcoesView.as_view(), name='escola_folha_acessos_turmas'),
     path('folha-acessos/pdf', FolhaAcessosPDFView.as_view(), name='escola_folha_acessos_pdf_no_slash'),

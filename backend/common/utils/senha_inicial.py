@@ -211,3 +211,43 @@ def definir_senha_inicial(usuario) -> str:
     else:
         usuario.set_unusable_password()
     return senha
+
+
+def senhas_em_lote(usuarios):
+    """Para o Cofre/exportação do Super Admin: ``{id: (senha, tipo)}`` com poucas consultas à base de dados.
+
+    ``tipo``: ``'actual'`` (a que a pessoa escolheu, da cópia cifrada), ``'inicial'`` (a conta ainda está no 1.º acesso)
+    ou ``''`` (a pessoa mudou-a antes de existir a cópia: já não se consegue ler, repõe-se em Gerir Senha).
+    Contas SUPERADMIN nunca devolvem senha."""
+    usuarios = list(usuarios)
+    datas, telefones = {}, {}
+    ids_alunos = {u.aluno_id for u in usuarios if getattr(u, 'role', '') == 'ALUNO' and u.aluno_id}
+    if ids_alunos:
+        from apps.alunos.models import Aluno
+        datas = dict(Aluno.objects.filter(id__in=ids_alunos).values_list('id', 'data_nascimento'))
+    ids_prof = {u.professor_id for u in usuarios if getattr(u, 'professor_id', None) and not (u.telefone or '').strip()}
+    if ids_prof:
+        from apps.professores.models import Professor
+        telefones = dict(Professor.objects.filter(id__in=ids_prof).values_list('id', 'telefone'))
+
+    def _regra_de_sempre(u):
+        if u.role == 'ALUNO':
+            d = datas.get(u.aluno_id)
+            return d.strftime('%d.%m.%Y') if d else ''
+        return (u.telefone or '').strip() or (telefones.get(u.professor_id) or '').strip()
+
+    res = {}
+    for u in usuarios:
+        if u.role == 'SUPERADMIN':
+            res[u.id] = ('', '')
+            continue
+        visivel = decifrar_visivel(getattr(u, 'senha_visivel_cifrada', ''))
+        if visivel:
+            res[u.id] = (visivel, 'inicial' if not u.senha_redefinida else 'actual')
+        elif u.senha_redefinida:
+            res[u.id] = ('', '')
+        elif tem_senha_aleatoria(u):
+            res[u.id] = (decifrar(u.senha_inicial_cifrada) or '', 'inicial')
+        else:
+            res[u.id] = (_regra_de_sempre(u) or (u.codigo_acesso or '').strip(), 'inicial')
+    return res

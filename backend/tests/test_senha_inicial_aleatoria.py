@@ -335,7 +335,7 @@ def test_super_admin_ve_a_senha_inicial_de_todos_os_perfis_e_escolas(escola):
     ja.save()
     c = APIClient(raise_request_exception=False)
     c.credentials(HTTP_AUTHORIZATION=f'Bearer {RefreshToken.for_user(sa).access_token}')
-    itens = {i['id']: i for i in c.get('/api/v1/escola-admin/usuarios-credenciais?tamanho=100').json()['data']}
+    itens = {i['id']: i for i in c.get(f'/api/v1/escola-admin/usuarios-credenciais?tamanho=100&escola={escola.id}').json()['data']}
     assert itens[str(prof.id)]['senha_inicial'] == '841234567'              # regra de sempre, visível ao Super Admin
     assert FORMATO.match(itens[str(dir_.id)]['senha_inicial'])             # aleatória da Direcção
     assert itens[str(ja.id)]['senha_inicial'] == ''                        # já escolheu a sua: repõe-se com «Gerir Senha»
@@ -389,7 +389,7 @@ def test_senha_escolhida_fica_cifrada_e_o_super_admin_le_a(escola):
     assert si.decifrar_visivel(u.senha_visivel_cifrada) == 'MinhaEscolha#2026'
 
     sa = _cliente_sa()
-    itens = {i['id']: i for i in sa.get('/api/v1/escola-admin/usuarios-credenciais?tamanho=100').json()['data']}
+    itens = {i['id']: i for i in sa.get(f'/api/v1/escola-admin/usuarios-credenciais?tamanho=100&escola={escola.id}').json()['data']}
     assert itens[str(u.id)]['senha_actual'] == 'MinhaEscolha#2026' and itens[str(u.id)]['senha_inicial'] == ''
     assert 'senha_visivel_cifrada' not in itens[str(u.id)]
     # com uma escola escolhida o Super Admin vê o mesmo
@@ -425,5 +425,95 @@ def test_super_admin_repondo_a_senha_ve_a_nova_e_nunca_se_guarda_a_do_proprio_su
 def test_a_consulta_do_super_admin_fica_na_auditoria(escola):
     from apps.accounts.models import LogAuditoria
     _com_inicial(escola, 'DAP')
-    assert _cliente_sa().get('/api/v1/escola-admin/usuarios-credenciais?tamanho=100').status_code == 200
+    assert _cliente_sa().get(f'/api/v1/escola-admin/usuarios-credenciais?tamanho=100&escola={escola.id}').status_code == 200
     assert LogAuditoria.objects.filter(acao='CONSULTA_SENHAS', entidade='COFRE').exists()
+
+# ------------------------------------------------------------------ Cofre do Super Admin: Escola → Sector/Portal → exportar
+def _xlsx_folha(conteudo):
+    import io
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(conteudo))
+    return wb.active
+
+
+@pytest.mark.django_db
+def test_cofre_do_super_admin_exige_escola_ou_pesquisa(escola):
+    _com_inicial(escola, 'DAP')
+    r = _cliente_sa().get('/api/v1/escola-admin/usuarios-credenciais?tamanho=100')
+    assert r.status_code == 200 and r.json()['data'] == [] and r.json()['exige_filtro'] is True
+    assert _cliente_sa().get('/api/v1/escola-admin/usuarios-credenciais?sector=pedagogico').json()['data'] == []
+
+
+@pytest.mark.django_db
+def test_cofre_filtra_por_sector_ou_portal_dentro_da_escola(escola):
+    dap = _com_inicial(escola, 'DAP')
+    prof = _com_inicial(escola, 'PROFESSOR', telefone='841234567')
+    chefe = _com_inicial(escola, 'CHEFE_SECRETARIA')
+    sec = _com_inicial(escola, 'SECRETARIA')
+
+    def ids(sector=''):
+        url = f'/api/v1/escola-admin/usuarios-credenciais?tamanho=100&escola={escola.id}' + (f'&sector={sector}' if sector else '')
+        return {i['id'] for i in _cliente_sa().get(url).json()['data']}
+
+    assert {str(dap.id), str(prof.id), str(chefe.id), str(sec.id)} <= ids()
+    assert ids('pedagogico') == {str(dap.id)}
+    assert ids('professores') == {str(prof.id)}
+    assert ids('secretaria') == {str(chefe.id), str(sec.id)}
+    assert ids('alunos') == set()
+
+
+@pytest.mark.django_db
+def test_exportar_cofre_em_pdf_e_excel_com_as_senhas_do_sector(escola):
+    from apps.accounts.models import LogAuditoria
+    prof = _com_inicial(escola, 'PROFESSOR', telefone='841234567')
+    prof.nome = 'Professor Com Nome Muito Comprido Para Testar'
+    prof.save()
+    dap = _com_inicial(escola, 'DAP')
+    c = _cliente_sa()
+    base = f'/api/v1/escola-admin/usuarios-credenciais/exportar?escola={escola.id}'
+
+    r = c.get(base + '&sector=professores&formato=pdf')
+    assert r.status_code == 200 and r.content[:4] == b'%PDF' and 'no-store' in r['Cache-Control']
+
+    r = c.get(base + '&sector=professores&formato=xlsx')
+    assert r.status_code == 200 and r.content[:2] == b'PK'
+    ws = _xlsx_folha(r.content)
+    celulas = [str(cel.value) for linha in ws.iter_rows() for cel in linha if cel.value is not None]
+    assert '841234567' in celulas and 'Professor Com Nome Muito Comprido Para Testar' in celulas
+    assert si.senha_inicial_efectiva(dap) not in celulas                   # só o sector escolhido
+
+    r = c.get(base + '&formato=xlsx')                                       # todos os sectores
+    celulas = [str(cel.value) for linha in _xlsx_folha(r.content).iter_rows() for cel in linha if cel.value is not None]
+    assert si.senha_inicial_efectiva(dap) in celulas and '841234567' in celulas
+    assert LogAuditoria.objects.filter(acao='EXPORTAR_SENHAS', entidade='COFRE').count() == 3
+
+
+@pytest.mark.django_db
+def test_exportar_cofre_regras_de_acesso_e_validacao(escola):
+    base = '/api/v1/escola-admin/usuarios-credenciais/exportar'
+    c = _cliente_sa()
+    assert c.get(base + '?formato=pdf').status_code == 400                   # sem escola
+    assert c.get(base + f'?escola={escola.id}&formato=docx').status_code == 400
+    assert c.get(base + f'?escola={escola.id}&sector=inventado').status_code == 400
+    assert c.get(base + '?escola=lixo&formato=pdf').status_code == 400
+    # a Direcção e outros perfis nunca exportam
+    dir_ = _direccao(escola)
+    assert dir_.get(base + f'?escola={escola.id}&formato=pdf').status_code == 403
+    # escola sem utilizadores no sector: documento vazio, não erro
+    assert c.get(base + f'?escola={escola.id}&sector=alunos&formato=pdf').status_code == 200
+
+
+@pytest.mark.django_db
+def test_senhas_em_lote_evita_uma_consulta_por_utilizador(escola, django_assert_max_num_queries):
+    import datetime
+    from apps.alunos.models import Aluno
+    from apps.turmas.models import Turma
+    turma = Turma.objects.create(escola=escola, nome='A', grau_ano='10ª Classe', area='Ciências', ano_letivo='2026')
+    for n in range(6):
+        Aluno.objects.create(escola=escola, turma=turma, classe='10ª Classe', nome=f'Aluno{n}', apelido='Cossa',
+                             data_nascimento=datetime.date(2010, 3, 5), genero='M', ano_ingresso=2026)
+    contas = list(Usuario.objects.filter(role='ALUNO', escola=escola))
+    assert len(contas) == 6
+    with django_assert_max_num_queries(3):
+        res = si.senhas_em_lote(contas)
+    assert {v for v, _ in res.values()} == {'05.03.2010'}

@@ -2,7 +2,7 @@
 
 A Direcção só consulta e exporta. O Director da Escola cadastra apenas o Director Pedagógico e a Chefe da Secretaria
 (página Direcção da Escola); aqui todos entram com o perfil SECRETARIA (Administrativo, Escriturário, Arquivista, ...).
-O código de acesso (SECR-...) é gerado pelo sistema; a senha inicial é aleatória (consulta-se no Cofre da Direcção).
+O código de acesso (SECR-...) é gerado pelo sistema; a senha inicial é o número de telefone (ou, sem ele, o código), como nos restantes perfis fora da Direcção.
 """
 import re
 import uuid

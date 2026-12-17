@@ -8,29 +8,17 @@
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 border-bottom pb-3">
             <div>
               <h5 class="fw-bold mb-0 text-warning text-dark"><i class="bi bi-shield-lock-fill text-warning me-2"></i>Cofre Restrito de Utilizadores e Palavras-passe</h5>
-              <small class="text-muted">Visão global de todas as escolas: filtre por Escola → Perfil → pesquisa. Os resultados são paginados.</small>
+              <small class="text-muted">Filtre por Escola → Sector / Portal → pesquisa. Os resultados são paginados e a exportação segue o mesmo filtro.</small>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-              <select id="filtroEscolaCofre" class="form-select form-select-sm" onchange="filtrarUsuariosCofre()" style="width: 220px;" aria-label="Escola"><option value="">Todas as escolas</option></select>
+              <select id="filtroEscolaCofre" class="form-select form-select-sm" onchange="cofreMudouEscola()" style="width: 240px;" aria-label="Escola"><option value="">Seleccione a escola</option></select>
+              <select id="filtroSectorCofre" class="form-select form-select-sm" onchange="filtrarUsuariosCofre()" style="width: 220px;" aria-label="Sector ou portal" disabled><option value="">Seleccione primeiro a escola</option></select>
               <input type="search" id="filtroUsuarioCofre" class="form-control form-control-sm" placeholder="Pesquisar por código, nome ou e-mail..." oninput="filtrarUsuariosCofre(true)" style="width: 260px;">
-              <select id="filtroRoleCofre" class="form-select form-select-sm" onchange="filtrarUsuariosCofre()" style="width: 190px;" aria-label="Perfil">
-                <option value="">Todos os Perfis</option>
-                <option value="SUPERADMIN">SuperAdmin</option>
-                <option value="ADMIN_ESCOLA">Gabinete do Director (GD)</option>
-                <option value="DIRECTOR_ESCOLA">Director da Escola (GD)</option>
-                <option value="DAP">Direcção Pedagógica (DP)</option>
-                <option value="CHEFE_SECRETARIA">Chefe da Secretaria</option>
-                <option value="SECRETARIA">Secretaria (SECR)</option>
-                <option value="FINANCEIRO">Financeiro</option>
-                <option value="PROFESSOR">Professores (PR)</option>
-                <option value="ALUNO">Alunos</option>
-                <option value="ENCARREGADO">Encarregados</option>
-              </select>
               <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-danger btn-sm" onclick="exportarUsuariosPdf()" title="Exportar utilizadores em PDF">
+                <button id="cofreExportarPdf" class="btn btn-outline-danger btn-sm" onclick="exportarCofreSuperAdmin('pdf')" title="Exportar em PDF a escola e o sector seleccionados" disabled>
                   <i class="bi bi-file-earmark-pdf me-1"></i> PDF
                 </button>
-                <button class="btn btn-outline-success btn-sm" onclick="exportarUsuariosExcel()" title="Exportar utilizadores em Excel">
+                <button id="cofreExportarXlsx" class="btn btn-outline-success btn-sm" onclick="exportarCofreSuperAdmin('xlsx')" title="Exportar em Excel a escola e o sector seleccionados" disabled>
                   <i class="bi bi-file-earmark-excel me-1"></i> Excel
                 </button>
               </div>
@@ -56,7 +44,7 @@
                 </tr>
               </thead>
               <tbody id="tabelaCofreUsuariosCorpo">
-                <tr><td colspan="9" class="text-center py-4">A carregar utilizadores...</td></tr>
+                <tr><td colspan="9" class="text-center text-muted py-4">Seleccione a escola (ou pesquise por código, nome ou e-mail) para ver os utilizadores.</td></tr>
               </tbody>
             </table>
           </div>
