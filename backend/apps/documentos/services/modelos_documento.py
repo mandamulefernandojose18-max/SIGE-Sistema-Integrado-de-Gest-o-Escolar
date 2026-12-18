@@ -52,6 +52,9 @@ _CAMPOS_ALUNO = (
     ('morada', 'Morada / residência', ('morada', 'residencia', 'endereco')),
     ('deficiencia', 'Tipo de Deficiência', ('tipo de deficiencia', 'deficiencia', 'necessidade educativa especial')),
     ('nacionalidade', 'Nacionalidade', ('nacionalidade',)),
+    ('ultima_escola', 'Última escola frequentada', ('ultima escola frequentada', 'escola de proveniencia', 'escola anterior', 'ultima escola')),
+    ('ultima_escola_ano', 'Ano na última escola', ('ano na ultima escola', 'ano da ultima escola', 'ano em que frequentou')),
+    ('documentos_processo', 'Documentação do processo individual entregue', ('documentacao do processo individual entregue', 'documentacao do processo individual', 'documentos entregues', 'documentacao entregue')),
     ('orfandade', 'Orfandade', ('orfandade',)),
     ('repetente', 'Repetente', ('repetente',)),
     ('parentesco', 'Parentesco do encarregado', ('grau de parentesco', 'parentesco do encarregado', 'parentesco')),
@@ -774,6 +777,12 @@ def _data(valor):
     return valor.strftime('%d/%m/%Y')
 
 
+def _documentos_entregues(aluno):
+    nomes = dict(aluno.DOCUMENTOS_PROCESSO)
+    entregues = [nomes[c] for c in (aluno.documentos_processo or []) if c in nomes]
+    return f"Sim: {', '.join(entregues)}" if entregues else 'Não'
+
+
 def valores_do_aluno(aluno, escola):
     from apps.alunos.inscricao import e_repetente
     turma = getattr(aluno, 'turma', None)
@@ -797,6 +806,8 @@ def valores_do_aluno(aluno, escola):
         'deficiencia': aluno.get_necessidade_especial_display() if aluno.necessidade_especial else 'Nenhuma',
         'nacionalidade': aluno.nacionalidade, 'orfandade': aluno.get_orfandade_display() if aluno.orfandade else '',
         'repetente': 'Sim' if e_repetente(aluno) else 'Não',
+        'ultima_escola': aluno.ultima_escola, 'ultima_escola_ano': aluno.ultima_escola_ano,
+        'documentos_processo': _documentos_entregues(aluno),
         'parentesco': aluno.get_encarregado_parentesco_display() if aluno.encarregado_parentesco else '',
         'profissao_encarregado': aluno.encarregado_profissao,
         'ano_lectivo': getattr(turma, 'ano_letivo', '') or getattr(escola, 'ano_letivo_ativo', ''),
@@ -847,6 +858,7 @@ def modelo_base_docx(tipo):
         chaves.insert(chaves.index('encarregado') + 1, 'parentesco')
         chaves.insert(chaves.index('parentesco') + 1, 'profissao_encarregado')
         chaves.insert(chaves.index('classe'), 'repetente')
+        chaves += ['ultima_escola', 'ultima_escola_ano', 'documentos_processo']
     chaves += [c for c, _, _ in extras]
     nomes = {c: r for c, r, _ in campos_do_tipo(tipo)}
     tabela = documento.add_table(rows=0, cols=2)

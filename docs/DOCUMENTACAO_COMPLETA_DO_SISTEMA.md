@@ -2546,3 +2546,9 @@ Resposta ao achado 2 da auditoria de segurança (`docs/AUDITORIA_SEGURANCA_2026-
 ### Correcções no recibo e na ficha
 - O encarregado passa a aparecer no recibo; o recibo pedido pelo aluno mostra o último pagamento confirmado (e não uma cobrança pendente); cobranças canceladas não geram documento.
 - No portal, imprimir ou descarregar o recibo exige a autorização; a ficha deixa de inventar classe, área, turno ou ano; datas em dd/mm/aaaa.
+
+## Última escola, documentação do processo individual e fotografia pela câmara (v2.9.229)
+
+- **Matrícula e edição do aluno:** «Última escola frequentada», «Ano» (4 algarismos) e «Documentação do Processo Individual entregue?» (Não / Sim). Com **Sim** assinala-se pelo menos um: BI, Passaporte, DIRE, Certidão de Nascimento, Boletim de Nascimento, Cédula Pessoal, Certificado da classe anterior. Dados em `Aluno.ultima_escola`, `ultima_escola_ano` e `documentos_processo` (migração `alunos.0019`).
+- **Boletim de Matrícula:** mostra os três dados («Sim: …» ou «Não»). Cabe numa única página: só o cabeçalho usa letra menor (8 pt); o corpo mantém-se a 10 pt e só encolhe em casos extremos (muitas disciplinas e textos muito compridos).
+- **Fotografia pela câmara:** botão «Tirar foto» na matrícula, nas fichas de funcionários e professores, na janela de Professores (que passa a ter fotografia) e em «Os meus documentos de identificação e fotografia». Usa a câmara do aparelho (`getUserMedia`), com «Trocar câmara»; a imagem passa pela mesma verificação de meio corpo e, se for recusada, é descartada. Requer HTTPS e a autorização do navegador.

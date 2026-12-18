@@ -2752,9 +2752,13 @@ def construir_elementos_matricula(aluno, escola):
     from .modelos_documento import valores_do_aluno
 
     styles = getSampleStyleSheet()
-    elements = list(gerar_cabecalho_mec(
-        styles, _obter_campo_escola(escola, 'nome', ''), _obter_campo_escola(escola, 'provincia', ''),
-        _obter_campo_escola(escola, 'distrito', ''), compacto=True, escola=escola))
+    # Só o cabeçalho leva letra pequena, para o boletim caber numa página sem reduzir o resto
+    elements = [ParagrafoCompacto(e.text, e.style.fontName, 8, 9.4, 1) if isinstance(e, _ReportLabParagraph) else e
+                for e in gerar_cabecalho_mec(
+                    styles, _obter_campo_escola(escola, 'nome', ''), _obter_campo_escola(escola, 'provincia', ''),
+                    _obter_campo_escola(escola, 'distrito', ''), compacto=True, escola=escola)]
+    for emblema in (e for e in elements if isinstance(e, RLImage)):
+        emblema.drawWidth = emblema.drawHeight = 0.75 * cm
     v = valores_do_aluno(aluno, escola)
     valor = lambda chave: v.get(chave) or '______________________'
     ano = v.get('ano_lectivo') or '______'
@@ -2763,7 +2767,7 @@ def construir_elementos_matricula(aluno, escola):
     seccao = ParagraphStyle('MatSeccao', parent=styles['Normal'], fontSize=10, leading=13, fontName='Times-Bold',
                             textColor=colors.HexColor('#1e3a8a'))
     elements.append(Paragraph(f'BOLETIM DE MATRÍCULA — ANO LECTIVO {ano}', titulo))
-    elements.append(Spacer(1, 0.25 * cm))
+    elements.append(Spacer(1, 0.1 * cm))
 
     blocos = (
         ('1. IDENTIFICAÇÃO DO ALUNO', (
@@ -2778,7 +2782,8 @@ def construir_elementos_matricula(aluno, escola):
             ('Profissão do encarregado', 'profissao_encarregado'), ('Contacto', 'contacto_encarregado'))),
         ('3. DADOS DA MATRÍCULA', (
             ('Classe', 'classe'), ('Secção / Área', 'area'), ('Turma', 'turma'), ('Turno', 'turno'),
-            ('Sala', 'sala'), ('Data da matrícula', 'data_matricula'), ('Repetente', 'repetente'))),
+            ('Sala', 'sala'), ('Data da matrícula', 'data_matricula'), ('Repetente', 'repetente'),
+            ('Última escola frequentada', 'ultima_escola'), ('Ano na última escola', 'ultima_escola_ano'))),
     )
     foto = _imagem_de_aluno(aluno)
     for nome_bloco, linhas in blocos:
@@ -2802,7 +2807,17 @@ def construir_elementos_matricula(aluno, escola):
                 ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
             ]))
         elements.append(tabela)
-        elements.append(Spacer(1, 0.2 * cm))
+        if nome_bloco.startswith('3.'):   # linha a toda a largura: o nome do campo é comprido
+            entregue = Table([[ParagrafoCompacto(
+                '<b>Documentação do Processo Individual entregue:</b> ' + _html_seguro(valor('documentos_processo')),
+                'Times-Roman', 10, 12, 0)]], colWidths=[18.0 * cm])
+            entregue.setStyle(TableStyle([
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
+                ('TOPPADDING', (0, 0), (-1, -1), 1.5),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5),
+            ]))
+            elements.append(entregue)
+        elements.append(Spacer(1, 0.12 * cm))
 
     from apps.alunos.inscricao import disciplinas_de_matricula, e_repetente
     disciplinas = disciplinas_de_matricula(aluno, escola) if (v.get('classe') or v.get('turma')) else []
@@ -2837,7 +2852,7 @@ def construir_elementos_matricula(aluno, escola):
 class _PaginaUnica(Flowable):
     """Boletim sempre numa só folha: o corpo encolhe o necessário e as assinaturas ficam no fundo."""
 
-    def __init__(self, corpo, rodape, folga=0.3 * cm):
+    def __init__(self, corpo, rodape, folga=0.12 * cm):
         super().__init__()
         self.corpo, self.rodape, self.folga = corpo, rodape, folga
 

@@ -487,7 +487,8 @@ async function modalNovoProfessor() {
           </div>
         </div>
       </div>
-      <div class="mt-3">${SigeId.bloco('profDocs', 'professor', null)}</div>
+      <div class="mt-3">${SigeId.fotoHtml('prof')}</div>
+      <div class="mt-2">${SigeId.bloco('profDocs', 'professor', null)}</div>
       <div class="d-flex justify-content-end gap-2 mt-4">
         <button type="button" class="btn btn-light btn-sm" onclick="fecharModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary btn-sm px-4">Cadastrar Docente & Alocar</button>
@@ -554,6 +555,7 @@ async function modalNovoProfessor() {
         distrito: document.getElementById('mpDistrito').value || undefined,
         carga_horaria_semanal: Number(document.getElementById('mpCarga').value)
       };
+      if (SigeId.fotoValor('prof')) body.foto_base64 = SigeId.fotoValor('prof');
       const res = await apiFetch('/api/v1/professores', {
         method: 'POST',
         body: JSON.stringify(body)
@@ -754,7 +756,8 @@ async function modalEditarProfessor(profId) {
             </div>
           </div>
         </div>
-        <div class="mt-3">${SigeId.bloco('profDocs', 'professor', p.id)}</div>
+        <div class="mt-3">${SigeId.fotoHtml('prof')}</div>
+        <div class="mt-2">${SigeId.bloco('profDocs', 'professor', p.id)}</div>
         <div class="d-flex gap-2 justify-content-between align-items-center mt-4 pt-2 border-top">
           <button type="button" class="btn btn-outline-danger btn-sm" onclick="fecharModal(); excluirProfessor('${p.id}');">
             <i class="bi bi-trash me-1"></i>Eliminar Docente
@@ -772,6 +775,7 @@ async function modalEditarProfessor(profId) {
     }
 
     SigeId.montar('profDocs');
+    if (p.tem_foto) SigeId.carregarFoto('prof', `/api/v1/professores/${profId}/foto/`);
     document.getElementById('formModalEditarProf').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -795,6 +799,7 @@ async function modalEditarProfessor(profId) {
           carga_maxima_por_classe: cargasMap,
           ativo: document.getElementById('mpeAtivo').value === 'true'
         };
+        if (SigeId.fotoValor('prof') !== undefined) body.foto_base64 = SigeId.fotoValor('prof');
         const updateRes = await apiFetch(`/api/v1/professores/${profId}`, {
           method: 'PUT',
           body: JSON.stringify(body)

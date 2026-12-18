@@ -9211,6 +9211,7 @@ async function modalEditarAluno(id) {
             <small class="text-muted" style="font-size: 0.72rem;">Pode deixar pendente e gerar automaticamente.</small>
           </div>
           ${SigeRepetente.html('me', a)}
+          ${SigeProcesso.html('me', a)}
           <div class="col-md-3">
             <label class="form-label small fw-semibold">Data de Nascimento</label>
             <input type="date" id="meNasc" class="form-control" required value="${dtNasc}">
@@ -9330,6 +9331,9 @@ async function modalEditarAluno(id) {
         const repet = SigeRepetente.ler('me');
         if (repet.erro) return alert(repet.erro);
         Object.assign(body, repet.campos);
+        const percurso = SigeProcesso.ler('me');
+        if (percurso.erro) return alert(percurso.erro);
+        Object.assign(body, percurso.campos);
         if (SigeId.fotoValor('me') !== undefined) body.foto_base64 = SigeId.fotoValor('me');
 
         const resUp = await apiFetch(`/api/v1/alunos/${id}`, {
@@ -9703,6 +9707,7 @@ async function modalNovoAluno() {
         </div>
 
         ${SigeRepetente.html('ma', {})}
+          ${SigeProcesso.html('ma', {})}
 
         <div class="col-md-4">
           <label class="form-label small fw-semibold">Data de Nascimento</label>
@@ -9789,8 +9794,11 @@ async function modalNovoAluno() {
       const areaVal = document.getElementById('maArea')?.value || 'Geral';
       const repet = SigeRepetente.ler('ma');
       if (repet.erro) return alert(repet.erro);
+      const percurso = SigeProcesso.ler('ma');
+      if (percurso.erro) return alert(percurso.erro);
       const body = {
         ...repet.campos,
+        ...percurso.campos,
         foto_base64: SigeId.fotoValor('ma') || undefined,
         escola_id: escola_id || undefined,
         nome: document.getElementById('maNome').value,
@@ -10446,7 +10454,8 @@ async function modalNovoProfessor() {
           </div>
         </div>
       </div>
-      <div class="mt-3">${SigeId.bloco('profDocs', 'professor', null)}</div>
+      <div class="mt-3">${SigeId.fotoHtml('prof')}</div>
+      <div class="mt-2">${SigeId.bloco('profDocs', 'professor', null)}</div>
       <div class="d-flex justify-content-end gap-2 mt-4">
         <button type="button" class="btn btn-light btn-sm" onclick="fecharModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary btn-sm px-4">Cadastrar Docente & Alocar</button>
@@ -10513,6 +10522,7 @@ async function modalNovoProfessor() {
         distrito: document.getElementById('mpDistrito').value || undefined,
         carga_horaria_semanal: Number(document.getElementById('mpCarga').value)
       };
+      if (SigeId.fotoValor('prof')) body.foto_base64 = SigeId.fotoValor('prof');
       const res = await apiFetch('/api/v1/professores', {
         method: 'POST',
         body: JSON.stringify(body)
@@ -10713,7 +10723,8 @@ async function modalEditarProfessor(profId) {
             </div>
           </div>
         </div>
-        <div class="mt-3">${SigeId.bloco('profDocs', 'professor', p.id)}</div>
+        <div class="mt-3">${SigeId.fotoHtml('prof')}</div>
+        <div class="mt-2">${SigeId.bloco('profDocs', 'professor', p.id)}</div>
         <div class="d-flex gap-2 justify-content-between align-items-center mt-4 pt-2 border-top">
           <button type="button" class="btn btn-outline-danger btn-sm" onclick="fecharModal(); excluirProfessor('${p.id}');">
             <i class="bi bi-trash me-1"></i>Eliminar Docente
@@ -10731,6 +10742,7 @@ async function modalEditarProfessor(profId) {
     }
 
     SigeId.montar('profDocs');
+    if (p.tem_foto) SigeId.carregarFoto('prof', `/api/v1/professores/${profId}/foto/`);
     document.getElementById('formModalEditarProf').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -10754,6 +10766,7 @@ async function modalEditarProfessor(profId) {
           carga_maxima_por_classe: cargasMap,
           ativo: document.getElementById('mpeAtivo').value === 'true'
         };
+        if (SigeId.fotoValor('prof') !== undefined) body.foto_base64 = SigeId.fotoValor('prof');
         const updateRes = await apiFetch(`/api/v1/professores/${profId}`, {
           method: 'PUT',
           body: JSON.stringify(body)

@@ -75,6 +75,16 @@ class Aluno(models.Model):
     repetente = models.BooleanField(default=False)
     repetencia_classe = models.CharField(max_length=50, blank=True, default='')
     disciplinas_inscritas = models.JSONField(default=list, blank=True)
+
+    # Percurso anterior e documentação do processo individual entregue na matrícula
+    DOCUMENTOS_PROCESSO = [
+        ('BI', 'BI'), ('PASSAPORTE', 'Passaporte'), ('DIRE', 'DIRE'), ('CERTIDAO_NASCIMENTO', 'Certidão de Nascimento'),
+        ('BOLETIM_NASCIMENTO', 'Boletim de Nascimento'), ('CEDULA', 'Cédula Pessoal'),
+        ('CERTIFICADO_ANTERIOR', 'Certificado da classe anterior'),
+    ]
+    ultima_escola = models.CharField(max_length=150, blank=True, default='')
+    ultima_escola_ano = models.CharField(max_length=4, blank=True, default='')
+    documentos_processo = models.JSONField(default=list, blank=True)  # vazio = não entregou
     foto_base64 = models.TextField(blank=True, default='')  # fotografia meio corpo (opcional)
 
     created_at = models.DateTimeField(auto_now_add=True)

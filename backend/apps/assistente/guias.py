@@ -368,6 +368,17 @@ GUIAS = [
                 ' corpo inteiro', ' foto do aluno', ' fotografia do aluno', ' carregar foto', ' carregar fotografia'],
      'texto': 'A fotografia é opcional e tem de ser de meio corpo, de frente, com o rosto bem visível. É verificada logo que a escolhe: fotografia de corpo inteiro (da cabeça aos pés), sem rosto visível ou que não seja uma imagem é recusada '
               'e apagada no momento, sem ficar guardada. Se uma fotografia correcta for recusada, aproxime o enquadramento (cabeça e tronco) e use boa luz.'},
+    {'id': 'percurso_processo_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' ultima escola', ' escola anterior', ' escola de proveniencia', ' documentacao do processo individual', ' processo individual', ' documentos entregues', ' documentacao entregue'],
+     'texto': 'Na matrícula (e em Editar aluno) registam-se a "Última escola frequentada" e o "Ano". Em "Documentação do Processo Individual entregue?" escolha "Sim" para aparecer a lista e assinalar o que foi entregue (BI, Passaporte, DIRE, Certidão de Nascimento, Boletim de Nascimento, Cédula Pessoal, Certificado da classe anterior) ou "Não". '
+              'Estes dados saem no Boletim de Matrícula.'},
+    {'id': 'camara_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' tirar foto', ' tirar a foto', ' tirar fotografia', ' tirar a fotografia', ' usar a camara', ' pela camara', ' camara nao abre', ' webcam'],
+     'texto': 'Junto da fotografia há o botão "Tirar foto", que abre a câmara do aparelho: enquadre cabeça e tronco e carregue em "Capturar" ("Trocar câmara" muda entre a da frente e a de trás). Também pode importar um ficheiro. '
+              'Se o navegador pedir autorização para a câmara, aceite; uma fotografia recusada não é guardada e pode tirar outra.'},
+    {'id': 'camara_pessoal_guia', 'destino': 'professor-perfil', 'rotulo': 'Abrir o Meu Perfil',
+     'chaves': [' tirar foto', ' tirar a foto', ' tirar fotografia', ' tirar a fotografia', ' usar a camara', ' pela camara', ' webcam'],
+     'texto': 'No Meu Perfil, em "Os meus documentos de identificação e fotografia", o botão "Tirar foto" abre a câmara do aparelho; capture a meio corpo. Também pode importar um ficheiro.'},
     {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' codigo de acesso do aluno', ' codigo de acesso do encarregado', ' ver o codigo de acesso', ' codigo do encarregado', ' acesso do encarregado', ' encarregado de educacao acede', ' profissao do encarregado', ' encarregado e o pai', ' encarregado sou eu'],
      'texto': 'Ao matricular, o sistema gera o código do aluno e também o código do encarregado de educação (começa por EE), que dá acesso ao Portal do educando. '

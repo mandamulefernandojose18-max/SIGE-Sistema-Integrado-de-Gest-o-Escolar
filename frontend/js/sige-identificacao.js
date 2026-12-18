@@ -169,6 +169,7 @@
       '<div class="d-flex align-items-center gap-2 mt-1">' +
       '<img id="' + prefixo + '_foto_img" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #ccc;display:none;">' +
       '<input type="file" id="' + prefixo + '_foto_input" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" onchange="SigeId.escolherFoto(\'' + prefixo + '\', this)">' +
+      '<button type="button" class="btn btn-outline-primary btn-sm text-nowrap" onclick="SigeId.tirarFoto(\'' + prefixo + '\')"><i class="bi bi-camera me-1"></i>Tirar foto</button>' +
       '<button type="button" id="' + prefixo + '_foto_apagar" class="btn btn-outline-danger btn-sm" style="display:none;" onclick="SigeId.removerFoto(\'' + prefixo + '\')" title="Remover fotografia"><i class="bi bi-trash"></i></button>' +
       '</div></div>';
   }
@@ -195,6 +196,69 @@
       input.value = '';
       aviso(e.message, 'danger');
     });
+  }
+
+  function tirarFoto(prefixo) {
+    camara(function (url) {
+      return validarFoto(url).then(function () {
+        fotos[prefixo] = url;
+        previa(prefixo, url);
+        if (prefixo === 'minha') guardarMinhaFoto(url);
+      });
+    });
+  }
+
+  // Câmara do aparelho: `aceitar(dataUrl)` valida; se recusar, a imagem é descartada e pode tirar outra
+  function camara(aceitar) {
+    var midia = navigator.mediaDevices;
+    if (!midia || !midia.getUserMedia) return aviso('Este navegador não permite usar a câmara. Importe a fotografia.', 'danger');
+    var fundo = document.createElement('div');
+    fundo.setAttribute('data-sige-camara', '1');
+    fundo.style.cssText = 'position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:12px;';
+    fundo.innerHTML = '<div class="bg-body rounded p-3 text-center" style="max-width:520px;width:100%;">' +
+      '<video autoplay playsinline muted class="rounded w-100 bg-dark" style="max-height:60vh;"></video>' +
+      '<div class="small text-danger my-1" data-erro></div>' +
+      '<div class="d-flex justify-content-center gap-2 flex-wrap">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-capturar disabled><i class="bi bi-camera me-1"></i>Capturar</button>' +
+      '<button type="button" class="btn btn-outline-secondary btn-sm" data-trocar><i class="bi bi-arrow-repeat me-1"></i>Trocar câmara</button>' +
+      '<button type="button" class="btn btn-light btn-sm" data-cancelar>Cancelar</button></div></div>';
+    document.body.appendChild(fundo);
+    var video = fundo.querySelector('video'), erro = fundo.querySelector('[data-erro]');
+    var capturar = fundo.querySelector('[data-capturar]');
+    var lado = 'user', fluxo = null, fechado = false;
+
+    function parar() { if (fluxo) fluxo.getTracks().forEach(function (t) { t.stop(); }); fluxo = null; }
+    function fechar() {
+      fechado = true; parar(); fundo.remove();
+      document.removeEventListener('hidden.bs.modal', fechar);
+    }
+    function ligar() {
+      parar(); capturar.disabled = true; erro.textContent = '';
+      midia.getUserMedia({ video: { facingMode: { ideal: lado } }, audio: false }).then(function (s) {
+        if (fechado) return s.getTracks().forEach(function (t) { t.stop(); });
+        fluxo = s; video.srcObject = s; capturar.disabled = false;
+      }).catch(function (e) {
+        erro.textContent = e && e.name === 'NotAllowedError'
+          ? 'Autorize o acesso à câmara nas definições do navegador e tente de novo.'
+          : 'Não foi possível abrir a câmara deste aparelho. Importe a fotografia.';
+      });
+    }
+    capturar.onclick = function () {
+      if (!video.videoWidth) return;
+      var escala = Math.min(1, 480 / Math.max(video.videoWidth, video.videoHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(video.videoWidth * escala); c.height = Math.round(video.videoHeight * escala);
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+      capturar.disabled = true; erro.textContent = '';
+      aceitar(c.toDataURL('image/jpeg', 0.85)).then(fechar).catch(function (e) {
+        erro.textContent = (e && e.message) || 'Fotografia recusada.';
+        capturar.disabled = false;
+      });
+    };
+    fundo.querySelector('[data-trocar]').onclick = function () { lado = lado === 'user' ? 'environment' : 'user'; ligar(); };
+    fundo.querySelector('[data-cancelar]').onclick = fechar;
+    document.addEventListener('hidden.bs.modal', fechar);
+    ligar();
   }
 
   function removerFoto(prefixo) {
@@ -231,9 +295,48 @@
   window.SigeId = {
     bloco: bloco, montar: montar, escolher: escolher, retirar: retirar, enviarPendentes: enviarPendentes,
     descarregar: descarregar, apagar: apagar, exportar: exportar, exportarPessoal: exportarPessoal, abrir: abrir,
-    validarFoto: validarFoto, fotoHtml: fotoHtml, escolherFoto: escolherFoto, removerFoto: removerFoto,
+    validarFoto: validarFoto, camara: camara, tirarFoto: tirarFoto, fotoHtml: fotoHtml, escolherFoto: escolherFoto, removerFoto: removerFoto,
     fotoValor: fotoValor, carregarFoto: carregarFoto, meus: meus, meusHtml: meusHtml, montarMeus: montarMeus
   };
+
+  // ---------------------------------------------------------------- última escola e documentos do processo (matrícula)
+  var DOCS_PROCESSO = [['BI', 'BI'], ['PASSAPORTE', 'Passaporte'], ['DIRE', 'DIRE'], ['CERTIDAO_NASCIMENTO', 'Certidão de Nascimento'],
+    ['BOLETIM_NASCIMENTO', 'Boletim de Nascimento'], ['CEDULA', 'Cédula Pessoal'], ['CERTIFICADO_ANTERIOR', 'Certificado da classe anterior']];
+
+  function processoHtml(p, a) {
+    a = a || {};
+    var marcados = a.documentos_processo || [];
+    return '<div class="col-md-6"><label class="form-label small fw-semibold">Última escola frequentada</label>' +
+      '<input type="text" id="' + p + 'UltimaEscola" class="form-control" maxlength="150" value="' + esc(a.ultima_escola || '') + '"></div>' +
+      '<div class="col-md-2"><label class="form-label small fw-semibold">Ano</label>' +
+      '<input type="text" id="' + p + 'UltimaEscolaAno" class="form-control" inputmode="numeric" maxlength="4" placeholder="Ex.: 2025" value="' + esc(a.ultima_escola_ano || '') + '"></div>' +
+      '<div class="col-md-4"><label class="form-label small fw-semibold">Documentação do Processo Individual entregue?</label>' +
+      '<select id="' + p + 'DocsEntregues" class="form-select" onchange="SigeProcesso.alternar(\'' + p + '\')">' +
+      '<option value="nao"' + (marcados.length ? '' : ' selected') + '>Não</option>' +
+      '<option value="sim"' + (marcados.length ? ' selected' : '') + '>Sim</option></select></div>' +
+      '<div class="col-12" id="' + p + 'DocsLista"' + (marcados.length ? '' : ' style="display:none;"') + '><div class="border rounded p-2 row g-1 m-0">' +
+      DOCS_PROCESSO.map(function (d) {
+        return '<div class="col-sm-6 col-lg-3"><div class="form-check mb-0">' +
+          '<input class="form-check-input" type="checkbox" id="' + p + 'Doc_' + d[0] + '" value="' + d[0] + '"' + (marcados.indexOf(d[0]) >= 0 ? ' checked' : '') + '>' +
+          '<label class="form-check-label small" for="' + p + 'Doc_' + d[0] + '">' + esc(d[1]) + '</label></div></div>';
+      }).join('') + '</div></div>';
+  }
+
+  function processoAlternar(p) {
+    el(p + 'DocsLista').style.display = el(p + 'DocsEntregues').value === 'sim' ? '' : 'none';
+  }
+
+  function processoLer(p) {
+    if (!el(p + 'DocsEntregues')) return { campos: {} };
+    var ano = el(p + 'UltimaEscolaAno').value.trim();
+    if (ano && !/^(19|20)\d{2}$/.test(ano)) return { erro: 'Última escola: indique o ano com 4 algarismos (ex.: 2025).' };
+    var sim = el(p + 'DocsEntregues').value === 'sim';
+    var docs = sim ? Array.prototype.map.call(document.querySelectorAll('#' + p + 'DocsLista input:checked'), function (c) { return c.value; }) : [];
+    if (sim && !docs.length) return { erro: 'Documentação entregue «Sim»: assinale os documentos entregues.' };
+    return { campos: { ultima_escola: el(p + 'UltimaEscola').value.trim(), ultima_escola_ano: ano, documentos_processo: docs } };
+  }
+
+  window.SigeProcesso = { html: processoHtml, alternar: processoAlternar, ler: processoLer };
 
   // ---------------------------------------------------------------- repetente e disciplinas (matrícula)
   var disc = {};  // prefixo -> { aluno, inscritas: [ids], marcadas: {id: bool} }

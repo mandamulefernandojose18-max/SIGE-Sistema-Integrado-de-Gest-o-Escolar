@@ -118,6 +118,7 @@
       '    <div class="d-flex align-items-center gap-2">' +
       '      <img id="' + prefixo + '_foto_prev" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #ccc;display:none;">' +
       '      <input type="file" id="' + prefixo + '_foto_ficheiro" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" onchange="SigeFicha.escolherFoto(\'' + prefixo + '\', this)">' +
+ '      <button type="button" class="btn btn-outline-primary btn-sm text-nowrap" onclick="SigeFicha.tirarFoto(\'' + prefixo + '\')"><i class="bi bi-camera me-1"></i>Tirar foto</button>' +
       '      <button type="button" class="btn btn-outline-danger btn-sm" id="' + prefixo + '_foto_remover" style="display:none;" onclick="SigeFicha.removerFoto(\'' + prefixo + '\')" title="Remover fotografia"><i class="bi bi-trash"></i></button>' +
       '    </div></div>' +
       '</div>' +
@@ -195,6 +196,15 @@
     });
   }
 
+  function tirarFoto(prefixo) {
+    SigeId.camara(function (url) {
+      return SigeId.validarFoto(url).then(function () {
+        estado[prefixo] = { foto: url };
+        mostrarPrevia(prefixo, url);
+      });
+    });
+  }
+
   function removerFoto(prefixo) {
     estado[prefixo] = { foto: '' };
     var inp = el(prefixo, 'foto_ficheiro'); if (inp) inp.value = '';
@@ -237,6 +247,6 @@
     return { campos: campos };
   }
 
-  window.SigeFicha = { opcoes: opcoes, html: html, ler: ler, aoMudarProvincia: aoMudarProvincia, escolherFoto: escolherFoto,
+  window.SigeFicha = { opcoes: opcoes, html: html, ler: ler, aoMudarProvincia: aoMudarProvincia, escolherFoto: escolherFoto, tirarFoto: tirarFoto,
     removerFoto: removerFoto, carregarFoto: carregarFoto, esc: esc };
 })();

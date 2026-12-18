@@ -2,6 +2,7 @@
 import io
 import zipfile
 
+import pymupdf
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient
@@ -50,6 +51,36 @@ def _matricular(cenario, **extra):
              'classe': '8ª Classe', **extra}
     return cenario['secretaria'].post(URL_ALUNOS, corpo, format='json')
 
+
+@pytest.mark.django_db
+class TestPercursoAnterior:
+    def test_ultima_escola_e_documentos_entregues_gravam_e_saem_no_boletim(self, cenario):
+        r = _matricular(cenario, ultima_escola='Escola Primária Anterior', ultima_escola_ano='2025',
+                        documentos_processo=[c for c, _ in Aluno.DOCUMENTOS_PROCESSO])
+        assert r.status_code == 201, r.data
+        a = Aluno.objects.get(id=r.data['data']['id'])
+        assert (a.ultima_escola_ano, a.documentos_processo) == ('2025', [c for c, _ in Aluno.DOCUMENTOS_PROCESSO])
+        pdf = cenario['secretaria'].get(f'/api/v1/impressao/matricula/{a.id}/pdf?carimbo=nao')
+        assert pdf.status_code == 200
+        with pymupdf.open(stream=pdf.content, filetype='pdf') as d:
+            assert d.page_count == 1
+            texto = d[0].get_text()
+            letras = {s['text'].strip(): round(s['size'], 1)
+                      for b in d[0].get_text('dict')['blocks'] for l in b.get('lines', []) for s in l['spans']}
+        assert 'Escola Primária Anterior' in texto and '2025' in texto
+        assert 'Documentação do Processo Individual entregue:' in texto
+        assert 'Sim: BI, Passaporte, DIRE' in texto
+        # só o cabeçalho é pequeno; o corpo mantém-se a 10 pt (a página não foi encolhida)
+        assert letras['REPÚBLICA DE MOÇAMBIQUE'] == 8.0 and letras['Nome completo'] == 10.0
+
+        r = cenario['secretaria'].patch(f'{URL_ALUNOS}{a.id}/', {'documentos_processo': []}, format='json')
+        assert r.status_code == 200, r.data
+        a.refresh_from_db()
+        assert a.documentos_processo == [] and a.ultima_escola == 'Escola Primária Anterior'
+
+    def test_ano_e_documento_invalidos_sao_recusados(self, cenario):
+        assert _matricular(cenario, ultima_escola_ano='25').status_code == 400
+        assert _matricular(cenario, documentos_processo=['OUTRA_COISA']).status_code == 400
 
 @pytest.mark.django_db
 class TestRepetente:

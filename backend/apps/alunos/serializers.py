@@ -34,6 +34,10 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     repetente = serializers.BooleanField(required=False)
     disciplinas_inscritas = serializers.ListField(child=serializers.UUIDField(), required=False, write_only=True)
     foto_base64 = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    ultima_escola_ano = serializers.RegexField(r'^(19|20)[0-9]{2}$', required=False, allow_blank=True,
+                                               error_messages={'invalid': 'Indique o ano com 4 algarismos (ex.: 2025).'})
+    documentos_processo = serializers.ListField(
+        child=serializers.ChoiceField(choices=Aluno.DOCUMENTOS_PROCESSO), required=False)
     tem_foto = serializers.SerializerMethodField()
 
     def get_tem_foto(self, obj):
@@ -78,6 +82,7 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             'encarregado_parentesco', 'encarregado_profissao', 'codigo_acesso', 'codigo_encarregado', 'status',
             'orfandade', 'necessidade_especial', 'meio_transporte', 'tempo_casa_escola', 'local_residencia',
             'repetente', 'disciplinas_inscritas', 'foto_base64', 'tem_foto',
+            'ultima_escola', 'ultima_escola_ano', 'documentos_processo',
             'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'codigo_encarregado']
