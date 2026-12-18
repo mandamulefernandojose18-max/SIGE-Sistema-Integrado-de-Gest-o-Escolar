@@ -846,7 +846,10 @@ def modelo_base_docx(tipo):
         p = documento.add_paragraph()
         p.alignment = 1
         p.paragraph_format.space_after = Pt(2)
-        p.add_run(texto).bold = True
+        run = p.add_run(texto)
+        run.bold = True
+        if texto == '{{escola}}':
+            run.font.size = Pt(14)   # nome da escola em destaque
     extras = {'RECIBO': _CAMPOS_RECIBO, 'DECLARACAO': _CAMPOS_NOTAS, 'CERTIFICADO': _CAMPOS_NOTAS}.get(tipo, ())
     chaves = ['nome_completo', 'codigo_aluno', 'data_nascimento', 'genero', 'numero_documento', 'pai', 'mae',
               'naturalidade', 'encarregado', 'contacto_encarregado', 'classe', 'area', 'turma', 'turno', 'ano_lectivo']

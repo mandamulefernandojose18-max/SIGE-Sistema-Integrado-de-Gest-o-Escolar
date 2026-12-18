@@ -72,6 +72,7 @@ class TestPercursoAnterior:
         assert 'Sim: BI, Passaporte, DIRE' in texto
         # só o cabeçalho é pequeno; o corpo mantém-se a 10 pt (a página não foi encolhida)
         assert letras['REPÚBLICA DE MOÇAMBIQUE'] == 8.0 and letras['Nome completo'] == 10.0
+        assert letras[a.escola.nome.upper()] == 11.5      # o nome da escola sai maior
 
         r = cenario['secretaria'].patch(f'{URL_ALUNOS}{a.id}/', {'documentos_processo': []}, format='json')
         assert r.status_code == 200, r.data

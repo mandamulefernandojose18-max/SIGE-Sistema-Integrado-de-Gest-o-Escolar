@@ -373,6 +373,10 @@ GUIAS = [
      'chaves': [' ultima escola', ' escola anterior', ' escola de proveniencia', ' documentacao do processo individual', ' processo individual', ' documentos entregues', ' documentacao entregue'],
      'texto': 'Na matrícula (e em Editar aluno) registam-se a "Última escola frequentada" e o "Ano". Em "Documentação do Processo Individual entregue?" escolha "Sim" para aparecer a lista e assinalar o que foi entregue (BI, Passaporte, DIRE, Certidão de Nascimento, Boletim de Nascimento, Cédula Pessoal, Certificado da classe anterior) ou "Não". '
               'Estes dados saem no Boletim de Matrícula.'},
+    {'id': 'editar_aluno_dados_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' editar aluno', ' editar o aluno', ' editar dados do aluno', ' editar os dados do aluno', ' area vazia', ' area desaparece', ' turma desaparece', ' mudar a area do aluno', ' mudar a seccao do aluno'],
+     'texto': 'Em Editar aluno, a Classe, a Secção / Área e a Turma aparecem como estão gravadas e o sistema não as retira: só mudam se as alterar. '
+              'Se mudar a Classe, escolha também a turma da nova classe (ou "Sem turma"); o sistema avisa antes de guardar.'},
     {'id': 'camara_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' tirar foto', ' tirar a foto', ' tirar fotografia', ' tirar a fotografia', ' usar a camara', ' pela camara', ' camara nao abre', ' webcam'],
      'texto': 'A fotografia escolhe-se de uma de duas formas: "Importar foto" (um ficheiro) ou "Tirar foto", que abre a câmara do aparelho: enquadre cabeça e tronco e carregue em "Capturar" ("Trocar câmara" muda entre a da frente e a de trás). '

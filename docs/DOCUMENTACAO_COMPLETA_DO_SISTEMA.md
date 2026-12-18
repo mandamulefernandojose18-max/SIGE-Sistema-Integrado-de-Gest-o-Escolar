@@ -2559,3 +2559,10 @@ Resposta ao achado 2 da auditoria de segurança (`docs/AUDITORIA_SEGURANCA_2026-
 - **Direcção da Escola (Definições da escola):** cada membro passa a ter fotografia meio corpo e documentos de identificação (opcionais). O separador Direcção do painel do Super Admin não os pede.
 - **Correcção:** faltava o campo **Categoria** no formulário das Definições, pelo que Adicionar e Editar não abriam (desde a v2.9.194).
 - **API:** `GET /api/v1/escola-admin/direccao/{id}` (com a fotografia) e `foto_base64` no `POST`/`PATCH`; documentos por `titular=funcionario`.
+
+## Editar aluno sem perder dados e nome da escola no boletim (v2.9.231)
+
+- **Editar aluno:** Classe, Secção / Área e Turma abrem com o que está gravado e o sistema não as retira; continuam editáveis. O mesmo para província e distrito.
+- **Causa:** a regra «filtros sempre limpos» (que acrescenta «-- Escolha --») aplicava-se também à Área desta ficha, e a lista de áreas era refeita a partir do Plano Curricular. Os três campos levam agora `data-sem-placeholder`.
+- **Turma de outra classe:** ao mudar a Classe ou a Turma, se não coincidirem, o sistema avisa e não grava até escolher.
+- **Boletim de Matrícula:** nome da escola a 11,5 pt no PDF e 14 pt no modelo base em Word; continua numa só página.

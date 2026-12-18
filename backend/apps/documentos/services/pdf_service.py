@@ -2752,11 +2752,14 @@ def construir_elementos_matricula(aluno, escola):
     from .modelos_documento import valores_do_aluno
 
     styles = getSampleStyleSheet()
-    # Só o cabeçalho leva letra pequena, para o boletim caber numa página sem reduzir o resto
-    elements = [ParagrafoCompacto(e.text, e.style.fontName, 8, 9.4, 1) if isinstance(e, _ReportLabParagraph) else e
-                for e in gerar_cabecalho_mec(
-                    styles, _obter_campo_escola(escola, 'nome', ''), _obter_campo_escola(escola, 'provincia', ''),
-                    _obter_campo_escola(escola, 'distrito', ''), compacto=True, escola=escola)]
+    # Só o cabeçalho leva letra pequena, para o boletim caber numa página sem reduzir o resto;
+    # o nome da escola (última linha do cabeçalho) sai maior
+    cabecalho = gerar_cabecalho_mec(
+        styles, _obter_campo_escola(escola, 'nome', ''), _obter_campo_escola(escola, 'provincia', ''),
+        _obter_campo_escola(escola, 'distrito', ''), compacto=True, escola=escola)
+    nome_escola = [e for e in cabecalho if isinstance(e, _ReportLabParagraph)][-1]
+    elements = [ParagrafoCompacto(e.text, e.style.fontName, *((11.5, 13.5) if e is nome_escola else (8, 9.4)), 1)
+                if isinstance(e, _ReportLabParagraph) else e for e in cabecalho]
     for emblema in (e for e in elements if isinstance(e, RLImage)):
         emblema.drawWidth = emblema.drawHeight = 0.75 * cm
     v = valores_do_aluno(aluno, escola)

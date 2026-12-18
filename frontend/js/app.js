@@ -9102,6 +9102,11 @@ async function modalEditarAluno(id) {
     const turmas = turmasRes.data || (Array.isArray(turmasRes) ? turmasRes : []) || [];
     window._modalEditarAlunoTurmasCache = turmas;
     const turmaAtualId = a.turma_id || (typeof a.turma === 'object' ? a.turma?.id : a.turma) || '';
+    // O que o aluno já tem (classe, área, turma, localização) nunca é retirado pelo sistema: só muda se for editado.
+    if (turmaAtualId && !turmas.some(t => t.id === turmaAtualId)) {
+      turmas.push({ id: turmaAtualId, nome: a.turma_nome || 'Turma actual', grau_ano: a.turma_grau || a.classe || '',
+        area: a.turma?.area || a.turma_area || 'Geral', turno: a.turma?.turno });
+    }
 
     let avisoTurmasHtml = '';
     if (turmas.length === 0) {
@@ -9135,7 +9140,7 @@ async function modalEditarAluno(id) {
     });
 
     const turmaAtualObj = turmas.find(t => t.id === turmaAtualId);
-    const classeAtual = a.classe || (turmaAtualObj ? turmaAtualObj.grau_ano : (a.turma_grau || ''));
+    const classeAtual = String(a.classe || (turmaAtualObj ? turmaAtualObj.grau_ano : (a.turma_grau || '')) || '').trim();
     const areaAtual = a.area || (turmaAtualObj ? turmaAtualObj.area : 'Geral') || 'Geral';
 
     const areasDasTurmas = window.extrairAreasDasTurmas(turmas, classeAtual);
@@ -9154,10 +9159,13 @@ async function modalEditarAluno(id) {
       `<option value="${t.id}" data-grau="${t.grau_ano || ''}" data-area="${t.area || 'Geral'}" ${t.id === turmaAtualId ? 'selected' : ''}>${t.grau_ano} &rarr; ${t.nome} (${t.area || 'Geral'} - ${t.turno || 'Diurno'})</option>`
     ).join('');
 
-    const optProvincias = (state.geografia.provincias || []).map(p => 
+    const provincias = [...(state.geografia.provincias || [])];
+    if (a.provincia && !provincias.includes(a.provincia)) provincias.unshift(a.provincia);
+    const optProvincias = provincias.map(p => 
       `<option value="${p}" ${p === a.provincia ? 'selected' : ''}>${p}</option>`
     ).join('');
-    const distritos = state.geografia.distritos[a.provincia] || [];
+    const distritos = [...(state.geografia.distritos[a.provincia] || [])];
+    if (a.distrito && !distritos.includes(a.distrito)) distritos.unshift(a.distrito);
     const optDistritos = (distritos.length ? '<option value="">Seleccione o Distrito</option>' : '') + distritos.map(d => 
       `<option value="${d}" ${d === a.distrito ? 'selected' : ''}>${d}</option>`
     ).join('');
@@ -9189,7 +9197,7 @@ async function modalEditarAluno(id) {
           </div>
           <div class="col-md-3">
             <label class="form-label small fw-bold text-primary"><i class="bi bi-mortarboard-fill me-1"></i> Classe do Aluno</label>
-            <select id="meClasse" class="form-select border-primary fw-semibold" required onchange="aoMudarClasseEditarAluno()">
+            <select id="meClasse" data-sem-placeholder class="form-select border-primary fw-semibold" required onchange="aoMudarClasseEditarAluno()">
               <option value="">Selecione a Classe...</option>
               ${opcoesClasses}
             </select>
@@ -9197,14 +9205,14 @@ async function modalEditarAluno(id) {
           </div>
           <div class="col-md-3">
             <label class="form-label small fw-bold text-primary"><i class="bi bi-compass-fill me-1"></i> Secção / Área de Estudo</label>
-            <select id="meArea" class="form-select border-primary fw-semibold" onchange="aoMudarAreaEditarAluno()">
+            <select id="meArea" data-sem-placeholder class="form-select border-primary fw-semibold" onchange="aoMudarAreaEditarAluno()">
               ${opcoesAreas}
             </select>
             <small class="text-muted" style="font-size: 0.72rem;">Obtida automaticamente das turmas cadastradas.</small>
           </div>
           <div class="col-md-3">
             <label class="form-label small fw-bold text-primary"><i class="bi bi-diagram-3-fill me-1"></i> Turma do Aluno</label>
-            <select id="meTurma" class="form-select border-primary fw-semibold" onchange="aoMudarTurmaEditarAluno()">
+            <select id="meTurma" data-sem-placeholder class="form-select border-primary fw-semibold" onchange="aoMudarTurmaEditarAluno()">
               <option value="">(Sem turma - Aluno Pendente de Turma)</option>
               ${opcoesTurmas}
             </select>
@@ -9299,6 +9307,11 @@ async function modalEditarAluno(id) {
         const turmaVal = document.getElementById('meTurma').value || null;
         const classeVal = document.getElementById('meClasse').value || null;
         const areaVal = document.getElementById('meArea').value || 'Geral';
+        const grauTurma = turmaVal ? (document.getElementById('meTurma').selectedOptions[0]?.dataset.grau || '') : '';
+        if (grauTurma && classeVal && (classeVal !== classeAtual || turmaVal !== turmaAtualId)
+            && normalizarClasse(grauTurma) !== normalizarClasse(classeVal)) {
+          return alert(`A turma escolhida é da ${grauTurma}. Escolha uma turma da ${classeVal} (ou «Sem turma»).`);
+        }
         const body = {
           nome: document.getElementById('meNome').value,
           apelido: document.getElementById('meApelido').value || null,
@@ -9361,7 +9374,7 @@ async function modalEditarAluno(id) {
 window.atualizarPreviewCodigoAlunoEditar = function() {};
 window.atualizarPreviewCodigoAlunoNovo = function() {};
 
-window.aoMudarClasseEditarAluno = function(limparTurma = true) {
+window.aoMudarClasseEditarAluno = function() {
   const selClasse = document.getElementById('meClasse');
   const selTurma = document.getElementById('meTurma');
   const selArea = document.getElementById('meArea');
@@ -9370,8 +9383,11 @@ window.aoMudarClasseEditarAluno = function(limparTurma = true) {
 
   if (selArea) {
     const turmas = window._modalEditarAlunoTurmasCache || state.turmasList || [];
-    const areasDisponiveis = window.extrairAreasDasTurmas(turmas, cls);
+    const areasDisponiveis = [...window.extrairAreasDasTurmas(turmas, cls)];
     const valAtual = selArea.value;
+    // A área que o aluno já tem nunca é retirada pelo sistema, mesmo que o plano da classe não a liste.
+    if (valAtual && !areasDisponiveis.some(ar => ar.toLowerCase() === valAtual.toLowerCase())) areasDisponiveis.unshift(valAtual);
+    if (!areasDisponiveis.length) areasDisponiveis.push('Geral');
 
     selArea.innerHTML = areasDisponiveis.map(ar => 
       `<option value="${ar}">${window.obterDescricaoAmigavelArea(ar)}</option>`
@@ -9379,21 +9395,19 @@ window.aoMudarClasseEditarAluno = function(limparTurma = true) {
 
     if (areasDisponiveis.some(ar => ar.toLowerCase() === valAtual.toLowerCase())) {
       selArea.value = areasDisponiveis.find(ar => ar.toLowerCase() === valAtual.toLowerCase());
-    } else if (areasDisponiveis.length > 0) {
-      selArea.value = areasDisponiveis[0];
     }
   }
 
-  window.filtrarOpcoesTurmasEditarAluno(limparTurma);
+  window.filtrarOpcoesTurmasEditarAluno();
   window.atualizarPreviewCodigoAlunoEditar();
 };
 
-window.aoMudarAreaEditarAluno = function(limparTurma = true) {
-  window.filtrarOpcoesTurmasEditarAluno(limparTurma);
+window.aoMudarAreaEditarAluno = function() {
+  window.filtrarOpcoesTurmasEditarAluno();
   window.atualizarPreviewCodigoAlunoEditar();
 };
 
-window.filtrarOpcoesTurmasEditarAluno = function(limparTurma = true) {
+window.filtrarOpcoesTurmasEditarAluno = function() {
   const selClasse = document.getElementById('meClasse');
   const selArea = document.getElementById('meArea');
   const selTurma = document.getElementById('meTurma');
@@ -9402,19 +9416,9 @@ window.filtrarOpcoesTurmasEditarAluno = function(limparTurma = true) {
   const cls = selClasse ? selClasse.value.trim().toLowerCase() : '';
   const area = selArea ? selArea.value.trim().toLowerCase() : '';
 
-  if (limparTurma && selTurma.value) {
-    const opt = selTurma.options[selTurma.selectedIndex];
-    const grau = (opt ? opt.getAttribute('data-grau') : '').trim().toLowerCase();
-    const tArea = (opt ? opt.getAttribute('data-area') : '').trim().toLowerCase();
-    if (cls && grau && grau !== cls) {
-      selTurma.value = '';
-    } else if (area && area !== 'geral' && area !== 'ensino geral' && tArea && tArea !== 'geral' && tArea !== 'ensino geral' && tArea !== area && !tArea.includes(area) && !area.includes(tArea)) {
-      selTurma.value = '';
-    }
-  }
-
   Array.from(selTurma.options).forEach(opt => {
     if (!opt.value) return; // Opção "Sem turma" sempre visível
+    if (opt.selected) { opt.hidden = false; opt.disabled = false; return; }   // a turma do aluno nunca sai sozinha
     const grau = (opt.getAttribute('data-grau') || '').trim().toLowerCase();
     const tArea = (opt.getAttribute('data-area') || 'geral').trim().toLowerCase();
 
@@ -9446,7 +9450,10 @@ window.aoMudarTurmaEditarAluno = function() {
   if (!opt) return;
 
   const grau = opt.getAttribute('data-grau');
-  const tArea = opt.getAttribute('data-area') || 'Geral';
+  // Turma de área geral não apaga a área específica que o aluno já tem
+  const geral = (v) => ['', 'geral', 'ensino geral', 'tronco comum'].includes(String(v || '').trim().toLowerCase());
+  let tArea = opt.getAttribute('data-area') || 'Geral';
+  if (geral(tArea) && selArea && !geral(selArea.value)) tArea = selArea.value;
 
   if (grau && selClasse) {
     selClasse.value = grau;
