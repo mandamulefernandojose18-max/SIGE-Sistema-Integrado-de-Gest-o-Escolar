@@ -21,6 +21,9 @@ if (window.bootstrap && window.bootstrap.Modal) window.bootstrap.Modal.Default.b
   }
   function limpar(sel) {
     if (!qualifica(sel)) return;
+    // Janelas de edição: o que já está gravado não se apaga
+    if (sel.closest && sel.closest('[data-edicao]') &&
+        Array.prototype.some.call(sel.options, function (o) { return o.defaultSelected && o.value !== ''; })) return;
     var ph = document.createElement('option');
     ph.value = ''; ph.textContent = '-- Escolha --'; ph.dataset.placeholder = '1';
     sel.insertBefore(ph, sel.options[0]);
@@ -34,6 +37,11 @@ if (window.bootstrap && window.bootstrap.Modal) window.bootstrap.Modal.Default.b
       set: function (html) { desc.set.call(this, html); limpar(this); }
     });
   }
+  // A partir da primeira alteração do utilizador a regra volta a valer (ex.: mudar a classe obriga a escolher a área)
+  document.addEventListener('change', function (e) {
+    var janela = e.isTrusted && e.target && e.target.closest && e.target.closest('[data-edicao]');
+    if (janela) janela.removeAttribute('data-edicao');
+  }, true);
   function varrer(no) {
     if (!no || no.nodeType !== 1) return;
     if (no.tagName === 'SELECT') limpar(no);
@@ -18384,6 +18392,7 @@ function abrirModal(titulo, htmlCorpo) {
   if (elTitulo) elTitulo.textContent = titulo;
   const corpo = document.getElementById('modalGenericoCorpo');
   if (corpo) {
+    corpo.toggleAttribute('data-edicao', /^\s*editar/i.test(String(titulo || '')));   // edição: abre com o que está gravado
     corpo.innerHTML = htmlCorpo;
     aplicarResponsividadeUniversalTabelas(corpo);
     aplicarMascaraCamposNumericos(corpo);

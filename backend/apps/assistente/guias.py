@@ -374,9 +374,10 @@ GUIAS = [
      'texto': 'Na matrícula (e em Editar aluno) registam-se a "Última escola frequentada" e o "Ano". Em "Documentação do Processo Individual entregue?" escolha "Sim" para aparecer a lista e assinalar o que foi entregue (BI, Passaporte, DIRE, Certidão de Nascimento, Boletim de Nascimento, Cédula Pessoal, Certificado da classe anterior) ou "Não". '
               'Estes dados saem no Boletim de Matrícula.'},
     {'id': 'editar_aluno_dados_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
-     'chaves': [' editar aluno', ' editar o aluno', ' editar dados do aluno', ' editar os dados do aluno', ' area vazia', ' area desaparece', ' turma desaparece', ' mudar a area do aluno', ' mudar a seccao do aluno'],
+     'chaves': [' editar aluno', ' editar o aluno', ' editar dados do aluno', ' editar os dados do aluno', ' area vazia', ' area desaparece', ' turma desaparece', ' mudar a area do aluno', ' mudar a seccao do aluno', ' campos vazios ao editar', ' editar turma', ' editar disciplina'],
      'texto': 'Em Editar aluno, a Classe, a Secção / Área e a Turma aparecem como estão gravadas e o sistema não as retira: só mudam se as alterar. '
-              'Se mudar a Classe, escolha também a turma da nova classe (ou "Sem turma"); o sistema avisa antes de guardar.'},
+              'Se mudar a Classe, escolha também a turma da nova classe (ou "Sem turma"); o sistema avisa antes de guardar. '
+              'Nas outras janelas de edição (turma, disciplina, alocação, escola) os campos também abrem preenchidos. Guardar uma turma não apaga a área que cada aluno já tem.'},
     {'id': 'parentesco_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' parentesco', ' irmao encarregado', ' tio encarregado', ' sobrinho', ' avo encarregado', ' encarregado e o tio', ' encarregado e a avo', ' encarregado e o irmao'],
      'texto': 'Em "Encarregado de Educação é" escolha Pai, Mãe, Eu próprio, Irmão/Irmã, Tio/Tia, Sobrinho/Sobrinha, Avô/Avó ou Outro. Com Pai, Mãe e Eu próprio o nome preenche-se sozinho; nos restantes escreve-se. '

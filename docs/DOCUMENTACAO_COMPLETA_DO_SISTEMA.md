@@ -2572,3 +2572,9 @@ Resposta ao achado 2 da auditoria de segurança (`docs/AUDITORIA_SEGURANCA_2026-
 - **Opções:** Pai, Mãe, Eu próprio, Irmão/Irmã, Tio/Tia, Sobrinho/Sobrinha, Avô/Avó e Outro (na matrícula e em Editar aluno).
 - **Nome:** automático com Pai, Mãe e Eu próprio; escrito à mão e obrigatório nos restantes.
 - **Boletim de Matrícula e modelos:** o campo «Parentesco» leva o escolhido; com «Eu próprio» sai trancado (`----`).
+
+## Janelas de edição abrem preenchidas (v2.9.233)
+
+- **Regra:** nas janelas «Editar…», o que está gravado fica seleccionado; a regra «-- Escolha --» continua nos filtros e nos cadastros novos, e volta a valer quando o utilizador altera algo na janela.
+- **Corrigido:** Editar turma (Turno e Área), alocação (Turma), disciplina (Classe e Área) e escola (Pacote).
+- **Guardar turma:** a área de cada aluno só recebe a da turma se esta for específica e tiver mudado, ou se o aluno não tiver área. Antes, uma turma «Geral» substituía a área de todos os alunos.

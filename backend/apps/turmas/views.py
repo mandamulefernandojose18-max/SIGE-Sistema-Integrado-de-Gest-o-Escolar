@@ -12,6 +12,11 @@ from common.permissions.rbac import IsEscolaAdmin
 from common.permissions.perfis import EQUIPA, PEDAGOGICA, PorPerfil, so_do_portal, turmas_dos
 from common.utils.tenant import get_tenant_escola
 
+
+def _area_geral(area):
+    return str(area or '').strip().lower() in ('', 'geral', 'ensino geral', 'tronco comum', 'none')
+
+
 class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = TurmaSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
@@ -98,6 +103,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         turma = self.get_object()
         old_dt_id = turma.director_turma_id
         old_dc_id = turma.director_classe_id
+        area_antes = turma.area
 
         serializer = self.get_serializer(turma, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -147,9 +153,12 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         turma_salva = serializer.save(**extra_kwargs)
 
         # Actualizar os códigos dos alunos da turma caso classe, turma, ano ou área tenham sido alterados
+        # A área do aluno nunca é apagada: recebe a da turma só se esta for específica e tiver mudado (ou se não tiver área)
+        area_mudou = turma_salva.area != area_antes
         for aluno in turma_salva.alunos.all():
             aluno.classe = turma_salva.grau_ano
-            aluno.area = turma_salva.area
+            if not _area_geral(turma_salva.area) and (area_mudou or _area_geral(aluno.area)):
+                aluno.area = turma_salva.area
             aluno.save()
 
         return Response({'success': True, 'data': TurmaSerializer(turma_salva).data})
@@ -784,7 +793,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
                 turma_alvo = todas_turmas_grupo[turma_idx]
                 aluno.turma = turma_alvo
                 aluno.classe = turma_alvo.grau_ano
-                aluno.area = turma_alvo.area
+                if not _area_geral(turma_alvo.area) or _area_geral(aluno.area):
+                    aluno.area = turma_alvo.area
                 aluno.save()
                 ocupacao[turma_alvo.id] += 1
                 total_alunos_alocados += 1
