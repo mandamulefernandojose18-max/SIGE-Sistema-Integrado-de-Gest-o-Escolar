@@ -23,7 +23,7 @@ def test_rodape_processado_por_computador_e_a_ultima_coisa(db):
     texto = ' '.join(pdf[0].get_text().split())
     assert re.search(r'Processado por Computador aos \d{2}/\d{2}/\d{4} às \d{2}:\d{2}:\d{2} • Autenticação Digital SIGE', texto)
     rodape = pdf[0].search_for('Processado por Computador')[0]
-    assinaturas = [r for alvo in ('O Aluno', 'A Secretaria Escolar', 'O Director da Escola', '_______') for r in pdf[0].search_for(alvo)]
+    assinaturas = [r for alvo in ('O Aluno', 'Chefe da Secretaria', 'O Director da Escola', '_______') for r in pdf[0].search_for(alvo)]
     assert rodape.y0 >= max(r.y1 for r in assinaturas) - 1
 
 
@@ -43,9 +43,21 @@ def test_nomes_do_chefe_da_secretaria_e_do_director_por_baixo_do_traco(db):
               for l in b.get('lines', []) for s in l['spans']}
     assert letras['Nome completo'] == 10.0 and letras['REPÚBLICA DE MOÇAMBIQUE'] == 8.0   # a folha não encolheu
     tracos = sorted(pagina.search_for('_______________________'), key=lambda r: r.x0)
-    _, traco_chefe, traco_director = [r for r in tracos if r.y0 > pagina.search_for('A Secretaria Escolar')[0].y0]
+    _, traco_chefe, traco_director = [r for r in tracos if r.y0 > pagina.search_for('O Chefe da Secretaria')[0].y0]
     for nome, traco in (('Nome da Chefe de Teste', traco_chefe), ('Nome do Director de Teste', traco_director)):
         [r] = pagina.search_for(nome)
         assert r.y0 >= traco.y0 and traco.x0 - 20 <= r.x0 and r.x1 <= traco.x1 + 20
         assert pagina.search_for('Processado por Computador')[0].y0 >= r.y1 - 1
     assert 'Aluno Teste' not in pagina.get_text(clip=(0, tracos[-1].y0 - 5, pagina.rect.width, pagina.rect.height))
+
+
+def test_titulo_e_chefe_da_secretaria_conforme_o_genero_registado(db):
+    plano = Plano.objects.create(nome='PLANO_TITULO', preco=1, duracao_dias=30)
+    escola = Escola.objects.create(nome='Escola de Teste', nif_cnpj='500000004', email='t@sige.mz', status='ATIVA', plano=plano)
+    aluno = Aluno.objects.create(escola=escola, matricula='T-1', nome='Aluno', apelido='Teste',
+                                 data_nascimento='2010-01-01', genero='M')
+    texto = lambda: ' '.join(fitz.open(stream=gerar_matricula_pdf(aluno, escola), filetype='pdf')[0].get_text().split())
+    assert 'O Chefe da Secretaria' in texto() and 'A Secretaria Escolar' not in texto()
+    Usuario.objects.create_user(email='chefa@sige.mz', password='password123', role='CHEFE_SECRETARIA', escola=escola,
+                                nome='Nome da Chefe de Teste', genero='F')
+    assert 'A Chefe da Secretaria' in texto()

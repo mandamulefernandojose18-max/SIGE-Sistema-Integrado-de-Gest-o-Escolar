@@ -2862,7 +2862,8 @@ def construir_elementos_matricula(aluno, escola):
     estilo_nome = ParagraphStyle('NomeAssinante', alignment=1, fontSize=9, leading=10, fontName='Times-Roman')
     nomes = ['', Paragraph(_html_seguro(quem['chefe_nome']), estilo_nome), Paragraph(_html_seguro(quem['director_nome']), estilo_nome)]
     assinaturas = Table([
-        ['O Aluno / Encarregado de Educação', 'A Secretaria Escolar', 'O Director da Escola'],
+        ['O Aluno / Encarregado de Educação',
+         ('A' if quem['chefe_genero'].upper().startswith('F') else 'O') + ' Chefe da Secretaria', 'O Director da Escola'],
         ['\n_______________________', '\n_______________________', '\n_______________________'],
         nomes,
         [processado, '', ''],   # última coisa do boletim, depois das três assinaturas

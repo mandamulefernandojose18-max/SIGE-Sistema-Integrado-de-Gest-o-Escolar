@@ -882,7 +882,8 @@ def modelo_base_docx(tipo):
             celula.text = texto
     documento.add_paragraph()
     documento.add_paragraph('Data de emissão: {{data_emissao}}')
-    documento.add_paragraph('A Secretaria Escolar: ________________      O Director: ________________')
+    secretaria = 'O Chefe da Secretaria' if tipo == 'MATRICULA' else 'A Secretaria Escolar'
+    documento.add_paragraph(f'{secretaria}: ________________      O Director: ________________')
     saida = io.BytesIO()
     documento.save(saida)
     return saida.getvalue()

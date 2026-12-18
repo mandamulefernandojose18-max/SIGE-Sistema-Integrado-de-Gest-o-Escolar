@@ -10,7 +10,7 @@ def _conta(escola, role):
 
 
 def assinantes_da_escola(escola):
-    """{'director_nome', 'director_carreira', 'chefe_nome', 'chefe_carreira'} a partir das contas da escola."""
+    """{'director_nome', 'director_carreira', 'chefe_nome', 'chefe_carreira', 'chefe_genero'} a partir das contas da escola."""
     from apps.tenants.guias_marcha_views import chefe_da_secretaria
 
     conta = _conta(escola, 'DIRECTOR_ESCOLA')
@@ -24,4 +24,5 @@ def assinantes_da_escola(escola):
         'director_carreira': carreira or (escola.director_carreira or '').strip(),
         'chefe_nome': (chefe['nome'] or '').strip(),
         'chefe_carreira': chefe['categoria'],
+        'chefe_genero': chefe['genero'],
     }
