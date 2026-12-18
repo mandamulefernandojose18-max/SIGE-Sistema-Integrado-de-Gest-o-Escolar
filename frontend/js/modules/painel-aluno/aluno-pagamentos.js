@@ -139,6 +139,7 @@ function modalPagarSaldoCarteiraAluno(id, valor, descricao, mesRef) {
           <option value="" selected disabled>${opcoesCarteiraAluno() ? '— Seleccione a carteira que usou —' : 'Aguarde o cadastro das contas pela escola'}</option>
           ${opcoesCarteiraAluno()}
         </select>
+        ${opcoesCarteiraAluno() || !window.sigeAvisosSector ? '' : `<div class="mt-1">${window.sigeAvisosSector.botaoHtml('contas_pagamento')}</div>`}
       </div>
 
       <div class="p-3 mb-3 rounded border border-success bg-success bg-opacity-10">

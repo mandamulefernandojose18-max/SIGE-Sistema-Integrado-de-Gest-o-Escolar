@@ -4623,6 +4623,7 @@ async function navegarPara(viewId) {
   sigePintarBadgeHomologacao(); sigeAvisoHomologacao(window._sigeHomolog.total); sigeAtualizarHomologacao(false);   // alertas proactivos: contador no menu do Assistente
   sigePintarBadgeProntidao(); sigeAtualizarProntidao(false); sigeAvisoProntidao(); sigeGuiaDesenhar();   // configuração por concluir: janela ao entrar, guia e contador no menu
   sigePintarBadgeRespostas(); sigeAvisoRespostas(window._sigeRespostas.novas); sigeAtualizarRespostas(false);   // respostas do Director aos sectores
+  window.sigeAvisosSector?.actualizar(false);   // «Notificar»: pedidos de quem está bloqueado
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
 
   // Marcar link como ativo na sidebar e sincronizar submenu da Área Pedagógica
@@ -15170,7 +15171,12 @@ async function sigeRestringirFormas(selectId) {
     const formas = res.data.formas || [];
     sel.innerHTML = sel.dataset.todas;
     [...sel.options].forEach(o => { if (o.value && !formas.includes(o.value)) o.remove(); });
-    if (!formas.length) sel.options[0].textContent = 'Cadastre primeiro em Finanças → Contas de Pagamento';
+    document.getElementById(selectId + 'Notificar')?.remove();
+    if (!formas.length) {
+      const cadastra = ['FINANCEIRO', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'SUPERADMIN'].includes(state.user?.role);
+      sel.options[0].textContent = cadastra ? 'Cadastre primeiro em Finanças → Contas de Pagamento' : 'Aguarde o cadastro das contas pelas Finanças';
+      if (!cadastra && window.sigeAvisosSector) sel.insertAdjacentHTML('afterend', `<div id="${selectId}Notificar" class="mt-1">${window.sigeAvisosSector.botaoHtml('contas_pagamento')}</div>`);
+    }
     sel.value = '';
     sel.disabled = !formas.length;
   } catch (_) {

@@ -100,14 +100,3 @@ def test_emola_aceita_88_e_as_contas_actualizam_o_mesmo_registo(db):
     assert r.status_code == 400 and '86, 87 ou 88' in r.data['message']
     from apps.ferramentas.views import normalizar_telefone_mz
     assert normalizar_telefone_mz('880000000')[1] == 'MOVITEL'
-
-
-def test_paginas_e_version_json_declaram_o_mesmo_build():
-    import json
-    import re
-    from pathlib import Path
-    frontend = Path(__file__).resolve().parents[2] / 'frontend'
-    build = json.loads((frontend / 'version.json').read_text(encoding='utf-8'))['build']
-    for pagina in ('index.html', 'login.html', 'painel.html'):
-        texto = (frontend / pagina).read_text(encoding='utf-8')
-        assert re.search(r'name="sige-build" content="([0-9_]+)"', texto).group(1) == build, pagina

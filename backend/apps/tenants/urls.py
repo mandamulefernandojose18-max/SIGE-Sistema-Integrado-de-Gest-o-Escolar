@@ -22,6 +22,7 @@ from .direccao_views import DireccaoEscolaView, DireccaoEscolaDetalheView
 from .plano_views import MeuPlanoView, PedirMudancaPlanoView
 from .administradores_views import AdministradoresView, AdministradorDetalheView
 from .guias_marcha_views import GuiasMarchaView, GuiasMarchaPDFView
+from .avisos import AvisoAtendidoView, AvisosSectorView
 from .prontidao_views import ProntidaoView
 from .folha_acessos import FolhaAcessosOpcoesView, FolhaAcessosPDFView
 from .secretaria_views import FuncionariosSecretariaView,FuncionarioSecretariaDetalheView, FuncionariosSecretariaExportarView
@@ -196,6 +197,9 @@ saas_pagamentos_urls = [
 urlpatterns = [
     path('geografia', GeografiaView.as_view(), name='geografia_no_slash'),
     path('geografia/', GeografiaView.as_view(), name='geografia'),
+    path('avisos-sector', AvisosSectorView.as_view(), name='avisos_sector_no_slash'),
+    path('avisos-sector/', AvisosSectorView.as_view(), name='avisos_sector'),
+    path('avisos-sector/<uuid:pk>/atendido/', AvisoAtendidoView.as_view(), name='avisos_sector_atendido'),
     re_path(r'^saas-admin/?', include(saas_admin_urls)),
     re_path(r'^escola-admin/?', include(escola_admin_urls)),
     re_path(r'^saas/?', include(saas_pagamentos_urls)),

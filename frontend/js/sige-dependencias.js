@@ -269,7 +269,7 @@
     } else {
       texto = `${falta} Aguarde ${f.verbo === 'atribuição' ? 'a atribuição' : 'o cadastro'} ${f.de} ${f.pela}.`;
     }
-    return { tipo: pode ? 'cadastrar' : 'aguardar', campo: campoEl, alvo: campoEl, texto, accao };
+    return { tipo: pode ? 'cadastrar' : 'aguardar', campo: campoEl, alvo: campoEl, texto, accao, notificar: pode ? null : f.chave };
   }
 
   // Devolve null (livre) ou { tipo, campo, alvo, texto, accao }.
@@ -348,6 +348,12 @@
       });
       el.appendChild(bt);
     }
+    if (b.notificar && window.sigeAvisosSector) {
+      const nt = document.createElement('button');
+      nt.type = 'button'; nt.className = 'sige-dep-botao'; nt.textContent = 'Notificar';
+      nt.setAttribute('data-sige-notificar', b.notificar);
+      el.appendChild(nt);
+    }
     document.body.appendChild(el);
     const r = (ancora || document.body).getBoundingClientRect();
     const largura = Math.min(340, (window.innerWidth || 360) - 16);
@@ -360,7 +366,7 @@
     if (y + alt > (window.innerHeight || 700) - 8) y = Math.max(8, r.top - alt - 6);
     el.style.left = x + 'px'; el.style.top = y + 'px';
     balao = el;
-    balaoTimer = setTimeout(fecharBalao, b.tipo === 'primeiro' ? 5000 : 8000);
+    balaoTimer = setTimeout(fecharBalao, b.tipo === 'primeiro' ? 5000 : b.notificar ? 15000 : 8000);
   }
   function reorientar(campo, b) {
     const agora = Date.now();

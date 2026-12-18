@@ -2612,3 +2612,10 @@ Sem Plano Curricular, a 11ª e a 12ª classes têm sempre área; as opções vê
 
 **Histórico (em Editar aluno).** Cada mudança de Classe, Área ou Turma fica registada com quem a fez, quando, o valor anterior e o novo, incluindo a eliminação de uma turma. O botão «Repor anterior» volta ao estado anterior, e essa reposição também fica registada. O histórico começa na v2.9.234: mudanças mais antigas não existem nele.
 
+## Notificar o sector que resolve
+
+- Botão **«Notificar»** onde um campo ou operação depende de outro sector: aviso dos campos dependentes, Estado de Configuração («Aguarde …»), liquidação sem contas de pagamento e portal do aluno.
+- O cliente envia só a chave (`classes`, `disciplinas`, `turmas`, `alunos`, `professores`, `atribuicoes`, `escolas`, `contas_pagamento` ou `prontidao:<etapa>`); o servidor escolhe o sector e compõe o texto. Aluno e encarregado só podem avisar sobre contas de pagamento.
+- Quem recebe vê ao entrar (janela e faixa, actualizada a cada 30 s), com «Abrir página» e «Marcar como atendido», que fecha todos os pedidos pendentes do mesmo assunto na escola.
+- Um pedido pendente por pessoa e assunto; máximo 20 por dia. API: `GET/POST /api/v1/avisos-sector/`, `POST /api/v1/avisos-sector/{id}/atendido/`.
+

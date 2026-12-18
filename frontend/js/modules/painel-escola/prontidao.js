@@ -176,7 +176,7 @@ function prCorpoItem(i, comTitulo) {
     partes.push(`<div class="alert alert-secondary py-2 mb-2"><i class="bi bi-lock-fill me-1"></i>Complete primeiro: <strong>${prEsc(i.bloqueado_por.join(', '))}</strong>.</div>`);
   }
   if (!i.pode_resolver) {
-    partes.push(`<div class="alert alert-info py-2 mb-2"><i class="bi bi-hourglass-split me-1"></i>${prEsc(i.aguarde)}</div>`);
+    partes.push(`<div class="alert alert-info py-2 mb-2"><i class="bi bi-hourglass-split me-1"></i>${prEsc(i.aguarde)} ${window.sigeAvisosSector ? window.sigeAvisosSector.botaoHtml('prontidao:' + i.id) : ''}</div>`);
   }
   if (i.passos && i.passos.length) {
     partes.push(`<ol class="mb-2 ps-3">${i.passos.map((p) => `<li>${prEsc(p)}</li>`).join('')}</ol>`);

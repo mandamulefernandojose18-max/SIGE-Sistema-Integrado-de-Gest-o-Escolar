@@ -129,6 +129,12 @@ GUIAS = [
               'o mesmo recibo sai duas vezes na mesma folha A4, uma em cada metade, com a linha de corte ao meio; se pedir carimbo, as duas vias levam-no. '
               'A forma de pagamento (M-Pesa, e-Mola, POS, transferência ou numerário) é sempre escolhida por quem liquida ou comunica: não vem pré-seleccionada e sem ela o pagamento não é gravado; um recibo sem forma registada mostra «---». '
               'O duplicado é só da escola: no portal do aluno e do encarregado o recibo sai numa só via, numa página, e tudo o que o portal exporta sai sem carimbo e sem pergunta.'},
+    {'id': 'notificar_sector_guia',
+     'chaves': [' notificar', ' notificacao para outro sector', ' avisar o sector', ' botao notificar', ' campo bloqueado por outro departamento'],
+     'titulo': 'Notificar o sector que tem de fazer o cadastro',
+     'resposta': 'Quando um campo ou uma operação está bloqueado porque falta um cadastro de outro sector, aparece o botão «Notificar» '
+                 '(no aviso do campo, no Estado de Configuração e nos pagamentos). O sector que resolve vê o pedido ao entrar: janela, faixa no topo, '
+                 '«Abrir página» e «Marcar como atendido». Quem envia não escreve texto: o sistema indica o que falta.'},
     {'id': 'contas_pagamento_guia', 'destino': 'contas-pagamento', 'rotulo': 'Abrir Contas de Pagamento',
      'chaves': [' contas de pagamento', ' conta da escola', ' contas da escola', ' conta bancaria', ' nib', ' numero mpesa da escola', ' numero emola', ' onde pagar'],
      'texto': 'Cada escola configura as suas contas em Finanças → Contas de Pagamento: numerário (e o local onde se paga), M-Pesa, e-Mola e contas bancárias, com o titular. Escrevem a Direcção e as Finanças. '

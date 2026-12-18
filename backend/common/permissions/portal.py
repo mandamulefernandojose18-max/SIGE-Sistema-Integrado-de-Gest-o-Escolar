@@ -45,6 +45,7 @@ ESCRITA_PORTAL = [re.compile(p) for p in (
     r'assistente/(perguntar|feedback)/?',
     r'site/contacto/?',
     r'alunos/me/pagamentos/?',                       # comunica o pagamento; quem o confirma é a escola
+    r'avisos-sector/?',                              # «Notificar»: só o que o servidor permite ao portal
     rf'alunos/presencas/({UUID}/)?pedir-justificacao/?',
 )]
 

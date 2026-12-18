@@ -836,3 +836,24 @@ class SaasWebhookToken(models.Model):
 
     def __str__(self):
         return f"{self.nome} ({self.prefixo}…)"
+
+
+class AvisoSector(models.Model):
+    """Pedido «Notificar»: quem ficou bloqueado avisa o sector que tem de fazer o cadastro (ver avisos.py)."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='avisos_sector')
+    sector = models.CharField(max_length=12)   # direccao | pedagogico | secretaria | financas | superadmin
+    assunto = models.CharField(max_length=80)
+    titulo = models.CharField(max_length=200)
+    pagina = models.CharField(max_length=60, blank=True, default='')
+    remetente = models.ForeignKey('accounts.Usuario', on_delete=models.CASCADE, related_name='+')
+    remetente_nome = models.CharField(max_length=255)
+    remetente_sector = models.CharField(max_length=60, blank=True, default='')
+    criado_em = models.DateTimeField(default=timezone.now)
+    atendido_em = models.DateTimeField(null=True, blank=True)
+    atendido_por = models.CharField(max_length=255, blank=True, default='')
+
+    class Meta:
+        db_table = 'sige_avisos_sector'
+        ordering = ['-criado_em']
+        indexes = [models.Index(fields=['escola', 'sector', 'atendido_em'])]
