@@ -5,6 +5,7 @@ com margens ajustadas, sem corte de conteúdo e controle preciso de orientação
 (Horizontal/Landscape para Pautas e Vertical/Portrait para Boletins, Declarações e Certificados).
 """
 from .area_aluno import sufixo_area
+from .assinantes import assinantes_da_escola
 from .modelos_documento import _data
 from .regras_medias import limite_positiva
 import io
@@ -1532,7 +1533,9 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
 
     p_ass = doc.add_paragraph()
     p_ass.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_ass = p_ass.add_run("A Secretaria Escolar\n\n__________________________________\nAssinatura e Carimbo Oficial")
+    chefe = assinantes_da_escola(escola)['chefe_nome']   # por baixo do traço; sem registo, nada
+    r_ass = p_ass.add_run("A Secretaria Escolar\n\n__________________________________\n"
+                          + (f"{chefe}\n" if chefe else "") + "Assinatura e Carimbo Oficial")
     aplicar_fonte_times(r_ass, pt_size=9.5)
 
 

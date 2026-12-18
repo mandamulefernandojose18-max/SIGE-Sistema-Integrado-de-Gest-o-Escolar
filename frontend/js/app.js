@@ -15865,7 +15865,7 @@ async function abrirModalReciboPagamento(pagamentoId) {
         </div>
 
         <div class="row text-center pt-3 border-top small">
-          <div class="col-6"><p class="mb-0 border-top pt-2 mx-3">A Secretaria / Tesouraria<br><small class="text-muted">Assinatura e Carimbo</small></p></div>
+          <div class="col-6"><p class="mb-0 border-top pt-2 mx-3">${d.escola?.chefe_secretaria_nome ? `<span class="d-block fw-semibold">${escapeHtml(d.escola.chefe_secretaria_nome)}</span>` : ''}A Secretaria / Tesouraria<br><small class="text-muted">Assinatura e Carimbo</small></p></div>
           <div class="col-6"><p class="mb-0 border-top pt-2 mx-3">O Aluno / Depositante<br><small class="text-muted">Assinatura</small></p></div>
         </div>
       </div>
@@ -17389,7 +17389,7 @@ function renderizarRecibo(d) {
     </div>
 
     <div class="row text-center pt-3 border-top small">
-      <div class="col-6"><p class="mb-0 border-top pt-2 mx-4">A Secretaria / Tesouraria</p></div>
+      <div class="col-6"><p class="mb-0 border-top pt-2 mx-4">${d.escola?.chefe_secretaria_nome ? `<span class="d-block fw-semibold">${escapeHtml(d.escola.chefe_secretaria_nome)}</span>` : ''}A Secretaria / Tesouraria</p></div>
       <div class="col-6"><p class="mb-0 border-top pt-2 mx-4">O Depositante</p></div>
     </div>
 

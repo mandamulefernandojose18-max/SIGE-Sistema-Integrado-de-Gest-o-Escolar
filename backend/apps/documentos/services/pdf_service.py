@@ -3106,10 +3106,15 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         ["Assinatura e Carimbo Oficial", "Assinatura"]
     ]
     larguras_sig, alturas_sig = [9.0 * cm, 9.0 * cm], None
+    # Por baixo do traço da Secretaria: o nome registado do Chefe da Secretaria (o do pagador não; sem registo, nada).
+    chefe = assinantes_da_escola(escola)['chefe_nome']
+    if chefe:
+        estilo_nome = ParagraphStyle('ReciboAssinante', alignment=1, fontSize=fs(8.5), leading=fs(10.5), fontName='Times-Roman')
+        sig_data.insert(2, [Paragraph(_html_seguro(chefe), estilo_nome), ''])
     if reservar_carimbo:
         # Em meia folha não sobra sítio para o carimbo: abre-se um espaço ao centro, entre as duas assinaturas
         sig_data = [[esq, '', dir_] for esq, dir_ in sig_data]
-        larguras_sig, alturas_sig = [6.25 * cm, 5.5 * cm, 6.25 * cm], [None, 1.8 * cm, None]
+        larguras_sig, alturas_sig = [6.25 * cm, 5.5 * cm, 6.25 * cm], [None, 1.8 * cm] + [None] * (len(sig_data) - 2)
     t_sig = Table(sig_data, colWidths=larguras_sig, rowHeights=alturas_sig)
     t_sig.setStyle(TableStyle([
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),

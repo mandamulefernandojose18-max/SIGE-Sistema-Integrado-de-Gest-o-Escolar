@@ -1431,7 +1431,8 @@ class ReciboImpressaoView(APIView):
                 'distrito': getattr(escola, 'distrito', '-') or '-',
                 'endereco': getattr(escola, 'endereco', '-') or '-',
                 'telefone': getattr(escola, 'telefone', '-') or '-',
-                'email': getattr(escola, 'email', '-') or '-'
+                'email': getattr(escola, 'email', '-') or '-',
+                'chefe_secretaria_nome': assinantes_da_escola(escola)['chefe_nome'] if escola else '',
             },
             'pagamento': {
                 'id': str(pagamento.id),
