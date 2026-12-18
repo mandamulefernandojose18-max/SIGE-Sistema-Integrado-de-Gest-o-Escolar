@@ -16,6 +16,7 @@ _DIRECCAO = {
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
     'coordenadores-pedagogicos', 'regras-pedagogicas', 'homologacao', 'funcionarios-secretaria', 'categorias-deficiencias',
     'prontidao',
+    'percurso', 'planos-de-aula',
 }
 _PEDAGOGICO = {
     'estatisticas-aproveitamento', 'calendario', 'turmas', 'horarios', 'professores', 'atribuicoes-cargos', 'plano-curricular',
@@ -24,16 +25,19 @@ _PEDAGOGICO = {
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
     'coordenadores-pedagogicos', 'regras-pedagogicas', 'funcionarios-secretaria', 'categorias-deficiencias', 'prontidao',
     'respostas-homologacao',
+    'percurso', 'planos-de-aula',
 }
 _SECRETARIA = {
     'dashboard', 'alunos', 'transferencias', 'presencas', 'turmas', 'pautas', 'certificados', 'impressao', 'calendario', 'horarios',
     'professores', 'pagamentos', 'ocorrencias', 'comunicados', 'crm', 'cadastro-professores', 'termos-exame', 'guias-marcha', 'prontidao',
     'respostas-homologacao',
+    'percurso',
 }
 _PROFESSOR = {
     'caderneta', 'presencas', 'sumarios', 'ocorrencias', 'horarios', 'pautas', 'exames', 'provas-anti-ia', 'folha-resposta',
     'estatisticas-aproveitamento', 'material-escolar', 'comunicados', 'minhas-atividades', 'professor-perfil',
     'correcao-provas', 'director-classe', 'director-turma', 'estatistica-pedagogica',
+    'planos-de-aula',
 }
 _ALUNO = {
     'aluno-perfil', 'aluno-notas', 'aluno-faltas', 'aluno-calendario', 'horarios', 'aluno-pagamentos', 'material-escolar', 'comunicados',

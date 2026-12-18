@@ -544,10 +544,13 @@ def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliaca
                 't1': d['t1'],
                 't2': d['t2'],
                 't3': d['t3'],
-                'situacao': d['situacao']
+                'situacao': d['situacao'],
+                'ano': d.get('ano', ''),
             }
             for d in dados_disc
         ],
+        'numero': f'{cert.numero}/{cert.ano_emissao}' if cert.numero else '',
+        'anoConclusao': cert.ano_conclusao,
         'grauAno': grau_ano_str,
         'area': area_str,
         'mediaGlobal': media_global,
@@ -807,6 +810,9 @@ def classe_permite_certificado(escola, classe):
     from apps.pautas.services import obter_classes_com_exame_escola
     if not classe:
         return False
+    configurado = classe_permite_certificado_configurada(escola, classe)
+    if configurado is not None:
+        return configurado
     return any(mesma_classe(c, classe) for c in obter_classes_com_exame_escola(escola))
 
 
@@ -839,12 +845,14 @@ def aluno_reprovado(dados_disc, grau_ano, avaliacao=None):
     return parcial.get('resultado') == 'Reprovado' and not parcial.get('is12aClasse')
 
 
-def motivo_sem_certificado(dados_disc, grau_ano, avaliacao=None):
+def motivo_sem_certificado(dados_disc, grau_ano, avaliacao=None, aptidao=None):
     """Devolve o motivo pelo qual o aluno NAO tem direito a Certificado, ou None se tem.
 
     Só o aluno com resultado final «Aprovado» (todas as disciplinas avaliadas) tem certificado:
     reprovado e pendente (avaliações em falta) ficam sem ele.
     """
+    if aptidao is not None:
+        return aptidao['motivo']
     if aluno_reprovado(dados_disc, grau_ano, avaliacao):
         return 'o aluno foi reprovado e não concluiu a classe'
     resultado = avaliacao.get('resultado') if isinstance(avaliacao, dict) else avaliacao
@@ -853,12 +861,52 @@ def motivo_sem_certificado(dados_disc, grau_ano, avaliacao=None):
     return None
 
 
-def _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao):
+def preparar_certificado(request, aluno, escola, dados_disc=None):
+    """Porta única de todos os formatos (ecrã, PDF, Word, Excel, lote e registo).
+
+    Já emitido: devolve o instantâneo (2.ª via igual ao original). Senão verifica a classe e a aptidão do ciclo
+    (todas as disciplinas aprovadas, em qualquer ano lectivo), exige utilizador autorizado e regista a emissão.
+    """
     from rest_framework.exceptions import PermissionDenied
-    grau = aluno.turma.grau_ano if aluno.turma else None
-    motivo = motivo_sem_certificado(dados_disc, grau, avaliacao)
-    if motivo:
-        raise PermissionDenied(f"O certificado não está disponível para {aluno.nome}: {motivo}.")
+    from apps.certificados import emissao
+    from apps.percurso import aptidao as motor, config as percurso
+
+    classe = motor.classe_do_aluno(aluno)
+    cert = emissao.emitido_vigente(escola, aluno, percurso.rotulo_ciclo(escola, classe))
+    if not cert and not classe_permite_certificado(escola, classe):
+        cert = emissao.emitido_vigente(escola, aluno)
+    if cert:
+        emissao.aplicar_instantaneo(aluno, cert)
+        linhas = cert.instantaneo['disciplinas']
+    else:
+        _exigir_certificado_aluno(aluno, escola)
+        estado = motor.avaliar(aluno, escola)
+        grau = aluno.turma.grau_ano if aluno.turma else None
+        motivo = motivo_sem_certificado(dados_disc, grau, None, aptidao=estado)
+        if motivo:
+            raise PermissionDenied(f"O certificado não está disponível para {aluno.nome}: {motivo}.")
+        if not emissao.pode_emitir(request.user):
+            raise PermissionDenied("O certificado ainda não foi emitido: só a Secretaria ou a Direcção o pode emitir.")
+        if estado['estado'] != 'DISPONIVEL':
+            estado['disciplinas'] = dados_disc if dados_disc is not None else obter_dados_boletim_aluno(aluno, escola)
+        cert = emissao.registar_emissao(escola, aluno, request.user, estado)
+        linhas = cert.instantaneo['disciplinas']
+    ano = cert.ano_conclusao or escola.ano_letivo_ativo or '2026'
+    # Uma linha por disciplina (a da classe mais alta do ciclo); o ano só se escreve quando difere do de conclusão
+    por_nome = {}
+    for l in linhas:
+        por_nome[l['nome']] = {**l, 'ano_distinto': str(l['ano']) if l.get('ano') and str(l['ano']) != str(ano) else ''}
+    linhas = list(por_nome.values())
+    media_global, avaliacao = calcular_desempenho_documento(
+        [l for l in linhas if l.get('situacao') != 'Dispensado'],
+        aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO')
+    return {'certificado': cert, 'disciplinas': linhas, 'media_global': media_global, 'avaliacao': avaliacao, 'ano': ano}
+
+
+def classe_permite_certificado_configurada(escola, classe):
+    from apps.percurso import config as percurso
+    cfg = percurso.config_classe(escola, classe)
+    return cfg['fecha_ciclo'] if cfg['fecha_ciclo_definido'] else None
 
 class ClassesImpressaoView(APIView):
     """Classes da escola (das turmas reais) com a marca de exame: base do filtro Classe/Geral da Central de Impressão."""
@@ -890,14 +938,11 @@ class CertificadoImpressaoView(APIView):
 
     def get(self, request, aluno_id):
         aluno, escola = _obter_aluno_e_escola(request, aluno_id)
-        _exigir_certificado_aluno(aluno, escola)
-        dados_disc = obter_dados_boletim_aluno(aluno, escola)
-        media_global, avaliacao = calcular_desempenho_documento(
-            dados_disc, aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO'
-        )
-        _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao)
+        emissao = preparar_certificado(request, aluno, escola)
+        dados_disc, media_global, avaliacao = emissao['disciplinas'], emissao['media_global'], emissao['avaliacao']
 
-        dados_cert = montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliacao, getattr(request, 'user', None))
+        dados_cert = montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliacao, getattr(request, 'user', None),
+                                                cert_prefetched=emissao['certificado'])
 
         _registrar_log_impressao(escola, request, 'CERTIFICADO', f"Consulta de Certificado de {aluno.nome}")
 
@@ -914,22 +959,17 @@ class CertificadoPDFView(APIView):
     def get(self, request, aluno_id):
         aluno, escola = _obter_aluno_e_escola(request, aluno_id)
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
-        _exigir_certificado_aluno(aluno, escola)
-        dados_disc = obter_dados_boletim_aluno(aluno, escola)
-        media_global, avaliacao = calcular_desempenho_documento(
-            dados_disc, aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO'
-        )
-        _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao)
+        emissao = preparar_certificado(request, aluno, escola)
+        dados_disc, media_global, avaliacao = emissao['disciplinas'], emissao['media_global'], emissao['avaliacao']
         media_pdf = media_global if media_global != '-' else None
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        from apps.certificados.services import codigo_certificado_conclusao
-        cod = codigo_certificado_conclusao(escola, aluno, getattr(request.user, 'nome', None) or 'Secretaria')
+        cod = emissao['certificado'].codigo_autenticidade
 
         pdf_bytes = documento_por_modelo('CERTIFICADO', aluno, escola, 'pdf', dados_disc, media_global, avaliacao, cod) or gerar_certificado_pdf(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=emissao['ano'],
             notas_disciplinas=dados_disc,
             media_global=media_pdf,
             codigo_autenticidade=cod,
@@ -951,22 +991,17 @@ class CertificadoDOCXView(APIView):
     def get(self, request, aluno_id):
         aluno, escola = _obter_aluno_e_escola(request, aluno_id)
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
-        _exigir_certificado_aluno(aluno, escola)
-        dados_disc = obter_dados_boletim_aluno(aluno, escola)
-        media_global, avaliacao = calcular_desempenho_documento(
-            dados_disc, aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO'
-        )
-        _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao)
+        emissao = preparar_certificado(request, aluno, escola)
+        dados_disc, media_global, avaliacao = emissao['disciplinas'], emissao['media_global'], emissao['avaliacao']
         media_val = media_global if media_global != '-' else None
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        from apps.certificados.services import codigo_certificado_conclusao
-        cod = codigo_certificado_conclusao(escola, aluno, getattr(request.user, 'nome', None) or 'Secretaria')
+        cod = emissao['certificado'].codigo_autenticidade
 
         docx_bytes = documento_por_modelo('CERTIFICADO', aluno, escola, 'docx', dados_disc, media_global, avaliacao, cod) or gerar_certificado_docx(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=emissao['ano'],
             notas_disciplinas=dados_disc,
             media_global=media_val,
             codigo_autenticidade=cod,
@@ -985,22 +1020,17 @@ class CertificadoXLSXView(APIView):
 
     def get(self, request, aluno_id):
         aluno, escola = _obter_aluno_e_escola(request, aluno_id)
-        _exigir_certificado_aluno(aluno, escola)
-        dados_disc = obter_dados_boletim_aluno(aluno, escola)
-        media_global, avaliacao = calcular_desempenho_documento(
-            dados_disc, aluno.turma.grau_ano if aluno.turma else None, tipo='CERTIFICADO'
-        )
-        _exigir_aluno_nao_reprovado(aluno, dados_disc, avaliacao)
+        emissao = preparar_certificado(request, aluno, escola)
+        dados_disc, media_global, avaliacao = emissao['disciplinas'], emissao['media_global'], emissao['avaliacao']
         media_val = media_global if media_global != '-' else None
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        from apps.certificados.services import codigo_certificado_conclusao
-        cod = codigo_certificado_conclusao(escola, aluno, getattr(request.user, 'nome', None) or 'Secretaria')
+        cod = emissao['certificado'].codigo_autenticidade
 
         xlsx_bytes = gerar_certificado_xlsx(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=emissao['ano'],
             notas_disciplinas=dados_disc,
             media_global=media_val,
             codigo_autenticidade=cod,
@@ -1016,6 +1046,7 @@ class CertificadoXLSXView(APIView):
 def _compilar_documentos_lote(request, turma, escola, tipo):
     if tipo == 'CERTIFICADO':
         _exigir_classe_com_exame(escola, turma.grau_ano)
+    from rest_framework.exceptions import PermissionDenied as SemDireito
     alunos = list(Aluno.objects.filter(turma=turma, status='ATIVO').select_related('turma').order_by('nome'))
     disciplinas_turma = obter_disciplinas_pauta_turma(turma)
     todas_notas = list(Nota.objects.filter(aluno__in=alunos).select_related('disciplina'))
@@ -1087,8 +1118,13 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         media_global, avaliacao = calcular_desempenho_documento(
             dados_disc, turma.grau_ano, tipo=tipo
         )
-        if tipo == 'CERTIFICADO' and motivo_sem_certificado(dados_disc, turma.grau_ano, avaliacao):
-            continue  # reprovado ou pendente: sem certificado
+        if tipo == 'CERTIFICADO':
+            try:
+                emissao = preparar_certificado(request, aluno, escola, dados_disc)
+            except SemDireito:
+                continue  # reprovado, pendente ou sem autorização para emitir: fica de fora
+            dados_disc, media_global, avaliacao = emissao['disciplinas'], emissao['media_global'], emissao['avaliacao']
+            certs_por_aluno[aluno.id] = emissao['certificado']
         if tipo == 'DECLARACAO':
             doc = montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao, termos=termos, assinantes=assinantes)
         elif tipo == 'CERTIFICADO':

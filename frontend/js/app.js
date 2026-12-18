@@ -1617,6 +1617,7 @@ async function apiFetch(endpoint, options = {}) {
       }
       const erroApi = new Error(msg);
       erroApi.status = res.status;   // usado pelo indicador de sincronização (js/sige-sincronizacao.js)
+      erroApi.dados = json;          // detalhes do erro (ex.: o que falta num plano de aula antes de emitir)
       throw erroApi;
     }
 
@@ -2755,6 +2756,20 @@ const MENUS_POR_PAINEL = {
     { id: 'comunicados', titulo: 'Comunicados Oficiais', icone: 'bi-megaphone-fill text-primary', categoria: 'Comunicação' }
   ]
 };
+
+// Percurso do aluno (matrícula por ano, resultado e certificado) e Planos de Aula em Word e PDF: entradas acrescentadas.
+[
+  [['painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-escola'], 'alunos',
+    { id: 'percurso', titulo: 'Percurso & Matrícula por Ano', icone: 'bi-signpost-2-fill text-primary' }],
+  [['painel-direcao', 'painel-pedagogico', 'painel-escola', 'painel-professor'], 'sumarios',
+    { id: 'planos-de-aula', titulo: 'Planos de Aula (Word e PDF)', icone: 'bi-journal-richtext text-primary' }]
+].forEach(([paineis, depoisDe, item]) => paineis.forEach(p => {
+  const menu = MENUS_POR_PAINEL[p];
+  if (!menu || menu.some(m => m.id === item.id)) return;
+  const idx = menu.findIndex(m => m.id === depoisDe);
+  const categoria = idx >= 0 ? menu[idx].categoria : menu[menu.length - 1].categoria;
+  menu.splice(idx >= 0 ? idx + 1 : menu.length, 0, { ...item, categoria });
+}));
 
 // CRM Escolar: Direcção, Pedagógico (DAP) e Secretaria (a API só aceita estes perfis).
 ['painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-escola'].forEach(p => {
@@ -4693,7 +4708,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4744,6 +4759,8 @@ async function navegarPara(viewId) {
   if (viewId === 'material-escolar') carregarPainelMaterialEscolar();
   if (viewId === 'presencas' && typeof carregarPresencasAno === 'function') carregarPresencasAno(state.anosPorView[viewId]);
   if (viewId === 'certificados') carregarCertificados();
+  if (viewId === 'percurso' && typeof window.carregarPercurso === 'function') window.carregarPercurso();
+  if (viewId === 'planos-de-aula' && typeof window.carregarPlanosDeAula === 'function') window.carregarPlanosDeAula();
   if (viewId === 'transferencias' && typeof carregarListaTransferencias === 'function') carregarListaTransferencias();
   if (viewId === 'pagamentos') carregarPagamentos();
   if (viewId === 'impressao') prepararCentralImpressao();

@@ -11,6 +11,15 @@ class Certificado(models.Model):
     emitido_em = models.DateTimeField(auto_now_add=True)
     emitido_por = models.CharField(max_length=255, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Registo da emissão (preenchido quando o documento é emitido)
+    ciclo = models.CharField(max_length=50, blank=True, default='')
+    numero = models.PositiveIntegerField(null=True, blank=True)
+    ano_emissao = models.CharField(max_length=4, blank=True, default='')
+    ano_conclusao = models.CharField(max_length=10, blank=True, default='')
+    instantaneo = models.JSONField(null=True, blank=True)
+    anulado = models.BooleanField(default=False)
+    anulado_em = models.DateTimeField(null=True, blank=True)
+    motivo_anulacao = models.CharField(max_length=255, blank=True, default='')
 
     class Meta:
         db_table = 'sige_certificados'
@@ -20,6 +29,10 @@ class Certificado(models.Model):
             models.Index(fields=['escola']),
             models.Index(fields=['aluno']),
             models.Index(fields=['codigo_autenticidade']),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=['escola', 'ano_emissao', 'numero'], condition=models.Q(numero__isnull=False),
+                                    name='unique_certificado_escola_ano_numero'),
         ]
 
     def clean(self):

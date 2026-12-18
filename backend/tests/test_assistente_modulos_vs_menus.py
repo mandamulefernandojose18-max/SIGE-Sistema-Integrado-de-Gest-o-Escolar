@@ -9,7 +9,7 @@ from apps.assistente.modulos import MODULOS_POR_PERFIL
 
 APP_JS = Path(__file__).resolve().parents[2] / 'frontend' / 'js' / 'app.js'
 # acrescentados por código depois da declaração dos menus (forEach em app.js)
-EXTRAS_DINAMICOS = {'assistente', 'crm', 'assistente-relatorio', 'prontidao', 'respostas-homologacao'}
+EXTRAS_DINAMICOS = {'assistente', 'crm', 'assistente-relatorio', 'prontidao', 'respostas-homologacao', 'percurso', 'planos-de-aula'}
 
 
 def _bloco(texto, inicio):

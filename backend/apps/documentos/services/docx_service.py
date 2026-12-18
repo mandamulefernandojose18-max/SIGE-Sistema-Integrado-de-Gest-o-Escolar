@@ -695,6 +695,8 @@ def inserir_conteudo_certificado_docx(doc, aluno, escola, ano_letivo, notas_disc
     for disc in notas_disciplinas:
         row = t_notas.add_row()
         nome_d = disc.get('nome') or disc.get('disciplina') or 'Disciplina'
+        if disc.get('ano_distinto'):
+            nome_d = f"{nome_d} ({disc['ano_distinto']})"
         nota = disc.get('media_anual', disc.get('mediaFinal', disc.get('media_final', disc.get('nota', '-'))))
         
         row.cells[0].paragraphs[0].add_run(str(nome_d))

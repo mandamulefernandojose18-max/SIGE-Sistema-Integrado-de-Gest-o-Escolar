@@ -68,6 +68,8 @@
     'ocorrencias': ['alunos', 'exclamation-octagon-fill'],
     'transferencias': ['alunos', 'arrow-left-right'],
     'certificados': ['alunos', 'award-fill'],
+    'percurso': ['alunos', 'signpost-2-fill'],
+    'planos-de-aula': ['pedagogico', 'journal-richtext'],
     'guias-marcha': ['alunos', 'signpost-split-fill'],
     'impressao': ['alunos', 'printer-fill'],
     'funcionarios-secretaria': ['alunos', 'person-vcard-fill'],

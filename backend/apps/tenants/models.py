@@ -161,6 +161,8 @@ class Escola(models.Model):
     )
     carimbo_imagem_base64 = models.TextField(blank=True, null=True)
     config_classes_exames = models.JSONField(default=dict, blank=True)
+    # {classes: {nome: {ciclo, fecha_ciclo, proxima_classe}}, certificado: {...}} — ver apps.percurso.config
+    config_percurso = models.JSONField(default=dict, blank=True)
     config_parametros_exames = models.JSONField(
         default=dict,
         blank=True,

@@ -1160,6 +1160,8 @@ def gerar_certificado_xlsx(aluno, escola, ano_letivo, notas_disciplinas, media_g
     row_idx = 11
     for disc in notas_disciplinas:
         nome_d = disc.get('nome') or disc.get('disciplina') or 'Disciplina'
+        if disc.get('ano_distinto'):
+            nome_d = f"{nome_d} ({disc['ano_distinto']})"
         nota = disc.get('media_anual', disc.get('mediaFinal', disc.get('media_final', disc.get('nota', '-'))))
         
         c1 = ws.cell(row=row_idx, column=1, value=str(nome_d))

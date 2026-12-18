@@ -97,8 +97,10 @@ GUIAS = [
      'chaves': [' certificado', ' declaracao', ' comprovativo de matricula', ' habilitacoes'],
      'texto': 'Em Certificados & Declarações (Chefe de Secretaria e Director) emitem-se Conclusão de Classe/Ciclo, Guia de Transferência, Declaração com Notas e Comprovativo de Matrícula, '
               'cada um com código único e QR Code de verificação. Também pode imprimir-se pela Central de Impressão (PDF, Word ou Excel). '
-              'O Certificado de Habilitações só existe para classes com exame e só para alunos APROVADOS com todas as disciplinas avaliadas: '
-              'alunos reprovados ou com avaliações pendentes não têm certificado (o sistema recusa a emissão individual, em lote e o registo). '
+              'O Certificado de Habilitações só existe para classes com exame, ou marcadas «Fecha o ciclo» em Percurso & Matrícula por Ano → Ciclos e certificado, '
+              'e só para quem tem «Aprovado» em TODAS as disciplinas exigidas pelo ciclo, quer todas no mesmo ano, quer em anos diferentes. O ano de conclusão é o da última aprovação. '
+              'Se faltar uma disciplina o certificado fica Bloqueado e o sistema mostra quais faltam (a emissão individual, em lote e o registo são recusados). '
+              'Só a Secretaria e a Direcção emitem a primeira via; fica gravada uma cópia das notas, e a 2.ª via sai igual. A anulação exige motivo. '
               'O número do livro de Termo de Exames impresso na declaração e no certificado é o do Termo de Exame do aluno nesse ano lectivo (o da folha é o mesmo): '
               'emita primeiro o Termo; enquanto não for emitido, o documento sai com o espaço em branco para preencher à mão. '
               'Os nomes e as categorias de quem assina vêm das contas do Director e do Chefe da Secretaria (Definições, Direcção da Escola); sem registo ficam em branco, tal como o número da pauta. '
@@ -299,7 +301,32 @@ GUIAS = [
      'texto': 'Os Horários são uma grelha semanal (2.ª a sábado) de disciplina, professor, sala e tempo lectivo. O DAP elabora (rascunho) e o Director aprova; só os horários aprovados são vistos por professores e alunos.'},
     {'id': 'sumarios', 'destino': 'sumarios', 'rotulo': 'Abrir Planos de Aula & Sumários',
      'chaves': [' plano de aula', ' planos de aula', ' sumario', ' sumarios'],
-     'texto': 'Em Planos de Aula & Sumários o professor submete planos quinzenais ou mensais e regista o sumário diário de cada aula por disciplina e turma; a revisão e o parecer são do DAP.'},
+     'texto': 'Em Planos de Aula & Sumários o professor submete planos quinzenais ou mensais e regista o sumário diário de cada aula por disciplina e turma; a revisão e o parecer são do DAP. '
+              'Para preparar o plano de uma lição e descarregá-lo em Word e PDF, use o ecrã Planos de Aula (Word e PDF).'},
+    {'id': 'planos_de_aula_documento', 'destino': 'planos-de-aula', 'rotulo': 'Abrir Planos de Aula (Word e PDF)',
+     'chaves': [' plano de aula em word', ' plano de aula em pdf', ' gerar plano de aula', ' descarregar plano de aula', ' funcao didactica', ' funcoes didacticas',
+                ' momentos da aula', ' bilhete de saida', ' gabarito do professor', ' plano de licao'],
+     'texto': 'Em Planos de Aula (Word e PDF) o professor escolhe Classe → Turma → Disciplina, preenche Unidade temática, Tema, Objectivos gerais e os 3 Objectivos específicos (obrigatórios, marcados com *), e a duração: 45\' ou 90\'. '
+              'Em «Máx. de páginas» escolhe o tamanho do plano (vazio = sem limite); se o documento passar o limite, a emissão é recusada e diz quantas páginas tem. '
+              'Ao criar o rascunho aparecem 4 momentos: Introdução e Motivação; Mediação e Assimilação; Domínio e Consolidação; Controle e Avaliação. '
+              'Estes 4 são obrigatórios; o professor pode acrescentar outras funções didácticas (até 8 no total) e retirar as que acrescentou. Os minutos têm de somar a duração: o indicador fica verde quando somam. '
+              'O Word e o PDF saem no formato dos planos-modelo: folha ao alto, cabeçalho em duas colunas, tabela das funções didácticas com os intervalos de tempo, '
+              'resumo em subsecções com figura ao lado, exemplos em «Dados | Fórmula e resolução», prática, desafio, bilhete, TPC, gabarito e nota ao docente, para qualquer disciplina, tema e classe. '
+              'Para escrever: no resumo, cada linha «## 1. Título» abre uma subsecção (e recebe uma figura); «| a | b |» faz um quadro (também dentro da resolução de um exemplo); '
+              'as equações escrevem-se entre $…$ (na frase) ou $$…$$ (sozinhas) e saem sempre na vertical; fracções ou potências escritas em linha impedem a emissão. '
+              'As figuras são escolhidas pelo tema e pela disciplina (gráficos, recta real, circuitos, formas, esquemas, mapa de conceitos) e levam legenda. '
+              'Depois preencha o Resumo, de 4 a 10 exemplos resolvidos (pelo menos 1 marcado «Problema do quotidiano»), de 4 a 15 exercícios e de 1 a 8 problemas do quotidiano, '
+              'o Desafio, o Bilhete de Saída, o TPC, o Gabarito e a Nota Metodológica. '
+              'As fórmulas escrevem-se entre $...$ (ou $$...$$ em linha própria), por exemplo $$x=\\frac{b}{a}$$, e saem em formato de livro; fracções escritas em linha são recusadas. '
+              '«Emitir Word e PDF» cria uma versão que já não muda; os ficheiros descarregam-se com ou sem carimbo. O nome do professor vem sempre da conta: se estiver incompleto, peça à administração para o corrigir. '
+              'O rascunho por inteligência artificial, quando disponível, tem de ser revisto pelo professor. A Direcção e o DAP consultam os planos e gerem o catálogo de disciplinas.'},
+    {'id': 'percurso', 'destino': 'percurso', 'rotulo': 'Abrir Percurso & Matrícula por Ano',
+     'chaves': [' percurso do aluno', ' renovar matricula', ' renovacao de matricula', ' matricula provisoria', ' matricula por ano', ' nao transita', ' lancar resultado',
+                ' resultado da classe', ' concluinte', ' fecha o ciclo', ' certificado bloqueado', ' historico do aluno', ' aprovacoes de anos anteriores'],
+     'texto': 'Em Percurso & Matrícula por Ano procure o aluno pelo código ou por Classe → Turma → Aluno. Vê o percurso ano a ano, renova a matrícula e lança o resultado (Transita/Não transita, ou Aprovado/Reprovado nas classes com exame). '
+              'O código do aluno é sempre o mesmo. Sem resultado lançado, a renovação fica Provisória e reserva lugar na classe actual e na seguinte; com o resultado, passa a Definitiva e coloca-se numa turma. '
+              'As aprovações de anos anteriores, transferência ou dispensa registam-se na ficha com o documento comprovativo. «Sem resultado» lista quem falta, «Vagas» mostra os lugares do ano seguinte e '
+              '«Ciclos e certificado» define o ciclo, a classe seguinte e se contam recurso e dispensa. Um resultado corrigido não apaga o anterior.'},
     {'id': 'ocorrencias', 'destino': 'ocorrencias', 'rotulo': 'Abrir Ocorrências',
      'chaves': [' ocorrencia', ' ocorrencias', ' disciplinar', ' indisciplina'],
      'texto': 'Docentes e secretaria registam ocorrências com gravidade, descrição e medida imediata; o DAP dá o parecer pedagógico e o Director da Escola homologa a medida disciplinar.'},
@@ -524,6 +551,8 @@ NAVEGACAO = {
     'comunicados': ('Comunicados', [' comunicados', ' circulares']),
     'ocorrencias': ('Ocorrências Disciplinares', [' ocorrencias', ' disciplina']),
     'sumarios': ('Planos de Aula & Sumários', [' sumarios', ' planos de aula']),
+    'planos-de-aula': ('Planos de Aula (Word e PDF)', [' plano de aula word', ' plano de aula pdf']),
+    'percurso': ('Percurso & Matrícula por Ano', [' percurso', ' renovar matricula']),
     'material-escolar': ('o Material Escolar', [' material escolar', ' manuais']),
     'estatisticas-aproveitamento': ('a Estatística de Aproveitamento', [' estatistica', ' estatisticas']),
     'atribuicoes-cargos': ('Cadastro de (DT, DC, Delegado) e suas Actividades', [' actividades dos cargos', ' atividades dos cargos', ' cadastro de dt', ' suas actividades']),

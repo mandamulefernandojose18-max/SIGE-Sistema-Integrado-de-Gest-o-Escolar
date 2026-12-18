@@ -17,7 +17,8 @@ class CertificadoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
     class Meta:
         model = Certificado
         fields = '__all__'
-        read_only_fields = ['id', 'escola', 'codigo_autenticidade', 'qrcode_data', 'created_at', 'emitido_em']
+        read_only_fields = ['id', 'escola', 'codigo_autenticidade', 'qrcode_data', 'created_at', 'emitido_em', 'ciclo', 'numero',
+                            'ano_emissao', 'ano_conclusao', 'instantaneo', 'anulado', 'anulado_em', 'motivo_anulacao']
         extra_kwargs = {
             'aluno': {'required': False}
         }

@@ -1,0 +1,50 @@
+<!-- SIGE | Percurso do Aluno: matrícula por ano lectivo, resultado da classe e aptidão para o certificado. -->
+<section id="view-percurso" class="modulo-view" style="display: none;">
+  <div class="card p-3 p-md-4 bg-white">
+    <h5 class="fw-bold mb-3"><i class="bi bi-signpost-2-fill text-primary me-2"></i>Percurso do Aluno &amp; Matrícula por Ano</h5>
+    <ul class="nav nav-pills gap-1 mb-3" id="percAbas">
+      <li class="nav-item"><button type="button" class="nav-link active py-1" data-perc-aba="aluno">Aluno</button></li>
+      <li class="nav-item"><button type="button" class="nav-link py-1" data-perc-aba="pendentes">Sem resultado</button></li>
+      <li class="nav-item"><button type="button" class="nav-link py-1" data-perc-aba="vagas">Vagas</button></li>
+      <li class="nav-item"><button type="button" class="nav-link py-1" data-perc-aba="config">Ciclos e certificado</button></li>
+    </ul>
+
+    <div data-perc-painel="aluno">
+      <div class="row g-2 mb-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1" for="percCodigo">Código do aluno</label>
+          <div class="input-group input-group-sm">
+            <input type="text" id="percCodigo" class="form-control" maxlength="50" autocomplete="off">
+            <button type="button" class="btn btn-primary" id="percBuscarCodigo"><i class="bi bi-search"></i></button>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1" for="percClasse">Classe</label>
+          <select id="percClasse" class="form-select form-select-sm"></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1" for="percTurma">Turma</label>
+          <select id="percTurma" class="form-select form-select-sm"></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1" for="percAluno">Aluno</label>
+          <select id="percAluno" class="form-select form-select-sm"></select>
+        </div>
+      </div>
+      <div id="percFicha"></div>
+    </div>
+
+    <div data-perc-painel="pendentes" class="d-none">
+      <div class="row g-2 mb-2">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1" for="percPendClasse">Classe</label>
+          <select id="percPendClasse" class="form-select form-select-sm"></select>
+        </div>
+      </div>
+      <div id="percPendentes"></div>
+    </div>
+
+    <div data-perc-painel="vagas" class="d-none"><div id="percVagas"></div></div>
+    <div data-perc-painel="config" class="d-none"><div id="percConfig"></div></div>
+  </div>
+</section>

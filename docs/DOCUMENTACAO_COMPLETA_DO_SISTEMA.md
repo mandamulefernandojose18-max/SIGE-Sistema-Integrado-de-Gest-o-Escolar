@@ -2623,3 +2623,38 @@ Sem Plano Curricular, a 11ª e a 12ª classes têm sempre área; as opções vê
 - Quem recebe vê ao entrar (janela e faixa, actualizada a cada 30 s), com «Abrir página» e «Marcar como atendido», que fecha todos os pedidos pendentes do mesmo assunto na escola.
 - Um pedido pendente por pessoa e assunto; máximo 20 por dia. API: `GET/POST /api/v1/avisos-sector/`, `POST /api/v1/avisos-sector/{id}/atendido/`.
 
+---
+
+## Certificado, Percurso/Matrícula por Ano e Planos de Aula em Word e PDF (v2.10.0)
+
+### Certificado de Habilitações: regra de aptidão
+- O aluno está apto quando **todas** as disciplinas exigidas pelo ciclo têm pelo menos um «Aprovado», quer todas no mesmo ano lectivo, quer em anos diferentes. **Ano de conclusão** = ano da última aprovação.
+- Disciplina sem aprovação: certificado **Bloqueado**, com a lista do que falta. Deixou de haver certificado «com negativas».
+- Só existe para classes com exame ou marcadas **Fecha o ciclo** (Percurso → Ciclos e certificado). Sem configuração de ciclo, o ciclo é só a classe actual.
+- Configurável por escola: aprovação exigida em cada classe do ciclo (omissão) ou só na última classe de cada disciplina; com duas aprovações, a mais recente (omissão) ou a nota mais alta; contar recurso; contar dispensa/equivalência.
+- Primeira via: só Direcção e Secretaria. Fica gravado o instantâneo (aluno, número, data, utilizador, notas) e a 2.ª via sai igual. A anulação exige motivo e a verificação pública passa a responder 410.
+- Aprovações que não estão nas cadernetas (anos anteriores, transferência, dispensa) registam-se na ficha com documento comprovativo obrigatório; anulam-se com motivo, nunca se apagam.
+
+### Percurso do aluno e matrícula por ano (`#view-percurso`)
+- O código do aluno é permanente. Há no máximo uma matrícula activa por aluno e ano; o histórico nunca é apagado.
+- Sem resultado da classe, a renovação é **Provisória** e reserva vaga na classe actual e na seguinte. Com o resultado passa a **Definitiva** (classe seguinte ou repetição); a provisória fica **Substituída**.
+- «Transita / Não transita» nas classes sem exame; «Aprovado / Reprovado» nas classes com exame. Na última classe, resultado positivo = **Concluinte**.
+- Os anos lançam-se por ordem cronológica. Corrigir um resultado marca o anterior como substituído e gera alerta.
+- Ecrã: Aluno (código ou Classe → Turma → Aluno), Sem resultado (paginado), Vagas e Ciclos e certificado.
+- Perfis: consulta por Direcção, Secretaria e Pedagógico; escrita por Direcção e Secretaria; ciclos por Direcção e DAP.
+
+### Planos de Aula em Word e PDF (`#view-planos-de-aula`)
+- O professor cria os planos das turmas e disciplinas que lecciona; a Direcção e o DAP consultam e gerem o catálogo.
+- **4 momentos obrigatórios:** Introdução e Motivação; Mediação e Assimilação; Domínio e Consolidação; Controle e Avaliação. O professor só pode acrescentar outras funções didácticas (até 8 no total).
+- **Objectivo geral e 3 objectivos específicos** (obrigatórios).
+- **Duração: 45' ou 90'.** Os minutos dos momentos somam sempre a duração (10/45/25/10 em 90'; 5/23/12/5 em 45').
+- **Máx. de páginas** escolhido pelo professor (vazio = sem limite; até 30): a emissão é recusada se o PDF passar o limite.
+- Exercícios: 4 a 10 exemplos resolvidos (pelo menos 1 problema do quotidiano), 4 a 15 exercícios de exercitação e 1 a 8 problemas reais do quotidiano.
+- Secções por esta ordem: Resumo, Exemplos, Prática Autónoma, Desafio, Bilhete de Saída, TPC, Gabarito e Nota Metodológica.
+- Linhas do cabeçalho sem conteúdo não aparecem.
+- O nome do professor vem sempre da conta (incompleto: erro `PERFIL_NOME_INCOMPLETO`). «Emitir» grava uma versão imutável. Ficheiros `<Tema>_-_AAAA-MM-DD_HHhMM.docx/pdf`, com a pergunta do carimbo como nos restantes documentos.
+- Limites: 10 rascunhos por IA e 30 emissões por hora por utilizador. O rascunho por IA não envia o nome do professor e tem de ser revisto.
+- **Formato dos planos-modelo** (qualquer disciplina, tema e classe): folha ao alto (carta, como os modelos), Times New Roman 9,5 pt no corpo, cabeçalho em duas colunas, funções didácticas em tabela com intervalos (10/45/25/10 min em 90'), resumo em subsecções «## título», exemplos em «Dados | Fórmula e resolução» (com quadros dentro da célula), prática P1…Pn, desafio, bilhete, TPC, gabarito, nota ao docente e rodapé com disciplina, classe, tema e página. Mínimos: 4 exemplos (1 do quotidiano), 4 exercícios e 1 problema do quotidiano.
+- **Matemática sempre na vertical** no Word (equações nativas) e no PDF; escrita em linha (fracções, potências, raízes) impede a emissão.
+- **Figuras explicativas obrigatórias** (pelo menos duas; quatro em temas como inequações fraccionárias e associação de resistores e capacitores), escolhidas pelo tema e pela disciplina, desenhadas pelo sistema e com legenda; sem figura própria, mapa de conceitos e percurso de resolução ou de estudo. São exemplos ilustrativos: não se desenham a partir das equações escritas no plano.
+- A disciplina escolhe-se em cascata Classe → Turma → Disciplina (as atribuídas ao professor); uma disciplina sem configuração no catálogo não bloqueia (o tipo de plano deduz-se do nome).

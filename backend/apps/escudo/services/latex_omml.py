@@ -42,11 +42,17 @@ class ErroLatex(ValueError):
     pass
 
 
+_COMANDOS_DE_TEXTO = ("\\text", "\\textbf", "\\textit", "\\mbox")
+
+
 def _tokens(texto):
     t, i, n = [], 0, len(texto)
+    em_texto = 0        # profundidade dentro de \\text{…}, onde os espaços contam
     while i < n:
         c = texto[i]
         if c.isspace():
+            if em_texto:
+                t.append(" ")
             i += 1
         elif c == "\\":
             j = i + 1
@@ -59,6 +65,10 @@ def _tokens(texto):
                 t.append(texto[i:j])
             i = j
         else:
+            if c == "{" and (em_texto or (t and t[-1] in _COMANDOS_DE_TEXTO)):
+                em_texto += 1
+            elif c == "}" and em_texto:
+                em_texto -= 1
             t.append(c)
             i += 1
     return t

@@ -11,7 +11,7 @@ from .models import Certificado
 
 def obter_ou_criar_certificado_conclusao(escola, aluno, emitido_por='Secretaria'):
     """Devolve o `Certificado` de conclusão do aluno, criando-o (código aleatório) se ainda não existir."""
-    cert = Certificado.objects.filter(escola=escola, aluno=aluno, tipo='CONCLUSAO').first()
+    cert = Certificado.objects.filter(escola=escola, aluno=aluno, tipo='CONCLUSAO', anulado=False).order_by('-emitido_em').first()
     if cert:
         return cert
     codigo = f"CERT-{uuid.uuid4().hex[:10].upper()}"

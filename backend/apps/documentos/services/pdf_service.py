@@ -1945,14 +1945,18 @@ def construir_elementos_certificado(aluno, escola, ano_letivo, notas_disciplinas
     s_dots = ParagraphStyle('SD', fontName='Times-Roman', fontSize=10.5, leading=13.5, alignment=1, textColor=colors.HexColor('#666666'))
     s_val = ParagraphStyle('SV', fontName='Times-Bold', fontSize=11, leading=13.5, alignment=2)
 
+    anos_distintos = {(d.get('nome') or d.get('disciplina') or '').strip(): d.get('ano_distinto')
+                      for d in (notas_disciplinas or [])}
+
     def criar_subitem_cert(disc, w_col=8.7 * cm):
         nota = obter_nota_cert(disc)
+        rotulo = f'{disc} ({anos_distintos[disc]})' if anos_distintos.get(disc) else disc
         nota_str = f'( {nota} ) valores' if nota != '---' else '( --- )'
         w1 = 5.6 * cm
         w3 = 2.4 * cm
         w2 = w_col - w1 - w3
         t = Table([[
-            Paragraph(disc, s_name),
+            Paragraph(rotulo, s_name),
             Paragraph('....', s_dots),
             Paragraph(nota_str, s_val)
         ]], colWidths=[w1, w2, w3])

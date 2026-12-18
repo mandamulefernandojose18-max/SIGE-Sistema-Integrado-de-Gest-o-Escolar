@@ -3,7 +3,10 @@ import base64
 import io
 import os
 import uuid
-from rest_framework import viewsets, status
+from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
+from rest_framework import serializers as drf_serializers, viewsets, status
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -29,53 +32,56 @@ class CertificadoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             qs = Certificado.objects.none()
         return qs.select_related('aluno', 'escola').order_by('-emitido_em')
 
-    def perform_create(self, serializer):
-        from common.utils.tenant import get_tenant_escola
-        from rest_framework import serializers as drf_serializers
-        aluno = serializer.validated_data.get('aluno')
-        escola = get_tenant_escola(self.request) or (getattr(aluno, 'escola', None) if aluno else None)
-        if not escola:
-            raise drf_serializers.ValidationError({'escola': 'Nenhuma instituição identificada para emissão do certificado.'})
-        if aluno and aluno.escola_id != escola.id:
-            raise drf_serializers.ValidationError({'aluno': 'O aluno selecionado pertence a uma escola diferente da ativa.'})
-
-        if aluno:
-            from apps.documentos.views import classe_permite_certificado
-            classe = aluno.turma.grau_ano if aluno.turma else None
-            if not classe_permite_certificado(escola, classe):
-                raise drf_serializers.ValidationError({'aluno': 'O certificado só está disponível para classes com exame.'})
-            from apps.documentos.views import (
-                motivo_sem_certificado, calcular_desempenho_documento, obter_dados_boletim_aluno,
-            )
-            dados_disc = obter_dados_boletim_aluno(aluno, escola)
-            _, avaliacao = calcular_desempenho_documento(dados_disc, classe, tipo='CERTIFICADO')
-            motivo = motivo_sem_certificado(dados_disc, classe, avaliacao)
-            if motivo:
-                raise drf_serializers.ValidationError(
-                    {'aluno': f'Sem direito a certificado: {motivo}.'}
-                )
-
-        codigo = f"CERT-{uuid.uuid4().hex[:10].upper()}"
-        domain_base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org').rstrip('/')
-        origin = self.request.META.get('HTTP_ORIGIN')
-        if not origin or 'localhost' in origin or '127.0.0.1' in origin:
-            origin = domain_base
-        else:
-            origin = origin.rstrip('/')
-        qr_url = f"{origin}/verificar-certificado.html?codigo={codigo}"
-        serializer.save(
-            escola=escola,
-            codigo_autenticidade=codigo,
-            qrcode_data=qr_url,
-            emitido_por=getattr(self.request.user, 'nome', None) or 'Secretaria'
-        )
-
     def create(self, request, *args, **kwargs):
+        from apps.documentos.views import preparar_certificado
+        from common.utils.tenant import get_tenant_escola
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        self.perform_create(serializer)
-        return Response({'success': True, 'data': serializer.data}, status=status.HTTP_201_CREATED)
+        aluno = serializer.validated_data.get('aluno')
+        if not aluno:
+            raise drf_serializers.ValidationError({'aluno': 'Indique o aluno.'})
+        escola = get_tenant_escola(request) or aluno.escola
+        if aluno.escola_id != escola.id:
+            raise drf_serializers.ValidationError({'aluno': 'O aluno selecionado pertence a uma escola diferente da ativa.'})
+        try:
+            cert = preparar_certificado(request, aluno, escola)['certificado']
+        except (PermissionDenied, DjangoPermissionDenied) as e:
+            raise drf_serializers.ValidationError({'aluno': str(getattr(e, 'detail', e))})
+        return Response({'success': True, 'data': self.get_serializer(cert).data}, status=status.HTTP_201_CREATED)
 
+    @action(detail=True, methods=['post'])
+    def anular(self, request, pk=None):
+        from . import emissao
+        cert = self.get_object()
+        motivo = str(request.data.get('motivo') or '').strip()
+        if len(motivo) < 5:
+            raise drf_serializers.ValidationError({'motivo': 'Indique o motivo da anulação.'})
+        if cert.anulado:
+            raise drf_serializers.ValidationError({'motivo': 'Este certificado já está anulado.'})
+        emissao.anular(cert, request.user, motivo)
+        return Response({'success': True, 'data': self.get_serializer(cert).data})
+
+    @action(detail=False, methods=['get'], url_path=r'aptidao/(?P<aluno_id>[0-9a-f-]{36})',
+            permission_classes=[IsAuthenticated])
+    def aptidao(self, request, aluno_id=None):
+        """Disponível ou Bloqueado, com a lista do que falta. Calculado no momento do pedido."""
+        from apps.documentos.views import classe_permite_certificado, _obter_aluno_e_escola
+        from apps.percurso import aptidao
+        from . import emissao
+        aluno, escola = _obter_aluno_e_escola(request, aluno_id)
+        if getattr(request.user, 'role', '') in ('ALUNO', 'ENCARREGADO'):
+            from apps.alunos.educando import educandos_ids
+            if aluno.id not in set(educandos_ids(request.user)):
+                raise PermissionDenied('Só pode consultar o seu educando.')
+        dados = aptidao.avaliar(aluno, escola)
+        cert = emissao.emitido_vigente(escola, aluno)
+        dados['classe_emite'] = classe_permite_certificado(escola, dados['classe'])
+        dados['pode_emitir'] = emissao.pode_emitir(request.user)
+        dados['emitido'] = None if not cert else {
+            'id': str(cert.id), 'numero': cert.numero, 'ano_emissao': cert.ano_emissao, 'ciclo': cert.ciclo,
+            'ano_conclusao': cert.ano_conclusao, 'emitido_por': cert.emitido_por,
+            'codigo': cert.codigo_autenticidade}
+        return Response({'success': True, 'data': dados})
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
         return Response({'success': True, 'data': CertificadoSerializer(qs, many=True).data})
@@ -161,8 +167,17 @@ class VerificarCertificadoView(APIView):
         turma = getattr(aluno, 'turma', None)
         grau_ano = (turma.grau_ano if turma and turma.grau_ano else getattr(aluno, 'classe', None)) or ''
         area = (turma.area if turma and turma.area else getattr(aluno, 'area', None)) or ''
+        if cert.anulado:
+            return Response({'success': False, 'autentico': False, 'data': {
+                'autentico': False, 'mensagem': 'Este certificado foi anulado pela escola.'},
+                'message': 'Certificado anulado.'}, status=status.HTTP_410_GONE)
+        if cert.instantaneo:
+            grau_ano = cert.instantaneo.get('classe') or grau_ano
+            area = cert.instantaneo.get('area') or area
         payload = {
             'autentico': True,
+            'numero': f'{cert.numero}/{cert.ano_emissao}' if cert.numero else '',
+            'ano_conclusao': cert.ano_conclusao,
             'codigo': cert.codigo_autenticidade,
             'tipo': cert.tipo,
             'emitido_em': cert.emitido_em,

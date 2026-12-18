@@ -329,3 +329,14 @@ Menu *Área Pedagógica → Folha de Resposta Personalizada*: escolha o Ano Lect
 
 ### Assistente — calendário e estatísticas (v2.9.84)
 Todos os painéis: "Mostre o calendário académico". Painéis de escola (excepto aluno/encarregado): estatística de pessoal e de alunos (H, M, HM), aprovados/reprovados/repetentes, faltosos, melhores alunos, exames, pagamentos mensais, previsão de alunos e aproveitamento por professor/turma/classe/disciplina e entre anos. Super Admin: escolas por província, maiores escolas, crescimento, limites do plano. Detalhe em `DOCUMENTACAO_COMPLETA_DO_SISTEMA.md` §22.
+
+---
+
+## Percurso, Matrícula por Ano e Certificado (v2.10.0)
+- **Quem usa:** Direcção e Secretaria (escrita); Sector Pedagógico (consulta).
+- **Fim do ano:** em *Percurso & Matrícula por Ano* → *Sem resultado*, abra cada aluno, lance Transita/Não transita (ou Aprovado/Reprovado) e renove a matrícula. A renovação antes do resultado é Provisória.
+- **Certificado:** na ficha do aluno. Se estiver Bloqueado, registe as aprovações de anos anteriores com o documento comprovativo, ou aguarde as notas em falta. Se disser «Classe sem certificado», a Direcção marca «Fecha o ciclo» em *Ciclos e certificado*.
+
+## Planos de Aula em Word e PDF (v2.10.0)
+- **Quem usa:** Professor (cria e emite); Direcção e DAP (consultam e gerem o catálogo).
+- **Passos:** Classe → Turma → Disciplina; Unidade temática, Tema, Objectivos gerais, 3 objectivos específicos, máximo de páginas (opcional) e duração (45' ou 90'); Criar rascunho; preencher as funções didácticas (4 obrigatórias, mais as que o professor quiser acrescentar) e as secções; Guardar; Emitir Word e PDF.

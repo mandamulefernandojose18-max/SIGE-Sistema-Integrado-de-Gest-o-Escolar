@@ -587,5 +587,16 @@ Armazenamento e auditoria de SMS de confirmação recebidos do M-Pesa ou e-Mola 
 | `status` | `VARCHAR(20)` | Não | `PROCESSADO`, `PENDENTE`, `DUPLICADO`, `ERRO`. |
 | `created_at` | `TIMESTAMP` | Não | Data e hora da receção e reconciliação. |
 
+---
 
+## Percurso e Planos de Aula (v2.10.0)
 
+| Tabela | Conteúdo | Restrições |
+| :--- | :--- | :--- |
+| `sige_resultados_disciplina` | Aprovações fora das cadernetas: aluno, disciplina, classe, ano, nota, situação, tipo, documento, `anulado`/motivo. | Nunca se apaga; anula-se. |
+| `sige_matriculas` | Matrícula por ano: classe, classe de origem, área, turma, `tipo` (Provisória/Definitiva), `estado` (Activa/Substituída/Cancelada). | Uma activa por aluno e ano. |
+| `sige_resultados_classe` | Resultado de cada matrícula; `substituido` marca os corrigidos. | Um vigente por matrícula. |
+| `sige_planos_aula` | Rascunho: escola, professor, disciplina, turma, tema, duração, `conteudo` (JSON), `chave_idempotencia`. | Chave única por professor. |
+| `sige_planos_aula_versoes` | Instantâneo de cada emissão, nome do professor, resumo SHA-256. | Versão única por plano. |
+
+Campos acrescentados: `sige_certificados` (instantâneo, ano de conclusão, numeração e anulação), catálogo de disciplinas (`codigo`, `classes`, `area_plano`, `tipo_plano`, `usa_matematica`, `figuras`, `activa`) e `Escola.config_percurso`.

@@ -35,6 +35,13 @@
   const REGISTO = {};
   function reg(campo, depende, fonte, nome) { REGISTO[campo] = { depende: depende || [], fonte: fonte || null, nome: nome || null }; }
 
+  // Percurso do aluno e planos de aula
+  reg('percClasse', [], 'turmas');
+  reg('percTurma', [dep('percClasse', 'a Classe')], 'turmas');
+  reg('percAluno', [dep('percTurma', 'a Turma')], 'alunos');
+  reg('paClasse', [], 'turmas');
+  reg('paTurma', [dep('paClasse', 'a Classe')], 'turmas');
+  reg('paDisciplina', [dep('paTurma', 'a Turma')], 'disciplinas');
   // Presenças (consulta e lançamento)
   reg('presClasse', [], 'turmas', 'as Classes');
   reg('presArea', [dep('presClasse', 'a Classe')]);

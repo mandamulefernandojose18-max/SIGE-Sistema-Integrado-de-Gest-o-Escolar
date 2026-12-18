@@ -80,6 +80,8 @@ INSTALLED_APPS = [
     'apps.assistente',
     'apps.site_publico',
     'apps.lixeira',
+    'apps.percurso',
+    'apps.planos',
 ]
 
 MIDDLEWARE = [

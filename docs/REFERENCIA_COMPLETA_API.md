@@ -413,3 +413,32 @@ Isolado por escola. Escrita: professor alocado à turma e disciplina (ou SUPERAD
 | `POST /provas-fisicas/<id>/lancar/` | Lança na caderneta as correcções `CORRIGIDA` (opcional `aluno_ids`); respeita prazos, pauta fechada e auditoria. |
 | `POST /provas-fisicas/gabarito/importar/` | Proposta de chave a partir de `ficheiro` (PDF com texto, DOCX, XLSX, CSV, TXT; 5 MB) ou `texto`. Devolve `{versoes:{"-"\|"A":[letras]}, n_perguntas, n_alternativas, lacunas, avisos}`; nada é gravado. Só professor/SUPERADMIN. |
 | `POST /provas-fisicas/<id>/leitura-omr/` | Leitura óptica da Folha de Resposta (multipart: `ficheiro` JPG/PNG/PDF até 60 MB, `pagina_ini`). Até 2 páginas por pedido; devolve `total_paginas`, `proxima` e, por página, `ok`, `erro`, `aluno` (do QR assinado), `versao`, `respostas` (letras, `-` em branco, `N` nula, `*` dúvida), `duvidas[{n,motivo,candidatas}]`, `avisos`, `previa` e `imagem` (JPEG em data-URL). **Não grava**; só provas de escolha múltipla; mesmas permissões da correcção. |
+
+---
+
+## Percurso do Aluno — `/api/v1/percurso/` (v2.10.0)
+Isolado por escola. Violações de regra do percurso respondem 409.
+
+| Método e rota | Permissão | Descrição |
+|---|---|---|
+| `GET\|PUT config/` | Secretaria, Pedagógico / Direcção e DAP | Ciclos por classe e regras do certificado. |
+| `GET historico/?codigo=` ou `?aluno=` | Direcção, Secretaria, Pedagógico | Percurso ano a ano. |
+| `GET pendentes/?classe=&pagina=` | idem | Alunos sem resultado no ano activo. |
+| `GET vagas/` | idem | Capacidade, definitivas, reservadas e disponíveis. |
+| `GET\|POST alunos/<id>/registos/`, `POST registos/<id>/anular/` | Direcção, Secretaria | Aprovações anteriores com documento; anulação com motivo. |
+| `POST alunos/<id>/renovar/` | Direcção, Secretaria | Renova (idempotente). |
+| `POST alunos/<id>/resultado/` `{resultado}` | Direcção, Secretaria | Lança ou corrige o resultado. |
+| `POST matriculas/<id>/turma/` `{turma_id}` | Direcção, Secretaria | Coloca a matrícula definitiva numa turma. |
+| `GET /api/v1/certificados/aptidao/<aluno_id>/` | Autenticado autorizado | Aptidão: disciplinas, nota, ano, situação e ano de conclusão. |
+| `POST /api/v1/certificados/<id>/anular/` `{motivo}` | Direcção, Secretaria | Anula; a verificação pública responde 410. |
+
+## Planos de Aula — `/api/v1/planos-aula/` (v2.10.0)
+
+| Método e rota | Descrição |
+|---|---|
+| `GET opcoes/` | Turmas e disciplinas do professor, durações (45, 90), máximo de momentos. |
+| `GET\|POST` (raiz), `GET\|PUT <id>/` | Lista paginada, criação (com `chave_idempotencia`) e edição de rascunho. Campos não previstos: 400; outra escola ou professor: 403. |
+| `POST <id>/rascunho-ia/` | Proposta por IA (10/hora). |
+| `POST <id>/emitir/` | Nova versão imutável (30/hora). 422 com `detalhes` se faltar conteúdo; 422 `PERFIL_NOME_INCOMPLETO`. |
+| `GET <id>/versoes/<n>/(docx\|pdf)/?carimbo=sim\|nao` | Ficheiro da versão. |
+| `GET catalogo/`, `PUT catalogo/<id>/` | Catálogo de disciplinas (Direcção e DAP). |
