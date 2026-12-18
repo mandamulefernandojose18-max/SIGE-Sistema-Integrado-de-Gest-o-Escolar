@@ -377,6 +377,10 @@ GUIAS = [
      'chaves': [' editar aluno', ' editar o aluno', ' editar dados do aluno', ' editar os dados do aluno', ' area vazia', ' area desaparece', ' turma desaparece', ' mudar a area do aluno', ' mudar a seccao do aluno'],
      'texto': 'Em Editar aluno, a Classe, a Secção / Área e a Turma aparecem como estão gravadas e o sistema não as retira: só mudam se as alterar. '
               'Se mudar a Classe, escolha também a turma da nova classe (ou "Sem turma"); o sistema avisa antes de guardar.'},
+    {'id': 'parentesco_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' parentesco', ' irmao encarregado', ' tio encarregado', ' sobrinho', ' avo encarregado', ' encarregado e o tio', ' encarregado e a avo', ' encarregado e o irmao'],
+     'texto': 'Em "Encarregado de Educação é" escolha Pai, Mãe, Eu próprio, Irmão/Irmã, Tio/Tia, Sobrinho/Sobrinha, Avô/Avó ou Outro. Com Pai, Mãe e Eu próprio o nome preenche-se sozinho; nos restantes escreve-se. '
+              'O parentesco sai no Boletim de Matrícula; com "Eu próprio" o campo sai trancado (----).'},
     {'id': 'camara_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' tirar foto', ' tirar a foto', ' tirar fotografia', ' tirar a fotografia', ' usar a camara', ' pela camara', ' camara nao abre', ' webcam'],
      'texto': 'A fotografia escolhe-se de uma de duas formas: "Importar foto" (um ficheiro) ou "Tirar foto", que abre a câmara do aparelho: enquadre cabeça e tronco e carregue em "Capturar" ("Trocar câmara" muda entre a da frente e a de trás). '

@@ -43,7 +43,8 @@ class Aluno(models.Model):
     contato_responsavel = models.CharField(max_length=50, blank=True, null=True)
     email_responsavel = models.EmailField(blank=True, null=True)
     # Encarregado de Educação: parentesco (preenche o nome automaticamente), profissão e código de acesso ao Portal
-    PARENTESCO_CHOICES = [('PAI', 'Pai'), ('MAE', 'Mãe'), ('PROPRIO', 'Eu próprio'), ('OUTRO', 'Outro')]
+    PARENTESCO_CHOICES = [('PAI', 'Pai'), ('MAE', 'Mãe'), ('PROPRIO', 'Eu próprio'), ('IRMAO', 'Irmão/Irmã'), ('TIO', 'Tio/Tia'),
+                          ('SOBRINHO', 'Sobrinho/Sobrinha'), ('AVO', 'Avô/Avó'), ('OUTRO', 'Outro')]
     encarregado_parentesco = models.CharField(max_length=10, choices=PARENTESCO_CHOICES, blank=True, default='')
     encarregado_profissao = models.CharField(max_length=120, blank=True, default='')
     codigo_encarregado = models.CharField(max_length=100, blank=True, default='', db_index=True)

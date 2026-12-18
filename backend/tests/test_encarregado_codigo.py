@@ -66,3 +66,27 @@ def test_encarregado_entra_com_o_codigo_e_ve_o_portal_do_educando():
     c.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['token']}")
     perfil = c.get('/api/v1/alunos/perfil/me')
     assert perfil.status_code == 200 and perfil.data['data']['id'] == str(a.id)
+
+
+@pytest.mark.django_db
+def test_novos_parentescos_saem_no_boletim_e_o_proprio_fica_trancado():
+    from apps.documentos.services.modelos_documento import valores_do_aluno
+    escola = _escola()
+    turma = Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='10ª Classe', ano_letivo='2026')
+    for chave, rotulo in (('IRMAO', 'Irmão/Irmã'), ('TIO', 'Tio/Tia'), ('SOBRINHO', 'Sobrinho/Sobrinha'), ('AVO', 'Avô/Avó')):
+        a = _aluno(escola, turma, nome=chave, encarregado_parentesco=chave, nome_responsavel='Rosa Silva')
+        a.refresh_from_db()
+        assert a.nome_responsavel == 'Rosa Silva' and valores_do_aluno(a, escola)['parentesco'] == rotulo
+    p = _aluno(escola, turma, nome='Rui', encarregado_parentesco='PROPRIO')
+    p.refresh_from_db()
+    assert valores_do_aluno(p, escola)['parentesco'] == '----'
+
+    # pela API: o parentesco novo é aceite e, como em «Outro», exige o nome
+    u = Usuario.objects.create_user(email='sec.par@sige.mz', password='SchoolPass2026!', role='SECRETARIA', nome='Sec', escola=escola)
+    c = APIClient()
+    c.force_authenticate(u)
+    b = _aluno(escola, turma, nome='Lia')
+    url = f'/api/v1/alunos/{b.id}/'
+    assert c.patch(url, {'encarregado_parentesco': 'TIO'}, format='json').status_code == 400
+    r = c.patch(url, {'encarregado_parentesco': 'TIO', 'nome_responsavel': 'Rosa Silva'}, format='json')
+    assert r.status_code == 200, r.data

@@ -114,7 +114,7 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        """Encarregado: Pai/Mãe/Eu próprio preenchem o nome; «Outro» exige o nome escrito à mão."""
+        """Encarregado: Pai/Mãe/Eu próprio preenchem o nome; os outros parentescos exigem o nome escrito à mão."""
         from .encarregado import aplicar_parentesco
         parentesco = attrs.get('encarregado_parentesco')
         if parentesco:
@@ -125,7 +125,7 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             aplicar_parentesco(base)
             if base.get('nome_responsavel'):
                 attrs['nome_responsavel'] = base['nome_responsavel']
-            elif parentesco == 'OUTRO' and not (attrs.get('nome_responsavel') or getattr(self.instance, 'nome_responsavel', '')):
+            elif parentesco not in ('PAI', 'MAE', 'PROPRIO') and not (attrs.get('nome_responsavel') or getattr(self.instance, 'nome_responsavel', '')):
                 raise serializers.ValidationError({'nome_responsavel': 'Indique o nome do encarregado de educação.'})
             elif parentesco in ('PAI', 'MAE'):
                 raise serializers.ValidationError({

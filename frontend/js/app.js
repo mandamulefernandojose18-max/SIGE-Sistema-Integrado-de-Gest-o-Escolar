@@ -9017,7 +9017,8 @@ window.obterDescricaoAmigavelArea = function(area) {
 };
 
 // Campos da ficha de matrícula que alimentam o Mapa Estatístico de Início do Ano (órfãos, necessidades especiais, transporte, tempo e local).
-// Encarregado de Educação: Pai / Mãe / Eu próprio / Outro (preenche o nome sozinho) + profissão + código do portal.
+// Encarregado de Educação: Pai / Mãe / Eu próprio (preenchem o nome sozinhos) ou outro parentesco + profissão + código do portal.
+const PARENTESCOS_COM_NOME_AUTOMATICO = ['PAI', 'MAE', 'PROPRIO'];
 // `p` é o prefixo dos ids: «ma» (matrícula) ou «me» (edição). Os campos do pai, da mãe, do nome e do apelido do aluno
 // já existem no formulário (ids <p>Pai, <p>Mae, <p>Nome, <p>Apelido).
 function camposEncarregado(p, a) {
@@ -9031,12 +9032,12 @@ function camposEncarregado(p, a) {
       <label class="form-label small fw-semibold">Encarregado de Educação é</label>
       <select id="${p}Parentesco" class="form-select" onchange="aoMudarParentescoEncarregado('${p}')">
         <option value="">Seleccione</option>
-        ${opt('PAI', 'Pai')}${opt('MAE', 'Mãe')}${opt('PROPRIO', 'Eu próprio')}${opt('OUTRO', 'Outro')}
+        ${opt('PAI', 'Pai')}${opt('MAE', 'Mãe')}${opt('PROPRIO', 'Eu próprio')}${opt('IRMAO', 'Irmão/Irmã')}${opt('TIO', 'Tio/Tia')}${opt('SOBRINHO', 'Sobrinho/Sobrinha')}${opt('AVO', 'Avô/Avó')}${opt('OUTRO', 'Outro')}
       </select>
     </div>
     <div class="col-md-6">
       <label class="form-label small fw-semibold">Nome do Encarregado</label>
-      <input type="text" id="${p}Resp" class="form-control" value="${a.nome_responsavel || ''}" placeholder="Nome do encarregado de educação" ${par && par !== 'OUTRO' ? 'readonly' : ''}>
+      <input type="text" id="${p}Resp" class="form-control" value="${a.nome_responsavel || ''}" placeholder="Nome do encarregado de educação" ${PARENTESCOS_COM_NOME_AUTOMATICO.includes(par) ? 'readonly' : ''}>
     </div>
     <div class="col-md-6">
       <label class="form-label small fw-semibold">Profissão do Encarregado</label>
@@ -9051,9 +9052,9 @@ function aoMudarParentescoEncarregado(p) {
   const resp = document.getElementById(`${p}Resp`);
   if (!resp) return;
   const nomes = { PAI: v(`${p}Pai`), MAE: v(`${p}Mae`), PROPRIO: `${v(`${p}Nome`)} ${v(`${p}Apelido`)}`.trim() };
-  if (par === 'OUTRO' || !par) {
+  if (!PARENTESCOS_COM_NOME_AUTOMATICO.includes(par)) {
     resp.readOnly = false;
-    if (par === 'OUTRO' && Object.values(nomes).includes(resp.value)) resp.value = '';
+    if (par && Object.values(nomes).includes(resp.value)) resp.value = '';
     return;
   }
   if (!nomes[par]) {

@@ -808,7 +808,9 @@ def valores_do_aluno(aluno, escola):
         'repetente': 'Sim' if e_repetente(aluno) else 'Não',
         'ultima_escola': aluno.ultima_escola, 'ultima_escola_ano': aluno.ultima_escola_ano,
         'documentos_processo': _documentos_entregues(aluno),
-        'parentesco': aluno.get_encarregado_parentesco_display() if aluno.encarregado_parentesco else '',
+        # «Eu próprio»: o aluno não tem parentesco consigo, o campo sai trancado
+        'parentesco': '----' if aluno.encarregado_parentesco == 'PROPRIO'
+        else (aluno.get_encarregado_parentesco_display() if aluno.encarregado_parentesco else ''),
         'profissao_encarregado': aluno.encarregado_profissao,
         'ano_lectivo': getattr(turma, 'ano_letivo', '') or getattr(escola, 'ano_letivo_ativo', ''),
         'escola': getattr(escola, 'nome', ''), 'data_matricula': _data(aluno.created_at),

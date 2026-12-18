@@ -3,8 +3,9 @@
 Regras (Sugestões de melhoria 2):
 - Ao cadastrar o aluno gera-se também o código do encarregado (``EE`` + código do aluno), que dá o mesmo acesso
   ao Portal do aluno, isto é, ao do seu educando.
-- Parentesco: Pai, Mãe, Eu próprio ou Outro. Pai/Mãe preenchem o nome a partir dos dados do aluno; «Eu próprio»
-  usa os dados do próprio aluno; «Outro» é preenchido manualmente. A profissão do encarregado é registada.
+- Parentesco: Pai, Mãe, Eu próprio, Irmão/Irmã, Tio/Tia, Sobrinho/Sobrinha, Avô/Avó ou Outro. Pai/Mãe preenchem o nome
+  a partir dos dados do aluno; «Eu próprio» usa os dados do próprio aluno; os restantes escrevem-se à mão.
+  A profissão do encarregado é registada.
 """
 
 PREFIXO = 'EE'
@@ -16,7 +17,7 @@ def codigo_do_encarregado(aluno):
 
 
 def nome_do_encarregado(aluno):
-    """Nome do encarregado segundo o parentesco; ``None`` quando é «Outro» (preenchimento manual)."""
+    """Nome do encarregado segundo o parentesco; ``None`` quando o nome se escreve à mão."""
     p = (aluno.encarregado_parentesco or '').upper()
     if p == 'PAI':
         return (aluno.pai or '').strip() or None

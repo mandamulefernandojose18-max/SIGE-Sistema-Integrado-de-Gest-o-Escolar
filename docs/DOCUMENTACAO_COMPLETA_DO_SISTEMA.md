@@ -2566,3 +2566,9 @@ Resposta ao achado 2 da auditoria de segurança (`docs/AUDITORIA_SEGURANCA_2026-
 - **Causa:** a regra «filtros sempre limpos» (que acrescenta «-- Escolha --») aplicava-se também à Área desta ficha, e a lista de áreas era refeita a partir do Plano Curricular. Os três campos levam agora `data-sem-placeholder`.
 - **Turma de outra classe:** ao mudar a Classe ou a Turma, se não coincidirem, o sistema avisa e não grava até escolher.
 - **Boletim de Matrícula:** nome da escola a 11,5 pt no PDF e 14 pt no modelo base em Word; continua numa só página.
+
+## Parentescos do Encarregado de Educação (v2.9.232)
+
+- **Opções:** Pai, Mãe, Eu próprio, Irmão/Irmã, Tio/Tia, Sobrinho/Sobrinha, Avô/Avó e Outro (na matrícula e em Editar aluno).
+- **Nome:** automático com Pai, Mãe e Eu próprio; escrito à mão e obrigatório nos restantes.
+- **Boletim de Matrícula e modelos:** o campo «Parentesco» leva o escolhido; com «Eu próprio» sai trancado (`----`).
