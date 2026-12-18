@@ -1,9 +1,11 @@
 """O Boletim de Matrícula termina, depois das assinaturas, com a data e a hora em que foi processado."""
 import re
 
+from apps.accounts.models import Usuario
 from apps.alunos.models import Aluno
 from apps.documentos.services.pdf_service import gerar_matricula_pdf
 from apps.tenants.models import Escola, Plano
+from apps.turmas.models import Turma
 
 try:
     import pymupdf as fitz
@@ -23,3 +25,27 @@ def test_rodape_processado_por_computador_e_a_ultima_coisa(db):
     rodape = pdf[0].search_for('Processado por Computador')[0]
     assinaturas = [r for alvo in ('O Aluno', 'A Secretaria Escolar', 'O Director da Escola', '_______') for r in pdf[0].search_for(alvo)]
     assert rodape.y0 >= max(r.y1 for r in assinaturas) - 1
+
+
+def test_nomes_do_chefe_da_secretaria_e_do_director_por_baixo_do_traco(db):
+    plano = Plano.objects.create(nome='PLANO_NOMES', preco=1, duracao_dias=30)
+    escola = Escola.objects.create(nome='Escola de Teste', nif_cnpj='500000002', email='n@sige.mz', status='ATIVA', plano=plano,
+                                   director_nome='Nome do Director de Teste')
+    Usuario.objects.create_user(email='chefe@sige.mz', password='password123', role='CHEFE_SECRETARIA', escola=escola,
+                                nome='Nome da Chefe de Teste')
+    turma = Turma.objects.create(escola=escola, nome='10A', grau_ano='10ª', ano_letivo='2026')
+    aluno = Aluno.objects.create(escola=escola, turma=turma, classe='10ª', matricula='N-1', nome='Aluno', apelido='Teste',
+                                 data_nascimento='2010-01-01', genero='M')
+    pdf = fitz.open(stream=gerar_matricula_pdf(aluno, escola), filetype='pdf')
+    assert len(pdf) == 1
+    pagina = pdf[0]
+    letras = {s['text'].strip(): round(s['size'], 1) for b in pagina.get_text('dict')['blocks']
+              for l in b.get('lines', []) for s in l['spans']}
+    assert letras['Nome completo'] == 10.0 and letras['REPÚBLICA DE MOÇAMBIQUE'] == 8.0   # a folha não encolheu
+    tracos = sorted(pagina.search_for('_______________________'), key=lambda r: r.x0)
+    _, traco_chefe, traco_director = [r for r in tracos if r.y0 > pagina.search_for('A Secretaria Escolar')[0].y0]
+    for nome, traco in (('Nome da Chefe de Teste', traco_chefe), ('Nome do Director de Teste', traco_director)):
+        [r] = pagina.search_for(nome)
+        assert r.y0 >= traco.y0 and traco.x0 - 20 <= r.x0 and r.x1 <= traco.x1 + 20
+        assert pagina.search_for('Processado por Computador')[0].y0 >= r.y1 - 1
+    assert 'Aluno Teste' not in pagina.get_text(clip=(0, tracos[-1].y0 - 5, pagina.rect.width, pagina.rect.height))

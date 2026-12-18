@@ -2857,18 +2857,27 @@ def construir_elementos_matricula(aluno, escola):
         f"Processado por Computador aos {datetime.datetime.now().strftime('%d/%m/%Y às %H:%M:%S')} &bull; Autenticação Digital SIGE",
         ParagraphStyle('ProcessadoMatricula', alignment=1, fontSize=8, leading=10, fontName='Times-Italic', textColor=colors.HexColor('#64748b'))
     )
+    # Por baixo do traço: o nome registado do Chefe da Secretaria e do Director (o do aluno não; sem registo, fica em branco).
+    quem = assinantes_da_escola(escola)
+    estilo_nome = ParagraphStyle('NomeAssinante', alignment=1, fontSize=9, leading=10, fontName='Times-Roman')
+    nomes = ['', Paragraph(_html_seguro(quem['chefe_nome']), estilo_nome), Paragraph(_html_seguro(quem['director_nome']), estilo_nome)]
     assinaturas = Table([
         ['O Aluno / Encarregado de Educação', 'A Secretaria Escolar', 'O Director da Escola'],
         ['\n_______________________', '\n_______________________', '\n_______________________'],
+        nomes,
         [processado, '', ''],   # última coisa do boletim, depois das três assinaturas
     ], colWidths=[6.0 * cm] * 3)
     assinaturas.setStyle(TableStyle([
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('FONTNAME', (0, 0), (-1, -1), 'Times-Roman'),
         ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('SPAN', (0, 2), (-1, 2)),
-        ('TOPPADDING', (0, 2), (-1, 2), 2),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 0),
+        ('BOTTOMPADDING', (0, 1), (-1, 1), 0),
+        ('TOPPADDING', (0, 2), (-1, 2), 0),
         ('BOTTOMPADDING', (0, 2), (-1, 2), 0),
+        ('SPAN', (0, 3), (-1, 3)),
+        ('TOPPADDING', (0, 3), (-1, 3), 0),
+        ('BOTTOMPADDING', (0, 3), (-1, 3), 0),
         ('TOPPADDING', (0, 0), (-1, 0), 0),
     ]))
     return [_PaginaUnica(elements, assinaturas)]
@@ -2917,7 +2926,7 @@ def _html_seguro(texto):
 def gerar_matricula_pdf(aluno, escola, orientacao='portrait') -> bytes:
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=obter_tamanho_pagina(orientacao, padrao='portrait'),
-                            rightMargin=1.5 * cm, leftMargin=1.5 * cm, topMargin=0.7 * cm, bottomMargin=0.6 * cm)
+                            rightMargin=1.5 * cm, leftMargin=1.5 * cm, topMargin=0.5 * cm, bottomMargin=0.5 * cm)
     doc.build(construir_elementos_matricula(aluno, escola))
     return buffer.getvalue()
 
