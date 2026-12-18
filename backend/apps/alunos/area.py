@@ -35,9 +35,15 @@ def areas_possiveis(escola, classe, cache=None):
     return _memo(cache, ('areas', escola.pk, plano.chave_classe(classe)), calcular)
 
 
+def faz_todas_as_areas(escola, classe):
+    """Classe de exame do 1.º Ciclo (7.ª–9.ª): o aluno faz todas as áreas (CCS, MCN e AP); não há uma a escolher."""
+    tipo, numero = plano.chave_classe(classe)
+    return bool(escola) and tipo == 'C' and numero in ('7', '8', '9') and plano.classe_tem_exame(escola, classe)
+
+
 def exige_area(escola, classe, cache=None):
     """A classe tem Secções / Áreas. Sem Plano Curricular, a 11ª e a 12ª têm sempre."""
-    if not escola or not classe:
+    if not escola or not classe or faz_todas_as_areas(escola, classe):
         return False
     if areas_possiveis(escola, classe, cache):
         return True

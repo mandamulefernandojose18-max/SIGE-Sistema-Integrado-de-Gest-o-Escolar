@@ -149,8 +149,9 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
                     'classe': f"A classe/nível '{classe}' não está cadastrada no Plano Curricular da escola."
                 })
             attrs['classe'] = oficial
+            from .area import faz_todas_as_areas
             ok, mensagem = plano.area_valida_para_classe(escola, oficial, attrs.get('area'))
-            if not ok and attrs.get('area') not in (None, '', 'Geral'):
+            if not ok and not faz_todas_as_areas(escola, oficial) and attrs.get('area') not in (None, '', 'Geral'):
                 raise serializers.ValidationError({'area': mensagem})
         return attrs
 

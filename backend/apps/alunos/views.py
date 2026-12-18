@@ -165,7 +165,9 @@ class AlunoViewSet(AreaDoAlunoMixin, LixeiraDestroyMixin, viewsets.ModelViewSet)
         """Disciplinas da Classe/Área para a matrícula, com as que o aluno reprovou em anos terminados (se houver
         registo): pelo aluno indicado ou pelo número do documento de identificação."""
         from common.utils.tenant import get_tenant_escola
-        from .inscricao import chave_materia, disciplinas_do_plano, resultados_anteriores
+        from apps.pautas.services import AREAS_EXAME_1_CICLO
+        from .area import faz_todas_as_areas
+        from .inscricao import area_do_1_ciclo, chave_materia, disciplinas_do_plano, resultados_anteriores
 
         if getattr(request.user, 'role', '') not in (SECRETARIA | PEDAGOGICA | {'SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'}):
             return Response({'success': False, 'message': 'Sem permissão.'}, status=status.HTTP_403_FORBIDDEN)
@@ -186,11 +188,15 @@ class AlunoViewSet(AreaDoAlunoMixin, LixeiraDestroyMixin, viewsets.ModelViewSet)
             aluno = Aluno.objects.filter(escola=escola, numero_documento__iexact=numero).order_by('-updated_at').first()
         anteriores = resultados_anteriores(aluno, classe) if aluno else {}
         dados = []
+        todas = faz_todas_as_areas(escola, classe)
         for d in disciplinas_do_plano(escola, classe, request.query_params.get('area')):
             r = anteriores.get(chave_materia(d.nome, d.codigo))
             dados.append({'id': str(d.id), 'nome': d.nome, 'reprovou': bool(r and r['reprovou']),
-                          'media': r['media'] if r else None, 'ano': r['ano'] if r else None})
-        return Response({'success': True, 'data': dados, 'historico': bool(anteriores)})
+                          'media': r['media'] if r else None, 'ano': r['ano'] if r else None,
+                          'area_exame': area_do_1_ciclo(d.nome, d.codigo) if todas else None})
+        areas = [{'sigla': sigla, 'titulo': cfg['titulo'].split(' - ', 1)[-1]} for sigla, cfg in AREAS_EXAME_1_CICLO.items()
+                 if any(x['area_exame'] == sigla for x in dados)]
+        return Response({'success': True, 'data': dados, 'historico': bool(anteriores), 'areas': areas})
 
     @action(detail=True, methods=['post', 'put'], url_path='transferir')
     def transferir(self, request, pk=None):

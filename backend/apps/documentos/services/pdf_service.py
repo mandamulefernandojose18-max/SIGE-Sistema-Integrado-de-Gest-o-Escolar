@@ -2760,6 +2760,13 @@ def gerar_ficha_pdf(aluno, escola, orientacao='portrait') -> bytes:
 
 # ==================== 6-B. BOLETIM DE MATRÍCULA (VERTICAL) ====================
 
+def linha_contactos_escola(escola):
+    """«NUIT • Tel • Email • Localização» da instituição: o mesmo texto no recibo e no boletim."""
+    dado = lambda *campos: _html_seguro(str(next((v for v in (getattr(escola, c, None) for c in campos) if v), '---')))
+    return (f"NUIT: <b>{dado('nuit', 'nif_cnpj')}</b> &bull; Tel: <b>{dado('telefone')}</b> &bull; "
+            f"Email: <b>{dado('email')}</b> &bull; Localização: <b>{dado('distrito')}, {dado('provincia')}</b>")
+
+
 def construir_elementos_matricula(aluno, escola):
     """Modelo automático do Boletim de Matrícula. Sem registo, o campo fica em linha para preencher à mão."""
     from .modelos_documento import valores_do_aluno
@@ -2774,7 +2781,10 @@ def construir_elementos_matricula(aluno, escola):
     elements = [ParagrafoCompacto(e.text, e.style.fontName, *((11.5, 13.5) if e is nome_escola else (8, 9.4)), 1)
                 if isinstance(e, _ReportLabParagraph) else e for e in cabecalho]
     for emblema in (e for e in elements if isinstance(e, RLImage)):
-        emblema.drawWidth = emblema.drawHeight = 0.75 * cm
+        emblema.drawWidth = emblema.drawHeight = 0.62 * cm
+    # Contactos da instituição por baixo do nome da escola: a mesma linha do recibo, na letra deste cabeçalho
+    elements.append(ParagrafoCompacto(linha_contactos_escola(escola), 'Times-Roman', 8, 9.4, 1, colors.HexColor('#475569')))
+    elements.append(Spacer(1, 0.08 * cm))
     v = valores_do_aluno(aluno, escola)
     valor = lambda chave: v.get(chave) or '______________________'
     ano = v.get('ano_lectivo') or '______'
@@ -2783,7 +2793,7 @@ def construir_elementos_matricula(aluno, escola):
     seccao = ParagraphStyle('MatSeccao', parent=styles['Normal'], fontSize=10, leading=13, fontName='Times-Bold',
                             textColor=colors.HexColor('#1e3a8a'))
     elements.append(Paragraph(f'BOLETIM DE MATRÍCULA — ANO LECTIVO {ano}', titulo))
-    elements.append(Spacer(1, 0.1 * cm))
+    elements.append(Spacer(1, 0.06 * cm))
 
     blocos = (
         ('1. IDENTIFICAÇÃO DO ALUNO', (
@@ -2804,7 +2814,7 @@ def construir_elementos_matricula(aluno, escola):
     foto = _imagem_de_aluno(aluno)
     for nome_bloco, linhas in blocos:
         elements.append(Paragraph(nome_bloco, seccao))
-        elements.append(Spacer(1, 0.1 * cm))
+        elements.append(Spacer(1, 0.06 * cm))
         tabela = Table([[ParagrafoCompacto(rotulo, 'Times-Bold', 10, 12, 0),
                          ParagrafoCompacto(_html_seguro(valor(chave)), 'Times-Roman', 10, 12, 0)]
                         for rotulo, chave in linhas],
@@ -2833,13 +2843,41 @@ def construir_elementos_matricula(aluno, escola):
                 ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5),
             ]))
             elements.append(entregue)
-        elements.append(Spacer(1, 0.12 * cm))
+        elements.append(Spacer(1, 0.07 * cm))
 
-    from apps.alunos.inscricao import disciplinas_de_matricula, e_repetente
-    disciplinas = disciplinas_de_matricula(aluno, escola) if (v.get('classe') or v.get('turma')) else []
+    from apps.alunos.inscricao import disciplinas_de_matricula, disciplinas_por_area, e_repetente
+    grupos = disciplinas_por_area(aluno, escola)
+    disciplinas = [] if grupos else disciplinas_de_matricula(aluno, escola) if (v.get('classe') or v.get('turma')) else []
+    if grupos:   # 1.º Ciclo com exame: uma coluna por área (CCS | MCN | AP)
+        from apps.pautas.services import AREAS_EXAME_1_CICLO
+        elements.append(Paragraph('4. DISCIPLINAS A FREQUENTAR (REPETENTE)' if e_repetente(aluno) else '4. DISCIPLINAS', seccao))
+        elements.append(Spacer(1, 0.06 * cm))
+        cabecalhos, colunas, numero = [], [], 0
+        for sigla, nomes in grupos:
+            titulo_area = AREAS_EXAME_1_CICLO.get(sigla, {}).get('titulo', '').split(' - ', 1)[-1]
+            cabecalhos.append(ParagrafoCompacto(f'{sigla} — {titulo_area}' if titulo_area else sigla,
+                                                'Times-Bold', 9, 10.5, 1, colors.white))
+            coluna = []
+            for nome in nomes:
+                numero += 1
+                coluna.append(ParagrafoCompacto(f'{numero}. {_html_seguro(nome)}', 'Times-Roman', 9.5, 11, 0))
+            colunas.append(coluna)
+        altura = max(len(c) for c in colunas)
+        tabela = Table([cabecalhos] + [[c[i] if i < len(c) else '' for c in colunas] for i in range(altura)],
+                       colWidths=[18.0 * cm / len(colunas)] * len(colunas))
+        tabela.setStyle(TableStyle([
+            ('BOX', (0, 0), (-1, -1), 1.2, colors.HexColor('#1e3a8a')),
+            ('INNERGRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#94a3b8')),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a8a')),
+            ('LINEBELOW', (0, 0), (-1, 0), 1.2, colors.HexColor('#c9a227')),
+            ('VALIGN', (0, 0), (-1, 0), 'MIDDLE'),
+            ('TOPPADDING', (0, 0), (-1, -1), 1),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 1),
+        ]))
+        elements.append(tabela)
     if disciplinas:
         elements.append(Paragraph('4. DISCIPLINAS A FREQUENTAR (REPETENTE)' if e_repetente(aluno) else '4. DISCIPLINAS', seccao))
-        elements.append(Spacer(1, 0.1 * cm))
+        elements.append(Spacer(1, 0.06 * cm))
         celulas = [ParagrafoCompacto(f"{i}. {_html_seguro(d.get('nome', ''))}", 'Times-Roman', 9.5, 11, 0)
                    for i, d in enumerate(disciplinas, 1)]
         if len(celulas) % 2:
@@ -2943,6 +2981,8 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     pedidos, sem a padronização de 12 pt), com `escala` ≤ 1 a reduzir letras e espaços por degraus.
     """
     from .numero_extenso import formatar_valor_com_extenso
+    from apps.pagamentos.referencias import tipo_da_referencia
+    grupos = []
     # No modo denso, Paragraph / ParagraphStyle / TableStyle passam a respeitar os tamanhos pedidos
     Paragraph, ParagraphStyle, TableStyle = (
         (_paragrafo_denso, _estilo_denso, _ReportLabTableStyle) if denso
@@ -2971,7 +3011,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
                                         tamanhos=tamanhos_cab))
 
     # Dados de contacto institucional no cabeçalho
-    info_inst = f"NUIT: <b>{nuit}</b> &bull; Tel: <b>{telefone}</b> &bull; Email: <b>{email}</b> &bull; Localização: <b>{distrito}, {provincia}</b>"
+    info_inst = linha_contactos_escola(escola)
     elements.append(Paragraph(info_inst, ParagraphStyle('RecInst', parent=styles['Normal'], alignment=1, fontSize=fs(8), leading=fs(10), fontName='Times-Roman', textColor=colors.HexColor('#475569'))))
     elements.append(Spacer(1, 0.15 * cm))
 
@@ -3025,7 +3065,10 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     grau_ano = getattr(aluno.turma, 'grau_ano', '') if aluno and aluno.turma else ''
     turma_completa = f"{turma_nome} ({grau_ano})" if grau_ano else turma_nome
     if aluno:
-        turma_completa += sufixo_area(aluno)  # Secção/Área de estudo consta no recibo
+        from apps.alunos.inscricao import disciplinas_por_area, nomes_das_areas
+        grupos = disciplinas_por_area(aluno, escola)
+        # Secção/Área de estudo consta no recibo (1.º Ciclo com exame: as áreas que o aluno faz)
+        turma_completa += f' · Secção/Área: {nomes_das_areas(grupos)}' if grupos else sufixo_area(aluno)
     turno_sala = f"{getattr(aluno.turma, 'turno', '---')} &bull; Sala: {getattr(aluno.turma, 'sala', '---')}" if aluno and aluno.turma else '---'
     encarregado = (aluno.nome_responsavel or aluno.pai or aluno.mae or '---') if aluno else '---'
 
@@ -3050,8 +3093,17 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         [Paragraph('Valor Liquidado:', style_l), Paragraph(valor_liquidado_str, style_v), '', '']
     ]
 
+    # Recibo de matrícula do 1.º Ciclo com exame: as disciplinas, área a área
+    linhas_area = []
+    if aluno and tipo_da_referencia(getattr(pagamento, 'mes_referencia', '')) == 'MATRICULA':
+        for sigla, nomes in grupos:
+            linhas_area.append(len(tabela_data))
+            tabela_data.append([Paragraph(f'Disciplinas ({sigla}):', style_l),
+                                Paragraph(_html_seguro(', '.join(nomes)), style_v), '', ''])
+
     t = Table(tabela_data, colWidths=[3.8 * cm, 5.2 * cm, 3.8 * cm, 5.2 * cm])
     t.setStyle(TableStyle([
+        *[('SPAN', (1, i), (3, i)) for i in linhas_area],
         ('SPAN', (1, 6), (3, 6)),
         ('SPAN', (1, 7), (3, 7)),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),

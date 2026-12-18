@@ -1432,13 +1432,16 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     aplicar_cant_split_tabela(table)
 
     aluno = getattr(pagamento, 'aluno', None)
+    grupos = []
     nome_aluno = f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip().upper() if aluno else '---'
     matricula = aluno.matricula if aluno else '---'
     turma_nome = aluno.turma.nome if aluno and aluno.turma else '---'
     grau_ano = getattr(aluno.turma, 'grau_ano', '') if aluno and aluno.turma else ''
     turma_completa = f"{turma_nome} ({grau_ano})" if grau_ano else turma_nome
     if aluno:
-        turma_completa += sufixo_area(aluno)  # Secção/Área de estudo consta no recibo
+        from apps.alunos.inscricao import disciplinas_por_area, nomes_das_areas
+        grupos = disciplinas_por_area(aluno, escola)
+        turma_completa += f' · Secção/Área: {nomes_das_areas(grupos)}' if grupos else sufixo_area(aluno)
     turno_sala = f"{getattr(aluno.turma, 'turno', '---')} / Sala: {getattr(aluno.turma, 'sala', '---')}" if aluno and aluno.turma else '---'
     encarregado = (aluno.nome_responsavel or aluno.pai or aluno.mae or '---') if aluno else '---'
 
@@ -1471,6 +1474,9 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
         [("Valor Total Cobrado:", True), (valor_cobrado_str, True)],
         [("Valor Liquidado:", True), (valor_liq, True)]
     ]
+    from apps.pagamentos.referencias import tipo_da_referencia
+    if aluno and tipo_da_referencia(getattr(pagamento, 'mes_referencia', '')) == 'MATRICULA':
+        linhas_dados += [[(f"Disciplinas ({sigla}):", True), (', '.join(nomes), False)] for sigla, nomes in grupos]
 
     for item in linhas_dados:
         row = table.add_row()

@@ -8,7 +8,7 @@ from django.db.models import Q
 
 from apps.disciplinas import plano
 
-from .area import GERAIS, disciplina_comum, frequenta_pela_area
+from .area import GERAIS, disciplina_comum, faz_todas_as_areas, frequenta_pela_area
 
 
 def _normalizar(texto):
@@ -68,7 +68,7 @@ def disciplinas_de_matricula(aluno, escola):
 def disciplinas_do_plano(escola, classe, area=None):
     """Disciplinas da Classe (e da Área/Secção, quando a classe as tem), sem repetir matérias."""
     todas = plano.disciplinas_da_classe(escola, classe)
-    areas = plano.areas_da_classe(escola, classe)
+    areas = [] if faz_todas_as_areas(escola, classe) else plano.areas_da_classe(escola, classe)
     nome_area = _normalizar(area)
     if areas and nome_area in plano.SEM_AREA:
         # Área por definir: só as disciplinas comuns a todas as áreas
@@ -88,6 +88,35 @@ def disciplinas_do_plano(escola, classe, area=None):
     for d in todas:
         vistas.setdefault(_normalizar(d.nome), d)
     return sorted(vistas.values(), key=lambda d: _normalizar(d.nome))
+
+
+def area_do_1_ciclo(nome, codigo=''):
+    """'CCS', 'MCN', 'AP' ou None: a mesma regra das pautas de exame."""
+    from apps.pautas.services import area_exame_da_disciplina
+    return area_exame_da_disciplina(SimpleNamespace(nome=nome or '', codigo=codigo or ''))
+
+
+def disciplinas_por_area(aluno, escola):
+    """Só nas classes de exame do 1.º Ciclo: [(sigla, [nomes])] que o aluno frequenta (CCS, MCN, AP); nas outras, [].
+
+    O não repetente faz todas as da classe (as registadas na escola; sem registo, as do plano nacional)."""
+    turma = getattr(aluno, 'turma', None)
+    classe = aluno.classe or getattr(turma, 'grau_ano', '')
+    if not faz_todas_as_areas(escola, classe):
+        return []
+    if repetencia_em_vigor(aluno):
+        lista = [(d.get('nome', ''), d.get('codigo', '')) for d in aluno.disciplinas_inscritas]
+    else:
+        lista = [(d.nome, d.codigo) for d in disciplinas_do_plano(escola, classe)] or \
+                [(d.get('nome', ''), d.get('codigo', '')) for d in disciplinas_de_matricula(aluno, escola)]
+    grupos = {}
+    for nome, codigo in lista:
+        grupos.setdefault(area_do_1_ciclo(nome, codigo) or 'Outras', []).append(nome)
+    return [(sigla, grupos[sigla]) for sigla in ('CCS', 'MCN', 'AP', 'Outras') if sigla in grupos]
+
+
+def nomes_das_areas(grupos):
+    return ', '.join(sigla for sigla, _ in grupos if sigla != 'Outras')
 
 
 def _valida(nota):

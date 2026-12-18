@@ -360,22 +360,41 @@
     if (!s || !caixa) return;
     var rep = el(p + 'Repetente').value === 'sim';
     var reprovadas = s.dados.filter(function (d) { return d.reprovou; });
-    nota.textContent = !rep ? 'Todas as da classe/secção'
+    var areas = s.areas || [];   // 1.º Ciclo com exame: CCS, MCN, AP
+    nota.textContent = !rep ? (areas.length ? 'Todas as áreas: ' + areas.map(function (a) { return a.sigla; }).join(', ') : 'Todas as da classe/secção')
       : s.historico ? reprovadas.length + ' reprovada(s) detectada(s)' : 'Sem registo anterior: seleccione';
     nota.style.display = s.dados.length ? '' : 'none';
-    caixa.innerHTML = s.dados.length ? s.dados.map(function (d) {
-      var marcada = true;
-      if (rep) {
-        if (s.marcadas[d.id] !== undefined) marcada = s.marcadas[d.id];
-        else if (s.inscritas.length) marcada = s.inscritas.indexOf(d.id) >= 0;
-        else marcada = d.reprovou;
-      }
+    var estaMarcada = function (d) {
+      if (!rep) return true;
+      if (s.marcadas[d.id] !== undefined) return s.marcadas[d.id];
+      if (s.inscritas.length) return s.inscritas.indexOf(d.id) >= 0;
+      return d.reprovou;
+    };
+    var linha = function (d, largura) {
+      var marcada = estaMarcada(d);
       var info = rep && d.media != null ? ' <span class="' + (d.reprovou ? 'text-danger' : 'text-muted') + '">(' + d.media + ' em ' + esc(d.ano) + ')</span>' : '';
-      return '<div class="col-sm-6 col-lg-4"><div class="form-check mb-0">' +
+      return '<div class="' + largura + '"><div class="form-check mb-0">' +
         '<input class="form-check-input" type="checkbox" id="' + p + 'D_' + d.id + '" data-disc="' + d.id + '"' +
         (marcada ? ' checked' : '') + (rep ? '' : ' disabled') + ' onchange="SigeRepetente.marcar(\'' + p + '\', this)">' +
         '<label class="form-check-label small" for="' + p + 'D_' + d.id + '">' + esc(d.nome) + info + '</label></div></div>';
-    }).join('') : '<span class="text-muted small">Ainda não há disciplinas cadastradas para esta classe.</span>';
+    };
+    var soltas = function (lista) { return lista.map(function (d) { return linha(d, 'col-sm-6 col-lg-4'); }).join(''); };
+    // Uma coluna por área: a caixa da área marca ou desmarca de uma vez as disciplinas dela
+    var porArea = function () {
+      return areas.map(function (a) {
+        var doArea = s.dados.filter(function (d) { return d.area_exame === a.sigla; });
+        var quantas = doArea.filter(estaMarcada).length;
+        return '<div class="col-lg-4"><div class="border rounded p-2 h-100"><div class="form-check border-bottom pb-1 mb-1">' +
+          '<input class="form-check-input" type="checkbox" id="' + p + 'A_' + a.sigla + '" data-area="' + a.sigla + '"' +
+          (quantas === doArea.length ? ' checked' : '') + (quantas && quantas < doArea.length ? ' data-parcial="1"' : '') +
+          (rep ? '' : ' disabled') + ' onchange="SigeRepetente.marcarArea(\'' + p + '\', this)">' +
+          '<label class="form-check-label small fw-bold text-primary" for="' + p + 'A_' + a.sigla + '">' + esc(a.sigla + ' — ' + a.titulo) +
+          '</label></div>' + doArea.map(function (d) { return linha(d, 'w-100'); }).join('') + '</div></div>';
+      }).join('') + soltas(s.dados.filter(function (d) { return !d.area_exame; }));
+    };
+    caixa.innerHTML = !s.dados.length ? '<span class="text-muted small">Ainda não há disciplinas cadastradas para esta classe.</span>'
+      : areas.length ? porArea() : soltas(s.dados);
+    Array.prototype.forEach.call(caixa.querySelectorAll('input[data-parcial]'), function (c) { c.indeterminate = true; });
   }
 
   function carregarDisciplinas(p) {
@@ -392,6 +411,7 @@
       if (s.pedido !== pedido) return;
       s.dados = (r && r.data) || [];
       s.historico = !!(r && r.historico);
+      s.areas = (r && r.areas) || [];
       desenharDisciplinas(p);
     }).catch(function () { caixa.innerHTML = '<span class="text-danger small">Não foi possível carregar as disciplinas.</span>'; });
   }
@@ -401,7 +421,7 @@
     var s = disc[p];
     if (!el(p + 'Repetente') || !s) return { campos: {} };
     var rep = el(p + 'Repetente').value === 'sim';
-    var ids = rep ? Array.prototype.map.call(document.querySelectorAll('#' + p + 'Disciplinas input:checked'),
+    var ids = rep ? Array.prototype.map.call(document.querySelectorAll('#' + p + 'Disciplinas input[data-disc]:checked'),
       function (c) { return c.getAttribute('data-disc'); }) : [];
     if (rep && s.dados.length && !ids.length) return { erro: 'Aluno repetente: seleccione as disciplinas que vai frequentar.' };
     return { campos: { repetente: rep, disciplinas_inscritas: ids } };
@@ -409,6 +429,10 @@
 
   window.SigeRepetente = {
     html: repetenteHtml, carregar: carregarDisciplinas, ler: lerRepetente,
-    marcar: function (p, c) { disc[p].marcadas[c.getAttribute('data-disc')] = c.checked; }
+    marcar: function (p, c) { disc[p].marcadas[c.getAttribute('data-disc')] = c.checked; desenharDisciplinas(p); },
+    marcarArea: function (p, c) {
+      disc[p].dados.forEach(function (d) { if (d.area_exame === c.getAttribute('data-area')) disc[p].marcadas[d.id] = c.checked; });
+      desenharDisciplinas(p);
+    }
   };
 })();

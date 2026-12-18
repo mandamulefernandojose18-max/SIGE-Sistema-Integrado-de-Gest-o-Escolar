@@ -1396,7 +1396,13 @@ class ReciboImpressaoView(APIView):
             valor_pago_extenso = 'Zero meticais'
             valor_pago_com_extenso = '0 MT (Zero meticais) — Aguardando Liquidação'
 
+        from apps.alunos.inscricao import disciplinas_por_area, nomes_das_areas
+        from apps.pagamentos.referencias import tipo_da_referencia
+        grupos = disciplinas_por_area(aluno, escola) if aluno else []
+        da_matricula = tipo_da_referencia(pagamento.mes_referencia) == 'MATRICULA'
         dados_rec = {
+            'areas': nomes_das_areas(grupos),
+            'disciplinas_por_area': [{'area': s, 'disciplinas': n} for s, n in grupos] if da_matricula else [],
             'valor_extenso': valor_extenso,
             'valor_com_extenso': valor_com_extenso,
             'valor_pago_extenso': valor_pago_extenso,

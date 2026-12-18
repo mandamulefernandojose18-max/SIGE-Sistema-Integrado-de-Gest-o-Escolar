@@ -15789,6 +15789,12 @@ async function descarregarFichaMatricula(alunoId) {
 }
 window.descarregarFichaMatricula = descarregarFichaMatricula;
 
+// 1.º Ciclo com exame: no recibo de matrícula, as disciplinas área a área (CCS, MCN, AP)
+function linhasDisciplinasRecibo(d) {
+  return (d.disciplinas_por_area || []).map((g) =>
+    `<tr><th class="bg-light">Disciplinas (${escapeHtml(g.area)}):</th><td>${escapeHtml(g.disciplinas.join(', '))}</td></tr>`).join('');
+}
+
 async function abrirModalReciboPagamento(pagamentoId) {
   try {
     const res = await apiFetch(`/api/v1/impressao/recibo/${pagamentoId}`);
@@ -15835,7 +15841,8 @@ async function abrirModalReciboPagamento(pagamentoId) {
           <table class="table table-bordered table-sm small mb-3 align-middle">
             <tr><th class="bg-light w-35">Aluno(a):</th><td><strong>${escapeHtml(d.aluno?.nome_completo || d.aluno?.nome || '-')}</strong></td></tr>
             <tr><th class="bg-light">Nº de Matrícula:</th><td><code>${d.aluno?.matricula || '-'}</code></td></tr>
-            <tr><th class="bg-light">Turma / Classe:</th><td>${d.aluno?.turma?.nome || '-'} (${d.aluno?.turma?.grau_ano || '-'}) ${d.aluno?.turma?.turno ? '&bull; Turno: ' + d.aluno?.turma?.turno : ''}</td></tr>
+            <tr><th class="bg-light">Turma / Classe:</th><td>${d.aluno?.turma?.nome || '-'} (${d.aluno?.turma?.grau_ano || '-'}) ${d.aluno?.turma?.turno ? '&bull; Turno: ' + d.aluno?.turma?.turno : ''}${d.areas ? ' &bull; Secção/Área: ' + escapeHtml(d.areas) : ''}</td></tr>
+            ${linhasDisciplinasRecibo(d)}
             <tr><th class="bg-light">Descrição da Cobrança:</th><td>${escapeHtml(d.pagamento.descricao || 'Mensalidade / Propina')}</td></tr>
             <tr><th class="bg-light">Mês de Referência:</th><td><code>${d.pagamento.mes_referencia || '-'}</code></td></tr>
             <tr><th class="bg-light">Valor Cobrado:</th><td><strong>${formatarMoeda(d.pagamento.valor || 0)}</strong> <span class="text-muted ms-1 fst-italic">(${d.pagamento.valor_extenso || converterNumeroExtensoMeticais(d.pagamento.valor || 0)})</span></td></tr>
@@ -17373,7 +17380,8 @@ function renderizarRecibo(d) {
     <div class="table-responsive">
       <table class="table table-bordered table-sm small mb-4">
         <tr><th class="bg-light w-35">Aluno:</th><td>${d.aluno.nome || '-'} (Matrícula: ${d.aluno.matricula || '-'})</td></tr>
-        <tr><th class="bg-light">Turma:</th><td>${d.aluno.turma?.nome || '-'}</td></tr>
+        <tr><th class="bg-light">Turma:</th><td>${d.aluno.turma?.nome || '-'}${d.areas ? ' &bull; Secção/Área: ' + escapeHtml(d.areas) : ''}</td></tr>
+        ${linhasDisciplinasRecibo(d)}
         <tr><th class="bg-light">Descrição da Taxa:</th><td>${d.pagamento.descricao || '-'}</td></tr>
         <tr><th class="bg-light">Mês de Referência:</th><td><code>${d.pagamento.mes_referencia || '-'}</code></td></tr>
         <tr><th class="bg-light">Valor Pago:</th><td class="fw-bold text-success fs-6">${formatarMoeda(d.pagamento.valor || 0)} <span class="text-muted ms-1 fst-italic">(${d.pagamento.valor_extenso || converterNumeroExtensoMeticais(d.pagamento.valor || 0)})</span></td></tr>

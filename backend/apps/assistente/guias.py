@@ -129,10 +129,10 @@ GUIAS = [
               'o mesmo recibo sai duas vezes na mesma folha A4, uma em cada metade, com a linha de corte ao meio; se pedir carimbo, as duas vias levam-no. '
               'A forma de pagamento (M-Pesa, e-Mola, POS, transferência ou numerário) é sempre escolhida por quem liquida ou comunica: não vem pré-seleccionada e sem ela o pagamento não é gravado; um recibo sem forma registada mostra «---». '
               'O duplicado é só da escola: no portal do aluno e do encarregado o recibo sai numa só via, numa página, e tudo o que o portal exporta sai sem carimbo e sem pergunta.'},
-    {'id': 'notificar_sector_guia',
+    {'id': 'notificar_sector_guia', 'destino': None, 'rotulo': None,
      'chaves': [' notificar', ' notificacao para outro sector', ' avisar o sector', ' botao notificar', ' campo bloqueado por outro departamento'],
      'titulo': 'Notificar o sector que tem de fazer o cadastro',
-     'resposta': 'Quando um campo ou uma operação está bloqueado porque falta um cadastro de outro sector, aparece o botão «Notificar» '
+     'texto': 'Quando um campo ou uma operação está bloqueado porque falta um cadastro de outro sector, aparece o botão «Notificar» '
                  '(no aviso do campo, no Estado de Configuração e nos pagamentos). O sector que resolve vê o pedido ao entrar: janela, faixa no topo, '
                  '«Abrir página» e «Marcar como atendido». Quem envia não escreve texto: o sistema indica o que falta.'},
     {'id': 'contas_pagamento_guia', 'destino': 'contas-pagamento', 'rotulo': 'Abrir Contas de Pagamento',
@@ -148,7 +148,7 @@ GUIAS = [
     {'id': 'modelos_documentos', 'destino': 'impressao', 'rotulo': 'Abrir a Central de Impressão',
      'chaves': [' importar modelo', ' modelo importado', ' modelo automatico', ' modelo de documento', ' modelos de documentos', ' modelo de recibo', ' modelo do recibo',
                 ' modelo da ficha', ' modelo de matricula', ' modelo de certificado', ' modelo de declaracao', ' boletim de matricula', ' o nosso modelo', ' modelo da escola'],
-     'texto': 'O Boletim de Matrícula sai numa única página, com o Tipo de Deficiência, se o aluno é repetente (e então só as disciplinas que vai frequentar) e a fotografia meio corpo quando existe; termina, depois das assinaturas, com a data e a hora em que foi processado; as assinaturas são as do Aluno/Encarregado, do Chefe da Secretaria e do Director, e por baixo do traço saem os nomes registados do Chefe da Secretaria e do Director. No recibo sai, do mesmo modo, o nome do Chefe da Secretaria. Ele, a Ficha do Aluno, o Recibo, a Declaração e o Certificado têm duas possibilidades: Automático (o modelo do SIGE) ou Importado (o ficheiro Word ou PDF da própria escola). '
+     'texto': 'O Boletim de Matrícula sai numa única página, com o Tipo de Deficiência, se o aluno é repetente (e então só as disciplinas que vai frequentar) e a fotografia meio corpo quando existe; termina, depois das assinaturas, com a data e a hora em que foi processado; no cabeçalho saem o NUIT, o telefone, o email e a localização da escola; as assinaturas são as do Aluno/Encarregado, do Chefe da Secretaria e do Director, e por baixo do traço saem os nomes registados do Chefe da Secretaria e do Director. No recibo sai, do mesmo modo, o nome do Chefe da Secretaria. Ele, a Ficha do Aluno, o Recibo, a Declaração e o Certificado têm duas possibilidades: Automático (o modelo do SIGE) ou Importado (o ficheiro Word ou PDF da própria escola). '
               'O botão Modelos está na Central de Impressão, em Alunos & Matrículas, em Certificados & Declarações e em Propinas (Modelo do recibo). Gerem-no a Direcção e a Secretaria; o Financeiro só o do recibo. '
               'Ao importar (até 5 MB), o sistema detecta os campos e fica logo configurado: mostra o que reconheceu e o que não reconheceu. Reconhece marcadores como {{nome_completo}} ou «Nome do pai», '
               'etiquetas seguidas de espaço em branco (Nome: ____), tabelas com a célula ao lado vazia, campos de formulário PDF e a tabela das disciplinas. '
@@ -360,6 +360,14 @@ GUIAS = [
               'O aluno tem ainda um código longo, o que sai em todos os documentos: escola.ano do primeiro registo.sequencial.dígito de controlo (Luhn), por exemplo 03029924.2026.00006.D (D é o dígito); para entrar pode usar o curto ou o longo. A senha inicial do aluno é a sua data de nascimento (dd.mm.aaaa) e a do encarregado é o código de acesso; podem trocá-la quando quiserem. '
               'O Super Administrador vê o código e a senha inicial de todos os utilizadores de todas as escolas, e a Direcção vê a senha inicial das contas da Direcção (nas restantes vê como a pessoa entra), em Utilizadores & Permissões, enquanto a pessoa não mudar a senha; depois disso o Super Administrador continua a ver a senha actual que a pessoa escolheu (cópia cifrada, só dele e com consulta auditada; as escolhidas antes de 17 de Dezembro de 2026 não têm cópia) e, se ela a esquecer, repõe-se em Gerir Senha (Repor a senha inicial). No Cofre do Super Administrador só aparecem utilizadores depois de escolher a escola (ou de pesquisar por código, nome ou e-mail com 3 ou mais letras); a seguir escolhe o sector ou portal (Direcção, Sector Pedagógico, Secretaria, Finanças, Portal do Professor, Portal do Aluno, Portal do Encarregado) ou «Todos», e os botões PDF e Excel exportam essa selecção completa (documento confidencial, a exportação fica registada na auditoria). A Direcção imprime a Folha de acessos da turma (PDF) no Cofre, com o código de cada aluno: Classe, Secção / Área e Turma. '
               'Director de Turma, de Classe e Delegado de Disciplina não têm outro código: o professor entra com o seu e o cargo aparece-lhe automaticamente no painel do professor.'},
+    {'id': 'areas_1_ciclo_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' areas da 9 classe', ' areas da 9a classe', ' ccs mcn ap', ' ccs mcn e ap', ' seccao da 9 classe', ' disciplinas por area', ' repetente por area', ' matricular na 9 classe', ' classe de exame do 1 ciclo'],
+     'titulo': 'Matrícula na classe de exame do 1.º Ciclo (CCS, MCN, AP)',
+     'texto': 'Matrícula na classe de exame do 1.º Ciclo (7.ª a 9.ª com exame). Em Alunos & Matrículas escolha a classe. '
+              'Não repetente: não há Secção / Área a escolher; faz CCS, MCN e AP e todas as disciplinas entram automaticamente. '
+              'Repetente: em «Repetente?» escolha «Sim» e marque a área (as disciplinas dela ficam marcadas) ou só algumas disciplinas. '
+              'O Boletim de Matrícula sai com uma coluna por área e o recibo de matrícula com as disciplinas de cada uma. '
+              'As classes do 2.º Ciclo continuam a escolher a Secção / Área.'},
     {'id': 'repetente_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' matricular um aluno repetente', ' inscrever um aluno repetente', ' aluno e repetente', ' marcar repetente', ' marcar como repetente', ' matricular repetente', ' matricular um repetente', ' inscrever repetente', ' campo repetente', ' disciplinas do repetente', ' repetente escolhe',
                 ' disciplinas que reprovou', ' disciplinas reprovadas na matricula', ' disciplinas a frequentar', ' disciplinas que vai fazer', ' escolher disciplinas do aluno', ' repetir a classe'],

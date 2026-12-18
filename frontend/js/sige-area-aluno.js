@@ -11,9 +11,16 @@
   const rotulo = (a) => (typeof window.obterDescricaoAmigavelArea === 'function' ? window.obterDescricaoAmigavelArea(a) : a);
   const el = (id) => document.getElementById(id);
 
+  // Classe de exame do 1.º Ciclo (7.ª–9.ª): o aluno faz todas as áreas (CCS, MCN e AP), não há uma a escolher.
+  function todasAsAreas(classe) {
+    const c = classe && typeof window.planoClasse === 'function' ? window.planoClasse(classe) : null;
+    const n = Number((String(classe || '').match(/\d+/) || [])[0]);
+    return !!(c && c.tem_exame) && !/n[ií]vel/i.test(classe) && n >= 7 && n <= 9;
+  }
+
   // A classe tem Secções / Áreas? Manda o Plano Curricular; sem plano, a 11ª e a 12ª têm sempre.
   function exige(classe) {
-    if (!classe) return false;
+    if (!classe || todasAsAreas(classe)) return false;
     if (typeof window.planoClasses === 'function' && window.planoClasses().length) {
       const c = window.planoClasse(classe);
       return !!(c && c.areas && c.areas.length);
@@ -29,6 +36,12 @@
   // Preenche o campo Secção / Área. `atual` (o que o aluno já tem ou o da turma) nunca se perde.
   function preencher(sel, classe, atual) {
     if (!sel) return;
+    if (todasAsAreas(classe)) {
+      sel.innerHTML = '<option value="Ensino Geral">CCS, MCN, AP</option>';
+      sel.value = 'Ensino Geral';
+      sel.required = false;
+      return;
+    }
     const obriga = exige(classe);
     const opcoes = listaDaClasse(classe);
     if (!geral(atual) && !opcoes.some((a) => igual(a, atual))) opcoes.unshift(atual);

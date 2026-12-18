@@ -784,7 +784,7 @@ def _documentos_entregues(aluno):
 
 
 def valores_do_aluno(aluno, escola):
-    from apps.alunos.inscricao import e_repetente
+    from apps.alunos.inscricao import disciplinas_por_area, e_repetente, nomes_das_areas
     turma = getattr(aluno, 'turma', None)
     nome = (aluno.nome or '').strip()
     apelido = (aluno.apelido or '').strip()
@@ -800,7 +800,7 @@ def valores_do_aluno(aluno, escola):
         'naturalidade': ', '.join(p for p in (aluno.distrito, aluno.provincia) if p),
         'distrito': aluno.distrito, 'provincia': aluno.provincia, 'morada': aluno.local_residencia,
         'encarregado': aluno.nome_responsavel, 'contacto_encarregado': aluno.contato_responsavel,
-        'classe': aluno.classe or getattr(turma, 'grau_ano', ''), 'area': area_do_aluno(aluno),
+        'classe': aluno.classe or getattr(turma, 'grau_ano', ''), 'area': nomes_das_areas(disciplinas_por_area(aluno, escola)) or area_do_aluno(aluno),
         'turma': getattr(turma, 'nome', ''), 'turno': {'MANHA': 'Manhã'}.get(turno.upper(), turno.capitalize()),
         'sala': getattr(turma, 'sala', ''),
         'deficiencia': aluno.get_necessidade_especial_display() if aluno.necessidade_especial else 'Nenhuma',

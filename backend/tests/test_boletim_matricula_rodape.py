@@ -61,3 +61,19 @@ def test_titulo_e_chefe_da_secretaria_conforme_o_genero_registado(db):
     Usuario.objects.create_user(email='chefa@sige.mz', password='password123', role='CHEFE_SECRETARIA', escola=escola,
                                 nome='Nome da Chefe de Teste', genero='F')
     assert 'A Chefe da Secretaria' in texto()
+
+
+def test_cabecalho_leva_nuit_telefone_email_e_localizacao_da_escola(db):
+    plano = Plano.objects.create(nome='PLANO_CONTACTOS', preco=1, duracao_dias=30)
+    escola = Escola.objects.create(nome='Escola de Teste', nif_cnpj='500000005', email='c@sige.mz', status='ATIVA', plano=plano,
+                                   telefone='840000000', distrito='Massinga', provincia='Inhambane')
+    aluno = Aluno.objects.create(escola=escola, matricula='C-1', nome='Aluno', apelido='Teste',
+                                 data_nascimento='2010-01-01', genero='M')
+    pdf = fitz.open(stream=gerar_matricula_pdf(aluno, escola), filetype='pdf')
+    assert len(pdf) == 1
+    texto = ' '.join(pdf[0].get_text().split())
+    assert 'NUIT: 500000005 • Tel: 840000000 • Email: c@sige.mz • Localização: Massinga, Inhambane' in texto
+    assert pdf[0].search_for('NUIT: 500000005')[0].y1 <= pdf[0].search_for('BOLETIM DE MATRÍCULA')[0].y0 + 1
+    letras = {s['text'].strip(): round(s['size'], 1) for b in pdf[0].get_text('dict')['blocks']
+              for l in b.get('lines', []) for s in l['spans']}
+    assert letras['Nome completo'] == 10.0   # a folha não encolheu
