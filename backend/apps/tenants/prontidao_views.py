@@ -10,8 +10,8 @@ from . import prontidao
 
 
 class PerfisDeGestao(BasePermission):
-    """Direcção, Sector Pedagógico e Secretaria. Professores, alunos e finanças não têm este painel."""
-    message = 'O estado de configuração é da Direcção, do Sector Pedagógico e da Secretaria.'
+    """Direcção, Sector Pedagógico, Secretaria e Finanças. Professores e alunos não têm este painel."""
+    message = 'O estado de configuração é da Direcção, do Sector Pedagógico, da Secretaria e das Finanças.'
 
     def has_permission(self, request, view):
         user = request.user

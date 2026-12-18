@@ -91,12 +91,12 @@ function prDesenhar() {
   const sector = prDados.sectores.find((s) => s.id === prSectorActual) || prDados.sectores[0];
   if (!sector) return;
 
-  // Resumo dos sectores (no máximo 3, só para a Direcção)
+  // Resumo dos sectores (no máximo 4, só para a Direcção)
   const resumo = prEl('prResumoSectores');
   if (prDados.sectores.length > 1) {
     resumo.innerHTML = prDados.sectores.map((s) => {
       const cor = s.pronto ? 'success' : (s.percentagem >= 50 ? 'warning' : 'danger');
-      return `<div class="col-md-4">
+      return `<div class="col-sm-6 col-lg">
         <button type="button" class="btn w-100 text-start border ${s.id === sector.id ? 'border-' + cor + ' border-2' : ''} bg-white" data-pr-sector="${prEsc(s.id)}">
           <div class="d-flex justify-content-between align-items-center">
             <strong>${prEsc(s.nome)}</strong>

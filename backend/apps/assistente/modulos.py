@@ -38,7 +38,7 @@ _PROFESSOR = {
 _ALUNO = {
     'aluno-perfil', 'aluno-notas', 'aluno-faltas', 'aluno-calendario', 'horarios', 'aluno-pagamentos', 'material-escolar', 'comunicados',
 }
-_FINANCEIRO = {'dashboard', 'pagamentos', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados',
+_FINANCEIRO = {'dashboard', 'prontidao', 'pagamentos', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados',
                'respostas-homologacao'}
 _SUPERADMIN = {'saas', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos', 'assistente-relatorio'}
 

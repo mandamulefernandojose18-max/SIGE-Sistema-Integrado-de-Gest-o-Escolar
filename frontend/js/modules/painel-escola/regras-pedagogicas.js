@@ -48,7 +48,7 @@ function regMudarTipo(tipo) {
   document.getElementById('regEstado').textContent = '';
   const vazio = opcoes.length === 0;
   document.getElementById('regFormulario').innerHTML = vazio
-    ? `<div class="text-muted small">${tipo === 'TRANSICAO' ? 'Não há classes sem exame com turmas neste ano lectivo.' : tipo === 'JURI' ? 'Sem ciclos disponíveis.' : 'Não há classes com exame com turmas neste ano lectivo (veja o Plano Curricular).'}</div>`
+    ? `<div class="text-muted small">${tipo === 'TRANSICAO' ? 'Não há classes sem exame no Plano Curricular.' : tipo === 'JURI' ? 'Sem ciclos disponíveis.' : 'Não há classes com exame no Plano Curricular.'}</div>`
     : '<div class="text-muted small">Seleccione a classe para ver e definir a regra.</div>';
 }
 

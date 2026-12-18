@@ -65,6 +65,16 @@ def _classe_sem_exame(escola, classe):
     return not plano.classe_tem_exame(escola, classe)
 
 
+def _classes_para_regras(escola, ano):
+    """Classes a que se podem definir regras: as das turmas do ano e as do Plano Curricular (as regras definem-se logo a
+    seguir ao plano, antes de haver turmas). Quando há turma, usa-se o nome da classe da turma."""
+    from apps.disciplinas import plano
+    nomes = set(Turma.objects.filter(escola=escola, ano_letivo=ano).values_list('grau_ano', flat=True))
+    chaves = {plano.chave_classe(n) for n in nomes}
+    nomes |= {n for n in plano.classes_configuradas(escola) if plano.chave_classe(n) not in chaves}
+    return sorted(nomes, key=lambda n: (plano.chave_classe(n)[0], int(plano.chave_classe(n)[1]) if plano.chave_classe(n)[1].isdigit() else 0, n))
+
+
 class _Base(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -83,11 +93,11 @@ class RegrasView(_Base):
             return _erro('Instituição de ensino não identificada.')
         ano = _ano(request, escola)
         regras = RegraPedagogica.objects.filter(escola=escola, ano_letivo=ano).order_by('tipo', 'classe')
-        classes = sorted(set(Turma.objects.filter(escola=escola, ano_letivo=ano).values_list('grau_ano', flat=True)))
+        classes = _classes_para_regras(escola, ano)
         disciplinas = sorted({n.strip() for n in Disciplina.objects.filter(escola=escola).values_list('nome', flat=True) if n})
         return Response({'success': True, 'data': {
             'ano_letivo': ano, 'esquema': reg.esquema(),
-            # só os ciclos a que pertencem as classes (com turmas) da escola, deduzidos automaticamente
+            # só os ciclos a que pertencem as classes da escola (com turmas ou no Plano Curricular), deduzidos automaticamente
             'ciclos': {k: v for k, v in reg.CICLOS.items() if any(reg.ciclo_da_classe(c) == k for c in classes)},
             'efeitos': reg.EFEITOS,
             'classes': classes, 'disciplinas': disciplinas, 'pode_editar': _e_gestao(request),
@@ -110,9 +120,8 @@ class RegrasView(_Base):
             return _erro('Seleccione o ciclo para a regra de formação de júri.')
         if tipo in ('APROVACAO', 'TRANSICAO', 'ADMISSAO_EXAME') and not classe:
             return _erro('Seleccione a classe a que a regra se aplica.')
-        if tipo in ('APROVACAO', 'TRANSICAO', 'ADMISSAO_EXAME') and not Turma.objects.filter(
-                escola=escola, ano_letivo=ano, grau_ano=classe).exists():
-            return _erro('A classe seleccionada não tem turmas neste ano lectivo.')
+        if tipo in ('APROVACAO', 'TRANSICAO', 'ADMISSAO_EXAME') and classe not in _classes_para_regras(escola, ano):
+            return _erro('A classe seleccionada não está no Plano Curricular nem tem turmas neste ano lectivo.')
         if tipo in ('APROVACAO', 'ADMISSAO_EXAME') and not _classe_com_exame(escola, classe):
             return _erro('Esta regra aplica-se só a classes com exame (veja o Plano Curricular).')
         if tipo == 'TRANSICAO' and not _classe_sem_exame(escola, classe):

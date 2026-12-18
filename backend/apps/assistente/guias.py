@@ -209,14 +209,14 @@ GUIAS = [
      'chaves': [' estado de configuracao', ' prontidao', ' esta tudo configurado', ' tudo configurado', ' o que falta configurar', ' o que falta para funcionar',
                 ' sistema pronto', ' sector pronto', ' escola pronta', ' etapas de configuracao', ' configuracao incompleta', ' por onde comecar',
                 ' o que devo configurar', ' pronto a funcionar'],
-     'texto': 'Em Estado de Configuração (Direcção, Sector Pedagógico e Secretaria) o sistema verifica sozinho, com os registos reais da escola, se tudo o que o seu sector precisa está configurado. '
+     'texto': 'Em Estado de Configuração (Direcção, Sector Pedagógico, Secretaria e Finanças) o sistema verifica sozinho, com os registos reais da escola, se tudo o que o seu sector precisa está configurado. '
               'Cada sector tem uma lista de etapas pela ordem de trabalho: as obrigatórias decidem se o sector está pronto a funcionar; as recomendadas são avisos que não o impedem. '
               'Cada etapa mostra o estado (Concluído, Incompleto ou Em falta), o que falta, os passos numerados para resolver e um botão que abre a página certa. '
               'Se a etapa depende de outro sector, em vez do botão aparece «Aguarde ... pelo Sector Pedagógico / pela Secretaria / pela Direcção da Escola», e uma etapa que depende de outra ainda por fazer indica «Complete primeiro ...». '
-              'O Director vê os três sectores e um resumo com a percentagem de cada um; o DAP vê o Sector Pedagógico; a Chefe da Secretaria e os funcionários da Secretaria vêem a Secretaria. '
+              'No Sector Pedagógico a ordem é: primeiro o Plano Curricular por completo (catálogo de disciplinas, classes, disciplinas de cada classe, Áreas/Secções e disciplinas por Área), depois as Definições de Regras Pedagógicas (aprovação, transição, admissão ao exame e júris), e só depois turmas, professores, horários, calendário, prazos de notas e exames. O Director vê os quatro sectores e um resumo com a percentagem de cada um; o Financeiro vê as Finanças (propinas, cobranças e envio de mensagens); o DAP vê o Sector Pedagógico; a Chefe da Secretaria e os funcionários da Secretaria vêem a Secretaria. '
               'Só entram as etapas de páginas incluídas no plano da escola. O número de etapas por concluir aparece no menu e, ao entrar no sistema, abre uma janela com o resumo de cada sector: «Configurar agora» inicia a configuração guiada e «Mais tarde» adia (volta passados 30 minutos, enquanto houver etapas obrigatórias por concluir). '
               'Na configuração guiada o sistema abre a página da primeira etapa que pode resolver e mantém no topo de todas as páginas uma faixa com o que falta e os passos; '
-              'depois de resolver, carregue em «Já fiz: verificar e avançar» e o sistema confirma e leva-o à etapa seguinte («Saltar esta etapa» e «Sair do guia» também estão lá), até aparecer «Configuração concluída». '
+              'quando grava e a etapa fica concluída, o sistema avisa e propõe logo a seguinte (também pode carregar em «Já fiz: verificar e avançar») («Saltar esta etapa» e «Sair do guia» também estão lá), até aparecer «Configuração concluída». '
               'O botão Verificar de novo actualiza o estado depois de resolver uma etapa.'},
     {'id': 'guias_marcha_guia', 'destino': 'guias-marcha', 'rotulo': 'Abrir Guias de Marcha',
      'chaves': [' guia de marcha', ' guias de marcha', ' guia de ferias', ' guia de orientacao', ' guia de servico', ' emitir guia de marcha'],

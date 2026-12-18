@@ -1612,6 +1612,7 @@ async function apiFetch(endpoint, options = {}) {
       throw erroApi;
     }
 
+    if (!isGet) sigeGuiaAposGravar(endpoint);   // configuração guiada: verifica sozinha se a etapa ficou concluída
     return json;
   } catch (err) {
     if (!options._isFallback) {
@@ -2754,8 +2755,8 @@ const MENUS_POR_PAINEL = {
 });
 
 // Estado de Configuração: o sistema verifica, por sector, se tudo está configurado e mostra as etapas que faltam.
-// Só Direcção, Sector Pedagógico e Secretaria (a API recusa os outros perfis).
-['painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-escola'].forEach(p => {
+// Só Direcção, Sector Pedagógico, Secretaria e Finanças (a API recusa os outros perfis).
+['painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-financeiro', 'painel-escola'].forEach(p => {
   const menu = MENUS_POR_PAINEL[p];
   if (menu && !menu.some(m => m.id === 'prontidao')) {
     const idx = menu.findIndex(m => m.id === 'dashboard');
@@ -2891,7 +2892,7 @@ setInterval(() => { if (document.visibilityState !== 'hidden') sigeAtualizarHomo
 // etapa (faixa guiada em todas as páginas) até tudo estar pronto. «Mais tarde» volta a perguntar passados 30 min; o número
 // de etapas por concluir fica no menu. As chaves sige_* da sessão são apagadas no logout, por isso a janela volta em cada entrada.
 window._sigeProntidao = { t: 0, pendentes: 0, dados: null };
-const SIGE_PERFIS_PRONTIDAO = ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA'];
+const SIGE_PERFIS_PRONTIDAO = ['ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA', 'SECRETARIA', 'FINANCEIRO'];
 const SIGE_PRONT_ADIAR_MS = 30 * 60 * 1000;
 
 function sigeProntSS(chave, valor) {
@@ -2910,7 +2911,7 @@ function sigeProntViewNoMenu(view) {
   } catch (_) { return false; }
 }
 
-// Próxima etapa obrigatória que ESTA pessoa pode resolver agora (sem etapas anteriores em falta nem dependência de outro sector).
+// Próxima etapa que ESTA pessoa pode resolver agora, pela ordem de trabalho (obrigatórias e recomendadas; estas podem saltar-se).
 function sigeGuiaProximo() {
   const P = window._sigeProntidao;
   if (!P.dados) return null;
@@ -2918,9 +2919,8 @@ function sigeGuiaProximo() {
   try { saltadas = JSON.parse(sigeProntSS('sige_pront_saltadas') || '[]'); } catch (_) {}
   for (const s of P.dados.sectores || []) {
     for (const i of s.itens || []) {
-      if (!i.obrigatoria || i.estado === 'OK' || !i.pode_resolver || !i.onde) continue;
+      if (i.estado === 'OK' || !i.pode_resolver || !i.onde || saltadas.includes(i.id)) continue;
       if (i.bloqueado_por && i.bloqueado_por.length) continue;
-      if (saltadas.includes(`${s.id}:${i.id}`)) continue;
       if (!sigeProntViewNoMenu(i.onde.view)) continue;
       return { sector: s, item: i };
     }
@@ -2928,11 +2928,21 @@ function sigeGuiaProximo() {
   return null;
 }
 
+// A mesma etapa pode aparecer em dois sectores: conta-se uma vez.
+function sigeProntContar(dados, obrigatorias) {
+  const ids = new Set();
+  for (const s of (dados && dados.sectores) || []) {
+    for (const i of s.itens || []) if (i.estado !== 'OK' && !!i.obrigatoria === obrigatorias) ids.add(i.id);
+  }
+  return ids.size;
+}
+
 function sigeProntidaoDefinir(dados) {
   const P = window._sigeProntidao;
   P.t = Date.now();
   P.dados = dados || null;
-  P.pendentes = (dados && dados.sectores || []).reduce((n, s) => n + (s.pendentes || 0), 0);
+  P.pendentes = sigeProntContar(dados, true);
+  P.recomendadas = sigeProntContar(dados, false);
   sigePintarBadgeProntidao();
   sigeAvisoProntidao();
   sigeGuiaDesenhar();
@@ -2975,16 +2985,35 @@ function sigeAvisoProntidao() {
 window.sigeAvisoProntidao = sigeAvisoProntidao;
 
 // Configuração guiada: leva à página da etapa e mantém no topo uma faixa com o que fazer, até todas as etapas estarem concluídas.
-async function sigeGuiaIrPara(view) {
-  try { await navegarPara(view); } catch (_) { /* navegação nunca interrompe o guia */ }
+async function sigeGuiaIrPara(view, aba) {
+  try {
+    await navegarPara(view);
+    // páginas que pedem o ano lectivo: escolhe o ano activo e carrega, para se cair logo no conteúdo
+    const P = window._sigeProntidao;
+    const sel = document.querySelector(`#view-${view} .sige-select-ano-lectivo`);
+    const ano = P.dados && P.dados.ano_letivo;
+    if (sel && ano && !(state.anosPorView && state.anosPorView[view]) && [...sel.options].some(o => o.value === ano)) {
+      sel.value = ano;
+      await window.aoClicarBuscarAnoMestreView(view);
+    }
+    sigeGuiaAbrirAba(view, aba);
+  } catch (_) { /* navegação nunca interrompe o guia */ }
   sigeGuiaDesenhar();
+}
+
+function sigeGuiaAbrirAba(view, aba) {
+  if (aba === undefined || aba === null || aba === '') return;
+  try {
+    if (view === 'plano-curricular' && window.PlanoCurricular) window.PlanoCurricular.irPasso(Number(aba));
+    if (view === 'regras-pedagogicas' && typeof window.regMudarTipo === 'function') window.regMudarTipo(aba);
+  } catch (_) { /* sem o separador: a pessoa escolhe-o pelos passos da faixa */ }
 }
 
 function sigeGuiaIniciar() {
   sigeProntSS('sige_pront_guiado', '1');
   sigeProntSS('sige_pront_saltadas', null);
   const prox = sigeGuiaProximo();
-  sigeGuiaIrPara(prox ? prox.item.onde.view : 'prontidao');
+  if (prox) sigeGuiaIrPara(prox.item.onde.view, prox.item.onde.aba); else sigeGuiaIrPara('prontidao');
 }
 window.sigeGuiaIniciar = sigeGuiaIniciar;
 
@@ -2995,7 +3024,7 @@ function sigeGuiaTerminar(concluido) {
   if (f) f.remove();
   if (typeof mostrarToast !== 'function') return;
   if (concluido) mostrarToast('Configuração concluída: o sistema está pronto a funcionar.', 'success');
-  else mostrarToast('Guia terminado. As etapas que faltam dependem de outro sector ou foram saltadas: veja «Estado de Configuração».', 'info');
+  else mostrarToast('Guia terminado. As etapas obrigatórias que faltam dependem de outro sector ou foram saltadas: veja «Estado de Configuração».', 'info');
 }
 
 function sigeGuiaDesenhar() {
@@ -3004,10 +3033,10 @@ function sigeGuiaDesenhar() {
   const tirar = () => { if (faixa) faixa.remove(); };
   if (!state.user || !state.token || sigeProntSS('sige_pront_guiado') !== '1' || !P.dados) return tirar();
   if (state.viewActual === 'prontidao') return tirar();
-  if (!P.pendentes) return sigeGuiaTerminar(true);
   const prox = sigeGuiaProximo();
-  if (!prox) return sigeGuiaTerminar(false);
+  if (!prox) return sigeGuiaTerminar(!P.pendentes);
   const i = prox.item;
+  P.actual = { sector: prox.sector.id, id: i.id };
   if (!faixa) {
     faixa = document.createElement('div');
     faixa.id = 'sigeFaixaGuia';
@@ -3017,14 +3046,16 @@ function sigeGuiaDesenhar() {
   }
   const passos = (i.passos || []).map(p => `<li>${escapeHtml(p)}</li>`).join('');
   const nestaPagina = state.viewActual === i.onde.view;
+  const aba = i.onde.aba || '';
+  const rotuloIr = nestaPagina ? 'Abrir este passo' : `Ir para ${escapeHtml(i.onde.titulo)}`;
   faixa.className = 'alert alert-primary border-primary shadow-sm py-2 px-3 mb-3';
   faixa.innerHTML = `
-    <div class="small fw-bold text-primary"><i class="bi bi-signpost-2-fill me-1"></i>Configuração guiada · ${escapeHtml(prox.sector.nome)} · ${P.pendentes} etapa(s) por concluir</div>
-    <div class="fw-bold">${escapeHtml(i.titulo)}</div>
+    <div class="small fw-bold text-primary"><i class="bi bi-signpost-2-fill me-1"></i>Configuração guiada · ${escapeHtml(prox.sector.nome)} · ${P.pendentes} obrigatória(s) e ${P.recomendadas} recomendada(s) por concluir</div>
+    <div class="fw-bold">${escapeHtml(i.titulo)} <span class="badge ${i.obrigatoria ? 'bg-primary' : 'bg-secondary'} ms-1">${i.obrigatoria ? 'Obrigatória' : 'Recomendada'}</span></div>
     <div class="small">${escapeHtml(i.detalhe)}</div>
     ${passos ? `<ol class="small mb-2 mt-1 ps-3">${passos}</ol>` : ''}
     <div class="d-flex flex-wrap gap-2 mt-2">
-      ${nestaPagina ? '' : `<button type="button" class="btn btn-sm btn-primary fw-bold" onclick="sigeGuiaIrPara('${escapeHtml(i.onde.view)}')"><i class="bi bi-box-arrow-up-right me-1"></i>Ir para ${escapeHtml(i.onde.titulo)}</button>`}
+      ${nestaPagina && !aba ? '' : `<button type="button" class="btn btn-sm btn-primary fw-bold" onclick="sigeGuiaIrPara('${escapeHtml(i.onde.view)}', '${escapeHtml(aba)}')"><i class="bi bi-box-arrow-up-right me-1"></i>${rotuloIr}</button>`}
       <button type="button" class="btn btn-sm btn-success fw-bold" onclick="sigeGuiaVerificar()"><i class="bi bi-check2-circle me-1"></i>Já fiz: verificar e avançar</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sigeGuiaSaltar()">Saltar esta etapa</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sigeGuiaSair()">Sair do guia</button>
@@ -3033,34 +3064,58 @@ function sigeGuiaDesenhar() {
 window.sigeGuiaDesenhar = sigeGuiaDesenhar;
 window.sigeGuiaIrPara = sigeGuiaIrPara;
 
-async function sigeGuiaVerificar() {
-  const actual = sigeGuiaProximo();
+async function sigeGuiaVerificar(automatico) {
+  const P = window._sigeProntidao;
+  const actual = P.actual;
   const dados = await sigeAtualizarProntidao(true);
   if (sigeProntSS('sige_pront_guiado') !== '1') return;   // a verificação já concluiu o guia
-  if (!dados) { if (typeof mostrarToast === 'function') mostrarToast('Não foi possível verificar agora. Tente de novo.', 'danger'); return; }
-  if (actual) {
-    const s = dados.sectores.find(x => x.id === actual.sector.id);
-    const ainda = s && s.itens.find(x => x.id === actual.item.id);
-    if (ainda && ainda.estado !== 'OK') {
-      if (typeof mostrarToast === 'function') mostrarToast(`Ainda falta: ${ainda.detalhe}`, 'warning');
-      return;
-    }
-    if (typeof mostrarToast === 'function') mostrarToast('Etapa concluída.', 'success');
-  }
+  const aviso = (texto, tipo) => { if (typeof mostrarToast === 'function') mostrarToast(texto, tipo); };
+  if (!dados) { if (!automatico) aviso('Não foi possível verificar agora. Tente de novo.', 'danger'); return; }
+  if (!actual) return sigeGuiaDesenhar();
+  const s = dados.sectores.find(x => x.id === actual.sector);
+  const feita = s && s.itens.find(x => x.id === actual.id);
+  if (feita && feita.estado !== 'OK') { if (!automatico) aviso(`Ainda falta: ${feita.detalhe}`, 'warning'); return; }
   const prox = sigeGuiaProximo();
-  if (prox) sigeGuiaIrPara(prox.item.onde.view); else sigeGuiaDesenhar();
+  if (!prox) return sigeGuiaDesenhar();
+  if (!automatico) { aviso('Etapa concluída.', 'success'); return sigeGuiaIrPara(prox.item.onde.view, prox.item.onde.aba); }
+  sigeGuiaPropor(feita, prox);
 }
 window.sigeGuiaVerificar = sigeGuiaVerificar;
 
+// Depois de gravar e a etapa ficar concluída: orienta para a seguinte sem arrancar a pessoa do que ainda está a fazer.
+function sigeGuiaPropor(feita, prox) {
+  const onde = prox.item.onde;
+  const titulo = feita ? feita.titulo : 'Etapa';
+  if ((onde.view === state.viewActual && !onde.aba) || typeof abrirModal !== 'function' || document.querySelector('.modal.show')) {
+    if (typeof mostrarToast === 'function') mostrarToast(`Concluído: ${titulo}. A seguir: ${prox.item.titulo}.`, 'success');
+    return;
+  }
+  abrirModal('Etapa concluída', `
+    <div class="text-center mb-2"><i class="bi bi-check-circle-fill text-success" style="font-size:2.2rem"></i></div>
+    <p class="text-center mb-3"><strong>${escapeHtml(titulo)}</strong> está concluído.</p>
+    <div class="border border-primary rounded p-2 bg-light small mb-3"><div class="text-primary fw-bold"><i class="bi bi-signpost-2-fill me-1"></i>A seguir · ${escapeHtml(onde.titulo)}</div>
+      <div class="fw-bold">${escapeHtml(prox.item.titulo)}</div><div>${escapeHtml(prox.item.detalhe)}</div></div>
+    <div class="d-flex justify-content-end flex-wrap gap-2">
+      <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Ainda estou a trabalhar aqui</button>
+      <button type="button" class="btn btn-primary fw-bold" onclick="fecharModal(); sigeGuiaIrPara('${escapeHtml(onde.view)}', '${escapeHtml(onde.aba || '')}')">Continuar<i class="bi bi-arrow-right ms-1"></i></button>
+    </div>`);
+}
+
+function sigeGuiaAposGravar(endpoint) {
+  if (sigeProntSS('sige_pront_guiado') !== '1' || String(endpoint).includes('/auth/')) return;
+  clearTimeout(window.sigeGuiaTemporizador);   // várias gravações seguidas: verifica uma só vez
+  window.sigeGuiaTemporizador = setTimeout(() => sigeGuiaVerificar(true), 1500);
+}
+
 function sigeGuiaSaltar() {
-  const actual = sigeGuiaProximo();
+  const actual = window._sigeProntidao.actual;
   if (!actual) return sigeGuiaDesenhar();
   let saltadas = [];
   try { saltadas = JSON.parse(sigeProntSS('sige_pront_saltadas') || '[]'); } catch (_) {}
-  saltadas.push(`${actual.sector.id}:${actual.item.id}`);
+  saltadas.push(actual.id);
   sigeProntSS('sige_pront_saltadas', JSON.stringify(saltadas));
   const prox = sigeGuiaProximo();
-  if (prox) sigeGuiaIrPara(prox.item.onde.view); else sigeGuiaDesenhar();
+  if (prox) sigeGuiaIrPara(prox.item.onde.view, prox.item.onde.aba); else sigeGuiaDesenhar();
 }
 window.sigeGuiaSaltar = sigeGuiaSaltar;
 

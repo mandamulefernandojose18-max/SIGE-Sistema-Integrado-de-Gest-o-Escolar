@@ -69,7 +69,7 @@ def _get(cli, **params):
 
 
 # ---------------------------------------------------------------- quem vê o quê
-@pytest.mark.parametrize('papel', ['PROFESSOR', 'ALUNO', 'ENCARREGADO', 'FINANCEIRO'])
+@pytest.mark.parametrize('papel', ['PROFESSOR', 'ALUNO', 'ENCARREGADO'])
 def test_perfis_sem_painel_de_gestao_sao_recusados(mundo, papel):
     assert mundo.cli(papel).get(URL).status_code == 403
 
@@ -79,8 +79,9 @@ def test_sem_sessao_nao_ha_resposta(mundo):
 
 
 @pytest.mark.parametrize('papel,sectores', [
-    ('DIRECTOR_ESCOLA', ['direccao', 'pedagogico', 'secretaria']),
-    ('ADMIN_ESCOLA', ['direccao', 'pedagogico', 'secretaria']),
+    ('DIRECTOR_ESCOLA', ['direccao', 'pedagogico', 'secretaria', 'financas']),
+    ('ADMIN_ESCOLA', ['direccao', 'pedagogico', 'secretaria', 'financas']),
+    ('FINANCEIRO', ['financas']),
     ('DAP', ['pedagogico']),
     ('SECRETARIA', ['secretaria']),
     ('CHEFE_SECRETARIA', ['secretaria']),
@@ -242,7 +243,7 @@ def test_calendario_horarios_regras_e_exames_com_registos_reais(mundo):
     dados = _get(cli)
     assert _item(dados, 'pedagogico', 'calendario')['estado'] == 'EM_FALTA'
     assert _item(dados, 'pedagogico', 'horarios')['estado'] == 'EM_FALTA'
-    assert _item(dados, 'pedagogico', 'regras')['estado'] == 'EM_FALTA'
+    assert _item(dados, 'pedagogico', 'regras_aprovacao')['estado'] == 'EM_FALTA'
     assert _item(dados, 'pedagogico', 'exames')['estado'] == 'EM_FALTA'
 
     ev = CalendarioEscolar.objects.create(escola=e, titulo='Início do ano', data_inicio=datetime.date(int(e.ano_letivo_ativo), 2, 3),
@@ -261,7 +262,7 @@ def test_calendario_horarios_regras_e_exames_com_registos_reais(mundo):
     assert _item(_get(cli), 'pedagogico', 'horarios')['estado'] == 'OK'
 
     RegraPedagogica.objects.create(escola=e, ano_letivo=e.ano_letivo_ativo, tipo='APROVACAO', classe='10ª Classe', config={})
-    assert _item(_get(cli), 'pedagogico', 'regras')['estado'] == 'OK'
+    assert _item(_get(cli), 'pedagogico', 'regras_aprovacao')['estado'] == 'OK'
 
     CalendarioExame.objects.create(escola=e, ano_letivo=e.ano_letivo_ativo, classe='10ª Classe', disciplina='Matemática', epoca=1,
                                    data=datetime.date(int(e.ano_letivo_ativo), 11, 20), hora_inicio=datetime.time(8, 0), duracao_minutos=120)
@@ -324,3 +325,44 @@ def test_recomendadas_nao_impedem_o_sector_de_estar_pronto():
     itens = [{'obrigatoria': True, 'estado': 'OK'}, {'obrigatoria': False, 'estado': 'EM_FALTA'}]
     pend = [i for i in itens if i['obrigatoria'] and i['estado'] != 'OK']
     assert not pend  # a regra usada em avaliar()
+
+
+# ---------------------------------------------------------------- Plano Curricular completo -> Regras -> Turmas
+def test_plano_curricular_vem_primeiro_e_as_regras_logo_a_seguir(mundo):
+    ids = [i['id'] for i in _get(mundo.cli('DAP'))['sectores'][0]['itens']]
+    ordem = ['catalogo_disciplinas', 'plano_classes', 'disciplinas', 'areas_disciplinas', 'exame_disciplinas',
+             'regras_aprovacao', 'regras_transicao', 'regras_admissao', 'regras_juri', 'turmas', 'calendario', 'prazos_notas']
+    assert [i for i in ids if i in ordem] == ordem
+
+
+def test_cada_etapa_do_plano_e_das_regras_abre_o_passo_certo(mundo):
+    dados = _get(mundo.cli('DAP'))
+    abas = {i['id']: (i['onde']['view'], i['onde']['aba']) for i in dados['sectores'][0]['itens']}
+    assert abas['catalogo_disciplinas'] == ('plano-curricular', '0')
+    assert abas['plano_classes'] == ('plano-curricular', '1')
+    assert abas['disciplinas'] == ('plano-curricular', '2')
+    assert abas['regras_transicao'] == ('regras-pedagogicas', 'TRANSICAO')
+
+
+def test_regras_definem_se_logo_apos_o_plano_curricular_sem_turmas(mundo):
+    e = mundo.escola
+    e.config_classes_exames = {'8ª Classe': False}
+    e.save()
+    cli = mundo.cli('DAP')
+    assert _item(_get(cli), 'pedagogico', 'regras_transicao')['estado'] == 'EM_FALTA'
+    r = cli.get('/api/v1/pedagogico/regras/', {'ano': e.ano_letivo_ativo})
+    assert r.status_code == 200 and r.json()['data']['classes_sem_exame'] == ['8ª Classe']
+    r = cli.put('/api/v1/pedagogico/regras/', {'tipo': 'TRANSICAO', 'classe': '8ª Classe', 'ano_letivo': e.ano_letivo_ativo,
+                                              'config': {'media_minima': 10}}, format='json')
+    assert r.status_code == 200, r.content
+    r = cli.put('/api/v1/pedagogico/regras/', {'tipo': 'TRANSICAO', 'classe': '12ª Classe', 'ano_letivo': e.ano_letivo_ativo,
+                                              'config': {'media_minima': 10}}, format='json')
+    assert r.status_code == 400   # classe fora do plano e sem turmas continua recusada
+
+
+def test_financas_ve_propinas_cobrancas_e_envio_de_mensagens(mundo):
+    s = _get(mundo.cli('FINANCEIRO'))['sectores'][0]
+    ids = [i['id'] for i in s['itens']]
+    assert ids == ['propinas', 'cobrancas', 'gateway']
+    propinas = s['itens'][0]
+    assert propinas['estado'] == 'EM_FALTA' and propinas['pode_resolver'] is True

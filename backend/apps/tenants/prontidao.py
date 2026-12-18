@@ -1,4 +1,4 @@
-"""Estado de configuração da escola por sector (Direcção, Sector Pedagógico e Secretaria).
+"""Estado de configuração da escola por sector (Direcção, Sector Pedagógico, Secretaria e Finanças).
 
 O sistema verifica, sobre os registos REAIS da escola (nunca dados de exemplo), se tudo o que cada sector precisa para
 funcionar está configurado. Cada verificação devolve:
@@ -28,27 +28,31 @@ SECTORES = OrderedDict([
     ('direccao', 'Direcção da Escola'),
     ('pedagogico', 'Sector Pedagógico'),
     ('secretaria', 'Secretaria'),
+    ('financas', 'Finanças'),
 ])
 
 # Quem escreve cada tipo de registo (espelha FONTES de sige-dependencias.js)
 QUEM_DIRECCAO = ('direccao',)
 QUEM_DIRECCAO_PED = ('direccao', 'pedagogico')
 QUEM_SECRETARIA = ('secretaria',)
+QUEM_FINANCAS = ('financas',)
+QUEM_DIR_FINANCAS = ('direccao', 'financas')
 QUEM_SUPERADMIN = ('superadmin',)
 PELA = {
     'direccao': 'pela Direcção da Escola',
     'direccao_ped': 'pela Direcção da Escola ou pelo Sector Pedagógico',
     'ped': 'pelo Sector Pedagógico',
     'secretaria': 'pela Secretaria',
+    'financas': 'pelas Finanças',
     'super': 'pelo Super Administrador',
 }
 
 # Permissão do plano que dá acesso ao painel de cada sector (a Direcção nunca é bloqueada)
-PAINEL_DO_SECTOR = {'pedagogico': 'painel_pedagogico', 'secretaria': 'painel_secretaria'}
+PAINEL_DO_SECTOR = {'pedagogico': 'painel_pedagogico', 'secretaria': 'painel_secretaria', 'financas': 'financas'}
 
 PERFIL_PARA_SECTOR = {
     'SUPERADMIN': 'direccao', 'ADMIN_ESCOLA': 'direccao', 'DIRECTOR_ESCOLA': 'direccao',
-    'DAP': 'pedagogico', 'CHEFE_SECRETARIA': 'secretaria', 'SECRETARIA': 'secretaria',
+    'DAP': 'pedagogico', 'CHEFE_SECRETARIA': 'secretaria', 'SECRETARIA': 'secretaria', 'FINANCEIRO': 'financas',
 }
 
 
@@ -72,7 +76,7 @@ def _it(titulo, estado, detalhe, *, quem, pela, onde, passos, aguardar='', obrig
         'titulo': titulo, 'estado': estado, 'obrigatoria': obrigatoria, 'detalhe': detalhe,
         'total': total, 'em_falta': falta, 'exemplos': _amostra(exemplos),
         'quem': list(quem), 'pela': PELA[pela], 'aguardar': aguardar,
-        'onde': {'view': onde[0], 'titulo': onde[1]}, 'passos': list(passos), 'depende': list(depende),
+        'onde': {'view': onde[0], 'titulo': onde[1], 'aba': onde[2] if len(onde) > 2 else ''}, 'passos': list(passos), 'depende': list(depende),
     }
 
 
@@ -225,7 +229,7 @@ def _propinas(c):
     n = PlanoPagamentoEscola.objects.filter(escola=c.escola, ativo=True).count()
     return _it('Plano de propinas da escola', OK if n else EM_FALTA,
                f'{n} plano(s) de propinas activo(s).' if n else 'Ainda não há plano de propinas: não é possível cobrar nem consultar propinas.',
-               quem=QUEM_DIRECCAO, pela='direccao', aguardar='o cadastro do plano de propinas',
+               quem=QUEM_DIR_FINANCAS, pela='financas', aguardar='o cadastro do plano de propinas',
                onde=('pagamentos', 'Propinas & Mensalidades'), total=1, falta=0 if n else 1,
                passos=['Abra «Propinas & Mensalidades».', 'Abra a aba «Planos & Tabela de Propinas da Escola».',
                        'Crie o plano (nome, valor, periodicidade, dia de vencimento e multa) e guarde.'])
@@ -265,8 +269,8 @@ def _plano_classes(c):
     return _it('Classes no Plano Curricular', OK if n else EM_FALTA,
                f'{n} classe(s) cadastrada(s).' if n else 'Nenhuma classe cadastrada: turmas, matrículas, pautas e exames dependem do Plano Curricular.',
                quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='o cadastro das Classes',
-               onde=('plano-curricular', 'Plano Curricular'), total=1, falta=0 if n else 1, exemplos=list(c.classes),
-               depende=['categoria'],
+               onde=('plano-curricular', 'Plano Curricular', '1'), total=1, falta=0 if n else 1, exemplos=list(c.classes),
+               depende=['categoria', 'catalogo_disciplinas'],
                passos=['Abra «Plano Curricular».', 'Passo 1: acrescente cada Classe/Nível da escola e marque se tem exame.'])
 
 
@@ -278,9 +282,49 @@ def _disciplinas(c):
                'Todas as classes têm disciplinas.' if total and not sem else
                ('Sem classes: cadastre primeiro as classes.' if not total else f'Classes sem disciplinas: {_lista(sem[:MAX_EXEMPLOS])}{" e outras" if len(sem) > MAX_EXEMPLOS else ""}.'),
                quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='o cadastro das Disciplinas',
-               onde=('plano-curricular', 'Plano Curricular'), total=total, falta=len(sem) if total else 1, exemplos=sem,
+               onde=('plano-curricular', 'Plano Curricular', '2'), total=total, falta=len(sem) if total else 1, exemplos=sem,
                depende=['plano_classes'],
                passos=['Abra «Plano Curricular».', 'Passo 2: escolha, do catálogo, as disciplinas de cada classe em falta.', 'Guarde.'])
+
+
+def _catalogo_disciplinas(c):
+    from apps.disciplinas.models import DisciplinaCatalogo
+    n = DisciplinaCatalogo.objects.filter(escola=c.escola).count() or len(c.disciplinas)
+    return _it('Catálogo de disciplinas de ensino', OK if n else EM_FALTA,
+               f'{n} disciplina(s) no catálogo.' if n else 'O catálogo «Todas Disciplinas de Ensino» está vazio: é dele que se escolhem as disciplinas de cada classe.',
+               quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='o cadastro do catálogo de Disciplinas',
+               onde=('plano-curricular', 'Plano Curricular', '0'), total=1, falta=0 if n else 1, depende=['categoria'],
+               passos=['Abra «Plano Curricular».', 'Abra «Todas Disciplinas de Ensino».',
+                       'Cadastre cada disciplina uma só vez (ou várias de uma vez, uma por linha).'])
+
+
+def _classes_autorizadas(c):
+    from apps.disciplinas.plano import chave_classe
+    autorizadas = [str(x) for x in (c.escola.classes_autorizadas or [])]
+    registadas = {chave_classe(n) for n in c.classes}
+    sem = [n for n in autorizadas if chave_classe(n) not in registadas]
+    return _it('Todas as classes autorizadas no Plano Curricular', _estado(len(autorizadas), len(sem)) if autorizadas else OK,
+               'Todas as classes autorizadas estão cadastradas.' if not sem else
+               f'Classes autorizadas ainda não cadastradas: {_lista(sem[:MAX_EXEMPLOS])}{" e outras" if len(sem) > MAX_EXEMPLOS else ""}.',
+               obrigatoria=False, quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='o cadastro das Classes',
+               onde=('plano-curricular', 'Plano Curricular', '1'), total=len(autorizadas), falta=len(sem), exemplos=sem,
+               depende=['plano_classes'],
+               passos=['Abra «Plano Curricular».', 'Passo 1: cadastre as classes que a escola lecciona e que ainda faltam.',
+                       'Se a escola não lecciona alguma delas, carregue em «Saltar esta etapa».'])
+
+
+def _areas_classes(c):
+    from apps.disciplinas.models import AreaSeccao
+    from apps.disciplinas.plano import chave_classe
+    superiores = [n for n in c.classes if chave_classe(n) in {('C', '11'), ('C', '12')}]
+    com_area = {chave_classe(a) for a in AreaSeccao.objects.filter(escola=c.escola).values_list('classe', flat=True)}
+    sem = [n for n in superiores if chave_classe(n) not in com_area]
+    return _it('Áreas/Secções das classes do 2.º ciclo', _estado(len(superiores), len(sem)) if superiores else OK,
+               'Sem 11.ª/12.ª classes em falta.' if not sem else f'Sem Áreas/Secções: {_lista(sem)}.',
+               obrigatoria=False, quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='o cadastro das Secções/Áreas',
+               onde=('plano-curricular', 'Plano Curricular', '3'), total=len(superiores), falta=len(sem), exemplos=sem,
+               depende=['disciplinas'],
+               passos=['Abra «Plano Curricular».', 'Passo 3: escolha a classe e cadastre cada Área/Secção.'])
 
 
 def _areas_disciplinas(c):
@@ -288,13 +332,13 @@ def _areas_disciplinas(c):
     areas = list(AreaSeccao.objects.filter(escola=c.escola).annotate(n=Count('vinculos')))
     sem = [f'{a.classe} · {a.nome}' for a in areas if not a.n]
     if not areas:
-        return _it('Secções/Áreas e suas disciplinas', OK, 'Nenhuma classe usa Secções/Áreas.', obrigatoria=False,
+        return _it('Secções/Áreas e suas disciplinas', OK, 'Nenhuma classe usa Secções/Áreas.',
                    quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='o cadastro das Secções/Áreas',
-                   onde=('plano-curricular', 'Plano Curricular'), passos=[], depende=['disciplinas'])
+                   onde=('plano-curricular', 'Plano Curricular', '4'), passos=[], depende=['disciplinas'])
     return _it('Secções/Áreas e suas disciplinas', _estado(len(areas), len(sem)),
                'Todas as Secções/Áreas têm disciplinas.' if not sem else f'{len(sem)} Secção(ões)/Área(s) sem disciplinas.',
-               obrigatoria=False, quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='o cadastro das disciplinas por Secção/Área',
-               onde=('plano-curricular', 'Plano Curricular'), total=len(areas), falta=len(sem), exemplos=sem, depende=['disciplinas'],
+               quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='o cadastro das disciplinas por Secção/Área',
+               onde=('plano-curricular', 'Plano Curricular', '4'), total=len(areas), falta=len(sem), exemplos=sem, depende=['disciplinas'],
                passos=['Abra «Plano Curricular».', 'Passo 4: para cada Secção/Área indique as disciplinas e se têm exame.', 'Guarde.'])
 
 
@@ -310,8 +354,10 @@ def _exame_disciplinas(c):
                'Sem classes de exame.' if not com_exame else
                ('Todas as classes de exame têm disciplinas com exame.' if not sem else f'Classes de exame sem disciplinas marcadas com exame: {_lista(sem)}.'),
                obrigatoria=False, quem=QUEM_DIRECCAO_PED, pela='direccao_ped', aguardar='a marcação das disciplinas com exame',
-               onde=('plano-curricular', 'Plano Curricular'), total=len(com_exame), falta=len(sem), exemplos=sem, depende=['disciplinas'],
-               passos=['Abra «Plano Curricular».', 'Passo 4: marque «Tem exame?» nas disciplinas que se examinam.', 'Guarde.'])
+               onde=('plano-curricular', 'Plano Curricular', '4'), total=len(com_exame), falta=len(sem), exemplos=sem, depende=['disciplinas'],
+               passos=['Abra «Plano Curricular».', 'Passo 3: se a classe ainda não tem Áreas/Secções, cadastre-as.',
+                       'Passo 4: marque «Tem exame?» nas disciplinas que se examinam e guarde.',
+                       'Sem marcação, aplica-se a matriz oficial de exames do MEC.'])
 
 
 def _turmas(c):
@@ -429,6 +475,23 @@ def _director_classe(c):
                        'O Director da Escola homologa em «Homologação».'])
 
 
+def _delegados(c):
+    from apps.pedagogico.models import DelegadoDisciplina
+    nomes = {}
+    for d in c.disciplinas:
+        nomes.setdefault(d.nome.strip().casefold(), d.nome.strip())
+    com = {str(x or '').strip().casefold() for x in
+           DelegadoDisciplina.objects.filter(escola=c.escola, ano_letivo=c.ano).values_list('disciplina_nome', flat=True)}
+    sem = [v for k, v in sorted(nomes.items()) if k not in com]
+    return _it('Delegados de disciplina', _estado(len(nomes), len(sem)) if nomes else OK,
+               'Sem disciplinas ainda.' if not nomes else
+               ('Todas as disciplinas têm delegado.' if not sem else f'{len(sem)} disciplina(s) sem delegado.'),
+               obrigatoria=False, quem=QUEM_DIRECCAO_PED, pela='ped', aguardar='a nomeação dos Delegados de Disciplina',
+               onde=('coordenadores-pedagogicos', 'Coordenadores de Classes, Turmas e Disciplinas'),
+               total=len(nomes), falta=len(sem), exemplos=sem, depende=['professores', 'disciplinas'],
+               passos=['Abra «Coordenadores de Classes, Turmas e Disciplinas».', 'Nomeie o delegado de cada disciplina.'])
+
+
 def _horarios(c):
     from apps.turmas.models import HorarioEscolar
     estados = {}
@@ -488,20 +551,58 @@ def _prazos_notas(c):
                        'Preencha as datas de cada trimestre e guarde.'])
 
 
-def _regras(c):
+def _regras_definidas(c, tipo):
     from apps.disciplinas.plano import chave_classe
     from apps.pedagogico.models import RegraPedagogica
-    definidas = {(r.tipo, chave_classe(r.classe)) for r in RegraPedagogica.objects.filter(escola=c.escola, ano_letivo=c.ano)}
-    sem = [n for n, tem in c.classes.items() if ('APROVACAO' if tem else 'TRANSICAO', chave_classe(n)) not in definidas]
-    total = len(c.classes)
-    return _it('Regras de aprovação e transição por classe', _estado(total, len(sem)) if total else OK,
-               'Todas as classes têm regra definida.' if not sem else
-               f'{len(sem)} classe(s) sem regra própria; aplica-se o padrão oficial do MEC (nota mínima 10).',
-               obrigatoria=False, quem=QUEM_DIRECCAO_PED, pela='ped', aguardar='a definição das Regras Pedagógicas',
-               onde=('regras-pedagogicas', 'Definições de Regras Pedagógicas'), total=total, falta=len(sem), exemplos=sem,
-               depende=['plano_classes'],
-               passos=['Abra «Definições de Regras Pedagógicas».', 'Escolha o ano lectivo.',
-                       'Para cada classe defina a regra de aprovação (com exame) ou de transição e guarde.'])
+    return {chave_classe(r) if tipo != 'JURI' else r for r in
+            RegraPedagogica.objects.filter(escola=c.escola, ano_letivo=c.ano, tipo=tipo).values_list('classe', flat=True)}
+
+
+def _regra_por_classe(c, tipo, titulo, com_exame, obrigatoria_sem_classes, aba_texto):
+    from apps.disciplinas.plano import chave_classe
+    alvo = [n for n, tem in c.classes.items() if bool(tem) == com_exame]
+    definidas = _regras_definidas(c, tipo)
+    sem = [n for n in alvo if chave_classe(n) not in definidas]
+    if not c.classes:
+        estado = EM_FALTA if obrigatoria_sem_classes else OK
+        detalhe = 'Sem classes: cadastre primeiro o Plano Curricular.' if obrigatoria_sem_classes else 'Sem classes de exame.'
+    else:
+        estado = _estado(len(alvo), len(sem)) if alvo else OK
+        detalhe = ('Sem classes a que se aplique.' if not alvo else
+                   'Todas as classes têm a regra definida.' if not sem else
+                   f'Sem regra definida: {_lista(sem[:MAX_EXEMPLOS])}{" e outras" if len(sem) > MAX_EXEMPLOS else ""}.')
+    return _it(titulo, estado, detalhe, quem=QUEM_DIRECCAO_PED, pela='ped', aguardar='a definição das Regras Pedagógicas',
+               onde=('regras-pedagogicas', 'Definições de Regras Pedagógicas', tipo), total=len(alvo), falta=len(sem),
+               exemplos=sem, depende=['plano_classes', 'disciplinas'],
+               passos=['Abra «Definições de Regras Pedagógicas».', 'Escolha o ano lectivo e carregue em Buscar.',
+                       f'No separador «{aba_texto}» escolha cada classe em falta, preencha a regra e guarde.'])
+
+
+def _regras_aprovacao(c):
+    return _regra_por_classe(c, 'APROVACAO', 'Regras de aprovação (classes com exame)', True, True, 'Aprovação')
+
+
+def _regras_transicao(c):
+    return _regra_por_classe(c, 'TRANSICAO', 'Regras de transição (classes sem exame)', False, True, 'Transição')
+
+
+def _regras_admissao(c):
+    return _regra_por_classe(c, 'ADMISSAO_EXAME', 'Regras de admissão ao exame', True, False, 'Admissão ao exame')
+
+
+def _regras_juri(c):
+    from apps.pedagogico import regras as reg
+    ciclos = sorted({reg.ciclo_da_classe(n) for n, tem in c.classes.items() if tem} & set(reg.CICLOS))
+    definidas = _regras_definidas(c, 'JURI')
+    sem = [reg.CICLOS[k] for k in ciclos if k not in definidas]
+    return _it('Formação de júri por ciclo', _estado(len(ciclos), len(sem)) if ciclos else OK,
+               'Sem ciclos com classes de exame.' if not ciclos else
+               ('Todos os ciclos têm a regra de júri definida.' if not sem else f'Sem regra de júri: {_lista(sem)}.'),
+               quem=QUEM_DIRECCAO_PED, pela='ped', aguardar='a definição das Regras Pedagógicas',
+               onde=('regras-pedagogicas', 'Definições de Regras Pedagógicas', 'JURI'), total=len(ciclos), falta=len(sem),
+               exemplos=sem, depende=['plano_classes'],
+               passos=['Abra «Definições de Regras Pedagógicas».', 'No separador «Formação de júri» escolha o ciclo.',
+                       'Indique os alunos e os vogais por júri e guarde.'])
 
 
 def _exames(c):
@@ -653,6 +754,33 @@ def _inscricoes(c):
                passos=['Abra «Definições & Logótipo».', 'Em Inscrições defina a data de início e de fim e guarde.'])
 
 
+# =========================================================================================== Finanças
+def _cobrancas(c):
+    from apps.pagamentos.models import Pagamento
+    base = Pagamento.objects.filter(escola=c.escola)
+    if c.ano.isdigit():
+        base = base.filter(data_vencimento__year=int(c.ano))
+    n = base.count()
+    return _it('Cobranças do ano geradas', OK if n else EM_FALTA,
+               f'{n} cobrança(s) no ano {c.ano}.' if n else f'Ainda não há cobranças geradas em {c.ano}.',
+               obrigatoria=False, quem=QUEM_DIR_FINANCAS, pela='financas', aguardar='a geração das cobranças',
+               onde=('alunos', 'Alunos & Matrículas'), total=1, falta=0 if n else 1, depende=['propinas', 'alunos'],
+               passos=['Abra a página de Matrículas.', 'Use o botão de gerar cobranças (matrículas, mensalidades ou exames).',
+                       'Confirme em «Ver as cobranças geradas».'])
+
+
+def _gateway(c):
+    from apps.ferramentas.models import ConfiguracaoGateway
+    cfg = ConfiguracaoGateway.objects.filter(escola=c.escola).first()
+    ok = bool(cfg and cfg.modo_sms != 'SANDBOX')
+    return _it('Envio de SMS / WhatsApp aos encarregados', OK if ok else PARCIAL,
+               'O envio de mensagens está configurado.' if ok else 'O envio de SMS ainda está em modo de simulação: as mensagens não saem.',
+               obrigatoria=False, quem=QUEM_FINANCAS, pela='financas', aguardar='a configuração do envio de mensagens',
+               onde=('prompt-gateway', 'Gateway SMS & Pagamentos'), total=1, falta=0 if ok else 1,
+               passos=['Abra «Gateway SMS & Pagamentos».', 'Escolha o modo de envio (telemóvel Android da escola, só WhatsApp ou provedor).',
+                       'Guarde.'])
+
+
 # ===================================================================================== catálogo geral
 # (id, sectores onde aparece, função). A ordem é a ordem de trabalho em cada sector.
 CATALOGO = [
@@ -664,14 +792,23 @@ CATALOGO = [
     ('ano_lectivo_datas', ('direccao',), _ano_lectivo_datas),
     ('logotipo', ('direccao', 'secretaria'), _logotipo),
     ('assinatura', ('direccao',), _assinatura),
-    ('propinas', ('direccao', 'secretaria'), _propinas),
-    ('prazos_notas', ('direccao', 'pedagogico'), _prazos_notas),
+    ('propinas', ('financas', 'secretaria'), _propinas),
     ('homologacoes', ('direccao',), _homologacoes),
     ('doisfa', ('direccao',), _doisfa),
+    # Plano Curricular por completo (passos 0 a 4 da página)
+    ('catalogo_disciplinas', ('pedagogico',), _catalogo_disciplinas),
     ('plano_classes', ('pedagogico', 'secretaria'), _plano_classes),
+    ('classes_autorizadas', ('pedagogico',), _classes_autorizadas),
     ('disciplinas', ('pedagogico',), _disciplinas),
+    ('areas_classes', ('pedagogico',), _areas_classes),
     ('areas_disciplinas', ('pedagogico',), _areas_disciplinas),
     ('exame_disciplinas', ('pedagogico',), _exame_disciplinas),
+    # Definições de Regras Pedagógicas
+    ('regras_aprovacao', ('pedagogico',), _regras_aprovacao),
+    ('regras_transicao', ('pedagogico',), _regras_transicao),
+    ('regras_admissao', ('pedagogico',), _regras_admissao),
+    ('regras_juri', ('pedagogico',), _regras_juri),
+    # Turmas, docentes e funcionamento do ano
     ('turmas', ('pedagogico', 'secretaria'), _turmas),
     ('turmas_por_classe', ('pedagogico',), _turmas_por_classe),
     ('professores', ('pedagogico', 'secretaria'), _professores),
@@ -679,9 +816,10 @@ CATALOGO = [
     ('alocacao_disciplinas', ('pedagogico',), _alocacao_disciplinas),
     ('director_turma', ('pedagogico',), _director_turma),
     ('director_classe', ('pedagogico',), _director_classe),
+    ('delegados', ('pedagogico',), _delegados),
     ('horarios', ('pedagogico',), _horarios),
     ('calendario', ('pedagogico',), _calendario),
-    ('regras', ('pedagogico',), _regras),
+    ('prazos_notas', ('pedagogico',), _prazos_notas),
     ('exames', ('pedagogico',), _exames),
     ('chefe_secretaria', ('secretaria',), _chefe_secretaria),
     ('funcionarios', ('secretaria',), _funcionarios),
@@ -693,6 +831,9 @@ CATALOGO = [
     ('alunos_sem_turma', ('secretaria',), _alunos_sem_turma),
     ('alunos_encarregado', ('secretaria',), _alunos_encarregado),
     ('inscricoes', ('secretaria',), _inscricoes),
+    # Finanças
+    ('cobrancas', ('financas',), _cobrancas),
+    ('gateway', ('financas',), _gateway),
 ]
 
 
