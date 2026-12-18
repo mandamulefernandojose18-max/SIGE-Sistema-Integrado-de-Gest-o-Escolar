@@ -330,8 +330,8 @@ def test_recomendadas_nao_impedem_o_sector_de_estar_pronto():
 # ---------------------------------------------------------------- Plano Curricular completo -> Regras -> Turmas
 def test_plano_curricular_vem_primeiro_e_as_regras_logo_a_seguir(mundo):
     ids = [i['id'] for i in _get(mundo.cli('DAP'))['sectores'][0]['itens']]
-    ordem = ['catalogo_disciplinas', 'plano_classes', 'disciplinas', 'areas_disciplinas', 'exame_disciplinas',
-             'regras_aprovacao', 'regras_transicao', 'regras_admissao', 'regras_juri', 'turmas', 'calendario', 'prazos_notas']
+    ordem = ['prazos_notas', 'catalogo_disciplinas', 'plano_classes', 'disciplinas', 'areas_disciplinas', 'exame_disciplinas',
+             'regras_aprovacao', 'regras_transicao', 'regras_admissao', 'regras_juri', 'turmas', 'calendario']
     assert [i for i in ids if i in ordem] == ordem
 
 
@@ -366,3 +366,12 @@ def test_financas_ve_propinas_cobrancas_e_envio_de_mensagens(mundo):
     assert ids == ['propinas', 'cobrancas', 'gateway']
     propinas = s['itens'][0]
     assert propinas['estado'] == 'EM_FALTA' and propinas['pode_resolver'] is True
+
+
+def test_nenhuma_etapa_antiga_sai_dos_seus_sectores(mundo):
+    """Acrescentar verificações nunca retira as que já existiam."""
+    dados = _get(mundo.cli('DIRECTOR_ESCOLA'))
+    ids = {s['id']: {i['id'] for i in s['itens']} for s in dados['sectores']}
+    assert {'propinas', 'prazos_notas'} <= ids['direccao']
+    assert 'prazos_notas' in ids['pedagogico'] and 'propinas' in ids['secretaria']
+

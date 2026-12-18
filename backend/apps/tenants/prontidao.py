@@ -44,6 +44,7 @@ PELA = {
     'ped': 'pelo Sector Pedagógico',
     'secretaria': 'pela Secretaria',
     'financas': 'pelas Finanças',
+    'direccao_fin': 'pela Direcção da Escola ou pelas Finanças',
     'super': 'pelo Super Administrador',
 }
 
@@ -229,7 +230,7 @@ def _propinas(c):
     n = PlanoPagamentoEscola.objects.filter(escola=c.escola, ativo=True).count()
     return _it('Plano de propinas da escola', OK if n else EM_FALTA,
                f'{n} plano(s) de propinas activo(s).' if n else 'Ainda não há plano de propinas: não é possível cobrar nem consultar propinas.',
-               quem=QUEM_DIR_FINANCAS, pela='financas', aguardar='o cadastro do plano de propinas',
+               quem=QUEM_DIR_FINANCAS, pela='direccao_fin', aguardar='o cadastro do plano de propinas',
                onde=('pagamentos', 'Propinas & Mensalidades'), total=1, falta=0 if n else 1,
                passos=['Abra «Propinas & Mensalidades».', 'Abra a aba «Planos & Tabela de Propinas da Escola».',
                        'Crie o plano (nome, valor, periodicidade, dia de vencimento e multa) e guarde.'])
@@ -571,6 +572,8 @@ def _regra_por_classe(c, tipo, titulo, com_exame, obrigatoria_sem_classes, aba_t
         detalhe = ('Sem classes a que se aplique.' if not alvo else
                    'Todas as classes têm a regra definida.' if not sem else
                    f'Sem regra definida: {_lista(sem[:MAX_EXEMPLOS])}{" e outras" if len(sem) > MAX_EXEMPLOS else ""}.')
+    if sem and tipo in ('APROVACAO', 'TRANSICAO'):
+        detalhe += ' Enquanto não definir, aplica-se o padrão oficial do MEC (nota mínima 10).'
     return _it(titulo, estado, detalhe, quem=QUEM_DIRECCAO_PED, pela='ped', aguardar='a definição das Regras Pedagógicas',
                onde=('regras-pedagogicas', 'Definições de Regras Pedagógicas', tipo), total=len(alvo), falta=len(sem),
                exemplos=sem, depende=['plano_classes', 'disciplinas'],
@@ -792,7 +795,8 @@ CATALOGO = [
     ('ano_lectivo_datas', ('direccao',), _ano_lectivo_datas),
     ('logotipo', ('direccao', 'secretaria'), _logotipo),
     ('assinatura', ('direccao',), _assinatura),
-    ('propinas', ('financas', 'secretaria'), _propinas),
+    ('propinas', ('direccao', 'financas', 'secretaria'), _propinas),
+    ('prazos_notas', ('direccao', 'pedagogico'), _prazos_notas),
     ('homologacoes', ('direccao',), _homologacoes),
     ('doisfa', ('direccao',), _doisfa),
     # Plano Curricular por completo (passos 0 a 4 da página)
@@ -819,7 +823,6 @@ CATALOGO = [
     ('delegados', ('pedagogico',), _delegados),
     ('horarios', ('pedagogico',), _horarios),
     ('calendario', ('pedagogico',), _calendario),
-    ('prazos_notas', ('pedagogico',), _prazos_notas),
     ('exames', ('pedagogico',), _exames),
     ('chefe_secretaria', ('secretaria',), _chefe_secretaria),
     ('funcionarios', ('secretaria',), _funcionarios),
