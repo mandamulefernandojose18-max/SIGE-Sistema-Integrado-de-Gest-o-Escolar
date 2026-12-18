@@ -233,6 +233,10 @@ class TestModelosApi:
         assert self.admin.get(f'/api/v1/impressao/recibo/{cancelado.id}/pdf?carimbo=nao').status_code == 404
         dados = self.admin.get(f'/api/v1/impressao/recibo/{pago.id}/').json()['data']
         assert dados['modelo_importado'] is True and dados['aluno']['encarregado'] == 'Encarregado Exemplo'
+        # Em duplicado: o modelo importado sai duas vezes numa só página
+        duas = texto(f'{pago.id}'), self.admin.get(f'/api/v1/impressao/recibo/{pago.id}/pdf?duplicado=1&carimbo=nao')
+        assert duas[1].status_code == 200 and duas[0].count('RECIBO ESCOLAR') == 1
+        assert _texto_pdf(duas[1].content).count('RECIBO ESCOLAR') == 2
 
     def test_declaracao_pelo_modelo_importado_individual_e_turma(self):
         assert self._importar(self.admin, 'DECLARACAO', _pdf('DECLARACAO DA NOSSA ESCOLA', 'Nome: ____________________'),

@@ -106,6 +106,9 @@ function renderizarTabelaPagamentos() {
               <button class="btn btn-primary" onclick="descarregarReciboPdf('${p.id}')" title="Descarregar Recibo Oficial em PDF">
                 <i class="bi bi-file-earmark-pdf me-1"></i> PDF
               </button>
+              <button class="btn btn-outline-primary" onclick="descarregarReciboDuplicado('${p.id}')" title="Recibo em Duplicado (2 vias na mesma página)" aria-label="Recibo em Duplicado">
+                <i class="bi bi-files"></i>
+              </button>
             </div>
           </td>
         </tr>

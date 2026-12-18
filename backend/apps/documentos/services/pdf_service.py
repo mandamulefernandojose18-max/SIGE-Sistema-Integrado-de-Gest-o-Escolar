@@ -637,10 +637,18 @@ def desenhar_moldura_e_marca_dagua(canvas, doc, moldura='simples', marca_dagua=T
 
     canvas.restoreState()
 
-def gerar_cabecalho_mec(styles, escola_nome, provincia, distrito, compacto=False, escola=None):
-    """Gera o cabeçalho padrão com emblema/logótipo no topo."""
+def gerar_cabecalho_mec(styles, escola_nome, provincia, distrito, compacto=False, escola=None, tamanhos=None):
+    """Gera o cabeçalho padrão com emblema/logótipo no topo.
+
+    `tamanhos` = (letra dos títulos, letra das restantes linhas, lado do logótipo): letras menores, respeitadas
+    como pedidas, para quem precisa do cabeçalho em menos altura (recibo em duplicado).
+    """
     elements = []
     img_sz = 1.0 * cm if compacto else 1.3 * cm
+    paragrafo, estilo = Paragraph, ParagraphStyle
+    if tamanhos:
+        paragrafo, estilo = _paragrafo_denso, _estilo_denso
+        img_sz = tamanhos[2]
     logo_bytes, _, _, _ = resolver_logo_documento_escola(escola)
     if not logo_bytes:
         raise DocumentoSemLogoError(
@@ -654,23 +662,25 @@ def gerar_cabecalho_mec(styles, escola_nome, provincia, distrito, compacto=False
     except Exception:
         pass
 
-    style_center_bold = ParagraphStyle(
+    style_center_bold = estilo(
         'CenterBold', parent=styles['Normal'], alignment=1,
-        fontSize=9.5 if compacto else 11, leading=11.5 if compacto else 14, fontName='Times-Bold'
+        fontSize=tamanhos[0] if tamanhos else (9.5 if compacto else 11),
+        leading=tamanhos[0] * 1.18 if tamanhos else (11.5 if compacto else 14), fontName='Times-Bold'
     )
-    style_center = ParagraphStyle(
+    style_center = estilo(
         'Center', parent=styles['Normal'], alignment=1,
-        fontSize=8.5 if compacto else 9.5, leading=10.5 if compacto else 12, fontName='Times-Roman'
+        fontSize=tamanhos[1] if tamanhos else (8.5 if compacto else 9.5),
+        leading=tamanhos[1] * 1.18 if tamanhos else (10.5 if compacto else 12), fontName='Times-Roman'
     )
 
     prov_str = (provincia or 'Inhambane').upper()
     dist_str = (distrito or 'Massinga').upper()
 
-    elements.append(Paragraph("REPÚBLICA DE MOÇAMBIQUE", style_center_bold))
-    elements.append(Paragraph("MINISTÉRIO DA EDUCAÇÃO E CULTURA", style_center_bold))
-    elements.append(Paragraph(f"DIRECÇÃO PROVINCIAL DA EDUCAÇÃO — {prov_str}", style_center))
-    elements.append(Paragraph(f"SERVIÇO DISTRITAL DE EDUCAÇÃO, JUVENTUDE E TECNOLOGIA DE {dist_str}", style_center))
-    elements.append(Paragraph(escola_nome.upper(), style_center_bold))
+    elements.append(paragrafo("REPÚBLICA DE MOÇAMBIQUE", style_center_bold))
+    elements.append(paragrafo("MINISTÉRIO DA EDUCAÇÃO E CULTURA", style_center_bold))
+    elements.append(paragrafo(f"DIRECÇÃO PROVINCIAL DA EDUCAÇÃO — {prov_str}", style_center))
+    elements.append(paragrafo(f"SERVIÇO DISTRITAL DE EDUCAÇÃO, JUVENTUDE E TECNOLOGIA DE {dist_str}", style_center))
+    elements.append(paragrafo(escola_nome.upper(), style_center_bold))
     elements.append(Spacer(1, 0.12 * cm if compacto else 0.25 * cm))
     return elements
 
@@ -2902,7 +2912,8 @@ def gerar_matricula_pdf(aluno, escola, orientacao='portrait') -> bytes:
 
 # ==================== 7. RECIBO DE PAGAMENTO (VERTICAL) ====================
 
-def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=1.0, denso=False):
+def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=1.0, denso=False, meia_folha=False,
+                               reservar_carimbo=False):
     """Elementos do recibo.
 
     Por omissão segue a norma geral dos PDF do SIGE (12 pt, entrelinha 18). Quando o conteúdo não cabe numa só página
@@ -2932,7 +2943,10 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     telefone = getattr(escola, 'telefone', None) or '---'
     email = getattr(escola, 'email', None) or '---'
 
-    elements.extend(gerar_cabecalho_mec(styles, nome_escola, provincia, distrito, compacto=True, escola=escola))
+    # No duplicado cada via tem só meia folha: o cabeçalho sai com letra e logótipo menores
+    tamanhos_cab = (fs(8.5), fs(7.8), 0.85 * cm * escala) if meia_folha else None
+    elements.extend(gerar_cabecalho_mec(styles, nome_escola, provincia, distrito, compacto=True, escola=escola,
+                                        tamanhos=tamanhos_cab))
 
     # Dados de contacto institucional no cabeçalho
     info_inst = f"NUIT: <b>{nuit}</b> &bull; Tel: <b>{telefone}</b> &bull; Email: <b>{email}</b> &bull; Localização: <b>{distrito}, {provincia}</b>"
@@ -2996,10 +3010,8 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     style_l = ParagraphStyle('RL', fontName='Times-Bold', fontSize=fs(8.5), leading=fs(10.5))
     style_v = ParagraphStyle('RV', fontName='Times-Roman', fontSize=fs(8.5), leading=fs(10.5))
 
-    # Tabela compacta de 4 colunas (largura total 18cm)
+    # Tabela compacta de 4 colunas (largura total 18cm). A escola e a localização já estão no cabeçalho.
     tabela_data = [
-        [Paragraph('Instituição de Ensino:', style_l), Paragraph(f"<b>{nome_escola.upper()}</b>", style_v),
-         Paragraph('Localização / Província:', style_l), Paragraph(f"{distrito}, {provincia}", style_v)],
         [Paragraph('Nome do Aluno:', style_l), Paragraph(f"<b>{nome_aluno}</b>", style_v),
          Paragraph('Nº de Matrícula:', style_l), Paragraph(matricula, style_v)],
         [Paragraph('Turma / Classe:', style_l), Paragraph(turma_completa, style_v),
@@ -3018,8 +3030,8 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
 
     t = Table(tabela_data, colWidths=[3.8 * cm, 5.2 * cm, 3.8 * cm, 5.2 * cm])
     t.setStyle(TableStyle([
+        ('SPAN', (1, 6), (3, 6)),
         ('SPAN', (1, 7), (3, 7)),
-        ('SPAN', (1, 8), (3, 8)),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
         ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f8fafc')),
         ('BACKGROUND', (2, 0), (2, -1), colors.HexColor('#f8fafc')),
@@ -3064,7 +3076,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     # Autenticação digital e carimbo de tempo sincronizado
     carimbo_dt = datetime.datetime.now().strftime('%d/%m/%Y às %H:%M:%S')
     p_autenticacao = Paragraph(
-        f"Processado por Computador aos {carimbo_dt} &bull; Autenticação Digital SIGE &bull; Documento Sincronizado",
+        f"Processado por Computador aos {carimbo_dt} &bull; Autenticação Digital SIGE",
         ParagraphStyle('Autenticacao', parent=styles['Normal'], alignment=1, fontSize=fs(7), leading=fs(9), fontName='Times-Italic', textColor=colors.HexColor('#64748b'))
     )
     sig_data = [
@@ -3072,7 +3084,12 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         ["\n__________________________________", "\n__________________________________"],
         ["Assinatura e Carimbo Oficial", "Assinatura"]
     ]
-    t_sig = Table(sig_data, colWidths=[9.0 * cm, 9.0 * cm])
+    larguras_sig, alturas_sig = [9.0 * cm, 9.0 * cm], None
+    if reservar_carimbo:
+        # Em meia folha não sobra sítio para o carimbo: abre-se um espaço ao centro, entre as duas assinaturas
+        sig_data = [[esq, '', dir_] for esq, dir_ in sig_data]
+        larguras_sig, alturas_sig = [6.25 * cm, 5.5 * cm, 6.25 * cm], [None, 1.8 * cm, None]
+    t_sig = Table(sig_data, colWidths=larguras_sig, rowHeights=alturas_sig)
     t_sig.setStyle(TableStyle([
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('FONTNAME', (0, 0), (-1, -1), 'Times-Roman'),
@@ -3134,19 +3151,75 @@ def gerar_recibo_pdf(pagamento, escola, orientacao='portrait') -> bytes:
     return pdf
 
 
-def _montar_recibo_pdf(pagamento, escola, orientacao, escala, denso=False):
+# Recibo em duplicado: cada via ocupa metade de uma folha A4 vertical
+TAMANHO_MEIA_FOLHA = (A4[0], A4[1] / 2.0)
+
+
+@documento('recibo')
+def gerar_recibo_meia_folha_pdf(pagamento, escola, com_carimbo=False) -> bytes:
+    """Uma via do recibo em meia folha A4 (com moldura e marca de água próprias), para o duplicado."""
+    pdf = b''
+    for escala, denso in ESCALAS_RECIBO[1:]:      # sempre denso: a padronização de 12 pt não cabe em meia folha
+        pdf, paginas = _montar_recibo_pdf(pagamento, escola, 'portrait', escala, denso, meia_folha=True,
+                                          reservar_carimbo=com_carimbo)
+        if paginas == 1:
+            break
+    return pdf
+
+
+def duplicar_na_mesma_folha(pdf) -> bytes:
+    """Duas vias do mesmo documento numa folha A4 vertical, uma em cada metade, com a linha de corte ao meio.
+
+    Recebe a via já pronta (com o carimbo, se o houver), por isso as duas saem iguais. Uma via em página inteira
+    (modelo importado pela escola) é recortada ao que tem desenhado e reduzida para caber na metade.
+    """
+    try:
+        import pymupdf as fitz
+    except ImportError:  # versões antigas do PyMuPDF
+        import fitz
+    from apps.tenants.identidade_visual import _caixa_do_conteudo
+    largura, altura = A4
+    metade = altura / 2.0
+    origem = fitz.open(stream=pdf, filetype='pdf')
+    destino = fitz.open()
+    for numero, pagina in enumerate(origem):
+        recorte, folga = pagina.rect, 0.0
+        if pagina.rect.height > metade + 1:
+            folga = 0.6 * cm
+            caixa = _caixa_do_conteudo(pagina)
+            if caixa:
+                x0, y0, x1, y1 = caixa
+                alto = pagina.rect.height
+                recorte = fitz.Rect(x0 - 6, alto - y1 - 6, x1 + 6, alto - y0 + 6) & pagina.rect
+        folha = destino.new_page(width=largura, height=altura)
+        for topo in (0.0, metade):
+            alvo = fitz.Rect(folga, topo + folga, largura - folga, topo + metade - folga)
+            folha.show_pdf_page(alvo, origem, numero, clip=recorte)
+        folha.draw_line((0.3 * cm, metade), (largura - 0.3 * cm, metade), color=(0.45, 0.45, 0.45),
+                        width=0.6, dashes='[4 3] 0')
+    saida = destino.tobytes(garbage=3, deflate=True)
+    destino.close()
+    origem.close()
+    return saida
+
+
+def _montar_recibo_pdf(pagamento, escola, orientacao, escala, denso=False, meia_folha=False,
+                       reservar_carimbo=False):
     """Um recibo à escala dada. Devolve (bytes do PDF, número de páginas)."""
     buffer = io.BytesIO()
-    page_size = obter_tamanho_pagina(orientacao, padrao='portrait')
+    page_size = TAMANHO_MEIA_FOLHA if meia_folha else obter_tamanho_pagina(orientacao, padrao='portrait')
+    margem_lateral = 1.2 * cm if meia_folha else 1.5 * cm
+    margem_vertical = 0.95 * cm if meia_folha else 1.0 * cm
     doc = SimpleDocTemplate(
         buffer,
         pagesize=page_size,
-        rightMargin=1.5 * cm,
-        leftMargin=1.5 * cm,
-        topMargin=1.0 * cm,
-        bottomMargin=1.0 * cm
+        rightMargin=margem_lateral,
+        leftMargin=margem_lateral,
+        topMargin=margem_vertical,
+        bottomMargin=margem_vertical
     )
-    elements = construir_elementos_recibo(pagamento, escola, orientacao=orientacao, escala=escala, denso=denso)
+    elements = construir_elementos_recibo(pagamento, escola, orientacao=orientacao, escala=escala, denso=denso,
+                                          meia_folha=meia_folha, reservar_carimbo=reservar_carimbo)
     paginas = {'n': 0}
 
     status_raw = str(getattr(pagamento, 'status', '')).upper().strip()
@@ -3160,7 +3233,7 @@ def _montar_recibo_pdf(pagamento, escola, orientacao, escala, denso=False):
         desenhar_moldura_e_marca_dagua(canvas, d_doc, moldura='simples', marca_dagua=True, escola=escola)
         canvas.saveState()
         w, h = d_doc.pagesize
-        canvas.setFont("Times-Bold", 58)
+        canvas.setFont("Times-Bold", 44 if meia_folha else 58)
         if not is_pago:
             canvas.setFillColor(colors.HexColor('#dc2626'))
             canvas.setFillAlpha(0.12)

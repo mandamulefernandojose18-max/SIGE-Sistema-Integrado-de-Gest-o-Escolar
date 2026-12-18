@@ -24,7 +24,7 @@ from apps.certificados.models import Certificado
 from common.utils.avaliacoes_mocambique import avaliar_aprovacao_pauta, obter_disciplinas_plano_curricular
 from .services.pdf_service import (
     gerar_boletim_pdf, gerar_declaracao_pdf, gerar_certificado_pdf,
-    gerar_ficha_pdf, gerar_recibo_pdf, gerar_lote_pdf,
+    gerar_ficha_pdf, gerar_recibo_pdf, gerar_lote_pdf, gerar_recibo_meia_folha_pdf, duplicar_na_mesma_folha,
     gerar_lote_mapa_pdf, gerar_documento_individual_pdf
 )
 from .services.docx_service import (
@@ -1475,11 +1475,19 @@ class ReciboPDFView(APIView):
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        pdf_bytes = recibo_por_modelo(pagamento, escola) or gerar_recibo_pdf(pagamento, escola, orientacao=orientacao)
+        # ?duplicado=1: o mesmo recibo duas vezes na mesma folha A4 (uma via em cada metade).
+        # É só da escola: no portal do aluno e do encarregado o recibo é sempre de uma via, numa só página.
+        duplicado = (str(request.query_params.get('duplicado', '')).strip().lower() in ('1', 'sim', 'true')
+                     and str(getattr(request.user, 'role', '') or '').upper() not in ('ALUNO', 'ENCARREGADO'))
+        pdf_bytes = recibo_por_modelo(pagamento, escola) or (
+            gerar_recibo_meia_folha_pdf(pagamento, escola, com_carimbo) if duplicado
+            else gerar_recibo_pdf(pagamento, escola, orientacao=orientacao))
         aluno = getattr(pagamento, 'aluno', None)
         ano_doc = _obter_ano_letivo_documento(aluno, escola, pagamento)
-        fname = _gerar_nome_documento_aluno("Recibo", aluno, ano_doc, "pdf")
+        fname = _gerar_nome_documento_aluno("Recibo em Duplicado" if duplicado else "Recibo", aluno, ano_doc, "pdf")
         pdf_bytes = _carimbar(request, com_carimbo, pdf_bytes, 'pdf', escola, 'RECIBO', aluno=getattr(pagamento, "aluno", None), pagamento=pagamento)
+        if duplicado:   # depois do carimbo, para as duas vias saírem iguais
+            pdf_bytes = duplicar_na_mesma_folha(pdf_bytes)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
         _definir_content_disposition(response, fname)
         return response

@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from rest_framework.test import APIClient
 from django.utils import timezone
 from apps.accounts.models import Usuario
@@ -223,3 +223,48 @@ class TestRecibosPagamentoStatus:
         assert res_pdf.content.startswith(b'%PDF')
         assert 'filename="Recibo' in res_pdf.headers.get('Content-Disposition', '')
 
+        # No portal do aluno não há duplicado: mesmo pedindo, sai uma só via numa só página
+        import pymupdf
+        res_dup = self.client.get(f"/api/v1/impressao/recibo/{pag_pago['id']}/pdf?duplicado=1")
+        assert res_dup.status_code == 200 and 'Duplicado' not in res_dup.headers.get('Content-Disposition', '')
+        doc = pymupdf.open(stream=res_dup.content, filetype='pdf')
+        assert len(doc) == 1
+        assert doc[0].get_text().count('RECIBO DE PAGAMENTO OFICIAL') == 1
+
+    def _pdf(self, caminho):
+        import pymupdf
+        resp = self.client.get(caminho)
+        assert resp.status_code == 200, resp.content[:300]
+        return resp, pymupdf.open(stream=resp.content, filetype='pdf')
+
+    @pytest.mark.parametrize('carimbo', ['nao', 'sim'])
+    def test_recibo_em_duplicado_duas_vias_iguais_numa_so_pagina(self, carimbo):
+        self.escola.nome = 'Escola Secundária Geral Comunitária de Muito Longo Nome da Cidade de Massinga e Arredores'
+        self.escola.save()
+        self.pagamento_pago.descricao = ('Taxa de Matrícula 2026 - 12ª Classe ' + 'descrição longa ' * 12)[:255]
+        self.pagamento_pago.save()
+        resp, doc = self._pdf(f'/api/v1/impressao/recibo/{self.pagamento_pago.id}/pdf?duplicado=1&carimbo={carimbo}')
+        assert len(doc) == 1
+        pagina = doc[0]
+        assert round(pagina.rect.width) == 595 and round(pagina.rect.height) == 842
+        meio = pagina.rect.height / 2
+
+        def linhas(topo, fundo):
+            texto = pagina.get_text('text', clip=(0, topo, pagina.rect.width, fundo))
+            return ' '.join(texto.split())
+
+        cima, baixo = linhas(0, meio), linhas(meio, pagina.rect.height)
+        assert cima == baixo
+        assert 'RECIBO DE PAGAMENTO OFICIAL' in cima and 'Assinatura e Carimbo Oficial' in cima
+        assert 'Recibo em Duplicado' in resp['Content-Disposition']
+
+    def test_recibo_nao_repete_a_escola_na_tabela_nem_diz_sincronizado(self):
+        for caminho in ('pdf?carimbo=nao', 'pdf?duplicado=1&carimbo=nao'):
+            _, doc = self._pdf(f'/api/v1/impressao/recibo/{self.pagamento_pago.id}/{caminho}')
+            texto = ' '.join(doc[0].get_text().split())
+            assert 'Sincronizado' not in texto and 'Instituição de Ensino' not in texto
+            assert 'Localização / Província' not in texto
+            assert 'ESCOLA SECUNDÁRIA DE MASSINGA' in texto   # continua no cabeçalho
+        palavra = docx.Document(io.BytesIO(gerar_recibo_docx(self.pagamento_pago, self.escola)))
+        celulas = ' '.join(c.text for t in palavra.tables for r in t.rows for c in r.cells)
+        assert 'Instituição de Ensino' not in celulas

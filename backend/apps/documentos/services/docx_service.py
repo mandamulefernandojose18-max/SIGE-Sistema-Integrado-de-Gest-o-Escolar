@@ -1455,8 +1455,6 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
         data_conf_txt = "Aguardando Confirmação"
 
     linhas_dados = [
-        [("Instituição de Ensino:", True), (nome_escola.upper(), True),
-         ("Localização / Província:", True), (f"{distrito}, {provincia}", False)],
         [("Nome do Aluno:", True), (nome_aluno, True),
          ("Matrícula do Aluno:", True), (matricula, False)],
         [("Turma / Classe:", True), (turma_completa, False),

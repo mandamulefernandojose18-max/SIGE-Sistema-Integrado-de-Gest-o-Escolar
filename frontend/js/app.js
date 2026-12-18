@@ -15132,6 +15132,9 @@ async function carregarPagamentos() {
               <button class="btn btn-primary" onclick="descarregarReciboPdf('${escapeHtml(p.id)}')" title="Descarregar Recibo Oficial em PDF">
                 <i class="bi bi-file-earmark-pdf me-1"></i> PDF
               </button>
+              <button class="btn btn-outline-primary" onclick="descarregarReciboDuplicado('${escapeHtml(p.id)}')" title="Recibo em Duplicado (2 vias na mesma página)" aria-label="Recibo em Duplicado">
+                <i class="bi bi-files"></i>
+              </button>
             </div>
           </td>
         </tr>
@@ -15808,8 +15811,7 @@ async function abrirModalReciboPagamento(pagamentoId) {
 
         <div class="table-responsive">
           <table class="table table-bordered table-sm small mb-3 align-middle">
-            <tr><th class="bg-light w-35">Instituição:</th><td><strong>${escapeHtml(d.escola?.nome || '-')}</strong> (${d.escola?.distrito || '-'}, ${d.escola?.provincia || '-'})</td></tr>
-            <tr><th class="bg-light">Aluno(a):</th><td><strong>${escapeHtml(d.aluno?.nome_completo || d.aluno?.nome || '-')}</strong></td></tr>
+            <tr><th class="bg-light w-35">Aluno(a):</th><td><strong>${escapeHtml(d.aluno?.nome_completo || d.aluno?.nome || '-')}</strong></td></tr>
             <tr><th class="bg-light">Nº de Matrícula:</th><td><code>${d.aluno?.matricula || '-'}</code></td></tr>
             <tr><th class="bg-light">Turma / Classe:</th><td>${d.aluno?.turma?.nome || '-'} (${d.aluno?.turma?.grau_ano || '-'}) ${d.aluno?.turma?.turno ? '&bull; Turno: ' + d.aluno?.turma?.turno : ''}</td></tr>
             <tr><th class="bg-light">Descrição da Cobrança:</th><td>${escapeHtml(d.pagamento.descricao || 'Mensalidade / Propina')}</td></tr>
@@ -15837,7 +15839,7 @@ async function abrirModalReciboPagamento(pagamentoId) {
 
         <div class="alert alert-light border small text-muted text-center py-2 mb-3">
           <i class="bi bi-clock-history me-1 text-primary"></i>
-          Processado por Computador aos <strong>${carimboDataHora}</strong> | Autenticação Digital SIGE &bull; Sincronizado
+          Processado por Computador aos <strong>${carimboDataHora}</strong> | Autenticação Digital SIGE
         </div>
 
         <div class="row text-center pt-3 border-top small">
@@ -15851,6 +15853,10 @@ async function abrirModalReciboPagamento(pagamentoId) {
         <button type="button" class="btn btn-outline-primary btn-sm" ${marcaPortal} onclick="descarregarReciboPdf('${pagamentoId}')">
           <i class="bi bi-file-earmark-pdf me-1"></i> Descarregar PDF (Oficial)
         </button>
+        ${marcaPortal ? '' : `
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="descarregarReciboDuplicado('${pagamentoId}')" title="Duas vias do mesmo recibo na mesma página">
+          <i class="bi bi-files me-1"></i> PDF em Duplicado
+        </button>`}
         ${d.modelo_importado ? '' : `
         <button type="button" class="btn btn-primary btn-sm" ${marcaPortal} onclick="imprimirElementoRecibo('modalAreaRecibo', 'Recibo_${safeName}_${d.pagamento.mes_referencia}_${statusLabel}')">
           <i class="bi bi-printer me-1"></i> Imprimir Recibo
@@ -15947,6 +15953,26 @@ async function descarregarReciboPdf(pagamentoId) {
   }
 }
 
+// Duas vias do mesmo recibo numa só folha A4 (cada uma em metade da página)
+async function descarregarReciboDuplicado(pagamentoId) {
+  try {
+    mostrarNotificacao('A emitir o recibo em duplicado...', 'info');
+    if (await downloadFicheiroBinario(`/api/v1/impressao/recibo/${pagamentoId}/pdf?duplicado=1`, `Recibo_em_Duplicado_${pagamentoId}.pdf`) === false) return;
+    mostrarNotificacao('Recibo em duplicado descarregado com sucesso!', 'success');
+  } catch (err) {
+    alert('Erro ao descarregar o recibo em duplicado: ' + (err.message || ''));
+  }
+}
+
+async function descarregarReciboDuplicadoCentral() {
+  const alunoId = document.getElementById('printSelectAluno')?.value;
+  if (!alunoId || alunoId === 'TODOS') {
+    mostrarNotificacao('Seleccione primeiro o aluno em "Destinatário".', 'warning');
+    return;
+  }
+  await descarregarReciboDuplicado(alunoId);
+}
+
 // ==================== 11. CENTRAL DE IMPRESSÃO (INDIVIDUAL E LOTE) ====================
 async function prepararCentralImpressao() {
   try {
@@ -15993,6 +16019,9 @@ async function aoSelecionarTurmaImpressao() {
 function alternarCamposImpressao(tipo) {
   const selAluno = document.getElementById('printSelectAluno');
   const selOrientacao = document.getElementById('printOrientacaoSelect');
+
+  // Botão do recibo em duplicado: só com «Recibo de Propina» escolhido
+  document.getElementById('btnReciboDuplicadoCentral')?.classList.toggle('d-none', tipo !== 'RECIBO');
 
   if (tipo === 'PAUTA_TURMA' || tipo === 'PAUTA_EXAME' || tipo === 'CADERNETA' || tipo === 'ESTATISTICAS') {
     if (selOrientacao && selOrientacao.value === 'auto') {

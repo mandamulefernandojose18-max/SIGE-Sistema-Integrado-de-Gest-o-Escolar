@@ -319,3 +319,36 @@ class TestCarimbarFicheiroDoNavegador:
         assert self._enviar(self.dir, 'falso.pdf', b'nao sou pdf').status_code == 400
         assert self.dir.post('/api/v1/certificados/carimbar/', {}, format='multipart').status_code == 400
         assert APIClient().post('/api/v1/certificados/carimbar/', {}, format='multipart').status_code in (401, 403)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('papel', ['ALUNO', 'ENCARREGADO'])
+def test_portal_exporta_sempre_sem_carimbo_e_sem_pergunta(papel):
+    """Tudo o que o portal pode ser autorizado a exportar sai sem carimbo, sem 409 (pergunta) e sem selo registado."""
+    from django.utils import timezone
+    from apps.alunos.exportacao_portal import IDS_DOCUMENTOS
+    from apps.pagamentos.models import Pagamento
+    base = TestCarimbo()
+    base.setup_method()
+    base.escola.portal_exportacao_pdf = True
+    base.escola.portal_exportacao_documentos = sorted(IDS_DOCUMENTOS)   # o máximo que se pode autorizar
+    base.escola.save()
+    pag = Pagamento.objects.create(escola=base.escola, aluno=base.aluno, descricao='Propina', valor=1500, valor_pago=1500,
+                                   mes_referencia='2026-02', status='PAGO', data_vencimento=timezone.now(),
+                                   data_pagamento=timezone.now())
+    Usuario.objects.create_user(email='portal@escola.mz', password='CarPassword123!', role=papel, escola=base.escola,
+                                aluno_id=base.aluno.id)
+    portal = _cliente('portal@escola.mz', 'CarPassword123!')
+    # Os endereços que o portal chama (Boletim, Matrícula, Recibo, Faltas, Exames); o calendário oficial é o ficheiro
+    # que a própria escola carregou e o extracto é gerado no navegador, onde o portal também não é perguntado.
+    caminhos = [base._url('boletim'), base._url('matricula'), f'/api/v1/impressao/recibo/{pag.id}/pdf',
+                '/api/v1/alunos/me/faltas/pdf?ano=2026', '/api/v1/alunos/me/calendario-exames/pdf/?ano=2026']
+    for caminho in caminhos:
+        for carimbo in ('', 'carimbo=sim'):
+            url = caminho + (('&' if '?' in caminho else '?') + carimbo if carimbo else '')
+            res = portal.get(url)
+            assert res.status_code == 200, f'{url}: {res.status_code} (o portal nunca é perguntado: sem 409)'
+            assert res['Content-Type'] == 'application/pdf'
+    assert not DocumentoCarimbado.objects.filter(escola=base.escola).exists()
+    res = portal.post('/api/v1/certificados/carimbar/', {}, format='multipart')
+    assert res.status_code == 403

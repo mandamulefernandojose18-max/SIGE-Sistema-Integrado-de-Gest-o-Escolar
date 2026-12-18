@@ -108,7 +108,7 @@ GUIAS = [
      'texto': 'Pode pagar a propina por carteira móvel (M-Pesa ou e-Mola), POS, transferência bancária ou numerário. No Espaço do Aluno → As Minhas Propinas vê as faturas pendentes e pagas e, depois de transferir, comunica a referência para a escola confirmar; '
               'o recibo oficial (REC-...) só mostra "PAGO" depois de o pagamento ser confirmado, e até lá mostra "NÃO PAGO". Na secretaria pode liquidar-se mediante comprovativo (talão, mensagem M-Pesa/e-Mola ou dinheiro).'},
     {'id': 'cobrar_propina', 'destino': 'pagamentos', 'rotulo': 'Abrir Propinas & Mensalidades',
-     'chaves': [' gerar propina', ' gerar cobranca', ' cobranca', ' cobrancas', ' faturacao em lote', ' plano de pagamento', ' tabela de propinas', ' liquidar'],
+     'chaves': [' gerar propina', ' gerar cobranca', ' cobranca', ' cobrancas', ' faturacao em lote', ' plano de pagamento', ' tabela de propinas', ' liquidar', ' recibo em duplicado', ' recibo duplicado', ' duas vias', ' segunda via do recibo'],
      'texto': 'Em Propinas & Mensalidades (Financeiro, Chefe de Secretaria, Director e Administrador) há duas abas: Cobranças (geração individual ou em lote por turma e mês, e liquidação multicanal com recibo) '
               'e Planos & Tabela de Propinas (valor, periodicidade, dia de vencimento e multa por atraso). O sistema bloqueia faturas duplicadas. '
               'No topo vê sempre o Total Pago, o Pendente (ainda por vencer) e o Total em Atraso (cobranças vencidas e não pagas, com o número de alunos em atraso); '
@@ -124,7 +124,10 @@ GUIAS = [
               'Cada geração fica registada na Auditoria de Operações. '
               'Numeração: o recibo é REC-AAAA-NNNNN (por exemplo REC-2026-00042) e só existe depois de o pagamento ser confirmado; cada escola numera de 1 em diante em cada ano, sem saltos nem repetições. '
               'Enquanto a cobrança não for paga tem a sua guia de cobrança GC-AAAA-NNNNN (documento «Guia de cobrança — NÃO PAGO», que não é recibo); na tabela o botão diz Guia nas cobranças por pagar e Recibo nas pagas. '
-              'O recibo cabe sempre numa só página, mesmo com descrições ou nomes compridos.'},
+              'O recibo cabe sempre numa só página, mesmo com descrições ou nomes compridos. '
+              'Para ficar com uma via e entregar a outra, use PDF em Duplicado (na janela do recibo, no botão com duas folhas da lista de cobranças ou na Central de Impressão, escolhendo o aluno): '
+              'o mesmo recibo sai duas vezes na mesma folha A4, uma em cada metade, com a linha de corte ao meio; se pedir carimbo, as duas vias levam-no. '
+              'O duplicado é só da escola: no portal do aluno e do encarregado o recibo sai numa só via, numa página, e tudo o que o portal exporta sai sem carimbo e sem pergunta.'},
     {'id': 'despesas', 'destino': 'despesas', 'rotulo': 'Abrir Receitas & Despesas',
      'chaves': [' registar despesa', ' aprovar despesa', ' folha de salario', ' patrimonio', ' receitas e despesas'],
      'texto': 'Receitas e despesas são registadas pelo Financeiro e aprovadas exclusivamente pelo Director da Escola (separação de funções: o Financeiro não aprova). '
