@@ -2,6 +2,9 @@ import uuid
 import datetime
 import logging
 from django.db import models
+from django.db.models.signals import pre_delete
+
+from . import historico
 
 logger = logging.getLogger(__name__)
 
@@ -134,22 +137,9 @@ class Aluno(models.Model):
         if self.turma and getattr(self.turma, 'grau_ano', None):
             self.classe = self.turma.grau_ano
 
-        # Preservar área cadastrada pelo utilizador. Não substituir por 'Geral' se já tiver área definida!
-        tem_area_especifica = bool(self.area and str(self.area).strip().lower() not in ['', 'geral', 'ensino geral', 'tronco comum', 'none'])
-        if not tem_area_especifica:
-            if self.turma and getattr(self.turma, 'area', None) and str(self.turma.area).strip().lower() not in ['', 'geral', 'ensino geral']:
-                self.area = self.turma.area
-            else:
-                cls_str = str(self.classe or '').lower()
-                if '11' in cls_str or '12' in cls_str:
-                    from apps.disciplinas.models import Disciplina
-                    disc_area = Disciplina.objects.filter(
-                        escola=self.escola,
-                        classe__icontains='11' if '11' in cls_str else '12'
-                    ).exclude(area__in=['', 'Geral', 'Ensino Geral']).values_list('area', flat=True).first()
-                    self.area = disc_area or 'Ciências com Geografia'
-                else:
-                    self.area = 'Ensino Geral'
+        # Secção / Área: nunca se adivinha (ver apps.alunos.area); '' = por definir
+        from .area import area_certa
+        self.area = area_certa(self.escola, self.classe, self.area, self.turma)
 
         # Código do Aluno (documentos): codigo_escola.ano_ingresso.sequencial.Luhn. É permanente (não muda com classe,
         # turma ou área): só se gera quando falta, está fora do formato ou pertence a outra escola.
@@ -162,7 +152,14 @@ class Aluno(models.Model):
         )
 
         self.full_clean()
+        campos = kwargs.get('update_fields')
+        sem_colocacao = campos is not None and not {'classe', 'area', 'turma', 'turma_id'} & set(campos)
+        guardado = None if self._state.adding or sem_colocacao else type(self).objects.filter(pk=self.pk).values(
+            'classe', 'area', 'turma_id', 'turma__nome').first()
         super().save(*args, **kwargs)
+        if guardado:
+            historico.registar_se_mudou(self, historico.retrato(
+                guardado['classe'], guardado['area'], guardado['turma_id'], guardado['turma__nome']))
 
         # Sincronizar conta de acesso (Usuario) do aluno com o código oficial (senha inicial = repetir o código)
         try:
@@ -223,6 +220,9 @@ class Aluno(models.Model):
     def __str__(self):
         return f"{self.nome} ({self.matricula})"
 
+
+# Eliminar uma turma deixa os alunos sem turma sem passar pelo save(): fica registado aqui
+pre_delete.connect(historico.registar_turma_eliminada, sender='turmas.Turma')
 
 class PresencaAluno(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

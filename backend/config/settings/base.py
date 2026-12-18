@@ -94,6 +94,7 @@ MIDDLEWARE = [
     'common.middleware.tenant.TenantMiddleware',
     'common.permissions.portal.BarreiraPerfisMiddleware',
     'common.permissions.primeiro_acesso.PrimeiroAcessoMiddleware',
+    'apps.alunos.historico.AutorDoPedidoMiddleware',
     'apps.tenants.saas_middleware.VerificarAssinaturaMiddleware',
     'apps.tenants.saas_middleware.VerificarFuncionalidadeMiddleware',
     'apps.certificados.middleware.CarimboDownloadsMiddleware',

@@ -36,6 +36,7 @@ async function carregarAlunos(anoParam) {
 
     atualizarSeletorAnosAlunos();
     renderizarBotoesClassesAlunos();
+    window.SigeArea?.contar();
   } catch (err) {
     console.error('Erro ao carregar alunos:', err);
   }
@@ -199,6 +200,7 @@ function normalizarArea(str) {
 
 function getAlunoArea(a) {
   if (!a) return 'Ensino Geral';
+  if (a.area_por_definir) return 'Área por definir';
   const t = getAlunoTurma(a);
 
   const isEspecifica = (val) => {
@@ -212,35 +214,15 @@ function getAlunoArea(a) {
   if (isEspecifica(t?.area)) return normalizarArea(t.area);
   if (isEspecifica(a.turma_area)) return normalizarArea(a.turma_area);
 
-  // Se o aluno estiver na 11ª ou 12ª Classe, nunca deve ser 'Ensino Geral'
-  const classeAluno = a.classe || t?.grau_ano || a.turma_grau || '';
-  const clsNorm = normalizarClasse(classeAluno);
-  if (clsNorm.includes('11') || clsNorm.includes('12')) {
-    // Buscar área nas disciplinas cadastradas para esta classe na escola
-    const discComArea = (state.todasDisciplinas || []).find(d => {
-      const dCls = normalizarClasse(d.classe || '');
-      return (clsNorm.includes('11') ? dCls.includes('11') : dCls.includes('12')) && isEspecifica(d.area);
-    });
-    if (discComArea && discComArea.area) {
-      return normalizarArea(discComArea.area);
-    }
-    // Buscar em turmas da classe que tenham área específica
-    const turmaComArea = (state.todasTurmas || []).find(tur => {
-      const tCls = normalizarClasse(tur.grau_ano || '');
-      return (clsNorm.includes('11') ? tCls.includes('11') : tCls.includes('12')) && isEspecifica(tur.area);
-    });
-    if (turmaComArea && turmaComArea.area) {
-      return normalizarArea(turmaComArea.area);
-    }
-    return 'Ciências com Geografia';
-  }
-
   const raw = a.area || a.seccao || (t && t.area) || a.turma_area || 'Ensino Geral';
   return normalizarArea(raw);
 }
 
 function getBadgeAreaEstudo(area) {
   const norm = normalizarArea(area);
+  if (norm === 'Área por definir') {
+    return '<span class="badge bg-warning text-dark border border-warning" style="font-size: 0.75rem;"><i class="bi bi-exclamation-circle me-1"></i>Área por definir</span>';
+  }
   if (norm.includes('Letras')) {
     return `<span class="badge border" style="background-color: #f3e8ff; color: #6b21a8; border-color: #d8b4fe !important; font-size: 0.75rem;"><i class="bi bi-book me-1"></i>${norm}</span>`;
   }

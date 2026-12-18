@@ -4,7 +4,11 @@ que escolheu (por omissão, as que reprovou em anos já terminados). Fonte únic
 import unicodedata
 from types import SimpleNamespace
 
+from django.db.models import Q
+
 from apps.disciplinas import plano
+
+from .area import GERAIS, disciplina_comum, frequenta_pela_area
 
 
 def _normalizar(texto):
@@ -30,7 +34,7 @@ def e_repetente(aluno):
 
 def cursa(aluno, disciplina):
     if not repetencia_em_vigor(aluno):
-        return True
+        return frequenta_pela_area(aluno, disciplina)
     ids, chaves = set(), set()
     for d in aluno.disciplinas_inscritas:
         ids.add(str(d.get('id')))
@@ -39,7 +43,11 @@ def cursa(aluno, disciplina):
 
 
 def ids_que_nao_cursam(alunos_qs, disciplina):
-    return [a.id for a in alunos_qs.filter(repetente=True) if not cursa(a, disciplina)]
+    # Só podem ficar de fora os repetentes e os alunos sem área específica
+    candidatos = Q(repetente=True) | Q(area__isnull=True)
+    for geral in GERAIS:
+        candidatos |= Q(area__iexact=geral)
+    return [a.id for a in alunos_qs.filter(candidatos) if not cursa(a, disciplina)]
 
 
 def disciplinas_de_matricula(aluno, escola):
@@ -62,7 +70,10 @@ def disciplinas_do_plano(escola, classe, area=None):
     todas = plano.disciplinas_da_classe(escola, classe)
     areas = plano.areas_da_classe(escola, classe)
     nome_area = _normalizar(area)
-    if areas and nome_area and nome_area not in plano.SEM_AREA:
+    if areas and nome_area in plano.SEM_AREA:
+        # Área por definir: só as disciplinas comuns a todas as áreas
+        todas = [d for d in todas if disciplina_comum(d, areas)]
+    elif areas and nome_area:
         da_area = [a for a in areas if _normalizar(a.nome) == nome_area]
         if da_area:
             ligadas = {v.disciplina_id for a in da_area for v in a.vinculos.all()}

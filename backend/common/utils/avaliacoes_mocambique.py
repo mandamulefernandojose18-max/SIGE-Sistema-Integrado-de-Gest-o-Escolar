@@ -468,14 +468,17 @@ def obter_disciplinas_plano_curricular(aluno: Any, escola: Any = None) -> List[D
                     area = CURRICULO_REGRAS_AREAS[sub_t]['nome_oficial']
         except Exception:
             pass
-        if not _is_especifica(area):
-            area = 'Ciências com Biologia'
+        # Sem área definida não se adivinha: mais abaixo ficam só as disciplinas comuns a todas as áreas
 
     # Obter o plano curricular oficial do MEC para esta Classe e Área/Secção
     plano_bloco = PLANO_CURRICULAR_NACIONAL_MEC.get(chave_classe, PLANO_CURRICULAR_NACIONAL_MEC.get('10ª Classe', []))
     lista_padrao = []
 
-    if isinstance(plano_bloco, dict):
+    if isinstance(plano_bloco, dict) and num_classe in ('11', '12') and not _is_especifica(area):
+        ramos = [itens for k_area, itens in plano_bloco.items() if k_area != '_default']
+        comuns = set.intersection(*[{i[0] for i in itens} for itens in ramos]) if ramos else set()
+        lista_padrao = [i for i in ramos[0] if i[0] in comuns] if ramos else []
+    elif isinstance(plano_bloco, dict):
         sub_lista = None
         area_low = area.lower()
         # 1. Correspondência exata ou inclusão direta

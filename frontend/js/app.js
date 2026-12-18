@@ -8149,6 +8149,7 @@ async function carregarAlunos() {
 
     atualizarSeletorAnosAlunos();
     renderizarBotoesClassesAlunos();
+    window.SigeArea?.contar();
   } catch (err) {
     console.error('Erro ao carregar alunos:', err);
   }
@@ -8277,6 +8278,7 @@ function normalizarArea(str) {
 
 function getAlunoArea(a) {
   if (!a) return 'Ensino Geral';
+  if (a.area_por_definir) return 'Área por definir';
   const t = getAlunoTurma(a);
 
   const isEspecifica = (val) => {
@@ -8290,35 +8292,15 @@ function getAlunoArea(a) {
   if (isEspecifica(t?.area)) return normalizarArea(t.area);
   if (isEspecifica(a.turma_area)) return normalizarArea(a.turma_area);
 
-  // Se o aluno estiver na 11ª ou 12ª Classe, nunca deve ser 'Ensino Geral'
-  const classeAluno = a.classe || t?.grau_ano || a.turma_grau || '';
-  const clsNorm = normalizarClasse(classeAluno);
-  if (clsNorm.includes('11') || clsNorm.includes('12')) {
-    // Buscar área nas disciplinas cadastradas para esta classe na escola
-    const discComArea = (state.todasDisciplinas || []).find(d => {
-      const dCls = normalizarClasse(d.classe || '');
-      return (clsNorm.includes('11') ? dCls.includes('11') : dCls.includes('12')) && isEspecifica(d.area);
-    });
-    if (discComArea && discComArea.area) {
-      return normalizarArea(discComArea.area);
-    }
-    // Buscar em turmas da classe que tenham área específica
-    const turmaComArea = (state.todasTurmas || []).find(tur => {
-      const tCls = normalizarClasse(tur.grau_ano || '');
-      return (clsNorm.includes('11') ? tCls.includes('11') : tCls.includes('12')) && isEspecifica(tur.area);
-    });
-    if (turmaComArea && turmaComArea.area) {
-      return normalizarArea(turmaComArea.area);
-    }
-    return 'Ciências com Geografia';
-  }
-
   const raw = a.area || a.seccao || (t && t.area) || a.turma_area || 'Ensino Geral';
   return normalizarArea(raw);
 }
 
 function getBadgeAreaEstudo(area) {
   const norm = normalizarArea(area);
+  if (norm === 'Área por definir') {
+    return '<span class="badge bg-warning text-dark border border-warning" style="font-size: 0.75rem;"><i class="bi bi-exclamation-circle me-1"></i>Área por definir</span>';
+  }
   if (norm.includes('Letras')) {
     return `<span class="badge border" style="background-color: #f3e8ff; color: #6b21a8; border-color: #d8b4fe !important; font-size: 0.75rem;"><i class="bi bi-book me-1"></i>${norm}</span>`;
   }
@@ -9150,13 +9132,13 @@ async function modalEditarAluno(id) {
 
     const turmaAtualObj = turmas.find(t => t.id === turmaAtualId);
     const classeAtual = String(a.classe || (turmaAtualObj ? turmaAtualObj.grau_ano : (a.turma_grau || '')) || '').trim();
-    const areaAtual = a.area || (turmaAtualObj ? turmaAtualObj.area : 'Geral') || 'Geral';
+    const areaAtual = a.area_por_definir ? '' : (a.area || (turmaAtualObj ? turmaAtualObj.area : 'Geral') || 'Geral');
 
     const areasDasTurmas = window.extrairAreasDasTurmas(turmas, classeAtual);
     if (areaAtual && !areasDasTurmas.some(ar => ar.toLowerCase() === areaAtual.toLowerCase())) {
       areasDasTurmas.unshift(areaAtual);
     }
-    const opcoesAreas = areasDasTurmas.map(ar => 
+    const opcoesAreas = (areaAtual ? '' : '<option value="" selected>-- Escolha a Secção / Área --</option>') + areasDasTurmas.map(ar => 
       `<option value="${ar}" ${ar.toLowerCase() === areaAtual.toLowerCase() ? 'selected' : ''}>${window.obterDescricaoAmigavelArea(ar)}</option>`
     ).join('');
 
@@ -9227,6 +9209,7 @@ async function modalEditarAluno(id) {
             </select>
             <small class="text-muted" style="font-size: 0.72rem;">Pode deixar pendente e gerar automaticamente.</small>
           </div>
+          ${window.SigeArea ? SigeArea.historicoHtml() : ''}
           ${SigeRepetente.html('me', a)}
           ${SigeProcesso.html('me', a)}
           <div class="col-md-3">
@@ -9306,6 +9289,7 @@ async function modalEditarAluno(id) {
     }
 
     SigeId.montar('meDocs');
+    window.SigeArea?.ligarHistorico(id);
     if (a.tem_foto) SigeId.carregarFoto('me', `/api/v1/alunos/${id}/foto`);
     ['meClasse', 'meArea', 'meTurma'].forEach(c => document.getElementById(c)?.addEventListener('change', () => SigeRepetente.carregar('me')));
     setTimeout(() => SigeRepetente.carregar('me'), 150);
@@ -9315,7 +9299,7 @@ async function modalEditarAluno(id) {
       try {
         const turmaVal = document.getElementById('meTurma').value || null;
         const classeVal = document.getElementById('meClasse').value || null;
-        const areaVal = document.getElementById('meArea').value || 'Geral';
+        const areaVal = document.getElementById('meArea').value || '';
         const grauTurma = turmaVal ? (document.getElementById('meTurma').selectedOptions[0]?.dataset.grau || '') : '';
         if (grauTurma && classeVal && (classeVal !== classeAtual || turmaVal !== turmaAtualId)
             && normalizarClasse(grauTurma) !== normalizarClasse(classeVal)) {
@@ -9390,22 +9374,8 @@ window.aoMudarClasseEditarAluno = function() {
   if (!selClasse || !selTurma) return;
   const cls = selClasse.value;
 
-  if (selArea) {
-    const turmas = window._modalEditarAlunoTurmasCache || state.turmasList || [];
-    const areasDisponiveis = [...window.extrairAreasDasTurmas(turmas, cls)];
-    const valAtual = selArea.value;
-    // A área que o aluno já tem nunca é retirada pelo sistema, mesmo que o plano da classe não a liste.
-    if (valAtual && !areasDisponiveis.some(ar => ar.toLowerCase() === valAtual.toLowerCase())) areasDisponiveis.unshift(valAtual);
-    if (!areasDisponiveis.length) areasDisponiveis.push('Geral');
-
-    selArea.innerHTML = areasDisponiveis.map(ar => 
-      `<option value="${ar}">${window.obterDescricaoAmigavelArea(ar)}</option>`
-    ).join('');
-
-    if (areasDisponiveis.some(ar => ar.toLowerCase() === valAtual.toLowerCase())) {
-      selArea.value = areasDisponiveis.find(ar => ar.toLowerCase() === valAtual.toLowerCase());
-    }
-  }
+  // A área que o aluno já tem nunca é retirada pelo sistema; quando falta, fica por escolher.
+  if (selArea) window.SigeArea.preencher(selArea, cls, selArea.value);
 
   window.filtrarOpcoesTurmasEditarAluno();
   window.atualizarPreviewCodigoAlunoEditar();
@@ -9459,39 +9429,11 @@ window.aoMudarTurmaEditarAluno = function() {
   if (!opt) return;
 
   const grau = opt.getAttribute('data-grau');
-  // Turma de área geral não apaga a área específica que o aluno já tem
-  const geral = (v) => ['', 'geral', 'ensino geral', 'tronco comum'].includes(String(v || '').trim().toLowerCase());
-  let tArea = opt.getAttribute('data-area') || 'Geral';
-  if (geral(tArea) && selArea && !geral(selArea.value)) tArea = selArea.value;
-
-  if (grau && selClasse) {
-    selClasse.value = grau;
-    const turmas = window._modalEditarAlunoTurmasCache || state.turmasList || [];
-    const areasDaClasse = window.extrairAreasDasTurmas(turmas, grau);
-    if (!areasDaClasse.some(ar => ar.toLowerCase() === tArea.toLowerCase())) {
-      areasDaClasse.push(tArea);
-    }
-    if (selArea) {
-      selArea.innerHTML = areasDaClasse.map(ar => `<option value="${ar}">${window.obterDescricaoAmigavelArea(ar)}</option>`).join('');
-      selArea.value = tArea;
-    }
-  } else if (tArea && selArea) {
-    let found = false;
-    for (let i = 0; i < selArea.options.length; i++) {
-      if (selArea.options[i].value.toLowerCase() === tArea.toLowerCase()) {
-        selArea.selectedIndex = i;
-        found = true;
-        break;
-      }
-    }
-    if (!found) {
-      const newOpt = document.createElement('option');
-      newOpt.value = tArea;
-      newOpt.textContent = window.obterDescricaoAmigavelArea(tArea);
-      selArea.appendChild(newOpt);
-      selArea.value = tArea;
-    }
-  }
+  // Turma de área específica manda; turma geral não apaga a área que o aluno já tem.
+  const tArea = opt.getAttribute('data-area') || '';
+  const especifica = !['', 'geral', 'ensino geral', 'tronco comum'].includes(tArea.trim().toLowerCase());
+  if (grau && selClasse) selClasse.value = grau;
+  if (selArea) window.SigeArea.preencher(selArea, grau || selClasse?.value || '', especifica ? tArea : selArea.value);
   window.atualizarPreviewCodigoAlunoEditar();
 };
 
@@ -9598,8 +9540,7 @@ window.atualizarTurmasModalAluno = async function(escolaId) {
 
     if (selectArea) {
       const cls = selectClasse ? selectClasse.value : '';
-      const areas = window.extrairAreasDasTurmas(turmas, cls);
-      selectArea.innerHTML = areas.map(ar => `<option value="${ar}">${window.obterDescricaoAmigavelArea(ar)}</option>`).join('');
+      window.SigeArea.preencher(selectArea, cls, selectArea.value);
     }
     window.atualizarPreviewCodigoAlunoNovo();
   } catch (e) {
@@ -9708,7 +9649,7 @@ async function modalNovoAluno() {
         </div>
         <div class="col-md-3">
           <label class="form-label small fw-bold text-primary"><i class="bi bi-compass-fill me-1"></i> Secção / Área de Estudo</label>
-          <select id="maArea" class="form-select border-primary fw-semibold" onchange="aoMudarAreaNovoAluno()">
+          <select id="maArea" data-sem-placeholder class="form-select border-primary fw-semibold" onchange="aoMudarAreaNovoAluno()">
             ${optAreas}
           </select>
           <small class="text-muted" style="font-size: 0.72rem;">Obtida automaticamente das turmas cadastradas.</small>
@@ -9795,6 +9736,7 @@ async function modalNovoAluno() {
     </form>
   `);
 
+  window.SigeArea.preencher(document.getElementById('maArea'), document.getElementById('maClasse').value, '');
   ['maClasse', 'maArea', 'maTurma', 'maNumDoc'].forEach(c => document.getElementById(c)?.addEventListener('change', () => SigeRepetente.carregar('ma')));
   SigeRepetente.carregar('ma');
 
@@ -9807,7 +9749,7 @@ async function modalNovoAluno() {
         return alert('Por favor, seleccione a escola onde o aluno será matriculado.');
       }
 
-      const areaVal = document.getElementById('maArea')?.value || 'Geral';
+      const areaVal = document.getElementById('maArea')?.value || '';
       const repet = SigeRepetente.ler('ma');
       if (repet.erro) return alert(repet.erro);
       const percurso = SigeProcesso.ler('ma');
@@ -9873,21 +9815,7 @@ window.aoMudarClasseNovoAluno = function(limparTurma = true) {
   if (!selClasse || !selTurma) return;
   const cls = selClasse.value;
 
-  if (selArea) {
-    const turmas = window._modalAlunoTurmasCache || state.turmasList || [];
-    const areasDisponiveis = window.extrairAreasDasTurmas(turmas, cls);
-    const valAtual = selArea.value;
-
-    selArea.innerHTML = areasDisponiveis.map(ar => 
-      `<option value="${ar}">${window.obterDescricaoAmigavelArea(ar)}</option>`
-    ).join('');
-
-    if (areasDisponiveis.some(ar => ar.toLowerCase() === valAtual.toLowerCase())) {
-      selArea.value = areasDisponiveis.find(ar => ar.toLowerCase() === valAtual.toLowerCase());
-    } else if (areasDisponiveis.length > 0) {
-      selArea.value = areasDisponiveis[0];
-    }
-  }
+  if (selArea) window.SigeArea.preencher(selArea, cls, selArea.value);
 
   window.filtrarOpcoesTurmasNovoAluno(limparTurma);
   window.atualizarPreviewCodigoAlunoNovo();
@@ -9948,36 +9876,10 @@ window.aoMudarTurmaNovoAluno = function() {
   if (!opt) return;
 
   const grau = opt.getAttribute('data-grau');
-  const tArea = opt.getAttribute('data-area') || 'Geral';
-
-  if (grau && selClasse) {
-    selClasse.value = grau;
-    const turmas = window._modalAlunoTurmasCache || state.turmasList || [];
-    const areasDaClasse = window.extrairAreasDasTurmas(turmas, grau);
-    if (!areasDaClasse.some(ar => ar.toLowerCase() === tArea.toLowerCase())) {
-      areasDaClasse.push(tArea);
-    }
-    if (selArea) {
-      selArea.innerHTML = areasDaClasse.map(ar => `<option value="${ar}">${window.obterDescricaoAmigavelArea(ar)}</option>`).join('');
-      selArea.value = tArea;
-    }
-  } else if (tArea && selArea) {
-    let found = false;
-    for (let i = 0; i < selArea.options.length; i++) {
-      if (selArea.options[i].value.toLowerCase() === tArea.toLowerCase()) {
-        selArea.selectedIndex = i;
-        found = true;
-        break;
-      }
-    }
-    if (!found) {
-      const newOpt = document.createElement('option');
-      newOpt.value = tArea;
-      newOpt.textContent = window.obterDescricaoAmigavelArea(tArea);
-      selArea.appendChild(newOpt);
-      selArea.value = tArea;
-    }
-  }
+  const tArea = opt.getAttribute('data-area') || '';
+  const especifica = !['', 'geral', 'ensino geral', 'tronco comum'].includes(tArea.trim().toLowerCase());
+  if (grau && selClasse) selClasse.value = grau;
+  if (selArea) window.SigeArea.preencher(selArea, grau || selClasse?.value || '', especifica ? tArea : selArea.value);
 };
 
 function atualizarDistritosAluno(provincia) {

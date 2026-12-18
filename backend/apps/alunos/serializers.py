@@ -130,7 +130,7 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             elif parentesco in ('PAI', 'MAE'):
                 raise serializers.ValidationError({
                     'encarregado_parentesco': 'Preencha primeiro o nome do ' + ('pai' if parentesco == 'PAI' else 'da mãe') + ' do aluno.'})
-        return self._validar_classe(attrs)
+        return self._validar_area(self._validar_classe(attrs))
 
     def _validar_classe(self, attrs):
         """Matrícula: sem turma, a classe de ingresso tem de existir no Plano Curricular da escola."""
@@ -154,20 +154,33 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
                 raise serializers.ValidationError({'area': mensagem})
         return attrs
 
+    def _validar_area(self, attrs):
+        """Obrigatória quando a classe tem Secções / Áreas (só se o pedido mexe em classe, área ou turma)."""
+        from common.utils.tenant import get_tenant_escola
+        from .area import area_certa
+        if self.instance is not None and not any(k in attrs for k in ('area', 'classe', 'turma')):
+            return attrs
+        atual = lambda campo: attrs[campo] if campo in attrs else getattr(self.instance, campo, None)
+        turma = atual('turma')
+        classe = (turma.grau_ano if turma else None) or atual('classe')
+        escola = getattr(self.instance, 'escola', None) or get_tenant_escola(self.context.get('request')) \
+            or getattr(turma, 'escola', None)
+        if escola and classe and not area_certa(escola, classe, atual('area'), turma):
+            raise serializers.ValidationError({'area': f'A {classe} tem Secções / Áreas: escolha a do aluno.'})
+        return attrs
+
     def create(self, validated_data):
+        from .area import area_certa
         ano_ingresso = validated_data.get('ano_ingresso')
         turma = validated_data.get('turma')
         if not ano_ingresso and turma and getattr(turma, 'ano_letivo', None):
             validated_data['ano_ingresso'] = turma.ano_letivo
             ano_ingresso = turma.ano_letivo
 
-        if turma:
-            if getattr(turma, 'grau_ano', None):
-                validated_data['classe'] = turma.grau_ano
-            area_in = validated_data.get('area')
-            if not area_in or str(area_in).strip().lower() in ['', 'geral', 'ensino geral', 'tronco comum', 'none']:
-                if getattr(turma, 'area', None) and str(turma.area).strip().lower() not in ['', 'geral', 'ensino geral']:
-                    validated_data['area'] = turma.area
+        if turma and getattr(turma, 'grau_ano', None):
+            validated_data['classe'] = turma.grau_ano
+        validated_data['area'] = area_certa(validated_data.get('escola'), validated_data.get('classe'),
+                                            validated_data.get('area'), turma)
 
         escola = validated_data.get('escola')
         validated_data['matricula'] = gerar_proxima_matricula(
@@ -178,50 +191,40 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             area=validated_data.get('area'),
         )
         self._aplicar_repetencia(validated_data, escola, validated_data.get('classe'), validated_data.get('area'))
-        return super().create(validated_data)
+        aluno = super().create(validated_data)
+        from . import historico
+        from .area import especifica
+        if especifica(aluno.area):
+            historico.registar(aluno, historico.CONFIRMADA, descricao=f'Área escolhida na matrícula de {aluno.nome}')
+        return aluno
 
     def update(self, instance, validated_data):
+        from .area import area_certa
         validated_data.pop('matricula', None)
         turma = validated_data.get('turma')
-        if turma:
-            if getattr(turma, 'grau_ano', None):
-                validated_data['classe'] = turma.grau_ano
-            area_in = validated_data.get('area')
-            if area_in is not None:
-                if not area_in or str(area_in).strip().lower() in ['', 'geral', 'ensino geral', 'tronco comum', 'none']:
-                    if getattr(turma, 'area', None) and str(turma.area).strip().lower() not in ['', 'geral', 'ensino geral']:
-                        validated_data['area'] = turma.area
-            elif getattr(turma, 'area', None) and str(turma.area).strip().lower() not in ['', 'geral', 'ensino geral']:
-                if not instance.area or str(instance.area).strip().lower() in ['', 'geral', 'ensino geral']:
-                    validated_data['area'] = turma.area
-        self._aplicar_repetencia(validated_data, instance.escola, validated_data.get('classe') or instance.classe,
-                                 validated_data.get('area') or instance.area)
+        if turma and getattr(turma, 'grau_ano', None):
+            validated_data['classe'] = turma.grau_ano
+        classe = validated_data.get('classe') or instance.classe
+        area = area_certa(instance.escola, classe, validated_data.get('area', instance.area), turma or instance.turma)
+        self._aplicar_repetencia(validated_data, instance.escola, classe, area)
         return super().update(instance, validated_data)
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
         ret['classe'] = instance.classe or (instance.turma.grau_ano if instance.turma else None)
-        aluno_area = instance.area
         turma_area = instance.turma.area if instance.turma else None
 
-        def is_especifica(a):
-            return bool(a and str(a).strip().lower() not in ['', 'geral', 'ensino geral', 'tronco comum', 'none'])
-
-        if is_especifica(aluno_area):
-            area_final = aluno_area
-        elif is_especifica(turma_area):
-            area_final = turma_area
+        # Só o que se pode afirmar: sem certeza a área vai vazia e marcada «por definir»
+        from .area import area_certa, especifica
+        cache = self.context.setdefault('_areas', {})
+        if especifica(instance.area):
+            area_final = instance.area
         else:
-            cls_str = str(instance.classe or (instance.turma.grau_ano if instance.turma else '')).lower()
-            if '11' in cls_str or '12' in cls_str:
-                from apps.disciplinas.models import Disciplina
-                disc_area = Disciplina.objects.filter(
-                    escola=instance.escola,
-                    classe__icontains='11' if '11' in cls_str else '12'
-                ).exclude(area__in=['', 'Geral', 'Ensino Geral']).values_list('area', flat=True).first()
-                area_final = disc_area or 'Ciências com Geografia'
-            else:
-                area_final = 'Ensino Geral'
+            if ('escola', instance.escola_id) not in cache:
+                cache[('escola', instance.escola_id)] = instance.escola
+            area_final = area_certa(cache[('escola', instance.escola_id)], ret['classe'], instance.area,
+                                    instance.turma, cache)
+        ret['area_por_definir'] = not area_final
 
         from .inscricao import e_repetente
         ret['repetente'] = e_repetente(instance)

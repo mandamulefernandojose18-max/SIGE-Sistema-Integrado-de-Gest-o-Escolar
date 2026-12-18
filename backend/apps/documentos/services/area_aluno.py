@@ -2,13 +2,19 @@
 
 
 def area_do_aluno(aluno):
-    """Área/Secção do aluno: a da turma (a mais fiável) ou a da matrícula. Texto vazio se não houver."""
+    """Área/Secção do aluno: a dele, se específica; senão a da turma. Vazia quando está por definir."""
+    from apps.alunos.area import especifica, exige_area
     turma = getattr(aluno, 'turma', None)
-    area = (getattr(turma, 'area', '') or '') if turma else ''
-    if not str(area).strip() or str(area).strip().lower() == 'none':
-        area = getattr(aluno, 'area', '') or ''
-    area = str(area).strip()
-    return '' if area.lower() in ('', 'none') else area
+    propria = str(getattr(aluno, 'area', '') or '').strip()
+    da_turma = str(getattr(turma, 'area', '') or '').strip() if turma else ''
+    if especifica(propria):
+        return propria
+    if especifica(da_turma):
+        return da_turma
+    if exige_area(getattr(aluno, 'escola', None), getattr(aluno, 'classe', None)):
+        return ''
+    area = da_turma or propria
+    return '' if area.lower() == 'none' else area
 
 
 def sufixo_area(aluno, rotulo='Secção/Área'):

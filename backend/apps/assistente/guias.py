@@ -373,6 +373,11 @@ GUIAS = [
      'chaves': [' ultima escola', ' escola anterior', ' escola de proveniencia', ' documentacao do processo individual', ' processo individual', ' documentos entregues', ' documentacao entregue'],
      'texto': 'Na matrícula (e em Editar aluno) registam-se a "Última escola frequentada" e o "Ano". Em "Documentação do Processo Individual entregue?" escolha "Sim" para aparecer a lista e assinalar o que foi entregue (BI, Passaporte, DIRE, Certidão de Nascimento, Boletim de Nascimento, Cédula Pessoal, Certificado da classe anterior) ou "Não". '
               'Estes dados saem no Boletim de Matrícula.'},
+    {'id': 'area_aluno_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' sem area', ' area por definir', ' atribuir area', ' atribuir a area', ' atribuir a seccao', ' area a confirmar', ' confirmar area', ' aluno nao aparece na caderneta', ' historico do aluno', ' historico de turma', ' repor turma', ' repor area', ' repor anterior'],
+     'texto': 'O sistema não adivinha a Secção / Área. Preenche-a só quando há uma única resposta (a turma tem área ou a classe tem uma só); nos outros casos o aluno fica "Área por definir" e só frequenta as disciplinas comuns, por isso não aparece nas cadernetas das disciplinas específicas. '
+              'Em Alunos, o botão "Sem área" permite filtrar por Classe e Turma, seleccionar vários alunos e atribuir a área de uma vez; em "A confirmar" verifique as áreas que podem ter sido preenchidas pelo sistema antigo. '
+              'Em Editar aluno, "Histórico de Classe, Área e Turma" mostra quem mudou o quê e permite "Repor anterior".'},
     {'id': 'editar_aluno_dados_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' editar aluno', ' editar o aluno', ' editar dados do aluno', ' editar os dados do aluno', ' area vazia', ' area desaparece', ' turma desaparece', ' mudar a area do aluno', ' mudar a seccao do aluno', ' campos vazios ao editar', ' editar turma', ' editar disciplina'],
      'texto': 'Em Editar aluno, a Classe, a Secção / Área e a Turma aparecem como estão gravadas e o sistema não as retira: só mudam se as alterar. '

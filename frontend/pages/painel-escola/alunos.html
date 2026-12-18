@@ -78,6 +78,10 @@
                 </button>
               </div>
               <button class="btn btn-outline-primary btn-sm" onclick="carregarAlunos()"><i class="bi bi-arrow-clockwise me-1"></i> Actualizar</button>
+              <button type="button" class="btn btn-outline-warning btn-sm text-dark d-none" id="btnAreaPendente" onclick="SigeArea.abrir()">
+                <i class="bi bi-compass me-1"></i> Sem área <span class="badge bg-warning text-dark" id="contagemSemArea">0</span>
+                <span id="rotuloAreaConfirmar" class="d-none">· A confirmar <span class="badge bg-secondary" id="contagemAreaConfirmar">0</span></span>
+              </button>
               <button type="button" class="btn btn-outline-secondary btn-sm" data-sige-modelos="MATRICULA,FICHA"><i class="bi bi-file-earmark-ruled me-1"></i> Modelos</button>
               <button class="btn btn-primary btn-sm" onclick="modalNovoAluno()"><i class="bi bi-plus-lg me-1"></i> Matricular Aluno</button>
             </div>

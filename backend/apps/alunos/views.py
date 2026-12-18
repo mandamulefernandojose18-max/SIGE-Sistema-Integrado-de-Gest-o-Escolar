@@ -13,11 +13,12 @@ from .educando import aluno_alvo_id, educandos_ids
 from common.permissions.perfis import PEDAGOGICA, SECRETARIA, PorPerfil, so_do_portal, so_do_professor, pode_ver_aluno
 from .models import Aluno
 from .serializers import AlunoSerializer, TransferirAlunoSerializer
+from .views_area import AreaDoAlunoMixin
 from apps.turmas.models import Turma
 from apps.notas.models import Nota
 from apps.pagamentos.models import Pagamento
 
-class AlunoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
+class AlunoViewSet(AreaDoAlunoMixin, LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = AlunoSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = SECRETARIA

@@ -1219,6 +1219,11 @@ Todas as respostas seguem o envelope JSON padronizado por `common/responses/api_
 | `GET` | `/api/v1/alunos/stats` | Autenticado | Estatísticas de retenção, evasão, status e género dos alunos. |
 | `GET/PUT/PATCH/DELETE` | `/api/v1/alunos/<pk>` | Secretaria / Admin | Consulta, edita dados biográficos ou remove registo de aluno. |
 | `POST/PATCH` | `/api/v1/alunos/<pk>/transferir` | Secretaria / `DAP` / Admin | Transfere o aluno para outra turma e migra as suas notas do ano letivo. |
+| `GET` | `/api/v1/alunos/area-pendentes` | Secretaria / `DAP` / Direcção | Alunos activos sem Secção / Área, áreas a confirmar e áreas possíveis por classe. |
+| `POST` | `/api/v1/alunos/atribuir-area` | Secretaria / Direcção | Atribui a mesma Secção / Área a vários alunos (`aluno_ids`, `area`). |
+| `POST` | `/api/v1/alunos/confirmar-area` | Secretaria / Direcção | Confirma que a Secção / Área gravada está certa (`aluno_ids`). |
+| `GET` | `/api/v1/alunos/<pk>/historico-colocacao` | Secretaria / `DAP` / Direcção | Mudanças de Classe, Área e Turma: quem, quando, antes e depois. |
+| `POST` | `/api/v1/alunos/<pk>/repor-colocacao` | Secretaria / Direcção | Repõe a colocação anterior a uma mudança (`registo_id`). |
 | `GET/POST` | `/api/v1/professores` | Autenticado / Admin | Lista docentes (com cálculo de horas normais vs. extras) ou cadastra novo professor. |
 | `GET/PUT/PATCH/DELETE` | `/api/v1/professores/<pk>` | Admin / `DAP` | Consulta, edita (incluindo `carga_maxima_por_classe`) ou remove docente. |
 | `GET/POST` | `/api/v1/professores/alocacoes` e `/alocar` | Autenticado / `DAP` | Lista ou cria alocações de Professor a Turma + Disciplina. |
@@ -2578,3 +2583,27 @@ Resposta ao achado 2 da auditoria de segurança (`docs/AUDITORIA_SEGURANCA_2026-
 - **Regra:** nas janelas «Editar…», o que está gravado fica seleccionado; a regra «-- Escolha --» continua nos filtros e nos cadastros novos, e volta a valer quando o utilizador altera algo na janela.
 - **Corrigido:** Editar turma (Turno e Área), alocação (Turma), disciplina (Classe e Área) e escola (Pacote).
 - **Guardar turma:** a área de cada aluno só recebe a da turma se esta for específica e tiver mudado, ou se o aluno não tiver área. Antes, uma turma «Geral» substituía a área de todos os alunos.
+
+---
+
+## Secção / Área do aluno: o sistema não adivinha (v2.9.234)
+
+**Regra única** (`apps/alunos/area.py`), usada na gravação, na leitura e nos formulários:
+
+1. A área que o aluno já tem mantém-se.
+2. Se falta, usa-se a da turma, quando a turma tem uma área específica.
+3. Se falta, e a classe tem uma só área no Plano Curricular, usa-se essa.
+4. Se a classe tem várias áreas, o aluno fica **Área por definir**. Classes sem áreas continuam como «Ensino Geral».
+
+Sem Plano Curricular, a 11ª e a 12ª classes têm sempre área; as opções vêm das disciplinas da classe.
+
+**Obrigatória.** Na matrícula e na edição, a Secretaria tem de escolher a área quando a classe tem áreas; o servidor também o exige.
+
+**Enquanto falta.** O aluno frequenta só as disciplinas comuns a todas as áreas (e aquelas em que já tem notas). Não aparece nas cadernetas e listas das disciplinas específicas.
+
+**Página Alunos & Matrículas, botão «Sem área».** Mostra quantos alunos estão sem área e quantos têm a área **a confirmar**. Filtra-se por Classe e Turma, seleccionam-se os alunos e atribui-se a área de uma vez.
+
+**A confirmar.** São áreas gravadas que ninguém escolheu comprovadamente: diferentes da área da turma, ou iguais ao que o sistema antigo preenchia sozinho na 11ª e na 12ª. Nada é alterado automaticamente: a Secretaria confirma ou corrige.
+
+**Histórico (em Editar aluno).** Cada mudança de Classe, Área ou Turma fica registada com quem a fez, quando, o valor anterior e o novo, incluindo a eliminação de uma turma. O botão «Repor anterior» volta ao estado anterior, e essa reposição também fica registada. O histórico começa na v2.9.234: mudanças mais antigas não existem nele.
+
