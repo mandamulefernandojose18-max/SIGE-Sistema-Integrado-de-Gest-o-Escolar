@@ -2918,16 +2918,57 @@ function sigeGuiaProximo() {
   if (!P.dados) return null;
   let saltadas = [];
   try { saltadas = JSON.parse(sigeProntSS('sige_pront_saltadas') || '[]'); } catch (_) {}
-  for (const s of P.dados.sectores || []) {
-    for (const i of s.itens || []) {
-      if (i.estado === 'OK' || !i.pode_resolver || !i.onde || saltadas.includes(i.id)) continue;
-      if (i.bloqueado_por && i.bloqueado_por.length) continue;
-      if (!sigeProntViewNoMenu(i.onde.view)) continue;
-      return { sector: s, item: i };
-    }
-  }
-  return null;
+  const fila = [];
+  for (const s of P.dados.sectores || []) for (const i of s.itens || []) fila.push({ sector: s, item: i });
+  // etapa escolhida na linha «Etapas deste sector»: segue a ordem a partir dela e só no fim volta ao que ficou para trás
+  const inicio = sigeProntSS('sige_pront_inicio') || '';
+  const k = fila.findIndex(x => `${x.sector.id}:${x.item.id}` === inicio);
+  const ordem = k > 0 ? fila.slice(k).concat(fila.slice(0, k)) : fila;
+  return ordem.find(x => sigeGuiaPodeAbrir(x.item) && !saltadas.includes(x.item.id)) || null;
 }
+
+// Etapa por concluir que esta pessoa pode fazer já: é sua, não depende de outra e a página está no seu menu.
+function sigeGuiaPodeAbrir(i) {
+  return i.estado !== 'OK' && !!i.pode_resolver && !!i.onde && !(i.bloqueado_por && i.bloqueado_por.length) && sigeProntViewNoMenu(i.onde.view);
+}
+
+// Todas as etapas do sector, uma por página (conjunto fixo): vê-se o Plano Curricular e o resto mesmo quando a actual é outra.
+function sigeGuiaEtapas(sector, viewActual) {
+  const paginas = new Map();
+  for (const i of sector.itens || []) {
+    if (!i.onde || !sigeProntViewNoMenu(i.onde.view)) continue;
+    const p = paginas.get(i.onde.view) || { titulo: i.onde.titulo, falta: 0 };
+    if (i.estado !== 'OK') p.falta += 1;
+    paginas.set(i.onde.view, p);
+  }
+  const botoes = [...paginas].map(([view, p]) => {
+    const cor = view === viewActual ? 'btn-primary' : (p.falta ? 'btn-outline-primary' : 'btn-outline-success');
+    const marca = p.falta ? `<span class="badge bg-light text-dark border ms-1">${p.falta}</span>` : '<i class="bi bi-check-lg ms-1"></i>';
+    return `<button type="button" class="btn btn-sm ${cor} py-0 px-2 flex-shrink-0 text-nowrap" onclick="sigeGuiaEscolher('${escapeHtml(sector.id)}', '${escapeHtml(view)}')">${escapeHtml(p.titulo)}${marca}</button>`;
+  }).join('');
+  return `<div class="d-flex flex-nowrap flex-md-wrap overflow-auto align-items-center gap-1 small my-1 pb-1"><span class="fw-bold me-1 text-nowrap">Etapas deste sector:</span>${botoes}</div>`;
+}
+
+function sigeGuiaEscolher(sectorId, view) {
+  const P = window._sigeProntidao;
+  const sector = P.dados && P.dados.sectores.find(s => s.id === sectorId);
+  if (!sector) return;
+  const daPagina = sector.itens.filter(i => i.onde && i.onde.view === view);
+  const alvo = daPagina.find(sigeGuiaPodeAbrir);
+  const aviso = (texto, tipo) => { if (typeof mostrarToast === 'function') mostrarToast(texto, tipo); };
+  if (!alvo) {
+    const falta = daPagina.find(i => i.estado !== 'OK');
+    if (!falta) { aviso('Etapa concluída.', 'success'); return sigeGuiaIrPara(view); }
+    const bloqueio = falta.bloqueado_por && falta.bloqueado_por.length;
+    return aviso(bloqueio ? `Primeiro conclua: ${falta.bloqueado_por.join(', ')}.` : (falta.aguarde || falta.detalhe), 'warning');
+  }
+  let saltadas = [];
+  try { saltadas = JSON.parse(sigeProntSS('sige_pront_saltadas') || '[]'); } catch (_) {}
+  sigeProntSS('sige_pront_saltadas', JSON.stringify(saltadas.filter(id => !daPagina.some(i => i.id === id))));
+  sigeProntSS('sige_pront_inicio', `${sectorId}:${alvo.id}`);
+  sigeGuiaIrPara(alvo.onde.view, alvo.onde.aba);
+}
+window.sigeGuiaEscolher = sigeGuiaEscolher;
 
 // A mesma etapa pode aparecer em dois sectores: conta-se uma vez.
 function sigeProntContar(dados, obrigatorias) {
@@ -3013,6 +3054,7 @@ function sigeGuiaAbrirAba(view, aba) {
 function sigeGuiaIniciar() {
   sigeProntSS('sige_pront_guiado', '1');
   sigeProntSS('sige_pront_saltadas', null);
+  sigeProntSS('sige_pront_inicio', null);
   const prox = sigeGuiaProximo();
   if (prox) sigeGuiaIrPara(prox.item.onde.view, prox.item.onde.aba); else sigeGuiaIrPara('prontidao');
 }
@@ -3021,6 +3063,7 @@ window.sigeGuiaIniciar = sigeGuiaIniciar;
 function sigeGuiaTerminar(concluido) {
   sigeProntSS('sige_pront_guiado', null);
   sigeProntSS('sige_pront_saltadas', null);
+  sigeProntSS('sige_pront_inicio', null);
   const f = document.getElementById('sigeFaixaGuia');
   if (f) f.remove();
   if (typeof mostrarToast !== 'function') return;
@@ -3052,6 +3095,7 @@ function sigeGuiaDesenhar() {
   faixa.className = 'alert alert-primary border-primary shadow-sm py-2 px-3 mb-3';
   faixa.innerHTML = `
     <div class="small fw-bold text-primary"><i class="bi bi-signpost-2-fill me-1"></i>Configuração guiada · ${escapeHtml(prox.sector.nome)} · ${P.pendentes} obrigatória(s) e ${P.recomendadas} recomendada(s) por concluir</div>
+    ${sigeGuiaEtapas(prox.sector, i.onde.view)}
     <div class="fw-bold">${escapeHtml(i.titulo)} <span class="badge ${i.obrigatoria ? 'bg-primary' : 'bg-secondary'} ms-1">${i.obrigatoria ? 'Obrigatória' : 'Recomendada'}</span></div>
     <div class="small">${escapeHtml(i.detalhe)}</div>
     ${passos ? `<ol class="small mb-2 mt-1 ps-3">${passos}</ol>` : ''}
@@ -3123,6 +3167,7 @@ window.sigeGuiaSaltar = sigeGuiaSaltar;
 function sigeGuiaSair() {
   sigeProntSS('sige_pront_guiado', null);
   sigeProntSS('sige_pront_saltadas', null);
+  sigeProntSS('sige_pront_inicio', null);
   const f = document.getElementById('sigeFaixaGuia');
   if (f) f.remove();
   if (typeof mostrarToast === 'function') mostrarToast('Pode retomar quando quiser em «Estado de Configuração».', 'info');
