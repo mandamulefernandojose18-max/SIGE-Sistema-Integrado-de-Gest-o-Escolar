@@ -78,6 +78,12 @@ window.abrirFormDireccao = function(id) {
     sel.disabled = false;
     if (sel.options.length) sel.selectedIndex = 0;
   }
+  const anexos = document.getElementById('dirAnexos');
+  if (anexos) {
+    anexos.innerHTML = `<div class="mt-2">${SigeId.fotoHtml('dir')}</div><div class="mt-2">${SigeId.bloco('dirDocs', 'funcionario', d ? d.id : null)}</div>`;
+    SigeId.montar('dirDocs');
+    if (d && d.tem_foto) SigeId.carregarFoto('dir', dirUrl(d.id));
+  }
   document.getElementById('formDireccao').style.display = '';
   document.getElementById('dirNome').focus();
 };
@@ -96,9 +102,15 @@ window.guardarDireccao = async function() {
     telefone: document.getElementById('dirTelefone').value,
     email: document.getElementById('dirEmail').value,
   };
+  const anexos = document.getElementById('dirAnexos');
+  if (anexos && SigeId.fotoValor('dir') !== undefined) body.foto_base64 = SigeId.fotoValor('dir');
   try {
     const r = await apiFetch(dirUrl(id), { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
     if (!r || !r.success) throw new Error(r?.message || 'Não foi possível guardar.');
+    if (anexos && !id) {   // membro novo: os documentos escolhidos seguem agora que já há registo
+      const falhas = await SigeId.enviarPendentes('dirDocs', r.data?.id);
+      if (falhas) alert(`Membro registado, mas estes documentos não foram carregados (pode carregá-los em Editar):\n\n${falhas}`);
+    }
     fecharFormDireccao();
     await carregarDireccao();
     if (typeof carregarEscolaETurmas === 'function') carregarEscolaETurmas();

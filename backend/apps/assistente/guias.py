@@ -358,6 +358,7 @@ GUIAS = [
      'texto': 'Os documentos de identificação são opcionais e aceitam PDF, JPG ou PNG até 5 MB, no máximo 10 por pessoa. Alunos: no formulário de matrícula ou em Editar aluno, em "Documentos de identificação". '
               'Professores: na ficha do professor ou no botão de identificação da lista. Funcionários: no cadastro ou no botão de identificação da lista de Funcionários. '
               'Cada professor e funcionário carrega os seus em "Meu Perfil & Alterar Senha" > "Os meus documentos de identificação e fotografia". '
+              'Os membros da Direcção registam-se em Definições da escola > Direcção da Escola, onde também há fotografia e documentos. '
               'A Secretaria e a Direcção vêem, descarregam e exportam em ZIP (um a um, ou todo o pessoal no botão "Identificação"). Alunos e encarregados não têm acesso.'},
     {'id': 'meus_documentos_guia', 'destino': 'professor-perfil', 'rotulo': 'Abrir o Meu Perfil',
      'chaves': [' documentos de identificacao', ' documento de identificacao', ' os meus documentos', ' meus documentos', ' carregar o meu bi', ' anexar o meu bi', ' o meu bi', ' minha fotografia', ' minha foto'],
@@ -374,11 +375,11 @@ GUIAS = [
               'Estes dados saem no Boletim de Matrícula.'},
     {'id': 'camara_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' tirar foto', ' tirar a foto', ' tirar fotografia', ' tirar a fotografia', ' usar a camara', ' pela camara', ' camara nao abre', ' webcam'],
-     'texto': 'Junto da fotografia há o botão "Tirar foto", que abre a câmara do aparelho: enquadre cabeça e tronco e carregue em "Capturar" ("Trocar câmara" muda entre a da frente e a de trás). Também pode importar um ficheiro. '
+     'texto': 'A fotografia escolhe-se de uma de duas formas: "Importar foto" (um ficheiro) ou "Tirar foto", que abre a câmara do aparelho: enquadre cabeça e tronco e carregue em "Capturar" ("Trocar câmara" muda entre a da frente e a de trás). '
               'Se o navegador pedir autorização para a câmara, aceite; uma fotografia recusada não é guardada e pode tirar outra.'},
     {'id': 'camara_pessoal_guia', 'destino': 'professor-perfil', 'rotulo': 'Abrir o Meu Perfil',
      'chaves': [' tirar foto', ' tirar a foto', ' tirar fotografia', ' tirar a fotografia', ' usar a camara', ' pela camara', ' webcam'],
-     'texto': 'No Meu Perfil, em "Os meus documentos de identificação e fotografia", o botão "Tirar foto" abre a câmara do aparelho; capture a meio corpo. Também pode importar um ficheiro.'},
+     'texto': 'No Meu Perfil, em "Os meus documentos de identificação e fotografia", a fotografia escolhe-se com "Importar foto" (um ficheiro) ou "Tirar foto" (câmara do aparelho), a meio corpo.'},
     {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' codigo de acesso do aluno', ' codigo de acesso do encarregado', ' ver o codigo de acesso', ' codigo do encarregado', ' acesso do encarregado', ' encarregado de educacao acede', ' profissao do encarregado', ' encarregado e o pai', ' encarregado sou eu'],
      'texto': 'Ao matricular, o sistema gera o código do aluno e também o código do encarregado de educação (começa por EE), que dá acesso ao Portal do educando. '

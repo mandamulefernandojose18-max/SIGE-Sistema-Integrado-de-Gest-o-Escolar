@@ -166,9 +166,11 @@
   function fotoHtml(prefixo) {
     fotos[prefixo] = undefined;   // undefined = inalterada; '' = removida; data URL = nova
     return '<div class="border rounded p-2"><span class="fw-bold small">Fotografia meio corpo <span class="text-muted fw-normal">(opcional)</span></span>' +
-      '<div class="d-flex align-items-center gap-2 mt-1">' +
+      '<div class="d-flex align-items-center flex-wrap gap-2 mt-1">' +
       '<img id="' + prefixo + '_foto_img" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #ccc;display:none;">' +
-      '<input type="file" id="' + prefixo + '_foto_input" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" onchange="SigeId.escolherFoto(\'' + prefixo + '\', this)">' +
+      '<input type="file" id="' + prefixo + '_foto_input" class="d-none" accept="image/jpeg,image/png,image/webp" onchange="SigeId.escolherFoto(\'' + prefixo + '\', this)">' +
+      '<button type="button" class="btn btn-outline-primary btn-sm text-nowrap" onclick="document.getElementById(\'' + prefixo + '_foto_input\').click()"><i class="bi bi-upload me-1"></i>Importar foto</button>' +
+      '<span class="small text-muted">ou</span>' +
       '<button type="button" class="btn btn-outline-primary btn-sm text-nowrap" onclick="SigeId.tirarFoto(\'' + prefixo + '\')"><i class="bi bi-camera me-1"></i>Tirar foto</button>' +
       '<button type="button" id="' + prefixo + '_foto_apagar" class="btn btn-outline-danger btn-sm" style="display:none;" onclick="SigeId.removerFoto(\'' + prefixo + '\')" title="Remover fotografia"><i class="bi bi-trash"></i></button>' +
       '</div></div>';
@@ -190,6 +192,7 @@
       return validarFoto(url).then(function () {
         fotos[prefixo] = url;
         previa(prefixo, url);
+        input.value = '';
         if (prefixo === 'minha') guardarMinhaFoto(url);
       });
     }).catch(function (e) {

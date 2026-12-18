@@ -115,9 +115,11 @@
       '  <div class="col-md-5"><label class="form-label fw-bold small">Deficiência ' + legenda + '</label>' +
       '    <select id="' + prefixo + '_deficiencia" class="form-select">' + optDef + '</select></div>' +
       '  <div class="col-md-7"><label class="form-label fw-bold small">Fotografia ' + legenda + '</label>' +
-      '    <div class="d-flex align-items-center gap-2">' +
+      '    <div class="d-flex align-items-center flex-wrap gap-2">' +
       '      <img id="' + prefixo + '_foto_prev" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #ccc;display:none;">' +
-      '      <input type="file" id="' + prefixo + '_foto_ficheiro" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" onchange="SigeFicha.escolherFoto(\'' + prefixo + '\', this)">' +
+      '      <input type="file" id="' + prefixo + '_foto_ficheiro" class="d-none" accept="image/jpeg,image/png,image/webp" onchange="SigeFicha.escolherFoto(\'' + prefixo + '\', this)">' +
+      '      <button type="button" class="btn btn-outline-primary btn-sm text-nowrap" onclick="document.getElementById(\'' + prefixo + '_foto_ficheiro\').click()"><i class="bi bi-upload me-1"></i>Importar foto</button>' +
+      '      <span class="small text-muted">ou</span>' +
  '      <button type="button" class="btn btn-outline-primary btn-sm text-nowrap" onclick="SigeFicha.tirarFoto(\'' + prefixo + '\')"><i class="bi bi-camera me-1"></i>Tirar foto</button>' +
       '      <button type="button" class="btn btn-outline-danger btn-sm" id="' + prefixo + '_foto_remover" style="display:none;" onclick="SigeFicha.removerFoto(\'' + prefixo + '\')" title="Remover fotografia"><i class="bi bi-trash"></i></button>' +
       '    </div></div>' +
@@ -190,6 +192,7 @@
     }).then(function (url) {
       estado[prefixo] = { foto: url };
       mostrarPrevia(prefixo, url);
+      input.value = '';
     }).catch(function (e) {
       input.value = '';
       if (typeof mostrarToast === 'function') mostrarToast(e.message, 'danger');

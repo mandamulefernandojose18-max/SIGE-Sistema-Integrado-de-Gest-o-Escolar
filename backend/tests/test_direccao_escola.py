@@ -99,3 +99,25 @@ def test_superadmin_gere_direccao_de_qualquer_escola(cenario):
     # o titular de A não é acessível indicando a escola B
     assert c.patch(f"{URL}/{cenario['admin_u'].id}?escola_id={cenario['dir_b_u'].escola_id}",
                    {'nome': 'Intruso Qualquer'}, format='json').status_code == 404
+
+
+@pytest.mark.django_db
+def test_fotografia_do_membro_da_direccao(cenario, monkeypatch):
+    from common.utils import foto_meio_corpo
+    foto = 'data:image/jpeg;base64,/9j/AAAA'
+    monkeypatch.setattr(foto_meio_corpo, 'verificar_foto', lambda f: None)
+    r = cenario['admin'].post(URL, {'nome': 'Paulo Pedagogo', 'cargo': 'PEDAGOGICO', 'foto_base64': foto}, format='json')
+    assert r.status_code == 201, r.data
+    uid = r.data['data']['id']
+    assert r.data['data']['tem_foto'] is True
+    assert cenario['admin'].get(f'{URL}/{uid}').data['data']['foto_base64'] == foto
+    assert cenario['dir_b'].get(f'{URL}/{uid}').status_code == 404          # outra escola não vê
+    # editar sem enviar a fotografia mantém-na; vazia remove-a
+    cenario['admin'].patch(f'{URL}/{uid}', {'nome': 'Paulo Pedagogo'}, format='json')
+    assert Usuario.objects.get(id=uid).foto_base64 == foto
+    cenario['admin'].patch(f'{URL}/{uid}', {'nome': 'Paulo Pedagogo', 'foto_base64': ''}, format='json')
+    assert Usuario.objects.get(id=uid).foto_base64 == ''
+    # fotografia recusada (corpo inteiro) não grava nada
+    monkeypatch.setattr(foto_meio_corpo, 'verificar_foto', lambda f: foto_meio_corpo.MSG_CORPO_INTEIRO)
+    r = cenario['admin'].patch(f'{URL}/{uid}', {'nome': 'Outro Nome', 'foto_base64': foto}, format='json')
+    assert r.status_code == 400 and Usuario.objects.get(id=uid).nome == 'Paulo Pedagogo'

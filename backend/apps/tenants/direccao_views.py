@@ -83,7 +83,7 @@ def _dados(u, titulares):
     return {
         'id': str(u.id), 'nome': u.nome, 'cargo': cargo, 'cargo_nome': CARGOS[cargo][1],
         'funcao': u.funcao or '', 'categoria': u.categoria or '', 'role': u.role, 'email': u.email, 'telefone': u.telefone or '',
-        'codigo_acesso': u.codigo_acesso, 'ativo': u.ativo,
+        'codigo_acesso': u.codigo_acesso, 'ativo': u.ativo, 'tem_foto': bool(u.foto_base64),
         'titular': titulares.get(chave) == u.id and cargo != 'DIRECTOR_ADJUNTO',
         'ultimo_acesso': u.last_login.isoformat() if u.last_login else None,
     }
@@ -156,6 +156,13 @@ def _validar(request, escola, instancia=None):
     # Categoria profissional (ex.: Técnico): sai por baixo do nome nas Guias de Marcha. Só muda quando é enviada.
     if 'categoria' in d:
         campos['categoria'] = re.sub(r'\s+', ' ', str(d.get('categoria') or '')).strip()[:100]
+    # Fotografia meio corpo (opcional): mesma verificação das outras fichas; só muda quando é enviada
+    if 'foto_base64' in d:
+        from common.utils.ficha_pessoal import ler_ficha
+        ficha, erro = ler_ficha({'foto_base64': d.get('foto_base64')})
+        if erro:
+            return None, erro
+        campos['foto_base64'] = ficha['foto_base64']
     return campos, None
 
 
@@ -183,7 +190,7 @@ class DireccaoEscolaView(APIView):
         u = Usuario.objects.create_user(
             email=email, nome=campos['nome'], role=campos['role'], escola=escola,
             telefone=campos['telefone'], funcao=campos['funcao'], senha_redefinida=False,
-            categoria=campos.get('categoria', ''),
+            categoria=campos.get('categoria', ''), foto_base64=campos.get('foto_base64', ''),
         )
         from common.utils.senha_inicial import definir_senha_inicial
         definir_senha_inicial(u)
@@ -201,6 +208,12 @@ class DireccaoEscolaDetalheView(APIView):
         if not escola:
             return None, None
         return escola, Usuario.objects.filter(id=pk, escola=escola, role__in=PERFIS_DIRECCAO).first()
+
+    def get(self, request, pk):
+        escola, u = self._obter(request, pk)
+        if not u:
+            return Response({'success': False, 'message': 'Membro não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'data': {**_dados(u, _titulares(escola)), 'foto_base64': u.foto_base64}})
 
     @transaction.atomic
     def patch(self, request, pk):
@@ -233,6 +246,7 @@ class DireccaoEscolaDetalheView(APIView):
                                 status=status.HTTP_400_BAD_REQUEST)
             u.nome, u.telefone, u.funcao, u.role = campos['nome'], campos['telefone'], campos['funcao'], campos['role']
             u.categoria = campos.get('categoria', u.categoria)
+            u.foto_base64 = campos.get('foto_base64', u.foto_base64)
             if campos['email']:
                 u.email = campos['email']
                 u.username = campos['email']
