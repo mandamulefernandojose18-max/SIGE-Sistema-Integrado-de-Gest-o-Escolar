@@ -5,6 +5,7 @@ com margens ajustadas, sem corte de conteúdo e controle preciso de orientação
 (Horizontal/Landscape para Pautas e Vertical/Portrait para Boletins, Declarações e Certificados).
 """
 from .area_aluno import sufixo_area
+from .modelos_documento import _data
 from .regras_medias import limite_positiva
 import io
 import datetime
@@ -1240,11 +1241,11 @@ def inserir_conteudo_ficha_docx(doc, aluno, escola):
     aplicar_fonte_times(r_tit, pt_size=12, bold=True)
 
     # Obter dados acadêmicos (Classe, Área/Secção, Turma, Turno, Ano Lectivo)
-    classe_str = getattr(aluno, 'classe', None) or (aluno.turma.grau_ano if getattr(aluno, 'turma', None) else None) or '10ª Classe'
-    area_str = getattr(aluno, 'area', None) or (aluno.turma.area if getattr(aluno, 'turma', None) else None) or 'Ensino Geral'
+    classe_str = getattr(aluno, 'classe', None) or (aluno.turma.grau_ano if getattr(aluno, 'turma', None) else None) or '---'
+    area_str = getattr(aluno, 'area', None) or (aluno.turma.area if getattr(aluno, 'turma', None) else None) or '---'
     turma_str = aluno.turma.nome if getattr(aluno, 'turma', None) else '---'
-    turno_str = (getattr(aluno.turma, 'turno', '') or 'Diurno').capitalize() if getattr(aluno, 'turma', None) else 'Diurno'
-    ano_letivo_str = getattr(aluno.turma, 'ano_letivo', None) if getattr(aluno, 'turma', None) else (getattr(aluno, 'ano_ingresso', None) or '2026')
+    turno_str = (getattr(aluno.turma, 'turno', '') or '---').capitalize() if getattr(aluno, 'turma', None) else '---'
+    ano_letivo_str = (getattr(aluno.turma, 'ano_letivo', None) if getattr(aluno, 'turma', None) else None) or getattr(escola, 'ano_letivo_ativo', None) or '---'
     nome_completo = f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip().upper()
     doc_ident = f"{getattr(aluno, 'tipo_documento', 'BI') or 'BI'} nº {getattr(aluno, 'numero_documento', None) or getattr(aluno, 'bi_numero', '---')}"
     naturalidade = f"{getattr(aluno, 'distrito', '') or '---'} / {getattr(aluno, 'provincia', '') or '---'}"
@@ -1260,7 +1261,7 @@ def inserir_conteudo_ficha_docx(doc, aluno, escola):
     campos = [
         ('Nome Completo:', nome_completo),
         ('Número de Matrícula:', str(aluno.matricula)),
-        ('Data de Nascimento:', str(aluno.data_nascimento or '---')),
+        ('Data de Nascimento:', _data(aluno.data_nascimento) or '---'),
         ('Género:', 'Masculino' if getattr(aluno, 'genero', 'M') == 'M' else 'Feminino'),
         ('Documento de Identificação:', doc_ident),
         ('Filiação (Pai):', getattr(aluno, 'pai', '---') or '---'),
@@ -1438,7 +1439,7 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     if aluno:
         turma_completa += sufixo_area(aluno)  # Secção/Área de estudo consta no recibo
     turno_sala = f"{getattr(aluno.turma, 'turno', '---')} / Sala: {getattr(aluno.turma, 'sala', '---')}" if aluno and aluno.turma else '---'
-    encarregado = getattr(aluno, 'encarregado_nome', '') or getattr(aluno, 'nome_pai', '') or getattr(aluno, 'nome_mae', '') or '---' if aluno else '---'
+    encarregado = (aluno.nome_responsavel or aluno.pai or aluno.mae or '---') if aluno else '---'
 
     valor_cobrado_str = formatar_valor_com_extenso(pagamento.valor, 'MT')
     if is_pago:

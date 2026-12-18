@@ -691,6 +691,7 @@ function renderizarTabelaAlunos(alunos) {
         <td class="text-end">
           <div class="btn-group btn-group-sm">
             <button class="btn btn-outline-primary" onclick="modalEditarAluno('${a.id}')" title="Editar Dados Cadastrais"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-outline-success" onclick="descarregarFichaMatricula('${a.id}')" title="Boletim de Matrícula (PDF)"><i class="bi bi-file-earmark-person"></i></button>
             <button class="btn btn-outline-warning" onclick="modalTransferirAluno('${a.id}')" title="Transferir / Atribuir Turma"><i class="bi bi-arrow-left-right"></i></button>
             <button class="btn btn-outline-danger" onclick="excluirAluno('${a.id}')" title="Eliminar Aluno"><i class="bi bi-trash"></i></button>
           </div>

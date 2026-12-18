@@ -1697,7 +1697,7 @@ window.validarLogoInstituicaoParaDownload = validarLogoInstituicaoParaDownload;
 // Carimbo digital: documentos oficiais individuais (boletim, declaração, certificado, ficha, recibo) em PDF/Word.
 // Regra: em CADA emissão pergunta-se se o documento sai com ou sem carimbo; nunca há resposta por omissão.
 // Ficheiros que não são documentos emitidos pela escola (aluno, carregados por terceiros, Blindagem Anti-IA)
-const CARIMBO_EXCLUIDOS = ['/alunos/me/', '/provas-anti-ia', '/escudo/', '/ferramentas/', 'download_anexo',
+const CARIMBO_EXCLUIDOS = ['/documentos-identificacao', '/alunos/me/', '/provas-anti-ia', '/escudo/', '/ferramentas/', 'download_anexo',
   'download_documento_oficial', 'modelo_csv', '/material-escolar', '/comprovativo', '/cofre', '/auth/',
   '/saas', '/superadmin', '/certificados/', '/folha-resposta', '/folha-acessos', '/usuarios-credenciais'];
 const CARIMBO_ULTIMO_SEGMENTO = ['pdf', 'xlsx', 'docx', 'zip', 'export-xlsx', 'acta-pdf', 'acta-docx', 'acta-xlsx'];
@@ -2137,6 +2137,7 @@ function modalRedefinirMinhaSenha() {
         </button>
       </div>
     </form>
+    ${!obrigatoria && !['ALUNO', 'ENCARREGADO'].includes(u.role) ? '<button type="button" class="btn btn-outline-primary btn-sm mt-3 w-100" onclick="SigeId.meus()"><i class="bi bi-person-vcard me-1"></i> Os meus documentos de identificação e fotografia</button>' : ''}
     <div id="bloco2FA" class="mt-4 pt-3 border-top"></div>
   `);
   sigeBloquearJanelaTrocaSenha(obrigatoria);
@@ -8715,6 +8716,7 @@ function renderizarTabelaAlunos(alunos) {
         <td class="text-end">
           <div class="btn-group btn-group-sm">
             <button class="btn btn-outline-primary" onclick="modalEditarAluno('${a.id}')" title="Editar Dados Cadastrais"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-outline-success" onclick="descarregarFichaMatricula('${a.id}')" title="Boletim de Matrícula (PDF)"><i class="bi bi-file-earmark-person"></i></button>
             <button class="btn btn-outline-warning" onclick="modalTransferirAluno('${a.id}')" title="Transferir / Atribuir Turma"><i class="bi bi-arrow-left-right"></i></button>
             <button class="btn btn-outline-danger" onclick="excluirAluno('${a.id}')" title="Eliminar Aluno"><i class="bi bi-trash"></i></button>
           </div>
@@ -9163,6 +9165,7 @@ async function modalEditarAluno(id) {
             </select>
             <small class="text-muted" style="font-size: 0.72rem;">Pode deixar pendente e gerar automaticamente.</small>
           </div>
+          ${SigeRepetente.html('me', a)}
           <div class="col-md-3">
             <label class="form-label small fw-semibold">Data de Nascimento</label>
             <input type="date" id="meNasc" class="form-control" required value="${dtNasc}">
@@ -9227,6 +9230,8 @@ async function modalEditarAluno(id) {
             <input type="tel" id="meTelResp" class="form-control" value="${a.contato_responsavel || ''}" placeholder="Ex: 841234567 ou +258..." inputmode="tel">
           </div>
           ${camposMatriculaEstatistica('me', a)}
+          <div class="col-md-6">${SigeId.fotoHtml('me')}</div>
+          <div class="col-md-6">${SigeId.bloco('meDocs', 'aluno', id)}</div>
         </div>
         <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-check2-circle me-1"></i> Guardar Alterações do Aluno</button>
       </form>
@@ -9236,6 +9241,11 @@ async function modalEditarAluno(id) {
     if (typeof aoMudarClasseEditarAluno === 'function') {
       setTimeout(() => aoMudarClasseEditarAluno(false), 50);
     }
+
+    SigeId.montar('meDocs');
+    if (a.tem_foto) SigeId.carregarFoto('me', `/api/v1/alunos/${id}/foto`);
+    ['meClasse', 'meArea', 'meTurma'].forEach(c => document.getElementById(c)?.addEventListener('change', () => SigeRepetente.carregar('me')));
+    setTimeout(() => SigeRepetente.carregar('me'), 150);
 
     document.getElementById('formModalEditarAluno').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -9272,6 +9282,10 @@ async function modalEditarAluno(id) {
           local_residencia: document.getElementById('meLocal')?.value?.trim() || '',
           status: document.getElementById('meStatus').value
         };
+        const repet = SigeRepetente.ler('me');
+        if (repet.erro) return alert(repet.erro);
+        Object.assign(body, repet.campos);
+        if (SigeId.fotoValor('me') !== undefined) body.foto_base64 = SigeId.fotoValor('me');
 
         const resUp = await apiFetch(`/api/v1/alunos/${id}`, {
           method: 'PUT',
@@ -9643,6 +9657,8 @@ async function modalNovoAluno() {
           <small class="text-muted" style="font-size: 0.72rem;">Pode deixar pendente e formar automaticamente.</small>
         </div>
 
+        ${SigeRepetente.html('ma', {})}
+
         <div class="col-md-4">
           <label class="form-label small fw-semibold">Data de Nascimento</label>
           <input type="date" id="maNasc" class="form-control" required>
@@ -9706,10 +9722,15 @@ async function modalNovoAluno() {
           <input type="tel" id="maTel" class="form-control" value="" placeholder="+258 ..." inputmode="tel">
         </div>
         ${camposMatriculaEstatistica('ma', {}, true)}
+        <div class="col-md-6">${SigeId.fotoHtml('ma')}</div>
+        <div class="col-md-6">${SigeId.bloco('maDocs', 'aluno', null)}</div>
       </div>
       <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-person-plus-fill me-1"></i> Confirmar Matrícula Oficial</button>
     </form>
   `);
+
+  ['maClasse', 'maArea', 'maTurma', 'maNumDoc'].forEach(c => document.getElementById(c)?.addEventListener('change', () => SigeRepetente.carregar('ma')));
+  SigeRepetente.carregar('ma');
 
   document.getElementById('formModalAluno').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -9721,7 +9742,11 @@ async function modalNovoAluno() {
       }
 
       const areaVal = document.getElementById('maArea')?.value || 'Geral';
+      const repet = SigeRepetente.ler('ma');
+      if (repet.erro) return alert(repet.erro);
       const body = {
+        ...repet.campos,
+        foto_base64: SigeId.fotoValor('ma') || undefined,
         escola_id: escola_id || undefined,
         nome: document.getElementById('maNome').value,
         apelido: document.getElementById('maApelido').value || undefined,
@@ -9757,6 +9782,8 @@ async function modalNovoAluno() {
         const codAluno = res.data?.matricula || '';
         const codEnc = res.data?.codigo_encarregado || '';
         const codAcesso = res.data?.codigo_acesso || '';
+        const falhasDocs = await SigeId.enviarPendentes('maDocs', res.data?.id);
+        if (falhasDocs) alert(`O aluno foi matriculado, mas estes documentos não foram carregados (pode carregá-los em Editar):\n\n${falhasDocs}`);
         alert(`Aluno matriculado com sucesso!\n\nCódigo Oficial do Aluno: ${codAluno}`
           + `${codAcesso ? `\n\nCódigo de Acesso do Aluno: ${codAcesso}` : ''}`
           + `${codEnc ? `\nCódigo de Acesso do Encarregado de Educação: ${codEnc}` : ''}`
@@ -10374,6 +10401,7 @@ async function modalNovoProfessor() {
           </div>
         </div>
       </div>
+      <div class="mt-3">${SigeId.bloco('profDocs', 'professor', null)}</div>
       <div class="d-flex justify-content-end gap-2 mt-4">
         <button type="button" class="btn btn-light btn-sm" onclick="fecharModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary btn-sm px-4">Cadastrar Docente & Alocar</button>
@@ -10446,6 +10474,8 @@ async function modalNovoProfessor() {
       });
       if (res.success && res.data?.id) {
         const novoProfId = res.data.id;
+        const falhasDocs = await SigeId.enviarPendentes('profDocs', novoProfId);
+        if (falhasDocs) alert(`Docente cadastrado, mas estes documentos não foram carregados:\n\n${falhasDocs}`);
         const checksTurmas = document.querySelectorAll('.check-turma-alocar-prof:checked');
         const discId = document.getElementById('mpDisciplinaInicial')?.value;
 
@@ -10638,6 +10668,7 @@ async function modalEditarProfessor(profId) {
             </div>
           </div>
         </div>
+        <div class="mt-3">${SigeId.bloco('profDocs', 'professor', p.id)}</div>
         <div class="d-flex gap-2 justify-content-between align-items-center mt-4 pt-2 border-top">
           <button type="button" class="btn btn-outline-danger btn-sm" onclick="fecharModal(); excluirProfessor('${p.id}');">
             <i class="bi bi-trash me-1"></i>Eliminar Docente
@@ -10654,6 +10685,7 @@ async function modalEditarProfessor(profId) {
       atualizarDistritosProfessor(p.provincia, p.distrito || '', 'mpeDistrito');
     }
 
+    SigeId.montar('profDocs');
     document.getElementById('formModalEditarProf').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -15751,6 +15783,11 @@ async function modalCobrancaMatriculas(tipo) {
 }
 window.modalCobrancaMatriculas = modalCobrancaMatriculas;
 
+async function descarregarFichaMatricula(alunoId) {
+  await downloadFicheiroBinario(`/api/v1/impressao/matricula/${alunoId}/pdf`, 'Boletim de Matricula.pdf');
+}
+window.descarregarFichaMatricula = descarregarFichaMatricula;
+
 async function abrirModalReciboPagamento(pagamentoId) {
   try {
     const res = await apiFetch(`/api/v1/impressao/recibo/${pagamentoId}`);
@@ -15767,6 +15804,8 @@ async function abrirModalReciboPagamento(pagamentoId) {
     const carimboDataHora = d.carimboDataHora || (new Date().toLocaleDateString('pt-PT') + ' ' + new Date().toLocaleTimeString('pt-PT'));
 
     const numeroDoc = d.pagamento.numero_documento || d.pagamento.recibo_numero || d.pagamento.guia_numero || '-';   // REC-AAAA-NNNNN (pago) ou GC-AAAA-NNNNN (por pagar)
+    // Aluno/encarregado: imprimir ou descarregar o recibo só com a autorização da Direcção Pedagógica
+    const marcaPortal = ['ALUNO', 'ENCARREGADO'].includes(String(state.user?.role || '').toUpperCase()) ? 'data-portal-pdf="RECIBOS"' : '';
     abrirModal(`${isPago ? 'Recibo Oficial' : 'Guia de Cobrança'} — ${numeroDoc} [${statusLabel}]`, `
       <div id="modalAreaRecibo" class="p-4 bg-white position-relative" style="overflow: hidden; border-radius: 8px;">
         <!-- Marca d'Água de Segurança -->
@@ -15777,7 +15816,7 @@ async function abrirModalReciboPagamento(pagamentoId) {
         <div class="text-center border-bottom pb-3 mb-3">
           <img src="/img/emblema-mocambique.png" style="width: 44px; height: 44px; margin-bottom: 4px;" alt="Emblema Nacional">
           <div class="small fw-semibold text-uppercase text-secondary" style="letter-spacing: 0.5px;">República de Moçambique &bull; Ministério da Educação e Cultura</div>
-          <h6 class="fw-bold mb-1 mt-1 text-dark">${(d.escola?.nome || 'Escola Secundária').toUpperCase()}</h6>
+          <h6 class="fw-bold mb-1 mt-1 text-dark">${escapeHtml((d.escola?.nome || 'Escola Secundária').toUpperCase())}</h6>
           <p class="text-muted small mb-0">NUIT: ${d.escola?.nif_cnpj || '-'} &bull; ${d.escola?.distrito || '-'}, ${d.escola?.provincia || '-'} &bull; Tel: ${d.escola?.telefone || '-'}</p>
           <h5 class="mt-3 fw-bold ${textClass} text-uppercase" style="letter-spacing: 0.5px;">
             ${isPago ? 'RECIBO DE PAGAMENTO OFICIAL' : 'GUIA DE COBRANÇA (NÃO PAGO)'}
@@ -15793,17 +15832,17 @@ async function abrirModalReciboPagamento(pagamentoId) {
 
         <div class="table-responsive">
           <table class="table table-bordered table-sm small mb-3 align-middle">
-            <tr><th class="bg-light w-35">Instituição:</th><td><strong>${d.escola?.nome || '-'}</strong> (${d.escola?.distrito || '-'}, ${d.escola?.provincia || '-'})</td></tr>
-            <tr><th class="bg-light">Aluno(a):</th><td><strong>${d.aluno?.nome_completo || d.aluno?.nome || '-'}</strong></td></tr>
+            <tr><th class="bg-light w-35">Instituição:</th><td><strong>${escapeHtml(d.escola?.nome || '-')}</strong> (${d.escola?.distrito || '-'}, ${d.escola?.provincia || '-'})</td></tr>
+            <tr><th class="bg-light">Aluno(a):</th><td><strong>${escapeHtml(d.aluno?.nome_completo || d.aluno?.nome || '-')}</strong></td></tr>
             <tr><th class="bg-light">Nº de Matrícula:</th><td><code>${d.aluno?.matricula || '-'}</code></td></tr>
             <tr><th class="bg-light">Turma / Classe:</th><td>${d.aluno?.turma?.nome || '-'} (${d.aluno?.turma?.grau_ano || '-'}) ${d.aluno?.turma?.turno ? '&bull; Turno: ' + d.aluno?.turma?.turno : ''}</td></tr>
-            <tr><th class="bg-light">Descrição da Cobrança:</th><td>${d.pagamento.descricao || 'Mensalidade / Propina'}</td></tr>
+            <tr><th class="bg-light">Descrição da Cobrança:</th><td>${escapeHtml(d.pagamento.descricao || 'Mensalidade / Propina')}</td></tr>
             <tr><th class="bg-light">Mês de Referência:</th><td><code>${d.pagamento.mes_referencia || '-'}</code></td></tr>
             <tr><th class="bg-light">Valor Cobrado:</th><td><strong>${formatarMoeda(d.pagamento.valor || 0)}</strong> <span class="text-muted ms-1 fst-italic">(${d.pagamento.valor_extenso || converterNumeroExtensoMeticais(d.pagamento.valor || 0)})</span></td></tr>
             <tr><th class="bg-light">Valor Liquidado:</th><td class="fw-bold ${textClass} fs-6">${isPago ? `${formatarMoeda(d.pagamento.valor_pago || d.pagamento.valor || 0)} <span class="text-success ms-1 fst-italic">(${d.pagamento.valor_pago_extenso || converterNumeroExtensoMeticais(d.pagamento.valor_pago || d.pagamento.valor || 0)})</span>` : '0,00 MZN (Zero meticais — Aguardando Liquidação)'}</td></tr>
             <tr><th class="bg-light">Estado / Situação:</th><td><span class="badge ${statusClass} fs-6">${statusLabel}</span></td></tr>
-            <tr><th class="bg-light">Forma de Liquidação:</th><td>${isPago ? (d.pagamento.metodo_pagamento || 'MPESA') : 'Pendente de Liquidação'}</td></tr>
-            <tr><th class="bg-light">Data de Confirmação:</th><td>${isPago ? (d.pagamento.data_pagamento || '-') : 'Aguardando Confirmação'}</td></tr>
+            <tr><th class="bg-light">Forma de Liquidação:</th><td>${isPago ? escapeHtml(d.pagamento.metodo_pagamento || '-') : 'Pendente de Liquidação'}</td></tr>
+            <tr><th class="bg-light">Data de Confirmação:</th><td>${isPago ? String(d.pagamento.data_pagamento || '-').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1') : 'Aguardando Confirmação'}</td></tr>
           </table>
         </div>
 
@@ -15833,12 +15872,13 @@ async function abrirModalReciboPagamento(pagamentoId) {
 
       <div class="d-flex justify-content-end gap-2 mt-3 pt-2 border-top no-print">
         <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModal()">Fechar</button>
-        <button type="button" class="btn btn-outline-primary btn-sm" onclick="descarregarReciboPdf('${pagamentoId}')">
+        <button type="button" class="btn btn-outline-primary btn-sm" ${marcaPortal} onclick="descarregarReciboPdf('${pagamentoId}')">
           <i class="bi bi-file-earmark-pdf me-1"></i> Descarregar PDF (Oficial)
         </button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="imprimirElementoRecibo('modalAreaRecibo', 'Recibo_${safeName}_${d.pagamento.mes_referencia}_${statusLabel}')">
+        ${d.modelo_importado ? '' : `
+        <button type="button" class="btn btn-primary btn-sm" ${marcaPortal} onclick="imprimirElementoRecibo('modalAreaRecibo', 'Recibo_${safeName}_${d.pagamento.mes_referencia}_${statusLabel}')">
           <i class="bi bi-printer me-1"></i> Imprimir Recibo
-        </button>
+        </button>`}
       </div>
     `);
   } catch (err) {
@@ -16283,6 +16323,12 @@ async function descarregarPdfCentral() {
     } else if (turmaId) {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=RECIBO&orientacao=${orientacao}`, `Recibos - Turma - ${anoPadrao}.pdf`);
     }
+  } else if (tipo === 'MATRICULA') {
+    if (alunoId && alunoId !== 'TODOS') {
+      await downloadFicheiroBinario(`/api/v1/impressao/matricula/${alunoId}/pdf`, `Boletim de Matricula - ${nomeDocPadrao}.pdf`);
+    } else {
+      await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=MATRICULA`, `Boletins de Matricula - Turma - ${anoPadrao}.pdf`);
+    }
   } else if (tipo === 'FICHA') {
     if (alunoId && alunoId !== 'TODOS') {
       await downloadFicheiroBinario(`/api/v1/impressao/ficha/${alunoId}/pdf?orientacao=${orientacao}`, `Ficha - ${nomeDocPadrao}.pdf`);
@@ -16304,7 +16350,9 @@ async function descarregarDocxCentral() {
   const anoPadrao = document.getElementById('impressaoAnoSelect')?.value || state.anoLectivoFiltro || String(new Date().getFullYear());
   const nomeDocPadrao = `${nomeAluno} - ${anoPadrao}`;
 
-  if (tipo === 'PAUTA_TURMA') {
+  if (tipo === 'MATRICULA') {
+    mostrarNotificacao('O Boletim de Matrícula sai em PDF.', 'warning');
+  } else if (tipo === 'PAUTA_TURMA') {
     await downloadFicheiroBinario(`/api/v1/pautas/turma/${turmaId}/docx?anoLetivo=${anoPadrao}&orientacao=${orientacao}`, `Pauta - Turma - ${anoPadrao}.docx`);
   } else if (tipo === 'ACTA_CONSELHO') {
     const sessao = JSON.parse(localStorage.getItem(`sige_sessao_acta_${turmaId}`) || '{}');
@@ -16359,7 +16407,9 @@ async function descarregarXlsxCentral() {
 
   if (!turmaId) return;
 
-  if (tipo === 'ACTA_CONSELHO') {
+  if (tipo === 'MATRICULA') {
+    mostrarNotificacao('O Boletim de Matrícula sai em PDF.', 'warning');
+  } else if (tipo === 'ACTA_CONSELHO') {
     await exportarActaConselhoExcel(turmaId, anoPadrao, orientacao);
   } else if (tipo === 'PAUTA_TURMA') {
     await exportarPautaGeralExcel(turmaId, anoPadrao, orientacao);

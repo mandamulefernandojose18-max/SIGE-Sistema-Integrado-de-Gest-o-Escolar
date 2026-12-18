@@ -11,6 +11,7 @@ PAPEIS_PORTAL = ('ALUNO', 'ENCARREGADO')
 
 DOCUMENTOS = [
     {'id': 'BOLETIM', 'nome': 'Boletim de Notas'},
+    {'id': 'MATRICULA', 'nome': 'Boletim de Matrícula'},
     {'id': 'FALTAS', 'nome': 'Mapa de Faltas'},
     {'id': 'EXAMES', 'nome': 'Calendário dos Meus Exames'},
     {'id': 'CALENDARIO', 'nome': 'Calendário Escolar Oficial'},

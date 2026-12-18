@@ -38,13 +38,15 @@ from .services.excel_service import (
 )
 
 from apps.pautas.services import obter_disciplinas_pauta_turma
+from .services.modelos_documento import juntar_pdfs
+from .views_modelos import documento_por_modelo, lote_por_modelo, modelo_activo, recibo_por_modelo
 from .services.regras_medias import media_final_trimestral
 
 from apps.certificados.carimbo import decidir_carimbo, carimbar_documento, nome_abreviado as _nome_abrev_carimbo
 
 _ROTULOS_CARIMBO = {
     'BOLETIM': 'Boletim de Notas', 'DECLARACAO': 'Declaração com Notas', 'CERTIFICADO': 'Certificado de Habilitações',
-    'FICHA': 'Ficha do Aluno', 'RECIBO': 'Recibo de Pagamento',
+    'FICHA': 'Ficha do Aluno', 'RECIBO': 'Recibo de Pagamento', 'MATRICULA': 'Boletim de Matrícula',
 }
 
 
@@ -148,7 +150,8 @@ def _guarda_exportacao_portal(request, escola):
     if formato != 'pdf':
         return  # consulta (JSON/HTML), não é exportação
     caminho = request.path.lower()
-    documento = 'BOLETIM' if '/boletim/' in caminho else 'RECIBOS' if '/recibo/' in caminho else None
+    documento = next((d for parte, d in (('/boletim/', 'BOLETIM'), ('/recibo/', 'RECIBOS'), ('/matricula/', 'MATRICULA'))
+                      if parte in caminho), None)
     if documento is None:
         from rest_framework.exceptions import PermissionDenied as _Negado
         raise _Negado('Este documento não está disponível para exportação no portal do aluno.')
@@ -218,12 +221,18 @@ def _obter_pagamento_e_escola(request, pagamento_id):
 
     pagamento = Pagamento.objects.select_related('aluno', 'aluno__turma', 'escola').filter(id=pagamento_id).first()
     if not pagamento:
-        pagamento = Pagamento.objects.select_related('aluno', 'aluno__turma', 'escola').filter(aluno_id=pagamento_id).order_by('-status', '-data_pagamento', '-created_at').first()
+        from django.db.models import Case, F, IntegerField, Value, When
+        pagamento = (Pagamento.objects.select_related('aluno', 'aluno__turma', 'escola')
+                     .filter(aluno_id=pagamento_id).exclude(status='CANCELADO')
+                     .order_by(Case(When(status='PAGO', then=Value(0)), default=Value(1), output_field=IntegerField()),
+                               F('data_pagamento').desc(nulls_last=True), '-created_at').first())
 
     if pagamento:
         if escola and pagamento.escola_id != escola.id:
             raise PermissionDenied("Acesso negado: o registo financeiro pertence a outra instituição de ensino.")
         _guarda_exportacao_portal(request, escola or pagamento.escola)
+        if str(pagamento.status).upper() == 'CANCELADO':
+            raise NotFound('Esta cobrança foi cancelada: não há recibo nem guia para emitir.')
         return pagamento, (escola or pagamento.escola)
 
     # Aluno válido sem pagamentos registados: nunca inventar um recibo (zero dados fictícios)
@@ -715,7 +724,7 @@ class DeclaracaoPDFView(APIView):
         media_pdf = media_global if media_global != '-' else None
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        pdf_bytes = gerar_declaracao_pdf(
+        pdf_bytes = documento_por_modelo('DECLARACAO', aluno, escola, 'pdf', dados_disc, media_global) or gerar_declaracao_pdf(
             aluno=aluno,
             escola=escola,
             ano_letivo=escola.ano_letivo_ativo or '2026',
@@ -747,7 +756,7 @@ class DeclaracaoDOCXView(APIView):
         media_val = media_global if media_global != '-' else None
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        docx_bytes = gerar_declaracao_docx(
+        docx_bytes = documento_por_modelo('DECLARACAO', aluno, escola, 'docx', dados_disc, media_global) or gerar_declaracao_docx(
             aluno=aluno,
             escola=escola,
             ano_letivo=escola.ano_letivo_ativo or '2026',
@@ -917,7 +926,7 @@ class CertificadoPDFView(APIView):
         from apps.certificados.services import codigo_certificado_conclusao
         cod = codigo_certificado_conclusao(escola, aluno, getattr(request.user, 'nome', None) or 'Secretaria')
 
-        pdf_bytes = gerar_certificado_pdf(
+        pdf_bytes = documento_por_modelo('CERTIFICADO', aluno, escola, 'pdf', dados_disc, media_global, avaliacao, cod) or gerar_certificado_pdf(
             aluno=aluno,
             escola=escola,
             ano_letivo=escola.ano_letivo_ativo or '2026',
@@ -954,7 +963,7 @@ class CertificadoDOCXView(APIView):
         from apps.certificados.services import codigo_certificado_conclusao
         cod = codigo_certificado_conclusao(escola, aluno, getattr(request.user, 'nome', None) or 'Secretaria')
 
-        docx_bytes = gerar_certificado_docx(
+        docx_bytes = documento_por_modelo('CERTIFICADO', aluno, escola, 'docx', dados_disc, media_global, avaliacao, cod) or gerar_certificado_docx(
             aluno=aluno,
             escola=escola,
             ano_letivo=escola.ano_letivo_ativo or '2026',
@@ -1029,8 +1038,9 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
     if tipo == 'RECIBO' and alunos:
         # Recibo de propina = só o pagamento real mais recente de cada aluno (da própria escola).
         # Alunos sem pagamento registado ficam de fora: nunca se emite boletim nem recibo inventado.
-        for p in (Pagamento.objects.filter(aluno__in=alunos, escola_id=turma.escola_id)
-                  .order_by('-data_pagamento', '-created_at')):
+        from django.db.models import F
+        for p in (Pagamento.objects.filter(aluno__in=alunos, escola_id=turma.escola_id).exclude(status='CANCELADO')
+                  .order_by(F('data_pagamento').desc(nulls_last=True), '-created_at')):
             if p.aluno_id not in pagamentos_por_aluno:
                 pagamentos_por_aluno[p.aluno_id] = p
         alunos = [a for a in alunos if a.id in pagamentos_por_aluno]
@@ -1038,6 +1048,11 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
     documentos = []
     for aluno in alunos:
         aluno.turma = turma
+        if tipo == 'MATRICULA':
+            documentos.append({'id': str(aluno.id), 'tipo': 'MATRICULA', '_aluno_obj': aluno, '_dados_disc': [],
+                               'aluno': {'id': str(aluno.id), 'nome': aluno.nome, 'matricula': aluno.matricula,
+                                         'nomeCompleto': f"{aluno.nome} {aluno.apelido or ''}".strip()}})
+            continue
         if tipo == 'RECIBO':
             pag_obj = pagamentos_por_aluno[aluno.id]
             estado = 'Pago' if pag_obj.status == 'PAGO' else 'Não pago'
@@ -1162,6 +1177,9 @@ class LoteXLSXView(APIView):
             response = HttpResponse(xlsx_bytes, content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             _definir_content_disposition(response, fname)
             return response
+        if tipo == 'MATRICULA':
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'message': 'O Boletim de Matrícula sai em PDF.'})
         documentos = _compilar_documentos_lote(request, turma, escola, tipo)
         _exigir_documentos_lote(tipo, documentos, turma)
 
@@ -1194,7 +1212,9 @@ class LotePDFView(APIView):
         documentos = _compilar_documentos_lote(request, turma, escola, tipo)
         _exigir_documentos_lote(tipo, documentos, turma)
 
-        pdf_bytes = gerar_lote_pdf(turma, escola, tipo, documentos, orientacao=orientacao)
+        do_modelo = lote_por_modelo(tipo, documentos, escola)
+        pdf_bytes = (juntar_pdfs(do_modelo) if do_modelo
+                     else gerar_lote_pdf(turma, escola, tipo, documentos, orientacao=orientacao))
         ano_doc = turma.ano_letivo or escola.ano_letivo_ativo or str(datetime.date.today().year)
         tipo_lbl = "Boletins" if tipo == 'BOLETIM' else ("Declaracoes" if tipo == 'DECLARACAO' else ("Certificados" if tipo == 'CERTIFICADO' else tipo.capitalize()))
         fname = f"{tipo_lbl} - {turma.nome} - {ano_doc}.pdf"
@@ -1223,6 +1243,9 @@ class LoteDOCXView(APIView):
         documentos = _compilar_documentos_lote(request, turma, escola, tipo)
         _exigir_documentos_lote(tipo, documentos, turma)
 
+        if tipo == 'MATRICULA' or (tipo != 'BOLETIM' and modelo_activo(escola, tipo)):
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'message': 'Para a turma inteira com este modelo, descarregue em PDF.'})
         docx_bytes = gerar_lote_docx(turma, escola, tipo, documentos, orientacao=orientacao)
         ano_doc = turma.ano_letivo or escola.ano_letivo_ativo or str(datetime.date.today().year)
         tipo_lbl = "Boletins" if tipo == 'BOLETIM' else ("Declaracoes" if tipo == 'DECLARACAO' else ("Certificados" if tipo == 'CERTIFICADO' else tipo.capitalize()))
@@ -1313,6 +1336,7 @@ class LoteZIPView(APIView):
         _exigir_documentos_lote(tipo, documentos, turma)
         tipo_lbl = "Boletins" if tipo == 'BOLETIM' else ("Declaracoes" if tipo == 'DECLARACAO' else ("Certificados" if tipo == 'CERTIFICADO' else tipo.capitalize()))
 
+        do_modelo = lote_por_modelo(tipo, documentos, escola)
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
             # 1. Mapa Oficial da Lista dos Emitidos em Lote (PDF)
@@ -1321,7 +1345,8 @@ class LoteZIPView(APIView):
             zip_file.writestr(mapa_name, mapa_bytes)
 
             # 2. Documento Unificado Completo (Lista + Todos os Documentos) (PDF)
-            unificado_bytes = gerar_lote_pdf(turma, escola, tipo, documentos, orientacao=orientacao)
+            unificado_bytes = (juntar_pdfs(do_modelo) if do_modelo
+                               else gerar_lote_pdf(turma, escola, tipo, documentos, orientacao=orientacao))
             unif_name = f"TODOS_DOCUMENTOS_COMPLETO_{tipo}_{_sanitizar_para_nome_arquivo(turma.nome)}.pdf"
             zip_file.writestr(unif_name, unificado_bytes)
 
@@ -1330,7 +1355,8 @@ class LoteZIPView(APIView):
                 al_info = doc_item.get('aluno') or {}
                 nome_aluno = _sanitizar_para_nome_arquivo(al_info.get('nomeCompleto') or al_info.get('nome') or f"Aluno_{idx}")
                 mat = _sanitizar_para_nome_arquivo(al_info.get('matricula') or str(idx))
-                doc_bytes = gerar_documento_individual_pdf(tipo, doc_item, escola, ano_doc, orientacao=orientacao)
+                doc_bytes = (do_modelo[idx - 1] if do_modelo
+                             else gerar_documento_individual_pdf(tipo, doc_item, escola, ano_doc, orientacao=orientacao))
                 doc_name = f"documentos_individuais/{idx:02d}_{tipo}_{nome_aluno}_{mat}.pdf"
                 zip_file.writestr(doc_name, doc_bytes)
 
@@ -1378,6 +1404,7 @@ class ReciboImpressaoView(APIView):
             'numero': numero_doc,
             'rotulo_numero': rotulo_doc,
             'is_pago': is_pago,
+            'modelo_importado': is_pago and modelo_activo(escola, 'RECIBO') is not None,
             'status': status_texto,
             'status_label': status_texto,
             'status_badge': status_badge,
@@ -1393,8 +1420,8 @@ class ReciboImpressaoView(APIView):
                     'turno': getattr(aluno.turma, 'turno', '-') if aluno and aluno.turma else '-',
                     'sala': getattr(aluno.turma, 'sala', '-') if aluno and aluno.turma else '-',
                 } if aluno else None,
-                'encarregado': getattr(aluno, 'encarregado_nome', '') or getattr(aluno, 'nome_pai', '') or getattr(aluno, 'nome_mae', '') or '-',
-                'telefone': getattr(aluno, 'telefone', '') or getattr(aluno, 'encarregado_telefone', '') or '-'
+                'encarregado': (aluno.nome_responsavel or aluno.pai or aluno.mae or '-') if aluno else '-',
+                'telefone': (aluno.contato_responsavel or '-') if aluno else '-'
             },
             'escola': {
                 'id': str(escola.id) if escola else '',
@@ -1448,7 +1475,7 @@ class ReciboPDFView(APIView):
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        pdf_bytes = gerar_recibo_pdf(pagamento, escola, orientacao=orientacao)
+        pdf_bytes = recibo_por_modelo(pagamento, escola) or gerar_recibo_pdf(pagamento, escola, orientacao=orientacao)
         aluno = getattr(pagamento, 'aluno', None)
         ano_doc = _obter_ano_letivo_documento(aluno, escola, pagamento)
         fname = _gerar_nome_documento_aluno("Recibo", aluno, ano_doc, "pdf")
@@ -1465,7 +1492,8 @@ class ReciboDOCXView(APIView):
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        docx_bytes = gerar_recibo_docx(pagamento, escola, orientacao=orientacao)
+        docx_bytes = (recibo_por_modelo(pagamento, escola, 'docx')
+                      or gerar_recibo_docx(pagamento, escola, orientacao=orientacao))
         aluno = getattr(pagamento, 'aluno', None)
         ano_doc = _obter_ano_letivo_documento(aluno, escola, pagamento)
         fname = _gerar_nome_documento_aluno("Recibo", aluno, ano_doc, "docx")
@@ -1480,10 +1508,10 @@ class FichaAlunoView(APIView):
     def get(self, request, aluno_id):
         aluno, escola = _obter_aluno_e_escola(request, aluno_id)
 
-        classe_str = getattr(aluno, 'classe', None) or (aluno.turma.grau_ano if aluno.turma else None) or '10ª Classe'
-        area_str = getattr(aluno, 'area', None) or (aluno.turma.area if aluno.turma else None) or 'Ensino Geral'
-        ano_letivo_str = getattr(aluno.turma, 'ano_letivo', None) or getattr(aluno, 'ano_ingresso', None) or escola.ano_letivo_ativo or '2026'
-        turno_str = getattr(aluno.turma, 'turno', None) or getattr(aluno, 'turno', None) or 'Manhã'
+        classe_str = getattr(aluno, 'classe', None) or (aluno.turma.grau_ano if aluno.turma else None) or '-'
+        area_str = getattr(aluno, 'area', None) or (aluno.turma.area if aluno.turma else None) or '-'
+        ano_letivo_str = getattr(aluno.turma, 'ano_letivo', None) or escola.ano_letivo_ativo or '-'
+        turno_str = getattr(aluno.turma, 'turno', None) or '-'
         disciplinas = obter_disciplinas_plano_curricular(aluno, escola)
 
         dados_ficha = {
@@ -1536,7 +1564,8 @@ class FichaPDFView(APIView):
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        pdf_bytes = gerar_ficha_pdf(aluno, escola, orientacao=orientacao)
+        pdf_bytes = (documento_por_modelo('FICHA', aluno, escola)
+                     or gerar_ficha_pdf(aluno, escola, orientacao=orientacao))
         ano_doc = _obter_ano_letivo_documento(aluno, escola)
         fname = _gerar_nome_documento_aluno("Ficha", aluno, ano_doc, "pdf")
         pdf_bytes = _carimbar(request, com_carimbo, pdf_bytes, 'pdf', escola, 'FICHA', aluno=aluno)
@@ -1552,7 +1581,8 @@ class FichaDOCXView(APIView):
         com_carimbo = decidir_carimbo(request)  # depois das permissões/tenant, antes de gerar
         orientacao = request.query_params.get('orientacao', 'portrait')
 
-        docx_bytes = gerar_ficha_docx(aluno, escola, orientacao=orientacao)
+        docx_bytes = (documento_por_modelo('FICHA', aluno, escola, 'docx')
+                      or gerar_ficha_docx(aluno, escola, orientacao=orientacao))
         ano_doc = _obter_ano_letivo_documento(aluno, escola)
         fname = _gerar_nome_documento_aluno("Ficha", aluno, ano_doc, "docx")
         docx_bytes = _carimbar(request, com_carimbo, docx_bytes, 'docx', escola, 'FICHA', aluno=aluno)

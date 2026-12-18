@@ -183,7 +183,10 @@
   function escolherFoto(prefixo, input) {
     var f = input.files && input.files[0];
     if (!f) return;
+    // O servidor verifica o enquadramento logo na escolha: foto de corpo inteiro é recusada e retirada
     reduzir(f).then(function (url) {
+      return SigeId.validarFoto(url).then(function () { return url; });
+    }).then(function (url) {
       estado[prefixo] = { foto: url };
       mostrarPrevia(prefixo, url);
     }).catch(function (e) {

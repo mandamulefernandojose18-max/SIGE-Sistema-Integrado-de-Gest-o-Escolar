@@ -38,7 +38,7 @@ def _termo_do_aluno(linha, disciplinas):
     o = 'a' if str(linha['genero']).startswith('F') else 'o'
     for info in disciplinas:
         d = linha['disciplinas'].get(info['id'])
-        if not d:
+        if not d or d.get('nao_frequenta'):
             continue
         tem_exame = bool(d['tem_exame'])
         excluido = tem_exame and bool(d['excluido'])          # sem exame não há exclusão: há reprovação

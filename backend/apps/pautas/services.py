@@ -1072,6 +1072,7 @@ def consolidar_pauta_exames(turma, ano_letivo=None):
     from apps.alunos.models import Aluno
     from apps.notas.models import Nota, NotaExame
     from common.utils.avaliacoes_mocambique import avaliar_aprovacao_pauta
+    from apps.alunos.inscricao import cursa
 
     if not ano_letivo:
         ano_letivo = str(getattr(turma, 'ano_letivo', '') or getattr(getattr(turma, 'escola', None), 'ano_letivo_ativo', '') or '')
@@ -1181,6 +1182,17 @@ def consolidar_pauta_exames(turma, ano_letivo=None):
             d_id = d_info['id']
             d_obj = disciplinas_objs_map.get(d_id)
             tem_ex = d_info['tem_exame']
+
+            # Repetente: a disciplina que não frequenta fica em branco e não conta para o resultado
+            if not cursa(aluno, d_obj):
+                disciplinas_aluno[d_id] = {
+                    'disciplina_id': d_id, 'nome': d_info['nome'], 'codigo': d_info['codigo'], 'tem_exame': tem_ex,
+                    'frequencia': '-', 'frequencia_decimal': None, 'excluido': False, 'exame_1epoca': None,
+                    'exame_2epoca': None, 'aprovado_1epoca': False, 'pode_fazer_2epoca': False,
+                    'situacao_exame': 'Não frequenta', 'nota_exame_efetiva': None, 'media': '-',
+                    'resultado': '-', 'aprovado': None, 'nao_frequenta': True,
+                }
+                continue
 
             # Calcular média de frequência real a partir dos trimestres
             # Obter registo de exame antecipadamente para fallback de frequência

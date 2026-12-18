@@ -49,7 +49,7 @@ ESCRITA_PORTAL = [re.compile(p) for p in (
 )]
 
 # Documentos de um aluno: o identificador tem de ser o próprio aluno, um educando ou um pagamento seu
-DOCUMENTO_DO_ALUNO = re.compile(rf'(documentos|impressao)/(boletim|declaracao|certificado|ficha|recibo)/({UUID})(/(pdf|docx))?/?')
+DOCUMENTO_DO_ALUNO = re.compile(rf'(documentos|impressao)/(boletim|declaracao|certificado|ficha|recibo|matricula)/({UUID})(/(pdf|docx))?/?')
 
 _API = re.compile(r'^/api/(v1/?)?')
 _PROVAS = re.compile(r'^/(api/v1/?)?ferramentas/?provas-anti-ia/(?!.*verificar)')

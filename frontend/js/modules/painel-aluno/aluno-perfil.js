@@ -3,6 +3,16 @@
  * Ficheiro de código independente do menu: aluno-perfil.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
+async function descarregarBoletimMatricula() {
+  try {
+    const res = await apiFetch('/api/v1/alunos/perfil/me');
+    await downloadFicheiroBinario(`/api/v1/impressao/matricula/${res.data.id}/pdf`, 'Boletim de Matricula.pdf');
+  } catch (err) {
+    mostrarNotificacao(err.message || 'Não foi possível descarregar o Boletim de Matrícula.', 'danger');
+  }
+}
+window.descarregarBoletimMatricula = descarregarBoletimMatricula;
+
 async function carregarAlunoPerfil() {
   try {
     const res = await apiFetch('/api/v1/alunos/perfil/me');

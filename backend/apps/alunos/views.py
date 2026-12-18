@@ -37,6 +37,19 @@ class AlunoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         if turma_id:
             qs = qs.filter(turma_id=turma_id)
 
+        # Lista por disciplina (presenças): fora os repetentes que não a frequentam
+        disciplina_id = self.request.query_params.get('disciplina_id')
+        if disciplina_id and escola and self.action == 'list':
+            import uuid
+            from apps.disciplinas.models import Disciplina
+            from .inscricao import ids_que_nao_cursam
+            try:
+                disc = Disciplina.objects.filter(id=uuid.UUID(disciplina_id), escola=escola).first()
+            except ValueError:
+                disc = None
+            if disc:
+                qs = qs.exclude(id__in=ids_que_nao_cursam(qs, disc))
+
         status_param = self.request.query_params.get('status')
         if status_param:
             qs = qs.filter(status=status_param)
@@ -139,6 +152,42 @@ class AlunoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         super().destroy(request, *args, **kwargs)
         return Response({'success': True, 'message': 'Aluno excluído com sucesso.'})
+
+    @action(detail=True, methods=['get'], url_path='foto')
+    def foto(self, request, pk=None):
+        return Response({'success': True, 'data': {'foto_base64': self.get_object().foto_base64}})
+
+    @action(detail=False, methods=['get'], url_path='disciplinas-inscricao')
+    def disciplinas_inscricao(self, request):
+        """Disciplinas da Classe/Área para a matrícula, com as que o aluno reprovou em anos terminados (se houver
+        registo): pelo aluno indicado ou pelo número do documento de identificação."""
+        from common.utils.tenant import get_tenant_escola
+        from .inscricao import chave_materia, disciplinas_do_plano, resultados_anteriores
+
+        if getattr(request.user, 'role', '') not in (SECRETARIA | PEDAGOGICA | {'SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'}):
+            return Response({'success': False, 'message': 'Sem permissão.'}, status=status.HTTP_403_FORBIDDEN)
+        escola = get_tenant_escola(request)
+        classe = (request.query_params.get('classe') or '').strip()
+        if not escola or not classe:
+            return Response({'success': True, 'data': [], 'historico': False})
+        aluno = None
+        aluno_id = (request.query_params.get('aluno_id') or '').strip()
+        numero = (request.query_params.get('numero_documento') or '').strip()
+        if aluno_id:
+            import uuid
+            try:
+                aluno = Aluno.objects.filter(escola=escola, id=uuid.UUID(aluno_id)).first()
+            except ValueError:
+                aluno = None
+        elif numero:
+            aluno = Aluno.objects.filter(escola=escola, numero_documento__iexact=numero).order_by('-updated_at').first()
+        anteriores = resultados_anteriores(aluno, classe) if aluno else {}
+        dados = []
+        for d in disciplinas_do_plano(escola, classe, request.query_params.get('area')):
+            r = anteriores.get(chave_materia(d.nome, d.codigo))
+            dados.append({'id': str(d.id), 'nome': d.nome, 'reprovou': bool(r and r['reprovou']),
+                          'media': r['media'] if r else None, 'ano': r['ano'] if r else None})
+        return Response({'success': True, 'data': dados, 'historico': bool(anteriores)})
 
     @action(detail=True, methods=['post', 'put'], url_path='transferir')
     def transferir(self, request, pk=None):

@@ -297,6 +297,8 @@ def compilar_dados_caderneta(request, alocacao_id, ignorar_restricao=False):
     disc = aloc.disciplina
 
     alunos = Aluno.objects.filter(turma=turma, status='ATIVO').order_by('nome', 'apelido')
+    from apps.alunos.inscricao import ids_que_nao_cursam
+    alunos = alunos.exclude(id__in=ids_que_nao_cursam(alunos, disc))   # repetentes que não fazem esta disciplina
     notas = Nota.objects.filter(turma=turma, disciplina=disc)
 
     notas_dict = {}

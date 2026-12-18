@@ -65,7 +65,8 @@ function fsDesenhar() {
         ${f.categoria ? '<div class="small text-muted">' + fsEsc(f.categoria) + (f.area_formacao ? ' · ' + fsEsc(f.area_formacao) : '') + '</div>' : ''}</td>
       <td>${fsEsc(f.telefone || '-')}</td>
       <td><span class="badge ${f.ativo ? 'bg-success' : 'bg-danger'}">${f.ativo ? 'Activo' : 'Inactivo'}</span></td>
-      <td class="text-end text-nowrap">${fsPode && f.role !== 'CHEFE_SECRETARIA' ? `
+      <td class="text-end text-nowrap">${state.user?.role !== 'DAP' ? `<button class="btn btn-outline-secondary btn-sm" onclick="fsDocumentos('${fsEsc(f.id)}')" title="Documentos de identificação"><i class="bi bi-person-vcard"></i></button>` : ''}
+        ${fsPode && f.role !== 'CHEFE_SECRETARIA' ? `
         <button class="btn btn-outline-primary btn-sm" onclick="fsAbrirFormulario('${fsEsc(f.id)}')"><i class="bi bi-pencil"></i> Editar</button>
         <button class="btn btn-sm ${f.ativo ? 'btn-outline-danger' : 'btn-outline-success'}" onclick="fsAlternarEstado('${fsEsc(f.id)}', ${f.ativo ? 'false' : 'true'})">
           ${f.ativo ? '<i class="bi bi-slash-circle"></i> Desactivar' : '<i class="bi bi-check-circle"></i> Reactivar'}
@@ -111,12 +112,14 @@ async function fsAbrirFormulario(id) {
         <input type="email" id="fsEmail" class="form-control" maxlength="254" value="${f && !/@sige\.edu\.mz$/i.test(f.email || '') ? fsEsc(f.email) : ''}">
       </div>
     </div>
+    <div class="mb-2">${SigeId.bloco('fsDocs', 'funcionario', f ? f.id : null)}</div>
     <div id="fsErro" class="text-danger small mb-2"></div>
     <div class="d-flex justify-content-end gap-2">
       <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Cancelar</button>
       <button type="button" class="btn btn-primary" id="fsGuardar" onclick="fsGuardar('${f ? fsEsc(f.id) : ''}')"><i class="bi bi-check2 me-1"></i>Guardar</button>
     </div>`);
   if (f && f.tem_foto) SigeFicha.carregarFoto('fsF', `${FS_URL}/${f.id}`);
+  SigeId.montar('fsDocs');
 }
 
 async function fsGuardar(id) {
@@ -141,6 +144,8 @@ async function fsGuardar(id) {
   try {
     const r = await apiFetch(id ? `${FS_URL}/${id}` : FS_URL, { method: id ? 'PATCH' : 'POST', body: JSON.stringify(corpo) });
     if (!r || !r.success) throw new Error((r && r.message) || 'Não foi possível guardar.');
+    const falhasDocs = id ? '' : await SigeId.enviarPendentes('fsDocs', r.data.id);
+    if (falhasDocs) alert(`Funcionário registado, mas estes documentos não foram carregados:\n\n${falhasDocs}`);
     fecharModal();
     if (typeof mostrarToast === 'function') {
       mostrarToast(id ? 'Funcionário actualizado.' : `Funcionário registado. Código de acesso: ${r.data.codigo_acesso}.`, 'success');
@@ -181,6 +186,11 @@ async function fsExportar(formato) {
   if (typeof mostrarToast === 'function') mostrarToast('A preparar o documento...', 'info');
   const ok = await downloadFicheiroBinario(`${FS_URL}/exportar?${p.toString()}`, `Funcionarios_da_Secretaria.${formato}`);
   if (ok && typeof mostrarToast === 'function') mostrarToast('Documento descarregado.', 'success');
+}
+
+function fsDocumentos(id) {
+  const f = fsDados.find(x => x.id === id);
+  if (f) SigeId.abrir('funcionario', id, f.nome);
 }
 
 window.carregarFuncionariosSecretaria = carregarFuncionariosSecretaria;

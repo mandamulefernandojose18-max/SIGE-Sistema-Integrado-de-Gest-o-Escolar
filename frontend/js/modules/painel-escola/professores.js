@@ -487,6 +487,7 @@ async function modalNovoProfessor() {
           </div>
         </div>
       </div>
+      <div class="mt-3">${SigeId.bloco('profDocs', 'professor', null)}</div>
       <div class="d-flex justify-content-end gap-2 mt-4">
         <button type="button" class="btn btn-light btn-sm" onclick="fecharModal()">Cancelar</button>
         <button type="submit" class="btn btn-primary btn-sm px-4">Cadastrar Docente & Alocar</button>
@@ -559,6 +560,8 @@ async function modalNovoProfessor() {
       });
       if (res.success && res.data?.id) {
         const novoProfId = res.data.id;
+        const falhasDocs = await SigeId.enviarPendentes('profDocs', novoProfId);
+        if (falhasDocs) alert(`Docente cadastrado, mas estes documentos não foram carregados:\n\n${falhasDocs}`);
         const checksTurmas = document.querySelectorAll('.check-turma-alocar-prof:checked');
         const discId = document.getElementById('mpDisciplinaInicial')?.value;
 
@@ -751,6 +754,7 @@ async function modalEditarProfessor(profId) {
             </div>
           </div>
         </div>
+        <div class="mt-3">${SigeId.bloco('profDocs', 'professor', p.id)}</div>
         <div class="d-flex gap-2 justify-content-between align-items-center mt-4 pt-2 border-top">
           <button type="button" class="btn btn-outline-danger btn-sm" onclick="fecharModal(); excluirProfessor('${p.id}');">
             <i class="bi bi-trash me-1"></i>Eliminar Docente
@@ -767,6 +771,7 @@ async function modalEditarProfessor(profId) {
       atualizarDistritosProfessor(p.provincia, p.distrito || '', 'mpeDistrito');
     }
 
+    SigeId.montar('profDocs');
     document.getElementById('formModalEditarProf').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {

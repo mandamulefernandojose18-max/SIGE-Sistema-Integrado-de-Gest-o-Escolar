@@ -70,6 +70,8 @@ def consolidar_dados_turma(turma, periodo=None, ano_letivo='2026', alunos_prefet
     periodo_selecionado = periodo or '1_TRIMESTRE'
     is_anual = str(periodo_selecionado).upper() in ('ANUAL', 'GERAL', 'TODOS', 'FIM_DO_ANO', 'CONCLUSAO', 'GLOBAL', 'MFD')
 
+    from apps.alunos.inscricao import cursa
+
     dados_alunos = []
     for idx, aluno in enumerate(alunos, start=1):
         aluno_notas = {}
@@ -84,6 +86,15 @@ def consolidar_dados_turma(turma, periodo=None, ano_letivo='2026', alunos_prefet
 
         for d in disciplinas:
             chave_nome = d.nome.strip().lower()
+
+            # Repetente: a disciplina que não frequenta fica em branco e não entra na média nem nas negativas
+            if not cursa(aluno, d):
+                vazio = {'t1': '-', 't2': '-', 't3': '-', 'mfd': '-'}
+                aluno_notas[str(d.id)] = {'media_final': '-', 'resultado': '-', 'anotacao': None, **vazio}
+                for chave in (str(d.id), d.codigo, d.nome):
+                    if chave:
+                        notas_disciplinas_map[chave] = vazio
+                continue
 
             def obter_nota_periodo(per):
                 return notas_map.get((aluno.id, d.id, per)) or notas_por_nome.get((aluno.id, chave_nome, per))

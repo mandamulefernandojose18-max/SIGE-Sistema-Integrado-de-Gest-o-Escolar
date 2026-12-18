@@ -11,6 +11,11 @@ FICHA = {'genero': 'F', 'data_nascimento': '1990-05-12', 'naturalidade_provincia
          'categoria': 'Técnico', 'area_formacao': 'Gestao', 'nuit': '123456789', 'deficiencia': ''}
 
 
+@pytest.fixture(autouse=True)
+def _foto_de_teste_aceite(monkeypatch):
+    monkeypatch.setattr('common.utils.foto_meio_corpo.verificar_foto', lambda foto: None)
+
+
 @pytest.fixture
 def cenario(db):
     a = Escola.objects.create(nome='Escola A Teste', nif_cnpj='NUIT_FS_A', email='a@sige.mz', status='ATIVA')

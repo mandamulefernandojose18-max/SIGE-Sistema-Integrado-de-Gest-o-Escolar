@@ -58,6 +58,7 @@ function cpDesenhar() {
       <td><span class="badge ${p.ativo ? 'bg-success' : 'bg-danger'}">${p.ativo ? 'Activo' : 'Inactivo'}</span></td>
       <td class="text-end text-nowrap">
         <button class="btn btn-outline-primary btn-sm" onclick="cpAbrirFormulario('${cpEsc(p.id)}')"><i class="bi bi-pencil"></i> Editar</button>
+        <button class="btn btn-outline-secondary btn-sm" onclick="cpDocumentos('${cpEsc(p.id)}')" title="Documentos de identificação"><i class="bi bi-person-vcard"></i></button>
         <button class="btn btn-sm ${p.ativo ? 'btn-outline-danger' : 'btn-outline-success'}" onclick="cpAlternarEstado('${cpEsc(p.id)}', ${p.ativo ? 'false' : 'true'})">
           ${p.ativo ? '<i class="bi bi-slash-circle"></i> Desactivar' : '<i class="bi bi-check-circle"></i> Reactivar'}
         </button>
@@ -98,12 +99,14 @@ async function cpAbrirFormulario(id) {
       </div>
     </div>
     ${p ? `<div class="small text-muted mb-2">Código de acesso: <span class="badge bg-dark font-monospace">${cpEsc(p.codigo || '-')}</span> (fixo, não muda).</div>` : ''}
+    <div class="mb-2">${SigeId.bloco('cpDocs', 'professor', p ? p.id : null)}</div>
     <div id="cpErro" class="text-danger small mb-2"></div>
     <div class="d-flex justify-content-end gap-2">
       <button type="button" class="btn btn-outline-secondary" onclick="fecharModal()">Cancelar</button>
       <button type="button" class="btn btn-primary" id="cpGuardar" onclick="cpGuardar('${p ? cpEsc(p.id) : ''}')"><i class="bi bi-check2 me-1"></i>Guardar</button>
     </div>`);
   if (p && p.tem_foto) SigeFicha.carregarFoto('cpF', `${CP_URL}${p.id}/foto/`);
+  SigeId.montar('cpDocs');
 }
 
 async function cpGuardar(id) {
@@ -128,6 +131,8 @@ async function cpGuardar(id) {
   try {
     const r = await apiFetch(id ? `${CP_URL}${id}/` : CP_URL, { method: id ? 'PATCH' : 'POST', body: JSON.stringify(corpo) });
     if (!r || !r.success) throw new Error((r && r.message) || 'Não foi possível guardar.');
+    const falhasDocs = id ? '' : await SigeId.enviarPendentes('cpDocs', r.data.id);
+    if (falhasDocs) alert(`Professor registado, mas estes documentos não foram carregados:\n\n${falhasDocs}`);
     fecharModal();
     if (typeof mostrarToast === 'function') {
       mostrarToast(id ? 'Ficha do professor actualizada.' : `Professor registado. Código de acesso: ${r.data.codigo}.`, 'success');
@@ -150,6 +155,11 @@ async function cpAlternarEstado(id, ativo) {
   } catch (e) {
     if (typeof mostrarToast === 'function') mostrarToast(e.message || 'Não foi possível alterar o estado.', 'danger');
   }
+}
+
+function cpDocumentos(id) {
+  const p = cpDados.find(x => x.id === id);
+  if (p) SigeId.abrir('professor', id, [p.nome, p.apelido].filter(Boolean).join(' '));
 }
 
 window.carregarCadastroProfessores = carregarCadastroProfessores;

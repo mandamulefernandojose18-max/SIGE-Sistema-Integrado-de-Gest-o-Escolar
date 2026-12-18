@@ -65,10 +65,13 @@ def analisar_turma(turma):
     exames = {(e.aluno_id, e.disciplina_id): e for e in NotaExame.objects.filter(turma=turma, ano_letivo=turma.ano_letivo)}
     minima = nota_minima_exame(turma.escola)
 
+    from apps.alunos.inscricao import cursa
     resultado = OrderedDict()
     for d in disciplinas:
         grupo = resultado.setdefault(chave_disciplina(d.nome), {'nome': d.nome, 'alunos': OrderedDict()})
         for a in alunos:
+            if not cursa(a, d):
+                continue
             por_tri = notas.get((a.id, d.id), {})
             vals = [v for v in (_media_nota(n) for n in por_tri.values()) if v is not None]
             ne = exames.get((a.id, d.id))
@@ -123,14 +126,15 @@ def _aplicar_regra_admissao(turma, resultado, minima):
     alunos_ids = {aid for g in resultado.values() for aid in g['alunos']}
     for aid in alunos_ids:
         negativas = sum(1 for g in resultado.values()
-                        if g['alunos'][aid]['freq'] is not None and not positiva(g['alunos'][aid]['freq']))
+                        if aid in g['alunos'] and g['alunos'][aid]['freq'] is not None and not positiva(g['alunos'][aid]['freq']))
         reprovado_obrig = any(not positiva(resultado[k]['alunos'][aid]['freq']) for k in obrig
-                              if k in resultado and resultado[k]['alunos'][aid]['freq'] is not None)
+                              if k in resultado and aid in resultado[k]['alunos']
+                              and resultado[k]['alunos'][aid]['freq'] is not None)
         fora = (max_neg is not None and negativas > int(max_neg)) or reprovado_obrig \
             or (max_faltas is not None and faltas.get(aid, 0) > int(max_faltas))
         for g in resultado.values():
-            d = g['alunos'][aid]
-            if d['freq'] is None:
+            d = g['alunos'].get(aid)
+            if d is None or d['freq'] is None:
                 continue
             d['estado'] = 'EXCLUIDO' if fora or not positiva(d['freq']) else 'ADMITIDO'
             d['vai_2epoca'] = d['estado'] == 'ADMITIDO' and d['e1'] is not None and d['e1'] < minima

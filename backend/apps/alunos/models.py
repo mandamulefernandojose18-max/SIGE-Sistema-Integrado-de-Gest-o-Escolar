@@ -71,6 +71,12 @@ class Aluno(models.Model):
     tempo_casa_escola = models.CharField(max_length=12, choices=TEMPO_CHOICES, blank=True, default='')
     local_residencia = models.CharField(max_length=120, blank=True, default='')
 
+    # Repetência: o repetente frequenta só as disciplinas indicadas [{id, nome, codigo}], na classe em que foram escolhidas
+    repetente = models.BooleanField(default=False)
+    repetencia_classe = models.CharField(max_length=50, blank=True, default='')
+    disciplinas_inscritas = models.JSONField(default=list, blank=True)
+    foto_base64 = models.TextField(blank=True, default='')  # fotografia meio corpo (opcional)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

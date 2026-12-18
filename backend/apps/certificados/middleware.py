@@ -24,7 +24,8 @@ FORMATOS = {
 # (anexos, calendário oficial) e a Blindagem Anti-IA (a integridade dos ficheiros protegidos não pode ser alterada).
 EXCLUIDOS = ('/alunos/me/', '/provas-anti-ia', '/escudo/', '/ferramentas/', 'download_anexo',
              'download_documento_oficial', 'modelo_csv', '/material-escolar', '/comprovativo', '/cofre', '/folha-acessos', '/usuarios-credenciais', '/auth/', '/saas', '/superadmin', '/certificados/carimbar', '/folha-resposta',
-             '/identidade-visual/previa')  # amostra: não é uma emissão
+             '/identidade-visual/previa', '/documentos-identificacao',  # amostra: não é uma emissão
+             '/impressao/modelos/')                     # modelo base e pré-visualização de modelos: sem dados de ninguém
 
 
 def _tipo_do_pedido(request):

@@ -50,6 +50,10 @@ def montar(prova, professor_nome=''):
     classe_turma = getattr(prova.turma, 'grau_ano', '') or ''
     linhas = []
     alunos = Aluno.objects.filter(escola=prova.escola, turma=prova.turma, status='ATIVO').order_by('nome')
+    if getattr(prova, 'disciplina', None):
+        from apps.alunos.inscricao import ids_que_nao_cursam
+        # quem já tem folha corrigida continua na lista, mesmo que não frequente a disciplina
+        alunos = alunos.exclude(id__in=[i for i in ids_que_nao_cursam(alunos, prova.disciplina) if i not in correcoes])
     for i, a in enumerate(alunos, 1):
         c = correcoes.get(a.id)
         classe = a.classe or classe_turma

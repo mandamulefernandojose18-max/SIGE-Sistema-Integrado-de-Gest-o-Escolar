@@ -2503,3 +2503,46 @@ Resposta ao achado 2 da auditoria de segurança (`docs/AUDITORIA_SEGURANCA_2026-
 - **Reposição:** `PUT /api/v1/auth/usuarios/<id>/redefinir-senha` com `repor_codigo`: na Direcção gera outra senha aleatória e devolve-a em `senha_inicial` (mostrada uma vez no painel); nos restantes perfis volta à regra de sempre. O Super Admin pode repor a senha de qualquer utilizador.
 - **Conversão das contas existentes:** `python manage.py gerar_senhas_iniciais_aleatorias` (ensaio) com `--aplicar` (converte a Direcção) e/ou `--repor-regra-antiga` (devolve os outros perfis à regra de sempre); opções `--escola`, `--refazer`, `--incluir-inactivas`. Só toca em quem ainda não mudou a senha; nunca em Super Admin; nunca imprime senhas.
 - **Testes:** `backend/tests/test_senha_inicial_aleatoria.py`.
+
+## Repetentes, documentos de identificação e fotografia meio corpo (v2.9.226)
+
+### Aluno repetente e disciplinas a frequentar
+- **Campo:** «Repetente?» (Não / Sim) na matrícula e em Editar aluno. Com **Não**, o aluno frequenta todas as disciplinas da Classe e da Secção / Área; com **Sim**, frequenta só as escolhidas (pelo menos uma).
+- **Detecção automática:** o sistema procura o mesmo aluno (pelo registo ou pelo número do documento) numa turma da mesma classe em ano lectivo anterior ao activo e marca as disciplinas reprovadas, com a média e o ano. A pessoa pode corrigir a selecção; sem registo anterior escolhe à mão.
+- **Efeito:** nas disciplinas que não frequenta, o aluno não aparece na caderneta, nas presenças, na lista de avaliação nem nos exames, e a pauta mostra «-» sem contar para a média. A situação vale para a classe e o ano em que foi registada.
+- **Dados:** `Aluno.repetente`, `repetencia_classe`, `disciplinas_inscritas` (migração `alunos.0018`); regras em `apps/alunos/inscricao.py`.
+- **API:** `GET /api/v1/alunos/disciplinas-inscricao?classe=&area=&aluno_id=&numero_documento=`; `repetente` e `disciplinas_inscritas` no `AlunoSerializer`; `?disciplina_id=` na lista de alunos.
+- **Limite conhecido:** as notas aprovadas em anos anteriores não transitam para o ano novo, por isso o certificado de um repetente parcial continua como pendente nas disciplinas que não frequenta.
+
+### Documentos de identificação (opcionais)
+- **Quem:** alunos (matrícula e edição), professores (ficha, lista e o próprio) e funcionários (cadastro, lista e o próprio). Cada pessoa usa «Meu Perfil & Alterar Senha» → «Os meus documentos de identificação e fotografia» (o professor também no seu Perfil).
+- **Acesso:** Secretaria e Direcção vêem, carregam, apagam e exportam (ZIP) os da própria escola; professor e funcionário só os seus; aluno e encarregado não têm acesso.
+- **Ficheiros:** PDF, JPG ou PNG (verificados pelo conteúdo), 5 MB, 10 por pessoa; sem endereço público (o Nginx responde 404 em `/media/identificacao/`).
+- **API:** `GET|POST /api/v1/documentos-identificacao/?titular=aluno|professor|funcionario|eu&id=`, `GET|DELETE /api/v1/documentos-identificacao/{id}/`, `GET .../exportar?titular=...` (`titular=pessoal` = todo o pessoal). Modelo `DocumentoIdentificacao` (migração `documentos.0006`).
+
+### Fotografia meio corpo (opcional)
+- Verificada no servidor, em memória, com detecção de rosto do OpenCV (`common/utils/foto_meio_corpo.py`): recusada se não houver rosto de frente ou se o rosto ocupar menos de 17% da altura (corpo inteiro). Uma fotografia recusada não é gravada.
+- Vale para alunos, professores e funcionários. **API:** `POST /api/v1/documentos-identificacao/validar-foto/`, `GET|PUT .../minha-foto/`, `GET /api/v1/alunos/{id}/foto`.
+### Conteúdo do Boletim de Matrícula
+- Além da identificação, filiação, encarregado e dados da matrícula, consta: **Tipo de Deficiência** («Nenhuma» se não houver), nacionalidade, orfandade, parentesco e profissão do encarregado, **Repetente** (Sim/Não) e a fotografia meio corpo quando existe. O repetente tem só as disciplinas que vai frequentar.
+- O modelo automático cabe sempre **numa única página** (o conteúdo reduz-se só o necessário). Nos modelos importados pela escola preenchem-se os mesmos campos, pelas etiquetas ou marcadores; a fotografia só entra no modelo automático.
+
+- **Testes:** `backend/tests/test_matricula_repetente_identificacao.py`.
+
+## Modelos de documentos e Boletim de Matrícula (v2.9.227)
+
+### Duas possibilidades em cada documento
+- **Documentos:** Boletim de Matrícula, Ficha do Aluno, Recibo, Declaração e Certificado. **Automático** = modelo do SIGE; **Importado** = ficheiro Word (.docx) ou PDF da escola (até 5 MB e 10 páginas).
+- **Onde:** botão «Modelos» na Central de Impressão, em Alunos & Matrículas e em Certificados & Declarações; «Modelo do recibo» em Propinas e na Central do Financeiro. Gerem a Direcção e a Secretaria; o Financeiro só o recibo.
+- **Auto-configuração:** ao importar, os campos são detectados e o modelo fica activo. Reconhece marcadores (`{{nome_completo}}`, `[[pai]]`, `«Turma»`), etiquetas com espaço em branco, célula vazia ao lado da etiqueta, campos de formulário PDF e a tabela de disciplinas; o tipo de documento pode ser detectado pelo título. Os campos não reconhecidos são mostrados e ficam em branco; linhas de assinatura ficam livres.
+- **Limites:** PDF digitalizado (só imagem) ou protegido por senha é recusado. A tabela de disciplinas de um PDF não cresce (no Word cresce). Um modelo Word é convertido em PDF pelo LibreOffice no servidor. Com modelo importado, o Word/Excel da turma inteira não está disponível (use PDF ou ZIP).
+- **Regras mantidas:** o recibo importado só se aplica a pagamentos confirmados (a guia «NÃO PAGO» é sempre a automática); o certificado conserva as condições de emissão e leva o código de autenticidade; sem registo o campo fica em branco.
+- **API:** `GET /api/v1/impressao/modelos`, `POST|PATCH|DELETE /api/v1/impressao/modelos/{tipo}` (`AUTO` = detectar), `GET .../base`, `GET .../previsualizar`. Modelo `ModeloDocumento` (migração `documentos.0005`); motor em `apps/documentos/services/modelos_documento.py`; testes em `backend/tests/test_modelos_documento.py`.
+
+### Boletim de Matrícula
+- PDF com os dados do aluno, encarregado, colocação e disciplinas: `GET /api/v1/impressao/matricula/{aluno_id}/pdf` e, para a turma, `.../lote/turma/{id}/pdf?tipo=MATRICULA`.
+- O aluno e o encarregado descarregam-no em «O Meu Perfil», se a Direcção Pedagógica autorizar o documento «Boletim de Matrícula» no «PDF no Portal».
+
+### Correcções no recibo e na ficha
+- O encarregado passa a aparecer no recibo; o recibo pedido pelo aluno mostra o último pagamento confirmado (e não uma cobrança pendente); cobranças canceladas não geram documento.
+- No portal, imprimir ou descarregar o recibo exige a autorização; a ficha deixa de inventar classe, área, turno ou ano; datas em dd/mm/aaaa.

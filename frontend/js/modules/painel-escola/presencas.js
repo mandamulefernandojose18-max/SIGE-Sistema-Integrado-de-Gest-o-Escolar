@@ -150,7 +150,7 @@ window.presCarregarAlunos = async function () {
     let urlPres = `/api/v1/alunos/presencas/?turma_id=${turmaId}&data=${data}&ano_letivo=${encodeURIComponent(presState.ano)}`;
     if (prof) urlPres += `&disciplina_id=${discId}`;
     const [resAlunos, resPres] = await Promise.all([
-      apiFetch(`/api/v1/alunos/?turma_id=${turmaId}&status=ATIVO`),
+      apiFetch(`/api/v1/alunos/?turma_id=${turmaId}&status=ATIVO${discId ? `&disciplina_id=${discId}` : ''}`),
       apiFetch(urlPres)
     ]);
     presState.alunos = presLista(resAlunos);

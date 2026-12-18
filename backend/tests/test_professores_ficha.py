@@ -14,6 +14,11 @@ BASE = {
 }
 
 
+@pytest.fixture(autouse=True)
+def _foto_de_teste_aceite(monkeypatch):
+    monkeypatch.setattr('common.utils.foto_meio_corpo.verificar_foto', lambda foto: None)
+
+
 @pytest.fixture
 def cenario(db):
     escola = Escola.objects.create(nome='Escola Ficha Teste', nif_cnpj='NUIT_PF_A', email='pf@sige.mz', status='ATIVA')

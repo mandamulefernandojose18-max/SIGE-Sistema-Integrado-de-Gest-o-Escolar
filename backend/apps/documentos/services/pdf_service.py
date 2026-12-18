@@ -8,6 +8,7 @@ marca d'água semi-transparente do Emblema da República de Moçambique,
 pontilhado de preenchimento milimétrico e suporte dinâmico a Portrait/Landscape.
 """
 from .area_aluno import sufixo_area
+from .modelos_documento import _data
 from .regras_medias import limite_positiva
 from .assinantes import assinantes_da_escola
 from common.utils.avaliacoes_mocambique import obter_disciplinas_plano_curricular
@@ -35,7 +36,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import (
     SimpleDocTemplate as _ReportLabSimpleDocTemplate, Paragraph as _ReportLabParagraph,
     Spacer, Table, TableStyle as _ReportLabTableStyle, Image as RLImage, KeepTogether, PageBreak, Flowable,
-    CondPageBreak
+    CondPageBreak, KeepInFrame
 )
 from reportlab.lib.styles import getSampleStyleSheet as _orig_getSampleStyleSheet, ParagraphStyle
 
@@ -2630,11 +2631,11 @@ def construir_elementos_ficha(aluno, escola, orientacao='portrait'):
     elements.append(Spacer(1, 0.25 * cm))
 
     # Obter dados acadêmicos (Classe, Área/Secção, Turma, Turno, Ano Lectivo)
-    classe_str = getattr(aluno, 'classe', None) or (aluno.turma.grau_ano if getattr(aluno, 'turma', None) else None) or '10ª Classe'
-    area_str = getattr(aluno, 'area', None) or (aluno.turma.area if getattr(aluno, 'turma', None) else None) or 'Ensino Geral'
+    classe_str = getattr(aluno, 'classe', None) or (aluno.turma.grau_ano if getattr(aluno, 'turma', None) else None) or '---'
+    area_str = getattr(aluno, 'area', None) or (aluno.turma.area if getattr(aluno, 'turma', None) else None) or '---'
     turma_str = aluno.turma.nome if getattr(aluno, 'turma', None) else '---'
-    turno_str = (getattr(aluno.turma, 'turno', '') or 'Diurno').capitalize() if getattr(aluno, 'turma', None) else 'Diurno'
-    ano_letivo_str = getattr(aluno.turma, 'ano_letivo', None) if getattr(aluno, 'turma', None) else (getattr(aluno, 'ano_ingresso', None) or '2026')
+    turno_str = (getattr(aluno.turma, 'turno', '') or '---').capitalize() if getattr(aluno, 'turma', None) else '---'
+    ano_letivo_str = (getattr(aluno.turma, 'ano_letivo', None) if getattr(aluno, 'turma', None) else None) or getattr(escola, 'ano_letivo_ativo', None) or '---'
     nome_completo = f"{aluno.nome} {getattr(aluno, 'apelido', '') or ''}".strip().upper()
     doc_ident = f"{getattr(aluno, 'tipo_documento', 'BI') or 'BI'} nº {getattr(aluno, 'numero_documento', None) or getattr(aluno, 'bi_numero', '---')}"
     naturalidade = f"{getattr(aluno, 'distrito', '') or '---'} / {getattr(aluno, 'provincia', '') or '---'}"
@@ -2645,7 +2646,7 @@ def construir_elementos_ficha(aluno, escola, orientacao='portrait'):
     campos = [
         ('Nome Completo:', nome_completo),
         ('Número de Matrícula:', str(aluno.matricula)),
-        ('Data de Nascimento:', str(aluno.data_nascimento or '---')),
+        ('Data de Nascimento:', _data(aluno.data_nascimento) or '---'),
         ('Género:', 'Masculino' if getattr(aluno, 'genero', 'M') == 'M' else 'Feminino'),
         ('Documento de Identificação:', doc_ident),
         ('Filiação (Pai):', getattr(aluno, 'pai', '---') or '---'),
@@ -2744,6 +2745,143 @@ def gerar_ficha_pdf(aluno, escola, orientacao='portrait') -> bytes:
     buffer.seek(0)
     return buffer.getvalue()
 
+# ==================== 6-B. BOLETIM DE MATRÍCULA (VERTICAL) ====================
+
+def construir_elementos_matricula(aluno, escola):
+    """Modelo automático do Boletim de Matrícula. Sem registo, o campo fica em linha para preencher à mão."""
+    from .modelos_documento import valores_do_aluno
+
+    styles = getSampleStyleSheet()
+    elements = list(gerar_cabecalho_mec(
+        styles, _obter_campo_escola(escola, 'nome', ''), _obter_campo_escola(escola, 'provincia', ''),
+        _obter_campo_escola(escola, 'distrito', ''), compacto=True, escola=escola))
+    v = valores_do_aluno(aluno, escola)
+    valor = lambda chave: v.get(chave) or '______________________'
+    ano = v.get('ano_lectivo') or '______'
+
+    titulo = ParagraphStyle('MatTitulo', parent=styles['Normal'], alignment=1, fontSize=12, leading=15, fontName='Times-Bold')
+    seccao = ParagraphStyle('MatSeccao', parent=styles['Normal'], fontSize=10, leading=13, fontName='Times-Bold',
+                            textColor=colors.HexColor('#1e3a8a'))
+    elements.append(Paragraph(f'BOLETIM DE MATRÍCULA — ANO LECTIVO {ano}', titulo))
+    elements.append(Spacer(1, 0.25 * cm))
+
+    blocos = (
+        ('1. IDENTIFICAÇÃO DO ALUNO', (
+            ('Nome completo', 'nome_completo'), ('Código do aluno', 'codigo_aluno'),
+            ('Data de nascimento', 'data_nascimento'), ('Género', 'genero'),
+            ('Tipo de documento', 'tipo_documento'), ('Número do documento', 'numero_documento'),
+            ('NUIT', 'nuit'), ('Nacionalidade', 'nacionalidade'), ('Naturalidade', 'naturalidade'),
+            ('Residência', 'morada'), ('Tipo de Deficiência', 'deficiencia'), ('Orfandade', 'orfandade'))),
+        ('2. FILIAÇÃO E ENCARREGADO DE EDUCAÇÃO', (
+            ('Nome do pai', 'pai'), ('Nome da mãe', 'mae'),
+            ('Encarregado de Educação', 'encarregado'), ('Parentesco', 'parentesco'),
+            ('Profissão do encarregado', 'profissao_encarregado'), ('Contacto', 'contacto_encarregado'))),
+        ('3. DADOS DA MATRÍCULA', (
+            ('Classe', 'classe'), ('Secção / Área', 'area'), ('Turma', 'turma'), ('Turno', 'turno'),
+            ('Sala', 'sala'), ('Data da matrícula', 'data_matricula'), ('Repetente', 'repetente'))),
+    )
+    foto = _imagem_de_aluno(aluno)
+    for nome_bloco, linhas in blocos:
+        elements.append(Paragraph(nome_bloco, seccao))
+        elements.append(Spacer(1, 0.1 * cm))
+        tabela = Table([[ParagrafoCompacto(rotulo, 'Times-Bold', 10, 12, 0),
+                         ParagrafoCompacto(_html_seguro(valor(chave)), 'Times-Roman', 10, 12, 0)]
+                        for rotulo, chave in linhas],
+                       colWidths=[5.6 * cm, (9.0 if foto and nome_bloco.startswith('1.') else 12.4) * cm])
+        tabela.setStyle(TableStyle([
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f8fafc')),
+            ('TOPPADDING', (0, 0), (-1, -1), 1.5),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5),
+        ]))
+        if foto and nome_bloco.startswith('1.'):   # fotografia meio corpo ao lado da identificação
+            tabela = Table([[tabela, foto]], colWidths=[14.6 * cm, 3.4 * cm])
+            tabela.setStyle(TableStyle([
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+                ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+                ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
+            ]))
+        elements.append(tabela)
+        elements.append(Spacer(1, 0.2 * cm))
+
+    from apps.alunos.inscricao import disciplinas_de_matricula, e_repetente
+    disciplinas = disciplinas_de_matricula(aluno, escola) if (v.get('classe') or v.get('turma')) else []
+    if disciplinas:
+        elements.append(Paragraph('4. DISCIPLINAS A FREQUENTAR (REPETENTE)' if e_repetente(aluno) else '4. DISCIPLINAS', seccao))
+        elements.append(Spacer(1, 0.1 * cm))
+        celulas = [ParagrafoCompacto(f"{i}. {_html_seguro(d.get('nome', ''))}", 'Times-Roman', 9.5, 11, 0)
+                   for i, d in enumerate(disciplinas, 1)]
+        if len(celulas) % 2:
+            celulas.append('')
+        meio = len(celulas) // 2
+        tabela = Table([[celulas[i], celulas[meio + i]] for i in range(meio)], colWidths=[9.0 * cm, 9.0 * cm])
+        tabela.setStyle(TableStyle([
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
+            ('TOPPADDING', (0, 0), (-1, -1), 1),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 1),
+        ]))
+        elements.append(tabela)
+
+    assinaturas = Table([
+        ['O Aluno / Encarregado de Educação', 'A Secretaria Escolar', 'O Director da Escola'],
+        ['\n_______________________', '\n_______________________', '\n_______________________'],
+    ], colWidths=[6.0 * cm] * 3)
+    assinaturas.setStyle(TableStyle([
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, -1), 'Times-Roman'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+    ]))
+    return [_PaginaUnica(elements, assinaturas)]
+
+
+class _PaginaUnica(Flowable):
+    """Boletim sempre numa só folha: o corpo encolhe o necessário e as assinaturas ficam no fundo."""
+
+    def __init__(self, corpo, rodape, folga=0.3 * cm):
+        super().__init__()
+        self.corpo, self.rodape, self.folga = corpo, rodape, folga
+
+    def wrap(self, availWidth, availHeight):
+        self.width, self.height = availWidth, availHeight - 1   # 1 pt de margem contra arredondamentos
+        _, self._h_rodape = self.rodape.wrapOn(self.canv, availWidth, self.height)
+        livre = self.height - self._h_rodape - self.folga
+        self._caixa = KeepInFrame(availWidth, livre, self.corpo, mode='shrink', hAlign='CENTER')
+        _, self._h_corpo = self._caixa.wrapOn(self.canv, availWidth, livre)
+        return self.width, self.height
+
+    def draw(self):
+        self._caixa.drawOn(self.canv, 0, self.height - self._h_corpo)
+        self.rodape.drawOn(self.canv, (self.width - self.rodape._width) / 2, 0)
+
+
+def _imagem_de_aluno(aluno, largura=3.0 * cm, altura=3.8 * cm):
+    """Fotografia meio corpo do aluno, sem deformar; None quando não há (ou está ilegível)."""
+    dados = getattr(aluno, 'foto_base64', '') or ''
+    if not dados:
+        return None
+    try:
+        conteudo = base64.b64decode(dados.split(',', 1)[-1])
+        with Image.open(io.BytesIO(conteudo)) as imagem:
+            l, a = imagem.size
+        escala = min(largura / l, altura / a)
+        return RLImage(io.BytesIO(conteudo), width=l * escala, height=a * escala)
+    except Exception:
+        return None
+
+
+def _html_seguro(texto):
+    return str(texto).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+@documento('ficha')
+def gerar_matricula_pdf(aluno, escola, orientacao='portrait') -> bytes:
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=obter_tamanho_pagina(orientacao, padrao='portrait'),
+                            rightMargin=1.5 * cm, leftMargin=1.5 * cm, topMargin=1.0 * cm, bottomMargin=1.0 * cm)
+    doc.build(construir_elementos_matricula(aluno, escola))
+    return buffer.getvalue()
+
+
 # ==================== 7. RECIBO DE PAGAMENTO (VERTICAL) ====================
 
 def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=1.0, denso=False):
@@ -2770,12 +2908,11 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
 
     # Dados sincronizados da Instituição
     nome_escola = getattr(escola, 'nome', 'Instituição de Ensino')
-    provincia = getattr(escola, 'provincia', '') or 'Inhambane'
-    distrito = getattr(escola, 'distrito', '') or 'Massinga'
+    provincia = getattr(escola, 'provincia', '') or '---'
+    distrito = getattr(escola, 'distrito', '') or '---'
     nuit = getattr(escola, 'nuit', None) or getattr(escola, 'nif_cnpj', None) or '---'
-    telefone = getattr(escola, 'telefone', '---')
-    email = getattr(escola, 'email', '---')
-    endereco = getattr(escola, 'endereco', '---')
+    telefone = getattr(escola, 'telefone', None) or '---'
+    email = getattr(escola, 'email', None) or '---'
 
     elements.extend(gerar_cabecalho_mec(styles, nome_escola, provincia, distrito, compacto=True, escola=escola))
 
@@ -2797,7 +2934,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         val_liq = getattr(pagamento, 'valor_pago', None) or pagamento.valor
         valor_liquidado_str = f"<b>{formatar_valor_com_extenso(val_liq, 'MT')}</b>"
         metodo_str = str(getattr(pagamento, 'metodo_pagamento', 'MPESA') or 'MPESA')
-        data_confirmacao_str = str(getattr(pagamento, 'data_pagamento', None) or pagamento.created_at)[:10]
+        data_confirmacao_str = _data(getattr(pagamento, 'data_pagamento', None) or pagamento.created_at)
     else:
         titulo_doc = f"GUIA DE COBRANÇA (NÃO PAGO) — {num_rec}"
         banner_html = '<font color="#991b1b"><b>SITUAÇÃO: NÃO PAGO (PENDENTE DE LIQUIDAÇÃO)</b></font>'
@@ -2836,7 +2973,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     if aluno:
         turma_completa += sufixo_area(aluno)  # Secção/Área de estudo consta no recibo
     turno_sala = f"{getattr(aluno.turma, 'turno', '---')} &bull; Sala: {getattr(aluno.turma, 'sala', '---')}" if aluno and aluno.turma else '---'
-    encarregado = getattr(aluno, 'encarregado_nome', '') or getattr(aluno, 'nome_pai', '') or getattr(aluno, 'nome_mae', '') or '---' if aluno else '---'
+    encarregado = (aluno.nome_responsavel or aluno.pai or aluno.mae or '---') if aluno else '---'
 
     style_l = ParagraphStyle('RL', fontName='Times-Bold', fontSize=fs(8.5), leading=fs(10.5))
     style_v = ParagraphStyle('RV', fontName='Times-Roman', fontSize=fs(8.5), leading=fs(10.5))
@@ -2853,7 +2990,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
          Paragraph('Mês de Referência:', style_l), Paragraph(str(getattr(pagamento, 'mes_referencia', '---') or '---'), style_v)],
         [Paragraph('Descrição do Serviço:', style_l), Paragraph(getattr(pagamento, 'descricao', 'Mensalidade / Propina Escolar') or 'Mensalidade / Propina Escolar', style_v),
          Paragraph('Forma de Pagamento:', style_l), Paragraph(metodo_str, style_v)],
-        [Paragraph('Data de Vencimento:', style_l), Paragraph(str(getattr(pagamento, 'data_vencimento', '---') or '---')[:10], style_v),
+        [Paragraph('Data de Vencimento:', style_l), Paragraph(_data(getattr(pagamento, 'data_vencimento', None)) or '---', style_v),
          Paragraph('Data de Confirmação:', style_l), Paragraph(data_confirmacao_str, style_v)],
         [Paragraph('Situação / Estado:', style_l), Paragraph(estado_str, style_v),
          Paragraph('Nº do Recibo:' if is_pago else 'Nº da Guia:', style_l), Paragraph(f"<b>{num_rec}</b>", style_v)],

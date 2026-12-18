@@ -42,6 +42,51 @@ class DocumentoSalvo(models.Model):
         ]
 
 
+class ModeloDocumento(models.Model):
+    """Modelo Word/PDF da própria escola para um documento. Sem modelo activo, o SIGE gera o automático."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='modelos_documento')
+    tipo = models.CharField(max_length=20)  # MATRICULA, FICHA, RECIBO, DECLARACAO, CERTIFICADO
+    nome_ficheiro = models.CharField(max_length=255)
+    formato = models.CharField(max_length=4)  # pdf, docx
+    conteudo_base64 = models.TextField()
+    campos_detectados = models.JSONField(default=list, blank=True)
+    activo = models.BooleanField(default=True)
+    criado_por = models.ForeignKey('accounts.Usuario', on_delete=models.SET_NULL, null=True, blank=True, related_name='modelos_documento')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'sige_modelos_documento'
+        constraints = [models.UniqueConstraint(fields=['escola', 'tipo'], name='uniq_modelo_documento_escola_tipo')]
+
+
+def _caminho_identificacao(instance, filename):
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else 'bin'
+    return f'identificacao/{instance.escola_id}/{uuid.uuid4().hex}.{ext}'
+
+
+class DocumentoIdentificacao(models.Model):
+    """Documento de identificação (BI, cédula, passaporte...) de um aluno, professor ou funcionário.
+
+    Nunca é público: só sai pela rota autenticada /api/v1/documentos-identificacao/."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='documentos_identificacao')
+    aluno = models.ForeignKey('alunos.Aluno', on_delete=models.CASCADE, null=True, blank=True, related_name='documentos_identificacao')
+    professor = models.ForeignKey('professores.Professor', on_delete=models.CASCADE, null=True, blank=True, related_name='documentos_identificacao')
+    usuario = models.ForeignKey('accounts.Usuario', on_delete=models.CASCADE, null=True, blank=True, related_name='documentos_identificacao')
+    tipo = models.CharField(max_length=60)
+    ficheiro = models.FileField(upload_to=_caminho_identificacao, max_length=255)
+    nome_original = models.CharField(max_length=255)
+    tamanho = models.PositiveIntegerField(default=0)
+    carregado_por = models.ForeignKey('accounts.Usuario', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'sige_documentos_identificacao'
+        ordering = ['created_at']
+
+
 class CalendarioEscolar(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='eventos_calendario')

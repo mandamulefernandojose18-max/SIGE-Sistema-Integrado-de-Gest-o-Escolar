@@ -24,7 +24,13 @@
   };
 
   // Pautas, actas, cadernetas, estatísticas e fichas são gerados no servidor: o impresso é igual ao descarregado.
-  const TIPOS_PDF_SERVIDOR = ['PAUTA_TURMA', 'PAUTA_EXAME', 'ACTA_CONSELHO', 'CADERNETA', 'ESTATISTICAS', 'FICHA'];
+  const TIPOS_PDF_SERVIDOR = ['PAUTA_TURMA', 'PAUTA_EXAME', 'ACTA_CONSELHO', 'CADERNETA', 'ESTATISTICAS', 'FICHA', 'MATRICULA'];
+  // Documentos com modelo importado em uso também se vêem e imprimem a partir do servidor
+  let comModeloImportado = [];
+  const usaPdfServidor = (t) => TIPOS_PDF_SERVIDOR.includes(t) || comModeloImportado.includes(t);
+  document.addEventListener('sige:modelos', (e) => {
+    comModeloImportado = Object.values(e.detail || {}).filter(m => m.modo === 'IMPORTADO').map(m => m.tipo);
+  });
 
   const elClasse = () => document.getElementById('printSelectClasse');
   const tipoDoc = () => document.getElementById('printTipoDoc')?.value || 'BOLETIM';
@@ -128,6 +134,12 @@
     }
     if (tipo === 'CADERNETA') return `/api/v1/professores/caderneta/${alunoId}/pdf?orientacao=${orientacao}`;
     if (tipo === 'ESTATISTICAS') return `/api/v1/pautas/estatisticas-gerais/pdf?anoLetivo=${ano}&periodo=GLOBAL&orientacao=${orientacao}`;
+    const rota = { MATRICULA: 'matricula', DECLARACAO: 'declaracao', CERTIFICADO: 'certificado', RECIBO: 'recibo' }[tipo];
+    if (rota) {
+      return (alunoId && alunoId !== 'TODOS')
+        ? `/api/v1/impressao/${rota}/${alunoId}/pdf?orientacao=${orientacao}`
+        : `/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=${tipo}&orientacao=${orientacao}`;
+    }
     return (alunoId && alunoId !== 'TODOS')
       ? `/api/v1/impressao/ficha/${alunoId}/pdf?orientacao=${orientacao}`
       : `/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=FICHA&orientacao=${orientacao}`;
@@ -206,6 +218,9 @@
   // ---- Funções usadas pela página (substituem ou envolvem as do app.js) ----
   window.prepararCentralImpressao = async function () {
     if (!elClasse()) return base.preparar();
+    apiFetch('/api/v1/impressao/modelos', { noCache: true })
+      .then(r => { comModeloImportado = ((r && r.data) || []).filter(m => m.modo === 'IMPORTADO').map(m => m.tipo); })
+      .catch(() => {});
     try {
       const [resTurmas, resClasses] = await Promise.all([
         apiFetch('/api/v1/escola-admin/turmas'),
@@ -247,7 +262,7 @@
 
   window.carregarVisualizacaoImpressao = async function () {
     if (!exigirClasse()) return;
-    if (TIPOS_PDF_SERVIDOR.includes(tipoDoc())) { await visualizarPdf(tipoDoc()); return; }
+    if (usaPdfServidor(tipoDoc())) { await visualizarPdf(tipoDoc()); return; }
     const preview = document.getElementById('printAreaPreview');
     if (preview) { preview.classList.remove('p-2'); preview.classList.add('p-5'); }
     return base.visualizar();
@@ -255,7 +270,7 @@
 
   window.imprimirDocumentoCentral = function () {
     if (!exigirClasse()) return;
-    if (!TIPOS_PDF_SERVIDOR.includes(tipoDoc())) return base.imprimir();
+    if (!usaPdfServidor(tipoDoc())) return base.imprimir();
     return visualizarPdf(tipoDoc()).then(frame => {
       if (!frame) return;
       try {

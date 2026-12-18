@@ -135,5 +135,10 @@ def ler_ficha(dados, escola=None, publico='SECRETARIA', categoria_chave='categor
         foto = str(dados.get('foto_base64') or '').strip()
         if foto and (len(foto) > FOTO_MAX_CARACTERES or not _RE_FOTO.match(foto)):
             return None, 'A fotografia deve ser uma imagem JPEG, PNG ou WebP até cerca de 300 KB.'
+        if foto:
+            from common.utils import foto_meio_corpo
+            recusa = foto_meio_corpo.verificar_foto(foto)
+            if recusa:
+                return None, recusa
         campos['foto_base64'] = foto
     return campos, None

@@ -63,12 +63,12 @@ async function carregarAlunoPagamentos(anoFiltro) {
               </td>
               <td class="text-end">
                 <div class="d-inline-flex gap-1 align-items-center justify-content-end">
-                  ${p.status !== 'PAGO' ? `
+                  ${p.status !== 'PAGO' && p.status !== 'CANCELADO' ? `
                     <button class="btn btn-sm btn-success fw-bold shadow-sm d-inline-flex align-items-center gap-1" data-descricao="${escapeHtml(p.descricao || 'Mensalidade Escolar')}" data-mes="${escapeHtml(p.mes_referencia || '')}" onclick="modalPagarSaldoCarteiraAluno('${p.id}', ${Number(p.valor) || 0}, this.dataset.descricao, this.dataset.mes)" title="Comunicar à escola um pagamento feito por M-Pesa ou e-Mola">
                       <i class="bi bi-phone-fill"></i> <span>${p.comunicado_em ? 'Corrigir referência' : 'Comunicar pagamento'}</span>
                     </button>
                   ` : ''}
-                  <div class="btn-group btn-group-sm">
+                  <div class="btn-group btn-group-sm ${p.status === 'CANCELADO' ? 'd-none' : ''}">
                     <button class="btn ${p.status === 'PAGO' ? 'btn-outline-primary' : 'btn-outline-secondary'}" onclick="imprimirReciboPagamento('${p.id}')" title="Visualizar e Imprimir Recibo ${p.status === 'PAGO' ? '(Pago)' : '(Não Pago)'}">
                       <i class="bi bi-printer me-1"></i> Imprimir
                     </button>

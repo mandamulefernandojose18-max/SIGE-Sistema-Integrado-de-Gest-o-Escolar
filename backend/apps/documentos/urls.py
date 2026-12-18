@@ -43,7 +43,27 @@ from .views_folha_resposta import (
     FolhaRespostaRegraView,
 )
 
+from .views_modelos import (
+    ModelosDocumentoView,
+    ModeloDocumentoView,
+    ModeloBaseView,
+    ModeloPrevisualizacaoView,
+    MatriculaPDFView,
+)
+
 urlpatterns = [
+    # Modelos de documentos (automático ou importado em Word/PDF) e Boletim de Matrícula
+    path('modelos', ModelosDocumentoView.as_view(), name='impressao_modelos_no_slash'),
+    path('modelos/', ModelosDocumentoView.as_view(), name='impressao_modelos'),
+    path('modelos/<str:tipo>', ModeloDocumentoView.as_view(), name='impressao_modelo_no_slash'),
+    path('modelos/<str:tipo>/', ModeloDocumentoView.as_view(), name='impressao_modelo'),
+    path('modelos/<str:tipo>/base', ModeloBaseView.as_view(), name='impressao_modelo_base_no_slash'),
+    path('modelos/<str:tipo>/base/', ModeloBaseView.as_view(), name='impressao_modelo_base'),
+    path('modelos/<str:tipo>/previsualizar', ModeloPrevisualizacaoView.as_view(), name='impressao_modelo_previa_no_slash'),
+    path('modelos/<str:tipo>/previsualizar/', ModeloPrevisualizacaoView.as_view(), name='impressao_modelo_previa'),
+    path('matricula/<uuid:aluno_id>/pdf', MatriculaPDFView.as_view(), name='impressao_matricula_pdf_no_slash'),
+    path('matricula/<uuid:aluno_id>/pdf/', MatriculaPDFView.as_view(), name='impressao_matricula_pdf'),
+
     # Classes da escola (com marca de exame) para o filtro Classe/Geral da Central de Impressão
     path('classes', ClassesImpressaoView.as_view(), name='impressao_classes_no_slash'),
     path('classes/', ClassesImpressaoView.as_view(), name='impressao_classes'),

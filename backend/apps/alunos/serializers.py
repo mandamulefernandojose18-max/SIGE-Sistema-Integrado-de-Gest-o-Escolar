@@ -30,6 +30,44 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
         from common.utils.codigo_utilizador import codigo_de_entrada
         return codigo_de_entrada(obj.matricula) if obj.matricula else ''
 
+    # Repetente: ids das disciplinas que vai frequentar (na leitura vêm como [{id, nome, codigo}])
+    repetente = serializers.BooleanField(required=False)
+    disciplinas_inscritas = serializers.ListField(child=serializers.UUIDField(), required=False, write_only=True)
+    foto_base64 = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    tem_foto = serializers.SerializerMethodField()
+
+    def get_tem_foto(self, obj):
+        return bool(obj.foto_base64)
+
+    def validate_foto_base64(self, value):
+        from common.utils.ficha_pessoal import ler_ficha
+        campos, erro = ler_ficha({'foto_base64': value})
+        if erro:
+            raise serializers.ValidationError(erro)
+        return campos['foto_base64']
+
+    def _aplicar_repetencia(self, dados, escola, classe, area):
+        """Converte os ids escolhidos em [{id, nome, codigo}] da classe; sem «repetente» no pedido nada muda."""
+        from apps.disciplinas import plano
+        from .inscricao import disciplinas_do_plano
+        ids = dados.pop('disciplinas_inscritas', None)
+        if 'repetente' not in dados and ids is None:
+            return
+        repetente = dados.get('repetente', self.instance.repetente if self.instance else False)
+        dados['repetente'] = repetente
+        if not repetente:
+            dados['disciplinas_inscritas'], dados['repetencia_classe'] = [], ''
+            return
+        if ids is None:
+            ids = [d.get('id') for d in (self.instance.disciplinas_inscritas if self.instance else [])]
+        da_classe = {str(d.id): d for d in plano.disciplinas_da_classe(escola, classe)} if escola and classe else {}
+        escolhidas = [da_classe[str(i)] for i in ids if str(i) in da_classe]
+        if not escolhidas and da_classe and disciplinas_do_plano(escola, classe, area):
+            raise serializers.ValidationError(
+                {'disciplinas_inscritas': 'Aluno repetente: seleccione as disciplinas que vai frequentar.'})
+        dados['disciplinas_inscritas'] = [{'id': str(d.id), 'nome': d.nome, 'codigo': d.codigo} for d in escolhidas]
+        dados['repetencia_classe'] = str(classe or '')[:50]
+
     class Meta:
         model = Aluno
         fields = [
@@ -39,6 +77,7 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             'nome_responsavel', 'contato_responsavel', 'email_responsavel',
             'encarregado_parentesco', 'encarregado_profissao', 'codigo_acesso', 'codigo_encarregado', 'status',
             'orfandade', 'necessidade_especial', 'meio_transporte', 'tempo_casa_escola', 'local_residencia',
+            'repetente', 'disciplinas_inscritas', 'foto_base64', 'tem_foto',
             'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'codigo_encarregado']
@@ -133,6 +172,7 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             turma=turma,
             area=validated_data.get('area'),
         )
+        self._aplicar_repetencia(validated_data, escola, validated_data.get('classe'), validated_data.get('area'))
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
@@ -149,6 +189,8 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             elif getattr(turma, 'area', None) and str(turma.area).strip().lower() not in ['', 'geral', 'ensino geral']:
                 if not instance.area or str(instance.area).strip().lower() in ['', 'geral', 'ensino geral']:
                     validated_data['area'] = turma.area
+        self._aplicar_repetencia(validated_data, instance.escola, validated_data.get('classe') or instance.classe,
+                                 validated_data.get('area') or instance.area)
         return super().update(instance, validated_data)
 
     def to_representation(self, instance):
@@ -176,6 +218,9 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             else:
                 area_final = 'Ensino Geral'
 
+        from .inscricao import e_repetente
+        ret['repetente'] = e_repetente(instance)
+        ret['disciplinas_inscritas'] = instance.disciplinas_inscritas if ret['repetente'] else []
         ret['area'] = area_final
         ret['grupo'] = area_final
         ret['turma_area'] = turma_area or area_final

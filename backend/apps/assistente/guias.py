@@ -44,7 +44,9 @@ GUIAS = [
      'chaves': [' matricula', ' matricular', ' inscrever', ' inscricao', ' cadastrar aluno', ' ficha do aluno', ' registar aluno'],
      'texto': 'Em Alunos & Matrículas faz-se o registo biográfico completo (filiação, NUIT, identificação, província, distrito e local de residência (bairro/povoado), contactos e turma). '
               'O seletor de classe só mostra as classes do Plano Curricular; ao escolher turma, o aluno herda a classe e a área dessa turma. '
-              'Usam este módulo a Chefe de Secretaria, o Administrador e o DAP.'},
+              'Usam este módulo a Chefe de Secretaria, o Administrador e o DAP. '
+              'No campo "Repetente?", com "Não" o aluno frequenta todas as disciplinas da Classe e da Secção / Área; com "Sim", o sistema marca as disciplinas reprovadas no ano anterior (ou escolhe-se à mão). '
+              'São opcionais os documentos de identificação (PDF, JPG ou PNG) e a fotografia meio corpo (corpo inteiro ou sem rosto visível é recusada).'},
     {'id': 'turmas', 'destino': 'turmas', 'rotulo': 'Abrir Turmas',
      'chaves': [' criar turma', ' criar uma turma', ' crio turma', ' crio uma turma', ' formacao automatica', ' lotacao', ' renumerar', ' capacidade da turma'],
      'texto': 'Em Turmas & Capacidade o DAP, o Director e o Administrador criam turmas (uma a uma ou em lote, capacidade padrão 50). '
@@ -127,13 +129,22 @@ GUIAS = [
      'chaves': [' registar despesa', ' aprovar despesa', ' folha de salario', ' patrimonio', ' receitas e despesas'],
      'texto': 'Receitas e despesas são registadas pelo Financeiro e aprovadas exclusivamente pelo Director da Escola (separação de funções: o Financeiro não aprova). '
               'No mesmo módulo processa-se a folha de salário mensal e regista-se o património da escola.'},
+    {'id': 'modelos_documentos', 'destino': 'impressao', 'rotulo': 'Abrir a Central de Impressão',
+     'chaves': [' importar modelo', ' modelo importado', ' modelo automatico', ' modelo de documento', ' modelos de documentos', ' modelo de recibo', ' modelo do recibo',
+                ' modelo da ficha', ' modelo de matricula', ' modelo de certificado', ' modelo de declaracao', ' boletim de matricula', ' o nosso modelo', ' modelo da escola'],
+     'texto': 'O Boletim de Matrícula sai numa única página, com o Tipo de Deficiência, se o aluno é repetente (e então só as disciplinas que vai frequentar) e a fotografia meio corpo quando existe. Ele, a Ficha do Aluno, o Recibo, a Declaração e o Certificado têm duas possibilidades: Automático (o modelo do SIGE) ou Importado (o ficheiro Word ou PDF da própria escola). '
+              'O botão Modelos está na Central de Impressão, em Alunos & Matrículas, em Certificados & Declarações e em Propinas (Modelo do recibo). Gerem-no a Direcção e a Secretaria; o Financeiro só o do recibo. '
+              'Ao importar (até 5 MB), o sistema detecta os campos e fica logo configurado: mostra o que reconheceu e o que não reconheceu. Reconhece marcadores como {{nome_completo}} ou «Nome do pai», '
+              'etiquetas seguidas de espaço em branco (Nome: ____), tabelas com a célula ao lado vazia, campos de formulário PDF e a tabela das disciplinas. '
+              'Um PDF digitalizado (só imagem) não serve: importe o Word ou um PDF com texto. Pode Pré-visualizar, voltar ao Automático sem apagar o ficheiro, ou descarregar o modelo base em Word para ajustar. '
+              'Um campo sem registo fica em branco no documento. O recibo importado só se usa em pagamentos confirmados; a guia por pagar é sempre a automática. Para a turma inteira use PDF ou ZIP.'},
     {'id': 'impressao', 'destino': 'impressao', 'rotulo': 'Abrir a Central de Impressão',
      'chaves': [' imprimir', ' impressao', ' boletim', ' ficha biografica', ' descarregar documento', ' exportar documento'],
-     'texto': 'A Central de Impressão gera Boletim, Declaração com Notas, Certificado de Habilitações, Recibo, Ficha, Pauta, Pauta de Exames, Acta, Caderneta e Estatísticas, em PDF, Word ou Excel, '
+     'texto': 'A Central de Impressão gera Boletim, Boletim de Matrícula (só PDF), Declaração com Notas, Certificado de Habilitações, Recibo, Ficha, Pauta, Pauta de Exames, Acta, Caderneta e Estatísticas, em PDF, Word ou Excel, '
               'individualmente ou em lote por turma. Os ficheiros descarregam-se como "Documento - Nome do aluno - Ano". É obrigatório ter um logótipo escolhido nas definições da escola.'},
     {'id': 'portal_aluno', 'destino': 'aluno-perfil', 'rotulo': 'Abrir O Meu Perfil',
      'chaves': [' portal do aluno', ' o meu perfil', ' espaco do aluno', ' ver as minhas notas', ' meu boletim'],
-     'texto': 'O Espaço do Aluno tem o perfil e comprovativo de matrícula, as notas e o boletim (apenas os trimestres que a escola publicou), as faltas, o calendário, o horário, as propinas e o material escolar da classe. '
+     'texto': 'O Espaço do Aluno tem o perfil com o Boletim de Matrícula em PDF (botão no próprio perfil, quando a Direcção Pedagógica o autorizar), as notas e o boletim (apenas os trimestres que a escola publicou), as faltas, o calendário, o horário, as propinas e o material escolar da classe. '
               'A média só aparece quando todas as disciplinas têm nota. O perfil mostra a deficiência do aluno (visual, auditiva, física/motora, intelectual, etc.; «Nenhuma» se não tiver). '
               'No portal só se exporta em PDF, e só se a Direcção Pedagógica autorizar (botão «PDF no Portal»: Sim/Não e lista dos documentos permitidos); com «Não» o botão PDF fica oculto.'},
     {'id': 'senhas', 'destino': 'usuarios-senhas', 'rotulo': 'Abrir Utilizadores & Permissões',
@@ -333,6 +344,30 @@ GUIAS = [
               'O aluno tem ainda um código longo, o que sai em todos os documentos: escola.ano do primeiro registo.sequencial.dígito de controlo (Luhn), por exemplo 03029924.2026.00006.D (D é o dígito); para entrar pode usar o curto ou o longo. A senha inicial do aluno é a sua data de nascimento (dd.mm.aaaa) e a do encarregado é o código de acesso; podem trocá-la quando quiserem. '
               'O Super Administrador vê o código e a senha inicial de todos os utilizadores de todas as escolas, e a Direcção vê a senha inicial das contas da Direcção (nas restantes vê como a pessoa entra), em Utilizadores & Permissões, enquanto a pessoa não mudar a senha; depois disso o Super Administrador continua a ver a senha actual que a pessoa escolheu (cópia cifrada, só dele e com consulta auditada; as escolhidas antes de 17 de Dezembro de 2026 não têm cópia) e, se ela a esquecer, repõe-se em Gerir Senha (Repor a senha inicial). No Cofre do Super Administrador só aparecem utilizadores depois de escolher a escola (ou de pesquisar por código, nome ou e-mail com 3 ou mais letras); a seguir escolhe o sector ou portal (Direcção, Sector Pedagógico, Secretaria, Finanças, Portal do Professor, Portal do Aluno, Portal do Encarregado) ou «Todos», e os botões PDF e Excel exportam essa selecção completa (documento confidencial, a exportação fica registada na auditoria). A Direcção imprime a Folha de acessos da turma (PDF) no Cofre, com o código de cada aluno: Classe, Secção / Área e Turma. '
               'Director de Turma, de Classe e Delegado de Disciplina não têm outro código: o professor entra com o seu e o cargo aparece-lhe automaticamente no painel do professor.'},
+    {'id': 'repetente_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' matricular um aluno repetente', ' inscrever um aluno repetente', ' aluno e repetente', ' marcar repetente', ' marcar como repetente', ' matricular repetente', ' matricular um repetente', ' inscrever repetente', ' campo repetente', ' disciplinas do repetente', ' repetente escolhe',
+                ' disciplinas que reprovou', ' disciplinas reprovadas na matricula', ' disciplinas a frequentar', ' disciplinas que vai fazer', ' escolher disciplinas do aluno', ' repetir a classe'],
+     'texto': 'Na matrícula (e em Editar aluno) o campo "Repetente?" é Não ou Sim. Com "Não", o aluno frequenta automaticamente todas as disciplinas da Classe e da Secção / Área escolhidas. '
+              'Com "Sim", o sistema procura o ano lectivo anterior do mesmo aluno (pelo registo ou pelo número do documento de identificação) e marca sozinho as disciplinas em que reprovou, com a média e o ano; '
+              'pode marcar ou desmarcar. Se não houver registo anterior, as disciplinas aparecem marcadas por nenhuma e escolhem-se à mão (é preciso escolher pelo menos uma). '
+              'O aluno não aparece na caderneta, nas presenças nem nas pautas das disciplinas que não frequenta. A situação vale para o ano lectivo (e classe) em que foi registada. '
+              'Atenção: as notas aprovadas em anos anteriores não passam para o novo ano; certificados e declarações de um repetente parcial devem ser conferidos pela Secretaria.'},
+    {'id': 'documentos_identificacao_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' documentos de identificacao', ' documento de identificacao', ' carregar o bi', ' anexar o bi', ' anexar documentos', ' anexar documento', ' importar documentos', ' carregar documentos',
+                ' documentos do aluno', ' documentos do professor', ' documentos do funcionario', ' documentos dos funcionarios', ' exportar identificacao', ' copia do bi'],
+     'texto': 'Os documentos de identificação são opcionais e aceitam PDF, JPG ou PNG até 5 MB, no máximo 10 por pessoa. Alunos: no formulário de matrícula ou em Editar aluno, em "Documentos de identificação". '
+              'Professores: na ficha do professor ou no botão de identificação da lista. Funcionários: no cadastro ou no botão de identificação da lista de Funcionários. '
+              'Cada professor e funcionário carrega os seus em "Meu Perfil & Alterar Senha" > "Os meus documentos de identificação e fotografia". '
+              'A Secretaria e a Direcção vêem, descarregam e exportam em ZIP (um a um, ou todo o pessoal no botão "Identificação"). Alunos e encarregados não têm acesso.'},
+    {'id': 'meus_documentos_guia', 'destino': 'professor-perfil', 'rotulo': 'Abrir o Meu Perfil',
+     'chaves': [' documentos de identificacao', ' documento de identificacao', ' os meus documentos', ' meus documentos', ' carregar o meu bi', ' anexar o meu bi', ' o meu bi', ' minha fotografia', ' minha foto'],
+     'texto': 'No Meu Perfil, o botão "Os meus documentos de identificação e fotografia" permite carregar os seus documentos (opcional; PDF, JPG ou PNG até 5 MB, no máximo 10), descarregá-los, apagá-los e exportá-los em ZIP, '
+              'e ainda a fotografia meio corpo. A Secretaria e a Direcção da escola também os podem ver e exportar.'},
+    {'id': 'foto_meio_corpo_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
+     'chaves': [' foto meio corpo', ' fotografia meio corpo', ' foto recusada', ' foto rejeitada', ' foto foi recusada', ' foto foi rejeitada', ' recusa a foto', ' recusou a foto', ' fotografia recusada', ' fotografia rejeitada', ' nao aceita a foto', ' nao aceita a fotografia',
+                ' corpo inteiro', ' foto do aluno', ' fotografia do aluno', ' carregar foto', ' carregar fotografia'],
+     'texto': 'A fotografia é opcional e tem de ser de meio corpo, de frente, com o rosto bem visível. É verificada logo que a escolhe: fotografia de corpo inteiro (da cabeça aos pés), sem rosto visível ou que não seja uma imagem é recusada '
+              'e apagada no momento, sem ficar guardada. Se uma fotografia correcta for recusada, aproxime o enquadramento (cabeça e tronco) e use boa luz.'},
     {'id': 'encarregado_guia', 'destino': 'alunos', 'rotulo': 'Abrir Alunos & Matrículas',
      'chaves': [' codigo de acesso do aluno', ' codigo de acesso do encarregado', ' ver o codigo de acesso', ' codigo do encarregado', ' acesso do encarregado', ' encarregado de educacao acede', ' profissao do encarregado', ' encarregado e o pai', ' encarregado sou eu'],
      'texto': 'Ao matricular, o sistema gera o código do aluno e também o código do encarregado de educação (começa por EE), que dá acesso ao Portal do educando. '
