@@ -268,3 +268,39 @@ class TestRecibosPagamentoStatus:
         palavra = docx.Document(io.BytesIO(gerar_recibo_docx(self.pagamento_pago, self.escola)))
         celulas = ' '.join(c.text for t in palavra.tables for r in t.rows for c in r.cells)
         assert 'Instituição de Ensino' not in celulas
+
+    def test_recibo_sai_sem_moldura_salvo_se_a_escola_a_marcar(self, monkeypatch):
+        from apps.documentos.services import pdf_service as ps
+        from apps.documentos.services.pdf_service import gerar_lote_pdf
+        desenhadas = []
+        original = ps.desenhar_moldura_losangos
+        monkeypatch.setattr(ps, 'desenhar_moldura_losangos', lambda *a: desenhadas.append(1) or original(*a))
+        url = f'/api/v1/impressao/recibo/{self.pagamento_pago.id}/pdf?carimbo=nao'
+        self._pdf(url)
+        self._pdf(url + '&duplicado=1')
+        gerar_lote_pdf(self.turma, self.escola, 'RECIBO', [{'_aluno_obj': self.aluno, '_pagamento_obj': self.pagamento_pago,
+                                                            'aluno': {'nomeCompleto': 'Fernando Mandamule'}}])
+        assert desenhadas == []
+        self.escola.identidade_visual = {'moldura': {'recibo': True}}
+        self.escola.save()
+        self._pdf(url)
+        assert desenhadas
+
+    def test_forma_de_pagamento_nunca_e_inventada(self):
+        from apps.pagamentos.metodos import metodo_oficial
+        assert [metodo_oficial(v) for v in ('M-Pesa', 'e-Mola', 'Cartão POS', 'Depósito', 'Numerário')] == \
+            ['MPESA', 'EMOLA', 'POS', 'TRANSFERENCIA', 'NUMERARIO']
+        assert [metodo_oficial(v) for v in ('', None, 'Bitcoin', 'NUMERARIO_OU_POS')] == [None] * 4
+        from apps.pagamentos.metodos import carteira_movel
+        assert carteira_movel('M-Pesa', '') == 'MPESA' and carteira_movel('', 'Recebeu por e-Mola no posto') == 'EMOLA'
+        assert carteira_movel('BancoX', 'Depósito no posto') is None
+        url = f'/api/v1/pagamentos/{self.pagamento_nao_pago.id}/liquidar/'
+        for corpo in ({}, {'metodo_pagamento': ''}, {'metodo_pagamento': 'NUMERARIO_OU_POS'}):
+            assert self.client.post(url, corpo, format='json').status_code == 400, corpo
+        self.pagamento_nao_pago.refresh_from_db()
+        assert self.pagamento_nao_pago.status == 'PENDENTE'
+        self.pagamento_pago.metodo_pagamento = None
+        self.pagamento_pago.save()
+        _, texto = self._pdf(f'/api/v1/impressao/recibo/{self.pagamento_pago.id}/pdf?carimbo=nao')
+        texto = ' '.join(''.join(p.get_text() for p in texto).split())
+        assert 'MPESA' not in texto and 'Forma de Pagamento' in texto

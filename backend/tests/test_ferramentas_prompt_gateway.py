@@ -4,6 +4,7 @@ from decimal import Decimal
 from unittest.mock import patch
 from django.utils import timezone
 from django.test import Client
+from tests.contas_teste import configurar_formas
 from apps.accounts.models import Usuario
 from apps.tenants.models import Escola, Plano
 from apps.turmas.models import Turma
@@ -133,6 +134,7 @@ def escola_teste(db):
         nome='Escola Secundária de Massinga',
         defaults={'nif_cnpj': 'NIF_GW_001', 'email': 'massinga.gw@sige.edu.mz', 'status': 'ATIVA', 'plano': plano}
     )
+    configurar_formas(esc)
     return esc
 
 

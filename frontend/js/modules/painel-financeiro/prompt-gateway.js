@@ -17,6 +17,7 @@ async function carregarPromptGateway() {
     carregarEstatisticasGateway(),
     carregarTurmasParaSms(),
     carregarAlunosParaPagamentoMovel(),
+    sigeRestringirFormas('pagManualMetodoSelect'),
     carregarHistoricoSms(),
     carregarTransacoesGateway(),
     carregarReconciliacoesSms(),
@@ -481,7 +482,7 @@ function aoSelecionarAlunoManual(alunoId) {
 
 async function executarLiquidacaoManual() {
   const alunoId = document.getElementById('pagManualAlunoSelect')?.value;
-  const metodo = document.getElementById('pagManualMetodoSelect')?.value || 'MPESA';
+  const metodo = document.getElementById('pagManualMetodoSelect')?.value || '';
   const referencia = (document.getElementById('pagManualReferencia')?.value || '').trim();
   const valor = parseFloat(document.getElementById('pagManualValor')?.value || 0);
   const observacoes = (document.getElementById('pagManualObservacoes')?.value || '').trim();
@@ -489,6 +490,12 @@ async function executarLiquidacaoManual() {
   if (!alunoId) {
     mostrarToast('Por favor, selecione o estudante beneficiário.', 'warning');
     document.getElementById('pagManualAlunoSelect')?.focus();
+    return;
+  }
+
+  if (!metodo) {
+    mostrarToast('Seleccione a forma de pagamento.', 'warning');
+    document.getElementById('pagManualMetodoSelect')?.focus();
     return;
   }
 

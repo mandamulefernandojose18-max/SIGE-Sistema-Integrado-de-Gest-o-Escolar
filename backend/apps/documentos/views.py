@@ -1382,7 +1382,7 @@ class ReciboImpressaoView(APIView):
         status_texto = 'PAGO' if is_pago else 'NÃO PAGO'
         status_badge = 'success' if is_pago else 'danger'
         valor_liquidado_str = str(getattr(pagamento, 'valor_pago', None) or pagamento.valor) if is_pago else '0.00'
-        metodo_str = (pagamento.metodo_pagamento or 'MPESA') if is_pago else 'Pendente de Liquidação'
+        metodo_str = (pagamento.metodo_pagamento or '---') if is_pago else 'Pendente de Liquidação'
         data_pag_str = str(pagamento.data_pagamento or pagamento.created_at)[:10] if is_pago else 'Aguardando Liquidação'
 
         from .services.numero_extenso import numero_para_extenso_meticais, formatar_valor_com_extenso

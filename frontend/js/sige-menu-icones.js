@@ -75,6 +75,7 @@
 
     // Finanças
     'pagamentos': ['financas', 'cash-coin'],
+    'contas-pagamento': ['financas', 'bank'],
     'despesas': ['financas', 'wallet-fill'],
     'aluno-pagamentos': ['financas', 'receipt'],
     'pagamentos-saas': ['financas', 'bank2'],

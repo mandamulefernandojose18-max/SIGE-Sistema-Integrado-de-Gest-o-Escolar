@@ -127,7 +127,13 @@ GUIAS = [
               'O recibo cabe sempre numa só página, mesmo com descrições ou nomes compridos. '
               'Para ficar com uma via e entregar a outra, use PDF em Duplicado (na janela do recibo, no botão com duas folhas da lista de cobranças ou na Central de Impressão, escolhendo o aluno): '
               'o mesmo recibo sai duas vezes na mesma folha A4, uma em cada metade, com a linha de corte ao meio; se pedir carimbo, as duas vias levam-no. '
+              'A forma de pagamento (M-Pesa, e-Mola, POS, transferência ou numerário) é sempre escolhida por quem liquida ou comunica: não vem pré-seleccionada e sem ela o pagamento não é gravado; um recibo sem forma registada mostra «---». '
               'O duplicado é só da escola: no portal do aluno e do encarregado o recibo sai numa só via, numa página, e tudo o que o portal exporta sai sem carimbo e sem pergunta.'},
+    {'id': 'contas_pagamento_guia', 'destino': 'contas-pagamento', 'rotulo': 'Abrir Contas de Pagamento',
+     'chaves': [' contas de pagamento', ' conta da escola', ' contas da escola', ' conta bancaria', ' nib', ' numero mpesa da escola', ' numero emola', ' onde pagar'],
+     'texto': 'Cada escola configura as suas contas em Finanças → Contas de Pagamento: numerário (e o local onde se paga), M-Pesa, e-Mola e contas bancárias, com o titular. Escrevem a Direcção e as Finanças. '
+              'Ao liquidar, só se pode escolher uma forma configurada nesta página; sem nenhuma configurada o pagamento não é liquidado, e o portal mostra «Aguarde o cadastro das contas pela escola». '
+              'Só o que for cadastrado aparece aos alunos e encarregados dessa escola, em As Minhas Propinas → Contas da escola. Nada é preenchido automaticamente: as contas do Super Admin servem apenas para as assinaturas das instituições.'},
     {'id': 'despesas', 'destino': 'despesas', 'rotulo': 'Abrir Receitas & Despesas',
      'chaves': [' registar despesa', ' aprovar despesa', ' folha de salario', ' patrimonio', ' receitas e despesas'],
      'texto': 'Receitas e despesas são registadas pelo Financeiro e aprovadas exclusivamente pelo Director da Escola (separação de funções: o Financeiro não aprova). '
@@ -135,7 +141,7 @@ GUIAS = [
     {'id': 'modelos_documentos', 'destino': 'impressao', 'rotulo': 'Abrir a Central de Impressão',
      'chaves': [' importar modelo', ' modelo importado', ' modelo automatico', ' modelo de documento', ' modelos de documentos', ' modelo de recibo', ' modelo do recibo',
                 ' modelo da ficha', ' modelo de matricula', ' modelo de certificado', ' modelo de declaracao', ' boletim de matricula', ' o nosso modelo', ' modelo da escola'],
-     'texto': 'O Boletim de Matrícula sai numa única página, com o Tipo de Deficiência, se o aluno é repetente (e então só as disciplinas que vai frequentar) e a fotografia meio corpo quando existe. Ele, a Ficha do Aluno, o Recibo, a Declaração e o Certificado têm duas possibilidades: Automático (o modelo do SIGE) ou Importado (o ficheiro Word ou PDF da própria escola). '
+     'texto': 'O Boletim de Matrícula sai numa única página, com o Tipo de Deficiência, se o aluno é repetente (e então só as disciplinas que vai frequentar) e a fotografia meio corpo quando existe; termina, depois das assinaturas, com a data e a hora em que foi processado. Ele, a Ficha do Aluno, o Recibo, a Declaração e o Certificado têm duas possibilidades: Automático (o modelo do SIGE) ou Importado (o ficheiro Word ou PDF da própria escola). '
               'O botão Modelos está na Central de Impressão, em Alunos & Matrículas, em Certificados & Declarações e em Propinas (Modelo do recibo). Gerem-no a Direcção e a Secretaria; o Financeiro só o do recibo. '
               'Ao importar (até 5 MB), o sistema detecta os campos e fica logo configurado: mostra o que reconheceu e o que não reconheceu. Reconhece marcadores como {{nome_completo}} ou «Nome do pai», '
               'etiquetas seguidas de espaço em branco (Nome: ____), tabelas com a célula ao lado vazia, campos de formulário PDF e a tabela das disciplinas. '
@@ -194,7 +200,7 @@ GUIAS = [
               'Quem escolhe os documentos que a levam é a Direcção da escola, em Definições & Logótipo (escolha o Ano Lectivo e Buscar): na tabela «Documento», a coluna «Moldura (PDF)» tem uma caixa por documento '
               '(pautas, actas, cadernetas, boletins, declarações, certificados, termos de exame, fichas, recibos, guias, listas e mapas estatísticos); marque os que a devem levar, ou use a caixa do cabeçalho da coluna para marcar ou desmarcar todos. '
               'Fica gravado na hora e vale para os documentos emitidos a seguir; o olho ao lado de cada documento descarrega uma amostra que já mostra a escolha. '
-              'Sem escolha, mantém-se o que já havia: acta, caderneta, boletim, declaração, certificado e recibo levam moldura e os restantes não. '
+              'Sem escolha, levam moldura a acta, a caderneta, o boletim, a declaração e o certificado; o recibo (normal e em duplicado) e os restantes saem sem ela. '
               'A moldura nunca toca no texto nem nas tabelas: em documentos de margens estreitas (como as pautas), o conteúdo dessa página reduz-se um pouco para caber dentro dela. '
               'A folha de resposta nunca leva moldura, por causa da leitura óptica, e os ficheiros Excel e Word não são afectados.'},
     {'id': 'cor_titulo_documentos_guia', 'destino': 'escola', 'rotulo': 'Abrir Definições da escola',

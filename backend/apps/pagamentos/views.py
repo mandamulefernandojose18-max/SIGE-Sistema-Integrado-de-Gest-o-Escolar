@@ -1,3 +1,4 @@
+from apps.pagamentos.metodos import PEDIDO_SEM_METODO, metodo_oficial
 from apps.lixeira.services import enviar_para_lixeira
 from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework import permissions
@@ -30,6 +31,15 @@ from common.permissions.rbac import IsEscolaAdmin
 from common.permissions.perfis import EQUIPA, FINANCAS, PEDAGOGICA, SECRETARIA, PorPerfil
 
 logger = logging.getLogger(__name__)
+
+
+def _primeira_mensagem(erros):
+    """A primeira mensagem de um dicionário de erros do DRF, em texto corrido."""
+    if isinstance(erros, dict):
+        erros = list(erros.values())
+    if isinstance(erros, (list, tuple)):
+        return next((m for m in (_primeira_mensagem(e) for e in erros) if m), "")
+    return str(erros)
 
 
 class PlanoPagamentoEscolaViewSet(viewsets.ModelViewSet):
@@ -110,7 +120,8 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = FINANCAS
     # o portal chega à acção só para receber 404/403 sobre o registo; quem confirma é a escola
-    perfis_por_accao = {'liquidar': FINANCAS | SECRETARIA | {'ALUNO', 'ENCARREGADO'}}
+    perfis_por_accao = {'liquidar': FINANCAS | SECRETARIA | {'ALUNO', 'ENCARREGADO'},
+                        'contas_escola': FINANCAS}   # além da Direcção
     perfis_leitura = FINANCAS | SECRETARIA | {'ALUNO', 'ENCARREGADO'}
 
     def get_queryset(self):
@@ -207,6 +218,31 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         qs = self.get_queryset()
         return Response({'success': True, 'data': PagamentoSerializer(qs, many=True).data})
 
+    @action(detail=False, methods=['get', 'put'], url_path='contas-escola')
+    def contas_escola(self, request):
+        """Contas de pagamento da escola (M-Pesa, e-Mola, bancos). O portal recebe-as em /alunos/me/pagamentos."""
+        from common.utils.tenant import get_tenant_escola
+        from .contas import ContasPagamentoSerializer, contas_da_escola, formas_da_escola
+        from .models import ContasPagamentoEscola
+        if getattr(request.user, 'role', '') in ('ALUNO', 'ENCARREGADO'):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('As contas da sua escola aparecem em As Minhas Propinas.')
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Seleccione a escola.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if request.method == 'PUT':
+            serializer = ContasPagamentoSerializer(data=request.data)
+            if not serializer.is_valid():
+                return Response({'success': False, 'message': _primeira_mensagem(serializer.errors),
+                                 'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+            registo, _ = ContasPagamentoEscola.objects.update_or_create(escola=escola, defaults=dict(serializer.validated_data))
+            registrar_auditoria(request.user, escola, 'PAGAMENTO', 'ATUALIZACAO', registo.id,
+                                'Contas de pagamento da escola actualizadas')
+
+        dados = contas_da_escola(escola)
+        return Response({'success': True, 'data': {**dados, 'formas': formas_da_escola(dados)}})
+
     @action(detail=True, methods=['post'], url_path='liquidar')
     def liquidar(self, request, pk=None):
         pagamento = self.get_object()
@@ -220,34 +256,25 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         valor_pago = serializer.validated_data.get('valor_pago') or pagamento.valor
-        metodo_raw = serializer.validated_data.get('metodo_pagamento', 'MPESA')
+        codigo = metodo_oficial(serializer.validated_data['metodo_pagamento'])
+        if not codigo:
+            return Response({'success': False, 'message': PEDIDO_SEM_METODO}, status=status.HTTP_400_BAD_REQUEST)
+        from .contas import recusa_forma
+        recusa = recusa_forma(pagamento.escola, codigo)
+        if recusa:
+            return Response({'success': False, 'message': recusa}, status=status.HTTP_400_BAD_REQUEST)
         telefone = serializer.validated_data.get('telefone', '').strip()
         referencia = serializer.validated_data.get('referencia', '').strip()
 
-        # Normalização canónica de método para o sistema e telecomunicações de Moçambique
-        metodo_upper = str(metodo_raw).upper().replace(' ', '').replace('-', '')
-        if 'MPESA' in metodo_upper:
-            metodo_oficial = 'MPESA'
-            nome_metodo = 'M-Pesa (Vodacom)'
-        elif 'EMOLA' in metodo_upper:
-            metodo_oficial = 'EMOLA'
-            nome_metodo = 'e-Mola (Movitel)'
-        elif 'POS' in metodo_upper or 'CARTAO' in metodo_upper:
-            metodo_oficial = 'POS'
-            nome_metodo = 'POS / Cartão Bancário'
-        elif 'TRANSFERENCIA' in metodo_upper or 'BANCO' in metodo_upper:
-            metodo_oficial = 'TRANSFERENCIA'
-            nome_metodo = 'Transferência Bancária'
-        else:
-            metodo_oficial = 'NUMERARIO'
-            nome_metodo = 'Numerário'
+        nome_metodo = {'MPESA': 'M-Pesa (Vodacom)', 'EMOLA': 'e-Mola (Movitel)', 'POS': 'POS / Cartão Bancário',
+                       'TRANSFERENCIA': 'Transferência Bancária', 'NUMERARIO': 'Numerário'}[codigo]
 
         # Tudo ou nada: o número do recibo (REC-AAAA-NNNNN, por escola e ano) só se consome se o pagamento ficar gravado
         with transaction.atomic():
             pagamento.valor_pago = valor_pago
             pagamento.status = 'PAGO'
             pagamento.data_pagamento = timezone.now().date()
-            pagamento.metodo_pagamento = metodo_oficial
+            pagamento.metodo_pagamento = codigo
             if not pagamento.recibo_numero:
                 pagamento.recibo_numero = proximo_numero(pagamento.escola, 'REC')
             pagamento.save()
@@ -261,7 +288,7 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             'message': f"{msg_detalhes} Recibo Oficial: {pagamento.recibo_numero}",
             'data': PagamentoSerializer(pagamento).data,
             'recibo_numero': pagamento.recibo_numero,
-            'metodo_pagamento': metodo_oficial,
+            'metodo_pagamento': codigo,
             'metodo_nome': nome_metodo,
             'telefone': telefone,
             'referencia': referencia

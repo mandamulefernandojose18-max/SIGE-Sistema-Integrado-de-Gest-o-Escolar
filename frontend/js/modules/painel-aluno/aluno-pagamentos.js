@@ -11,6 +11,8 @@ async function carregarAlunoPagamentos(anoFiltro) {
     if (res.success && Array.isArray(res.data)) {
       const pagamentos = res.data;
       window.listaAlunoPagamentos = pagamentos;
+      window.contasEscolaAluno = res.contas_escola || null;
+      document.getElementById('btnContasEscolaAluno')?.classList.toggle('d-none', !contasEscolaAlunoHtml());
 
       const t = calcularTotaisPagamentos(pagamentos);
       const totalPago = t.pago;
@@ -88,6 +90,30 @@ async function carregarAlunoPagamentos(anoFiltro) {
   }
 }
 
+// Só o que a escola cadastrou; sem contas não se mostra nada
+function contasEscolaAlunoHtml() {
+  const c = window.contasEscolaAluno || {};
+  const linha = (rotulo, dados) => `<div class="d-flex justify-content-between gap-3 small mb-1"><span class="text-muted fw-semibold">${rotulo}</span><span class="text-end">${dados}</span></div>`;
+  const linhas = [];
+  if (c.numerario_aceita) linhas.push(linha('Numerário', escapeHtml(c.numerario_local || 'Aceite')));
+  if (c.pos_aceita) linhas.push(linha('Cartão (POS)', 'Aceite'));
+  if (c.mpesa_numero) linhas.push(linha('M-Pesa', `<strong>${escapeHtml(c.mpesa_numero)}</strong> · ${escapeHtml(c.mpesa_titular || '')}`));
+  if (c.emola_numero) linhas.push(linha('e-Mola', `<strong>${escapeHtml(c.emola_numero)}</strong> · ${escapeHtml(c.emola_titular || '')}`));
+  (c.bancos || []).forEach(b => linhas.push(linha(escapeHtml(b.banco),
+    [b.conta && `Conta <strong>${escapeHtml(b.conta)}</strong>`, b.nib && `NIB <strong>${escapeHtml(b.nib)}</strong>`, escapeHtml(b.titular || '')].filter(Boolean).join(' · '))));
+  return linhas.length ? `<div class="p-3 mb-3 rounded border">${linhas.join('')}</div>` : '';
+}
+
+function modalContasEscolaAluno() {
+  abrirModal('Contas de Pagamento da Escola', contasEscolaAlunoHtml());
+}
+
+function opcoesCarteiraAluno() {
+  const c = window.contasEscolaAluno || {};
+  const todas = [['MPESA', c.mpesa_numero, '🔴 M-Pesa (Vodacom - 84 / 85)'], ['EMOLA', c.emola_numero, '🟡 e-Mola (Movitel - 86 / 87)']];
+  return todas.filter(o => o[1]).map(o => `<option value="${o[0]}">${o[2]}</option>`).join('');
+}
+
 function modalPagarSaldoCarteiraAluno(id, valor, descricao, mesRef) {
   const descSegura = escapeHtml(descricao || 'Mensalidade Escolar');
   const valorFormatado = formatarMoeda(valor);
@@ -105,11 +131,13 @@ function modalPagarSaldoCarteiraAluno(id, valor, descricao, mesRef) {
         </div>
       </div>
 
+      ${contasEscolaAlunoHtml()}
+
       <div class="mb-3">
         <label class="form-label small fw-semibold">Seleccione a Carteira Móvel *</label>
-        <select id="alunoLiqMetodo" class="form-select" required onchange="aoMudarCarteiraAluno()">
-          <option value="MPESA">🔴 M-Pesa (Vodacom - 84 / 85)</option>
-          <option value="EMOLA">🟡 e-Mola (Movitel - 86 / 87)</option>
+        <select id="alunoLiqMetodo" class="form-select" required onchange="aoMudarCarteiraAluno()" ${opcoesCarteiraAluno() ? '' : 'disabled'}>
+          <option value="" selected disabled>${opcoesCarteiraAluno() ? '— Seleccione a carteira que usou —' : 'Aguarde o cadastro das contas pela escola'}</option>
+          ${opcoesCarteiraAluno()}
         </select>
       </div>
 
@@ -135,7 +163,7 @@ function modalPagarSaldoCarteiraAluno(id, valor, descricao, mesRef) {
 
       <div class="d-flex justify-content-end gap-2 pt-2 border-top">
         <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
-        <button type="submit" id="btnAlunoPagar" class="btn btn-success fw-bold">
+        <button type="submit" id="btnAlunoPagar" class="btn btn-success fw-bold" ${opcoesCarteiraAluno() ? '' : 'disabled'}>
           <i class="bi bi-send me-1"></i> Enviar Comunicação
         </button>
       </div>
@@ -162,7 +190,8 @@ async function confirmarPagamentoSaldoAluno(event, id) {
   if (btn) btn.disabled = true;
 
   try {
-    const metodo = document.getElementById('alunoLiqMetodo')?.value || 'MPESA';
+    const metodo = document.getElementById('alunoLiqMetodo')?.value || '';
+    if (!metodo) { mostrarNotificacao('Seleccione a carteira móvel que usou.', 'warning'); return; }
     const telefone = document.getElementById('alunoLiqTelefone')?.value?.trim() || '';
     const referencia = document.getElementById('alunoLiqReferencia')?.value?.trim() || '';
 

@@ -46,7 +46,9 @@ COM_MARCA = tuple(d[0] for d in DOCUMENTOS if d[2])
 MARCA_NATIVA = ('acta', 'caderneta', 'boletim', 'declaracao', 'certificado', 'recibo')
 # Moldura «Losangos» da página: os mesmos geradores desenham-na sozinhos (têm margem de 1 cm); nos restantes só sai
 # quando a escola a escolhe, sobreposta ao PDF já pronto. A folha de resposta nunca a leva (leitura óptica).
-MOLDURA_NATIVA = MARCA_NATIVA
+# O recibo sai sem moldura; a escola ainda a pode marcar em Definições.
+SEM_MOLDURA_POR_OMISSAO = ('recibo',)
+MOLDURA_NATIVA = tuple(c for c in MARCA_NATIVA if c not in SEM_MOLDURA_POR_OMISSAO)
 SEM_MOLDURA = ('folha_resposta',)
 COM_MOLDURA = tuple(c for c in CHAVES if c not in SEM_MOLDURA)
 

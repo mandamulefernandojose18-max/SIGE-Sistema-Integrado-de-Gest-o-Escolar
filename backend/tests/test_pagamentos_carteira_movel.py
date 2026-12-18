@@ -1,6 +1,7 @@
 import pytest
 from rest_framework.test import APIClient
 from django.utils import timezone
+from tests.contas_teste import configurar_formas
 from apps.accounts.models import Usuario
 from apps.tenants.models import Escola, Plano
 from apps.turmas.models import Turma
@@ -14,7 +15,7 @@ class TestPagamentoSaldoCarteiraMovel:
         self.client = APIClient()
         self.saas_plano = Plano.objects.create(nome='SAAS_PLANO_TESTE', preco=5000, duracao_dias=30)
 
-        # Escola A
+        # Escola A (com as formas de pagamento configuradas, no fim do bloco)
         self.escola_a = Escola.objects.create(
             nome='Escola Secundária de Massinga',
             nif_cnpj='NIF_MAS_001',
@@ -22,6 +23,7 @@ class TestPagamentoSaldoCarteiraMovel:
             status='ATIVA',
             plano=self.saas_plano
         )
+        configurar_formas(self.escola_a)
         self.admin_a = Usuario.objects.create_user(
             email='admin.mas@sige.edu.mz',
             password='Password123!',

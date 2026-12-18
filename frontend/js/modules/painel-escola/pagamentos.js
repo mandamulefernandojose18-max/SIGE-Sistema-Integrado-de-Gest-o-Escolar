@@ -141,6 +141,7 @@ function modalLiquidarSaldoCarteira(id, valor, alunoNome, descricao) {
       <div class="mb-3">
         <label class="form-label small fw-semibold">Método de Liquidação *</label>
         <select id="liqMetodo" class="form-select" required onchange="aoMudarMetodoLiquidacao()">
+          <option value="" selected disabled>— Seleccione a forma de pagamento —</option>
           <option value="MPESA">🔴 M-Pesa (Vodacom)</option>
           <option value="EMOLA">🟡 e-Mola (Movitel)</option>
           <option value="POS">💳 POS / Cartão Bancário</option>
@@ -149,7 +150,7 @@ function modalLiquidarSaldoCarteira(id, valor, alunoNome, descricao) {
         </select>
       </div>
 
-      <div id="boxCamposCarteiraMovel" class="p-3 mb-3 rounded border border-warning bg-warning bg-opacity-10">
+      <div id="boxCamposCarteiraMovel" class="p-3 mb-3 rounded border border-warning bg-warning bg-opacity-10" style="display:none">
         <div class="d-flex align-items-center gap-2 mb-2">
           <i class="bi bi-phone-fill text-warning fs-5"></i>
           <strong class="small text-dark" id="liqCarteiraLabel">Carteira Móvel M-Pesa (Vodacom)</strong>
@@ -182,6 +183,7 @@ function modalLiquidarSaldoCarteira(id, valor, alunoNome, descricao) {
       </div>
     </form>
   `);
+  sigeRestringirFormas('liqMetodo');
 }
 
 function aoMudarMetodoLiquidacao() {
@@ -210,7 +212,8 @@ async function confirmarLiquidacaoSaldo(event, id) {
   if (btn) btn.disabled = true;
 
   try {
-    const metodo = document.getElementById('liqMetodo')?.value || 'MPESA';
+    const metodo = document.getElementById('liqMetodo')?.value || '';
+    if (!metodo) { mostrarNotificacao('Seleccione a forma de pagamento.', 'warning'); return; }
     const valorPago = Number(document.getElementById('liqValorPago')?.value || 0);
     const telefone = document.getElementById('liqTelefone')?.value?.trim() || '';
     const referencia = document.getElementById('liqReferencia')?.value?.trim() || '';

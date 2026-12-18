@@ -1,3 +1,5 @@
+from apps.pagamentos.contas import carteiras_da_escola, contas_da_escola
+from apps.pagamentos.metodos import metodo_oficial
 from apps.lixeira.services import enviar_para_lixeira
 from apps.lixeira.services import LixeiraDestroyMixin
 from rest_framework import permissions
@@ -575,7 +577,9 @@ class AlunoMePagamentosView(APIView):
             'comunicado_em': p.comunicado_em,
             'comunicado_referencia': p.comunicado_referencia
         } for p in pagamentos]
-        return Response({'success': True, 'data': data})
+        aluno = Aluno.objects.filter(id=alvo).select_related('escola').first()
+        return Response({'success': True, 'data': data,
+                         'contas_escola': contas_da_escola(aluno.escola if aluno else None)})
 
     def post(self, request):
         ids = educandos_ids(request.user)
@@ -593,12 +597,21 @@ class AlunoMePagamentosView(APIView):
 
         if pagamento.status in ('PAGO', 'CANCELADO'):
             return Response({'success': False, 'message': 'Esta mensalidade não está em dívida.'}, status=status.HTTP_400_BAD_REQUEST)
+        registadas = carteiras_da_escola(contas_da_escola(pagamento.escola))
+        if not registadas:
+            return Response({'success': False, 'message': 'Aguarde o cadastro das contas pela escola.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if metodo_oficial(request.data.get('metodo_pagamento')) not in (None, *registadas):
+            return Response({'success': False, 'message': 'A escola não tem essa carteira móvel registada.'},
+                            status=status.HTTP_400_BAD_REQUEST)
         referencia = str(request.data.get('referencia', '')).strip()[:100]
         if not referencia:
             return Response({'success': False, 'message': 'Indique a referência da transacção (está na mensagem do M-Pesa ou e-Mola).'},
                             status=status.HTTP_400_BAD_REQUEST)
-        metodo = str(request.data.get('metodo_pagamento', 'MPESA')).upper().replace(' ', '').replace('-', '')
-        metodo = 'EMOLA' if 'EMOLA' in metodo else 'MPESA'
+        metodo = metodo_oficial(request.data.get('metodo_pagamento'))
+        if metodo not in ('MPESA', 'EMOLA'):
+            return Response({'success': False, 'message': 'Seleccione a carteira móvel que usou: M-Pesa ou e-Mola.'},
+                            status=status.HTTP_400_BAD_REQUEST)
 
         # O portal só COMUNICA o pagamento: o estado, o valor pago e o recibo são da escola, depois de confirmar.
         pagamento.comunicado_em = timezone.now()

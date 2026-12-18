@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from rest_framework import serializers
+from apps.pagamentos.metodos import PEDIDO_SEM_METODO
 from common.isolamento import IsolamentoEscolaMixin
 from .models import Pagamento, PlanoPagamentoEscola
 from apps.alunos.models import Aluno
@@ -110,7 +111,7 @@ class PagamentoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
 
 class LiquidarPagamentoSerializer(serializers.Serializer):
     valor_pago = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, min_value=Decimal('0.01'))   # nunca ≤ 0 (dava erro 500)
-    metodo_pagamento = serializers.CharField(default='MPESA')
+    metodo_pagamento = serializers.CharField(error_messages={'required': PEDIDO_SEM_METODO, 'blank': PEDIDO_SEM_METODO})   # sem valor por omissão
     telefone = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
     referencia = serializers.CharField(max_length=100, required=False, allow_blank=True, default='')
 

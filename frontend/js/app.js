@@ -2620,6 +2620,7 @@ const MENUS_POR_PAINEL = {
     { id: 'ocorrencias', titulo: 'Ocorrências Disciplinares', icone: 'bi-exclamation-octagon-fill text-warning', categoria: 'Secretaria & Expediente' },
     { id: 'impressao', titulo: 'Central de Impressão', icone: 'bi-printer-fill', categoria: 'Secretaria & Expediente' },
     { id: 'pagamentos', titulo: 'Propinas & Mensalidades', icone: 'bi-cash-coin', categoria: 'Gestão Financeira & Bens' },
+    { id: 'contas-pagamento', titulo: 'Contas de Pagamento', icone: 'bi-bank', categoria: 'Gestão Financeira & Bens' },
     { id: 'despesas', titulo: 'Receitas & Despesas (Aprovação)', icone: 'bi-wallet-fill text-danger', categoria: 'Gestão Financeira & Bens' },
     { id: 'comunicados', titulo: 'Comunicados Oficiais', icone: 'bi-megaphone-fill text-primary', categoria: 'Comunicação' }
   ],
@@ -2705,6 +2706,7 @@ const MENUS_POR_PAINEL = {
   'painel-financeiro': [
     { id: 'dashboard', titulo: 'Visão Geral Financeira', icone: 'bi-grid-1x2-fill', categoria: 'Financeiro & Tesouraria' },
     { id: 'pagamentos', titulo: 'Mensalidades & Propinas', icone: 'bi-cash-coin', categoria: 'Financeiro & Tesouraria' },
+    { id: 'contas-pagamento', titulo: 'Contas de Pagamento', icone: 'bi-bank', categoria: 'Financeiro & Tesouraria' },
     { id: 'despesas', titulo: 'Receitas, Despesas & Caixa', icone: 'bi-wallet-fill text-danger', categoria: 'Financeiro & Tesouraria' },
     { id: 'impressao', titulo: 'Central de Impressão de Recibos', icone: 'bi-printer-fill', categoria: 'Financeiro & Tesouraria' },
     { id: 'prompt-gateway', titulo: 'Gateway SMS & Pagamentos', icone: 'bi-broadcast-pin text-warning', categoria: 'Financeiro & Tesouraria' },
@@ -2748,6 +2750,7 @@ const MENUS_POR_PAINEL = {
     { id: 'ocorrencias', titulo: 'Ocorrências Disciplinares', icone: 'bi-exclamation-octagon-fill text-warning', categoria: 'Secretaria & Expediente' },
     { id: 'impressao', titulo: 'Central de Impressão', icone: 'bi-printer-fill', categoria: 'Secretaria & Expediente' },
     { id: 'pagamentos', titulo: 'Propinas & Mensalidades', icone: 'bi-cash-coin', categoria: 'Gestão Financeira & Bens' },
+    { id: 'contas-pagamento', titulo: 'Contas de Pagamento', icone: 'bi-bank', categoria: 'Gestão Financeira & Bens' },
     { id: 'despesas', titulo: 'Receitas & Despesas (Aprovação)', icone: 'bi-wallet-fill text-danger', categoria: 'Gestão Financeira & Bens' },
     { id: 'comunicados', titulo: 'Comunicados Oficiais', icone: 'bi-megaphone-fill text-primary', categoria: 'Comunicação' }
   ]
@@ -4689,7 +4692,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4719,6 +4722,7 @@ async function navegarPara(viewId) {
     if (typeof carregarPainelSaaS === 'function') carregarPainelSaaS();
   }
   if (viewId === 'escola') carregarEscolaETurmas();
+  if (viewId === 'contas-pagamento' && typeof window.carregarContasPagamento === 'function') window.carregarContasPagamento();
   if (viewId === 'turmas') carregarTurmas();
   if (viewId === 'plano-curricular') { if (typeof window.carregarPlanoCurricular === 'function') window.carregarPlanoCurricular(); return; }
   if (viewId === 'alunos') carregarAlunos();
@@ -15146,19 +15150,31 @@ async function carregarPagamentos() {
 }
 
 async function liquidarPagamento(id, valor) {
-  if (!confirm(`Confirmar recebimento e liquidação da quantia de ${valor.toLocaleString('pt-PT')} MZN?`)) return;
+  // A forma de pagamento é escolhida por quem recebe, na janela de liquidação (módulo das cobranças).
+  if (typeof modalLiquidarSaldoCarteira !== 'function') {
+    mostrarNotificacao('Abra Propinas & Mensalidades para liquidar e escolher a forma de pagamento.', 'warning');
+    return;
+  }
+  return modalLiquidarSaldoCarteira(id, valor, '', '');
+}
+
+// Só as formas de pagamento que a escola configurou em Finanças → Contas de Pagamento
+async function sigeRestringirFormas(selectId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  if (!sel.dataset.todas) sel.dataset.todas = sel.innerHTML;
+  sel.disabled = true;
   try {
-    const res = await apiFetch(`/api/v1/pagamentos/${id}/liquidar`, {
-      method: 'POST',
-      body: JSON.stringify({ valor_pago: Number(valor), metodo_pagamento: 'NUMERARIO_OU_POS' })
-    });
-    if (res.success) {
-      mostrarNotificacao('Pagamento liquidado com sucesso! A emitir recibo oficial...', 'success');
-      await carregarPagamentos();
-      await abrirModalReciboPagamento(id);
-    }
-  } catch (err) {
-    alert('Erro ao liquidar pagamento: ' + (err.message || ''));
+    const res = await apiFetch('/api/v1/pagamentos/contas-escola/');
+    if (!res?.success) throw new Error(res?.message || '');
+    const formas = res.data.formas || [];
+    sel.innerHTML = sel.dataset.todas;
+    [...sel.options].forEach(o => { if (o.value && !formas.includes(o.value)) o.remove(); });
+    if (!formas.length) sel.options[0].textContent = 'Cadastre primeiro em Finanças → Contas de Pagamento';
+    sel.value = '';
+    sel.disabled = !formas.length;
+  } catch (_) {
+    sel.disabled = false;   // o servidor recusa o que não estiver configurado
   }
 }
 
@@ -15819,7 +15835,7 @@ async function abrirModalReciboPagamento(pagamentoId) {
             <tr><th class="bg-light">Valor Cobrado:</th><td><strong>${formatarMoeda(d.pagamento.valor || 0)}</strong> <span class="text-muted ms-1 fst-italic">(${d.pagamento.valor_extenso || converterNumeroExtensoMeticais(d.pagamento.valor || 0)})</span></td></tr>
             <tr><th class="bg-light">Valor Liquidado:</th><td class="fw-bold ${textClass} fs-6">${isPago ? `${formatarMoeda(d.pagamento.valor_pago || d.pagamento.valor || 0)} <span class="text-success ms-1 fst-italic">(${d.pagamento.valor_pago_extenso || converterNumeroExtensoMeticais(d.pagamento.valor_pago || d.pagamento.valor || 0)})</span>` : '0,00 MZN (Zero meticais — Aguardando Liquidação)'}</td></tr>
             <tr><th class="bg-light">Estado / Situação:</th><td><span class="badge ${statusClass} fs-6">${statusLabel}</span></td></tr>
-            <tr><th class="bg-light">Forma de Liquidação:</th><td>${isPago ? escapeHtml(d.pagamento.metodo_pagamento || '-') : 'Pendente de Liquidação'}</td></tr>
+            <tr><th class="bg-light">Forma de Liquidação:</th><td>${isPago ? escapeHtml(d.pagamento.metodo_pagamento || '---') : 'Pendente de Liquidação'}</td></tr>
             <tr><th class="bg-light">Data de Confirmação:</th><td>${isPago ? String(d.pagamento.data_pagamento || '-').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1') : 'Aguardando Confirmação'}</td></tr>
           </table>
         </div>
@@ -17355,7 +17371,7 @@ function renderizarRecibo(d) {
         <tr><th class="bg-light">Descrição da Taxa:</th><td>${d.pagamento.descricao || '-'}</td></tr>
         <tr><th class="bg-light">Mês de Referência:</th><td><code>${d.pagamento.mes_referencia || '-'}</code></td></tr>
         <tr><th class="bg-light">Valor Pago:</th><td class="fw-bold text-success fs-6">${formatarMoeda(d.pagamento.valor || 0)} <span class="text-muted ms-1 fst-italic">(${d.pagamento.valor_extenso || converterNumeroExtensoMeticais(d.pagamento.valor || 0)})</span></td></tr>
-        <tr><th class="bg-light">Forma de Liquidação:</th><td>${d.pagamento.metodo_pagamento || 'Depósito / Transferência'}</td></tr>
+        <tr><th class="bg-light">Forma de Liquidação:</th><td>${d.pagamento.metodo_pagamento || '---'}</td></tr>
         <tr><th class="bg-light">Data do Pagamento:</th><td>${new Date(d.pagamento.pago_em || Date.now()).toLocaleDateString('pt-PT')}</td></tr>
       </table>
     </div>

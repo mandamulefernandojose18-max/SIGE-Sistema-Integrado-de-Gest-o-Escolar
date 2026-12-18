@@ -320,3 +320,23 @@ class ItemPatrimonio(models.Model):
 
     def __str__(self):
         return f'{self.codigo} - {self.nome} ({self.quantidade} un)'
+
+
+class ContasPagamentoEscola(models.Model):
+    """Contas onde os alunos pagam à SUA escola. Nada a ver com as contas do Super Admin (assinaturas SaaS)."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.OneToOneField('tenants.Escola', on_delete=models.CASCADE, related_name='contas_pagamento')
+    mpesa_numero = models.CharField(max_length=9, blank=True, default='')
+    mpesa_titular = models.CharField(max_length=150, blank=True, default='')
+    emola_numero = models.CharField(max_length=9, blank=True, default='')
+    emola_titular = models.CharField(max_length=150, blank=True, default='')
+    bancos = models.JSONField(default=list, blank=True)   # [{banco, conta, nib, titular}]
+    numerario_aceita = models.BooleanField(default=False)
+    pos_aceita = models.BooleanField(default=False)
+    numerario_local = models.CharField(max_length=150, blank=True, default='')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'sige_contas_pagamento_escola'
+        verbose_name = 'Contas de pagamento da escola'
+        verbose_name_plural = 'Contas de pagamento das escolas'

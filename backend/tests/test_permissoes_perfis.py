@@ -13,6 +13,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from tests.contas_teste import configurar_formas
 from apps.accounts.models import Usuario
 from apps.alunos.models import Aluno
 from apps.tenants.models import Escola, Plano
@@ -96,6 +97,7 @@ def mundo(db):
         pass
     m = M()
     m.escola = _escola('0101S009', '100000009')
+    configurar_formas(m.escola)
     m.outra = _escola('0101S010', '100000010')
     m.director = _utilizador('DIRECTOR_ESCOLA', m.escola)
     m.f = Fabrica(m.escola, m.director)

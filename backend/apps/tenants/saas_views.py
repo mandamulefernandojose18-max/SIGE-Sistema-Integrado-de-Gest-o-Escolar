@@ -771,6 +771,10 @@ class SaasCoordenadasPagamentoView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        # Contas do Super Admin: só servem para as assinaturas das instituições, não para propinas
+        if getattr(request.user, 'role', '') in ('ALUNO', 'ENCARREGADO', 'PROFESSOR'):
+            return Response({'success': False, 'message': 'Acesso restrito à gestão da assinatura da instituição.'},
+                            status=status.HTTP_403_FORBIDDEN)
         coord = SaasCoordenadasPagamento.get_singleton()
         return Response({
             'success': True,

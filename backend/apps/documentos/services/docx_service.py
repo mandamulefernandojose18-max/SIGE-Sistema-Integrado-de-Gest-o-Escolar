@@ -1446,7 +1446,7 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
         val_liq = getattr(pagamento, 'valor_pago', None) or pagamento.valor
         valor_liq = formatar_valor_com_extenso(val_liq, 'MT')
         estado_txt = "PAGO"
-        metodo_txt = str(getattr(pagamento, 'metodo_pagamento', 'MPESA') or 'MPESA')
+        metodo_txt = str(getattr(pagamento, 'metodo_pagamento', None) or '---')
         data_conf_txt = str(getattr(pagamento, 'data_pagamento', None) or pagamento.created_at)[:10]
     else:
         valor_liq = "0 MT (Zero meticais) — Aguardando Liquidação"

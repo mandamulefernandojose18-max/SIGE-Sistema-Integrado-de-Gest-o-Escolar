@@ -606,12 +606,15 @@ def desenhar_moldura_e_marca_dagua(canvas, doc, moldura='simples', marca_dagua=T
       (ver `desenhar_moldura_losangos`); os dois nomes mantêm-se para não mexer nos pontos de chamada.
     - moldura=None ou 'nenhuma': sem moldura.
     A moldura cabe na margem de 1.0 cm dos documentos. A escola pode escolher, em Definições, os documentos
-    que a levam: sem escolha mantém-se (leva); com «Não» este documento sai sem moldura.
+    que a levam: sem escolha leva-a (excepto o recibo); com «Não» este documento sai sem moldura.
     """
     canvas.saveState()
     width, height = doc.pagesize
 
-    if moldura and moldura != 'nenhuma' and identidade_visual.moldura_escolha(escola) is not False:
+    escolha = identidade_visual.moldura_escolha(escola)
+    if escolha is None:   # sem escolha da escola: o recibo não leva moldura, os restantes levam
+        escolha = identidade_visual.tipo_actual() not in identidade_visual.SEM_MOLDURA_POR_OMISSAO
+    if moldura and moldura != 'nenhuma' and escolha:
         desenhar_moldura_losangos(canvas, width, height)
         identidade_visual.moldura_tratada()
 
@@ -2850,14 +2853,23 @@ def construir_elementos_matricula(aluno, escola):
         ]))
         elements.append(tabela)
 
+    processado = Paragraph(
+        f"Processado por Computador aos {datetime.datetime.now().strftime('%d/%m/%Y às %H:%M:%S')} &bull; Autenticação Digital SIGE",
+        ParagraphStyle('ProcessadoMatricula', alignment=1, fontSize=8, leading=10, fontName='Times-Italic', textColor=colors.HexColor('#64748b'))
+    )
     assinaturas = Table([
         ['O Aluno / Encarregado de Educação', 'A Secretaria Escolar', 'O Director da Escola'],
         ['\n_______________________', '\n_______________________', '\n_______________________'],
+        [processado, '', ''],   # última coisa do boletim, depois das três assinaturas
     ], colWidths=[6.0 * cm] * 3)
     assinaturas.setStyle(TableStyle([
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('FONTNAME', (0, 0), (-1, -1), 'Times-Roman'),
         ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('SPAN', (0, 2), (-1, 2)),
+        ('TOPPADDING', (0, 2), (-1, 2), 2),
+        ('BOTTOMPADDING', (0, 2), (-1, 2), 0),
+        ('TOPPADDING', (0, 0), (-1, 0), 0),
     ]))
     return [_PaginaUnica(elements, assinaturas)]
 
@@ -2905,7 +2917,7 @@ def _html_seguro(texto):
 def gerar_matricula_pdf(aluno, escola, orientacao='portrait') -> bytes:
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=obter_tamanho_pagina(orientacao, padrao='portrait'),
-                            rightMargin=1.5 * cm, leftMargin=1.5 * cm, topMargin=1.0 * cm, bottomMargin=1.0 * cm)
+                            rightMargin=1.5 * cm, leftMargin=1.5 * cm, topMargin=0.7 * cm, bottomMargin=0.6 * cm)
     doc.build(construir_elementos_matricula(aluno, escola))
     return buffer.getvalue()
 
@@ -2965,7 +2977,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         estado_str = '<font color="#15803d"><b>PAGO</b></font>'
         val_liq = getattr(pagamento, 'valor_pago', None) or pagamento.valor
         valor_liquidado_str = f"<b>{formatar_valor_com_extenso(val_liq, 'MT')}</b>"
-        metodo_str = str(getattr(pagamento, 'metodo_pagamento', 'MPESA') or 'MPESA')
+        metodo_str = str(getattr(pagamento, 'metodo_pagamento', None) or '---')
         data_confirmacao_str = _data(getattr(pagamento, 'data_pagamento', None) or pagamento.created_at)
     else:
         titulo_doc = f"GUIA DE COBRANÇA (NÃO PAGO) — {num_rec}"
@@ -3157,7 +3169,7 @@ TAMANHO_MEIA_FOLHA = (A4[0], A4[1] / 2.0)
 
 @documento('recibo')
 def gerar_recibo_meia_folha_pdf(pagamento, escola, com_carimbo=False) -> bytes:
-    """Uma via do recibo em meia folha A4 (com moldura e marca de água próprias), para o duplicado."""
+    """Uma via do recibo em meia folha A4 (com a sua marca de água), para o duplicado."""
     pdf = b''
     for escala, denso in ESCALAS_RECIBO[1:]:      # sempre denso: a padronização de 12 pt não cabe em meia folha
         pdf, paginas = _montar_recibo_pdf(pagamento, escola, 'portrait', escala, denso, meia_folha=True,

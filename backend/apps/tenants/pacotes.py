@@ -63,7 +63,7 @@ FUNCIONALIDADE_POR_MENU = {
     'calendario': 'comunicacao', 'transferencias': 'comunicacao', 'comunicados': 'comunicacao', 'crm': 'comunicacao',
     'material-escolar': 'material_escolar',
     'aluno-notas': 'portal_aluno', 'aluno-faltas': 'portal_aluno', 'aluno-calendario': 'portal_aluno',
-    'pagamentos': 'financas', 'despesas': 'financas', 'aluno-pagamentos': 'financas',
+    'pagamentos': 'financas', 'contas-pagamento': 'financas', 'despesas': 'financas', 'aluno-pagamentos': 'financas',
     'auditoria': 'auditoria',
     'provas-anti-ia': 'ia_anti_ia', 'prompt-gateway': 'gateway',
     'folha-resposta': 'folha_resposta', 'correcao-provas': 'correcao_provas',

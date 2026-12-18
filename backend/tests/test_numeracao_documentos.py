@@ -3,6 +3,7 @@ import re
 import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
+from tests.contas_teste import configurar_formas
 from apps.accounts.models import Usuario
 from apps.tenants.models import Escola
 from apps.turmas.models import Turma
@@ -15,8 +16,10 @@ UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-')
 
 
 def nova_escola(sufixo):
-    return Escola.objects.create(nome=f'Escola {sufixo}', nif_cnpj=f'NIF_{sufixo}', email=f'{sufixo.lower()}@sige.edu.mz',
-                                 status='ATIVA', ano_letivo_ativo=str(ANO))
+    escola = Escola.objects.create(nome=f'Escola {sufixo}', nif_cnpj=f'NIF_{sufixo}', email=f'{sufixo.lower()}@sige.edu.mz',
+                                   status='ATIVA', ano_letivo_ativo=str(ANO))
+    configurar_formas(escola)
+    return escola
 
 
 @pytest.mark.django_db

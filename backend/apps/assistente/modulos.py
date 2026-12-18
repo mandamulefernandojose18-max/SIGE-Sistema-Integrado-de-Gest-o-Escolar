@@ -12,7 +12,7 @@ _DIRECCAO = {
     'dashboard', 'escola', 'assinatura-escola', 'usuarios-senhas', 'auditoria', 'calendario', 'turmas', 'horarios', 'professores',
     'atribuicoes-cargos', 'plano-curricular', 'desbloqueio', 'caderneta', 'pautas', 'exames', 'calendario-exames', 'provas-anti-ia',
     'folha-resposta', 'estatisticas-aproveitamento', 'material-escolar', 'sumarios', 'alunos', 'presencas', 'transferencias',
-    'certificados', 'ocorrencias', 'impressao', 'pagamentos', 'despesas', 'comunicados', 'crm', 'assistente-relatorio',
+    'certificados', 'ocorrencias', 'impressao', 'pagamentos', 'contas-pagamento', 'despesas', 'comunicados', 'crm', 'assistente-relatorio',
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
     'coordenadores-pedagogicos', 'regras-pedagogicas', 'homologacao', 'funcionarios-secretaria', 'categorias-deficiencias',
     'prontidao',
@@ -38,7 +38,7 @@ _PROFESSOR = {
 _ALUNO = {
     'aluno-perfil', 'aluno-notas', 'aluno-faltas', 'aluno-calendario', 'horarios', 'aluno-pagamentos', 'material-escolar', 'comunicados',
 }
-_FINANCEIRO = {'dashboard', 'prontidao', 'pagamentos', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados',
+_FINANCEIRO = {'dashboard', 'prontidao', 'pagamentos', 'contas-pagamento', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados',
                'respostas-homologacao'}
 _SUPERADMIN = {'saas', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos', 'assistente-relatorio'}
 

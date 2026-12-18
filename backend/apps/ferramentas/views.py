@@ -1,3 +1,5 @@
+from apps.pagamentos.contas import recusa_forma
+from apps.pagamentos.metodos import PEDIDO_SEM_METODO, carteira_movel, metodo_oficial
 from apps.lixeira.services import enviar_para_lixeira
 """
 SIGE — Módulo de Ferramentas: Gateway SMS, USSD e Pagamentos Móveis
@@ -575,7 +577,7 @@ def api_iniciar_pagamento_movel(request):
     except Exception:
         dados = request.POST
 
-    metodo = (dados.get('metodo') or 'MPESA').upper().strip()
+    metodo = (dados.get('metodo') or '').upper().strip()
     telefone_raw = (dados.get('telefone') or '').strip()
     valor_raw = dados.get('valor') or 0
     aluno_id = dados.get('aluno_id')
@@ -602,6 +604,10 @@ def api_iniciar_pagamento_movel(request):
 
     if metodo == 'EMOLA' and operadora != 'MOVITEL':
         return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Para pagamento via e-Mola, o número deve pertencer à rede Movitel (prefixos 86 ou 87).'}, status=400))
+
+    recusa = recusa_forma(escola, metodo) if escola else None
+    if recusa:
+        return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': recusa}, status=400))
 
     # Obter aluno e pagamento se existirem
     aluno_obj = None
@@ -739,7 +745,7 @@ def api_liquidar_pagamento_manual(request):
 
     pagamento_id = dados.get('pagamento_id')
     aluno_id = dados.get('aluno_id')
-    metodo = (dados.get('metodo') or 'MPESA').upper().strip()
+    metodo = metodo_oficial(dados.get('metodo'))
     valor_raw = dados.get('valor')
     referencia = (dados.get('referencia_transacao') or dados.get('referencia') or '').strip()
     observacoes = (dados.get('observacoes') or '').strip()
@@ -747,6 +753,8 @@ def api_liquidar_pagamento_manual(request):
 
     if not pagamento_id and not aluno_id:
         return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Indique o aluno ou a propina a liquidar.'}, status=400))
+    if not metodo:
+        return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': PEDIDO_SEM_METODO}, status=400))
 
     pagamento_obj = None
     if pagamento_id:
@@ -763,6 +771,9 @@ def api_liquidar_pagamento_manual(request):
 
     if not pagamento_obj:
         return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Não foi encontrada nenhuma propina pendente para este aluno.'}, status=404))
+    recusa = recusa_forma(pagamento_obj.escola, metodo)
+    if recusa:
+        return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': recusa}, status=400))
 
     try:
         valor = Decimal(str(valor_raw)) if valor_raw else pagamento_obj.valor
@@ -838,7 +849,7 @@ def api_reconciliacao_sms_webhook(request):
         dados = request.POST
 
     texto_sms = (dados.get('message') or dados.get('text') or dados.get('content') or dados.get('sms') or '').strip()
-    remetente = (dados.get('from') or dados.get('sender') or 'MPESA').strip()
+    remetente = (dados.get('from') or dados.get('sender') or '').strip()
 
     if not texto_sms:
         return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Texto da mensagem SMS não fornecido.'}, status=400))
@@ -902,7 +913,8 @@ def api_reconciliacao_sms_webhook(request):
             pagamento_liquidado = pagamento_candidato
             recibo_gerado = _novo_numero_recibo(escola, pagamento_candidato, aluno_candidato)
             pagamento_liquidado.status = 'PAGO'
-            pagamento_liquidado.metodo_pagamento = 'MPESA' if 'mpesa' in remetente.lower() else 'EMOLA'
+            # a carteira é a que o remetente (ou o próprio texto) diz; sem prova fica por registar
+            pagamento_liquidado.metodo_pagamento = carteira_movel(remetente, texto_sms)
             pagamento_liquidado.recibo_numero = recibo_gerado
             pagamento_liquidado.valor_pago = valor if valor > 0 else pagamento_liquidado.valor
             pagamento_liquidado.data_pagamento = timezone.now()
@@ -914,7 +926,7 @@ def api_reconciliacao_sms_webhook(request):
                 escola=escola,
                 pagamento=pagamento_liquidado,
                 aluno=aluno_candidato,
-                metodo=pagamento_liquidado.metodo_pagamento,
+                metodo=pagamento_liquidado.metodo_pagamento or '',
                 telefone=f"+258{tel_origem}" if tel_origem else '+258840000000',
                 valor=pagamento_liquidado.valor_pago,
                 referencia_transacao=codigo_ref,
@@ -1023,7 +1035,7 @@ def api_reconciliacao_associar(request):
 
     if pag_obj:
         pag_obj.status = 'PAGO'
-        pag_obj.metodo_pagamento = 'MPESA'
+        pag_obj.metodo_pagamento = carteira_movel(rec_obj.remetente, rec_obj.texto_sms)
         pag_obj.recibo_numero = recibo_num
         pag_obj.valor_pago = rec_obj.valor if rec_obj.valor > 0 else pag_obj.valor
         pag_obj.data_pagamento = timezone.now()
