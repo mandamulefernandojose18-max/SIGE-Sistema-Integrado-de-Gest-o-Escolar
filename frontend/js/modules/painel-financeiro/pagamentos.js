@@ -200,7 +200,7 @@ function aoMudarMetodoLiquidacao() {
   } else if (met === 'EMOLA') {
     box.style.display = 'block';
     if (lbl) lbl.textContent = 'Carteira Móvel e-Mola (Movitel)';
-    if (tel) tel.placeholder = 'Ex: 86XXXXXXX ou 87XXXXXXX';
+    if (tel) tel.placeholder = 'Ex: 86XXXXXXX, 87XXXXXXX ou 88XXXXXXX';
   } else {
     box.style.display = 'none';
   }

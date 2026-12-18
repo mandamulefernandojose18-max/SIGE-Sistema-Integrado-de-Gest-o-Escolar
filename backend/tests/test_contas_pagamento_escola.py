@@ -2,6 +2,7 @@
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.pagamentos.models import ContasPagamentoEscola
 from apps.accounts.models import Usuario
 from apps.alunos.models import Aluno
 from apps.pagamentos.models import Pagamento
@@ -84,3 +85,29 @@ def test_so_se_liquida_com_forma_configurada(db):
     assert financas.get(URL).data['data']['formas'] == ['NUMERARIO']
     assert financas.post(url, {'metodo_pagamento': 'MPESA'}, format='json').status_code == 400
     assert financas.post(url, {'metodo_pagamento': 'NUMERARIO'}, format='json').status_code == 200
+
+
+def test_emola_aceita_88_e_as_contas_actualizam_o_mesmo_registo(db):
+    a = _escola(5)
+    financas = _cliente('FINANCEIRO', a, 'fin5@sige.mz')
+    r = financas.put(URL, {'emola_numero': '880000000', 'emola_titular': 'Teste'}, format='json')
+    assert r.status_code == 200 and r.data['data']['emola_numero'] == '880000000'
+    r = financas.put(URL, {'emola_numero': '+258 86 000 0001', 'emola_titular': 'Outro Titular'}, format='json')
+    assert r.status_code == 200
+    assert financas.get(URL).data['data']['emola_titular'] == 'Outro Titular'
+    assert ContasPagamentoEscola.objects.filter(escola=a).count() == 1
+    r = financas.put(URL, {'emola_numero': '890000000', 'emola_titular': 'Teste'}, format='json')
+    assert r.status_code == 400 and '86, 87 ou 88' in r.data['message']
+    from apps.ferramentas.views import normalizar_telefone_mz
+    assert normalizar_telefone_mz('880000000')[1] == 'MOVITEL'
+
+
+def test_paginas_e_version_json_declaram_o_mesmo_build():
+    import json
+    import re
+    from pathlib import Path
+    frontend = Path(__file__).resolve().parents[2] / 'frontend'
+    build = json.loads((frontend / 'version.json').read_text(encoding='utf-8'))['build']
+    for pagina in ('index.html', 'login.html', 'painel.html'):
+        texto = (frontend / pagina).read_text(encoding='utf-8')
+        assert re.search(r'name="sige-build" content="([0-9_]+)"', texto).group(1) == build, pagina

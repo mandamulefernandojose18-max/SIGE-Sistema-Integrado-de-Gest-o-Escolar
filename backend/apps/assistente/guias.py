@@ -132,6 +132,7 @@ GUIAS = [
     {'id': 'contas_pagamento_guia', 'destino': 'contas-pagamento', 'rotulo': 'Abrir Contas de Pagamento',
      'chaves': [' contas de pagamento', ' conta da escola', ' contas da escola', ' conta bancaria', ' nib', ' numero mpesa da escola', ' numero emola', ' onde pagar'],
      'texto': 'Cada escola configura as suas contas em Finanças → Contas de Pagamento: numerário (e o local onde se paga), M-Pesa, e-Mola e contas bancárias, com o titular. Escrevem a Direcção e as Finanças. '
+              'As contas gravadas ficam fechadas: carregue em Editar, altere e carregue em Actualizar (ou Cancelar). O e-Mola aceita números 86, 87 e 88. '
               'Ao liquidar, só se pode escolher uma forma configurada nesta página; sem nenhuma configurada o pagamento não é liquidado, e o portal mostra «Aguarde o cadastro das contas pela escola». '
               'Só o que for cadastrado aparece aos alunos e encarregados dessa escola, em As Minhas Propinas → Contas da escola. Nada é preenchido automaticamente: as contas do Super Admin servem apenas para as assinaturas das instituições.'},
     {'id': 'despesas', 'destino': 'despesas', 'rotulo': 'Abrir Receitas & Despesas',

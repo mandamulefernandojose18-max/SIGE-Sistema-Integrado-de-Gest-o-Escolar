@@ -46,9 +46,11 @@
         </div>
         <div id="bancosEscola"></div>
       </div>
-      <div class="text-end">
-        <button type="submit" id="btnGuardarContas" class="btn btn-success fw-bold"><i class="bi bi-check-circle me-1"></i> Guardar</button>
-      </div>
     </fieldset>
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" id="btnEditarContas" class="btn btn-primary fw-bold d-none" onclick="editarContasPagamento()"><i class="bi bi-pencil-square me-1"></i> Editar</button>
+      <button type="button" id="btnCancelarContas" class="btn btn-outline-secondary d-none" onclick="cancelarEdicaoContas()">Cancelar</button>
+      <button type="submit" id="btnGuardarContas" class="btn btn-success fw-bold d-none"><i class="bi bi-check-circle me-1"></i> <span id="rotuloGuardarContas">Guardar</span></button>
+    </div>
   </form>
 </section>

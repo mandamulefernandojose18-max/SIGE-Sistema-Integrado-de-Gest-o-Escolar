@@ -7,7 +7,7 @@ from .models import ContasPagamentoEscola
 
 CAMPOS = ('numerario_aceita', 'numerario_local', 'pos_aceita', 'mpesa_numero', 'mpesa_titular', 'emola_numero', 'emola_titular', 'bancos')
 VAZIO = {'bancos': [], 'numerario_aceita': False, 'pos_aceita': False}
-CARTEIRAS = (('MPESA', 'mpesa', ('84', '85'), 'M-Pesa'), ('EMOLA', 'emola', ('86', '87'), 'e-Mola'))
+CARTEIRAS = (('MPESA', 'mpesa', ('84', '85'), 'M-Pesa'), ('EMOLA', 'emola', ('86', '87', '88'), 'e-Mola'))
 MAX_BANCOS = 10
 
 
@@ -18,7 +18,7 @@ def _telemovel(valor, prefixos, nome):
     if len(digitos) == 12 and digitos.startswith('258'):
         digitos = digitos[3:]
     if not (digitos.isdigit() and len(digitos) == 9 and digitos[:2] in prefixos):
-        raise serializers.ValidationError(f'O número {nome} tem 9 dígitos e começa por {" ou ".join(prefixos)}.')
+        raise serializers.ValidationError(f'O número {nome} tem 9 dígitos e começa por {", ".join(prefixos[:-1])} ou {prefixos[-1]}.')
     return digitos
 
 
@@ -60,7 +60,7 @@ class ContasPagamentoSerializer(serializers.Serializer):
         return _telemovel(v, ('84', '85'), 'M-Pesa')
 
     def validate_emola_numero(self, v):
-        return _telemovel(v, ('86', '87'), 'e-Mola')
+        return _telemovel(v, ('86', '87', '88'), 'e-Mola')
 
     def validate_bancos(self, v):
         if len(v) > MAX_BANCOS:

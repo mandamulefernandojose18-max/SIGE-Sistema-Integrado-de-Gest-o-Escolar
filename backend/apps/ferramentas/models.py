@@ -24,7 +24,7 @@ class MensagemSMS(models.Model):
         default='VODACOM',
         choices=[
             ('VODACOM', 'Vodacom (84/85)'),
-            ('MOVITEL', 'Movitel (86/87)'),
+            ('MOVITEL', 'Movitel (86/87/88)'),
             ('TMCEL', 'Tmcel (82/83)'),
             ('OUTRA', 'Outra Operadora')
         ]

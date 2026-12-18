@@ -26,16 +26,39 @@ function preencherContasPagamento(c) {
   if (caixa) caixa.innerHTML = (c.bancos || []).map(linhaBancoEscolaHtml).join('');
 }
 
+let contasGravadas = {};
+
+// Já gravadas: campos fechados até «Editar» e gravação por «Actualizar». Sem nada gravado: abertos, com «Guardar».
+function modoContasPagamento(editar) {
+  const temContas = (contasGravadas.formas || []).length > 0;
+  const campos = document.getElementById('camposContasEscola');
+  if (campos) campos.disabled = !editar;
+  const mostrar = (id, sim) => document.getElementById(id)?.classList.toggle('d-none', !sim);
+  mostrar('btnEditarContas', temContas && !editar);
+  mostrar('btnCancelarContas', temContas && editar);
+  mostrar('btnGuardarContas', editar);
+  const rotulo = document.getElementById('rotuloGuardarContas');
+  if (rotulo) rotulo.textContent = temContas ? 'Actualizar' : 'Guardar';
+}
+
+function editarContasPagamento() { modoContasPagamento(true); }
+
+function cancelarEdicaoContas() {
+  preencherContasPagamento(contasGravadas);
+  modoContasPagamento(false);
+}
+
 async function carregarContasPagamento() {
   // Só se pode guardar depois de ler o que está gravado (para não apagar contas com um formulário vazio)
-  const campos = document.getElementById('camposContasEscola');
-  if (campos) campos.disabled = true;
+  contasGravadas = {};
+  modoContasPagamento(false);
   preencherContasPagamento({});
   try {
     const res = await apiFetch('/api/v1/pagamentos/contas-escola/');
     if (!res?.success) throw new Error(res?.message || '');
-    preencherContasPagamento(res.data);
-    if (campos) campos.disabled = false;
+    contasGravadas = res.data;
+    preencherContasPagamento(contasGravadas);
+    modoContasPagamento(!(contasGravadas.formas || []).length);
   } catch (err) {
     mostrarNotificacao(err.message || 'Não foi possível abrir as contas de pagamento.', 'danger');
   }
@@ -54,7 +77,9 @@ async function guardarContasPagamento(event) {
   try {
     const res = await apiFetch('/api/v1/pagamentos/contas-escola/', { method: 'PUT', body: JSON.stringify(corpo) });
     if (!res?.success) throw new Error(res?.message || 'Falha ao guardar.');
-    preencherContasPagamento(res.data);
+    contasGravadas = res.data;
+    preencherContasPagamento(contasGravadas);
+    modoContasPagamento(!(contasGravadas.formas || []).length);
     mostrarNotificacao('Contas de pagamento guardadas.', 'success');
   } catch (err) {
     mostrarNotificacao(err.message || 'Falha ao guardar as contas.', 'danger');

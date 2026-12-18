@@ -306,7 +306,7 @@ Ao passar o cursor numa página do menu lateral, a entrada acende com a cor da s
     - Histórico detalhado de disparos com canal utilizado e estado de entrega.
   - **2. Efetuar e Processar Pagamentos — 3 Modos Selecionáveis no Momento:**
     - *Opção 1 (Manual com Comprovativo — Custo Zero):* Liquidação de propinas mediante apresentação de talão de depósito bancário (Millennium BIM, BCI, Moza), mensagem de transferência M-Pesa/e-Mola do pai ou dinheiro em caixa. Altera imediatamente o estado para `PAGO`, gera recibo `REC-YYYYMM-XXXXXX` e baixa o saldo devedor.
-    - *Opção 2 (STK Push PIN):* Disparo de solicitação OpenAPI que faz surgir a tela de confirmação de PIN no telemóvel do encarregado (M-Pesa 84/85 ou e-Mola 86/87).
+    - *Opção 2 (STK Push PIN):* Disparo de solicitação OpenAPI que faz surgir a tela de confirmação de PIN no telemóvel do encarregado (M-Pesa 84/85 ou e-Mola 86/87/88).
     - *Opção 3 (SMS Telemóvel / Reconciliação Automática):* Os SMS de confirmação recebidos no telemóvel da escola são encaminhados via webhook e reconciliados automaticamente pelo SIGE sem necessidade de intervenção humana.
   - **3. Reconciliação Automática por SMS M-Pesa / e-Mola (Custo Zero de API):**
     - Painel dedicado com listagem de todos os SMS bancários recebidos, valores em Meticais, referências únicas e estudantes associados.

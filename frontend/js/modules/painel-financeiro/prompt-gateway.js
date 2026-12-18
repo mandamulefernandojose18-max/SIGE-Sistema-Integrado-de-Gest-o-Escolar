@@ -581,7 +581,7 @@ function selecionarCarteiraGateway(metodo) {
       btnDisparar.className = 'btn btn-warning text-dark fw-bold w-100 py-2 shadow-sm';
       btnDisparar.innerHTML = '<i class="bi bi-broadcast me-1"></i> Disparar Cobrança e-Mola (PIN Push)';
     }
-    if (statusOp) statusOp.textContent = 'Introduza um número Movitel (86 ou 87) para confirmação de PIN e-Mola.';
+    if (statusOp) statusOp.textContent = 'Introduza um número Movitel (86, 87 ou 88) para confirmação de PIN e-Mola.';
   }
 }
 
@@ -621,7 +621,7 @@ function aoDigitarTelefonePagamento(tel) {
 
   if (['84', '85'].includes(ddd)) {
     selecionarCarteiraGateway('MPESA');
-  } else if (['86', '87'].includes(ddd)) {
+  } else if (['86', '87', '88'].includes(ddd)) {
     selecionarCarteiraGateway('EMOLA');
   }
 }

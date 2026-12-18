@@ -110,7 +110,7 @@ function modalContasEscolaAluno() {
 
 function opcoesCarteiraAluno() {
   const c = window.contasEscolaAluno || {};
-  const todas = [['MPESA', c.mpesa_numero, '🔴 M-Pesa (Vodacom - 84 / 85)'], ['EMOLA', c.emola_numero, '🟡 e-Mola (Movitel - 86 / 87)']];
+  const todas = [['MPESA', c.mpesa_numero, '🔴 M-Pesa (Vodacom - 84 / 85)'], ['EMOLA', c.emola_numero, '🟡 e-Mola (Movitel - 86 / 87 / 88)']];
   return todas.filter(o => o[1]).map(o => `<option value="${o[0]}">${o[2]}</option>`).join('');
 }
 
@@ -177,7 +177,7 @@ function aoMudarCarteiraAluno() {
   const tel = document.getElementById('alunoLiqTelefone');
   if (met === 'EMOLA') {
     if (tit) tit.textContent = 'Pagamento e-Mola (Movitel)';
-    if (tel) tel.placeholder = 'Ex: 86XXXXXXX ou 87XXXXXXX';
+    if (tel) tel.placeholder = 'Ex: 86XXXXXXX, 87XXXXXXX ou 88XXXXXXX';
   } else {
     if (tit) tit.textContent = 'Pagamento M-Pesa (Vodacom)';
     if (tel) tel.placeholder = 'Ex: 84XXXXXXX ou 85XXXXXXX';

@@ -87,7 +87,7 @@ def normalizar_telefone_mz(numero):
     dois_primeiros = locais[:2]
     if dois_primeiros in ('84', '85'):
         operadora = 'VODACOM'
-    elif dois_primeiros in ('86', '87'):
+    elif dois_primeiros in ('86', '87', '88'):
         operadora = 'MOVITEL'
     elif dois_primeiros in ('82', '83'):
         operadora = 'TMCEL'
@@ -247,7 +247,7 @@ def api_gateway_stats(request):
         # Estado e latência em tempo real não são medidos (sem ligação a fornecedor): não se fabricam valores.
         'operadoras': [
             {'nome': 'Vodacom', 'canais': 'M-Pesa (C2B Push) & SMS', 'status': 'NAO_VERIFICADO', 'latencia': None, 'prefixo': '84 / 85'},
-            {'nome': 'Movitel', 'canais': 'e-Mola (Push USSD) & SMS', 'status': 'NAO_VERIFICADO', 'latencia': None, 'prefixo': '86 / 87'},
+            {'nome': 'Movitel', 'canais': 'e-Mola (Push USSD) & SMS', 'status': 'NAO_VERIFICADO', 'latencia': None, 'prefixo': '86 / 87 / 88'},
             {'nome': 'Tmcel', 'canais': 'SMS Transacional & USSD', 'status': 'NAO_VERIFICADO', 'latencia': None, 'prefixo': '82 / 83'}
         ]
     }
@@ -603,7 +603,7 @@ def api_iniciar_pagamento_movel(request):
         return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Para pagamento via M-Pesa, o número deve pertencer à rede Vodacom (prefixos 84 ou 85).'}, status=400))
 
     if metodo == 'EMOLA' and operadora != 'MOVITEL':
-        return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Para pagamento via e-Mola, o número deve pertencer à rede Movitel (prefixos 86 ou 87).'}, status=400))
+        return _aplicar_cabecalhos_seguranca(JsonResponse({'success': False, 'message': 'Para pagamento via e-Mola, o número deve pertencer à rede Movitel (prefixos 86, 87 ou 88).'}, status=400))
 
     recusa = recusa_forma(escola, metodo) if escola else None
     if recusa:
@@ -869,8 +869,8 @@ def api_reconciliacao_sms_webhook(request):
     match_ref = re.search(r'(?:Ref[.:\s]+|Transa[cç][aã]o\s*(?:ID)?[.:\s]+)([A-Z0-9.]+)', texto_sms, re.I)
     codigo_ref = match_ref.group(1).strip().rstrip('.,;:') if match_ref else f"SMS-{uuid.uuid4().hex[:10].upper()}"
 
-    # 3. Extração de Telemóvel de Moçambique (84, 85, 86, 87, 82, 83)
-    match_tel = re.search(r'(?:\+?258\s*)?(8[2-7]\d{7})', texto_sms)
+    # 3. Extração de Telemóvel de Moçambique (84, 85, 86, 87, 88, 82, 83)
+    match_tel = re.search(r'(?:\+?258\s*)?(8[2-8]\d{7})', texto_sms)
     tel_origem = match_tel.group(1) if match_tel else ''
 
     # 4. Extração de Nome
