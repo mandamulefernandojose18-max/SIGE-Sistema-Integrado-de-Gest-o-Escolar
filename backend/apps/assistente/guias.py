@@ -48,10 +48,13 @@ GUIAS = [
               'No campo "Repetente?", com "Não" o aluno frequenta todas as disciplinas da Classe e da Secção / Área; com "Sim", o sistema marca as disciplinas reprovadas no ano anterior (ou escolhe-se à mão). '
               'São opcionais os documentos de identificação (PDF, JPG ou PNG) e a fotografia meio corpo (corpo inteiro ou sem rosto visível é recusada).'},
     {'id': 'turmas', 'destino': 'turmas', 'rotulo': 'Abrir Turmas',
-     'chaves': [' criar turma', ' criar uma turma', ' crio turma', ' crio uma turma', ' formacao automatica', ' lotacao', ' renumerar', ' capacidade da turma'],
+     'chaves': [' criar turma', ' criar uma turma', ' crio turma', ' crio uma turma', ' formacao automatica', ' lotacao', ' renumerar', ' capacidade da turma',
+                ' proteger notas', ' proteger as notas', ' desproteger notas', ' eliminar turma'],
      'texto': 'Em Turmas & Capacidade o DAP, o Director e o Administrador criam turmas (uma a uma ou em lote, capacidade padrão 50). '
               'A classe e a secção/área vêm do Plano Curricular. A barra de ocupação fica verde abaixo de 80%, amarela a partir de 80% e vermelha quando a turma está lotada. '
-              'A Formação Automática distribui os alunos sem turma por ordem alfabética ou equilibrando o género.'},
+              'A Formação Automática distribui os alunos sem turma por ordem alfabética ou equilibrando o género. '
+              'Proteger as notas (ligado de origem): enquanto estiver ligado, uma turma com notas não pode ser eliminada. Só a Direcção usa os botões «Desproteger notas» e «Proteger notas»; '
+              'uma turma eliminada fica na Lixeira 30 dias, com as notas, mas ao restaurá-la os alunos têm de voltar a ser colocados na turma.'},
     {'id': 'plano_curricular', 'destino': 'plano-curricular', 'rotulo': 'Abrir Plano Curricular',
      'chaves': [' plano curricular', ' cadastrar disciplina', ' adicionar disciplina', ' classe tem exame', ' areas e seccoes'],
      'texto': 'O Plano Curricular (Área Pedagógica) é uma só página com 4 passos: 1) Classe/Nível e se tem exame; 2) Disciplinas da classe, escolhidas do catálogo "Todas Disciplinas de Ensino"; '

@@ -1,4 +1,4 @@
-﻿<!-- ===================================================================== -->
+<!-- ===================================================================== -->
 <!-- SIGE - PAINEL-ESCOLA | Turmas & Capacidade -->
 <!-- Página independente do módulo: turmas.html -->
 <!-- Isolamento estrito de nível: Acesso restrito a este painel -->
@@ -57,6 +57,17 @@
                 <i class="bi bi-sort-numeric-up me-1"></i> Corrigir Numeração
               </button>
             </div>
+          </div>
+        </div>
+
+        <!-- Protecção das notas -->
+        <div class="card p-3 mb-4 border-0 shadow-sm">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="flex-grow-1" style="flex-basis: 260px;">
+              <div class="fw-bold text-dark mb-1"><i class="bi bi-shield-lock me-1"></i> Proteger as notas <span id="estadoProteccaoNotas" class="badge ms-1"></span></div>
+              <p class="text-muted small mb-0">Eliminar uma turma leva também as notas dela (ficam na Lixeira apenas 30 dias), o que pode deixar um aluno sem prova de aprovação para o certificado.</p>
+            </div>
+            <button type="button" id="btnProteccaoNotas" class="btn btn-sm fw-semibold d-none"></button>
           </div>
         </div>
 

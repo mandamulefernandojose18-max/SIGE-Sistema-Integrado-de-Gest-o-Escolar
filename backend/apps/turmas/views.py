@@ -9,7 +9,8 @@ from rest_framework.decorators import action
 from .models import Turma
 from .serializers import TurmaSerializer
 from common.permissions.rbac import IsEscolaAdmin
-from common.permissions.perfis import EQUIPA, PEDAGOGICA, PorPerfil, so_do_portal, turmas_dos
+from common.permissions.perfis import DIRECCAO, EQUIPA, PEDAGOGICA, PorPerfil, so_do_portal, turmas_dos
+from apps.accounts.audit import registrar_auditoria
 from common.utils.tenant import get_tenant_escola
 
 
@@ -21,7 +22,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     serializer_class = TurmaSerializer
     permission_classes = [IsAuthenticated, PorPerfil]
     perfis_escrita = PEDAGOGICA
-    perfis_por_accao = {'nomear_directores': EQUIPA, 'homologar_directores': EQUIPA}  # regra própria na acção
+    perfis_por_accao = {'nomear_directores': EQUIPA, 'homologar_directores': EQUIPA,  # regra própria na acção
+                        'proteccao_notas': frozenset()}  # só a Direcção protege e desprotege
 
     @so_do_portal(lambda qs, ids: qs.filter(id__in=turmas_dos(ids)))
     def get_queryset(self):
@@ -324,8 +326,37 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         })
 
     def destroy(self, request, *args, **kwargs):
+        turma = self.get_object()
+        if turma.escola.proteger_notas_turmas and (turma.notas.exists() or turma.notas_exame.exists()):
+            return Response({
+                'success': False,
+                'message': f'A turma "{turma.nome}" tem notas lançadas e as notas estão protegidas. '
+                           'Para a eliminar, a Direcção tem de usar primeiro «Desproteger notas» no ecrã das Turmas.'
+            }, status=status.HTTP_409_CONFLICT)
         super().destroy(request, *args, **kwargs)
         return Response({'success': True, 'message': 'Turma excluída com sucesso.'})
+
+    @action(detail=False, methods=['get', 'post'], url_path='proteccao-notas')
+    def proteccao_notas(self, request):
+        """Estado (GET) e mudança (POST {"activa": true|false}, só Direcção) da protecção das notas."""
+        escola = get_tenant_escola(request)
+        if not escola:
+            return Response({'success': False, 'message': 'Nenhuma escola seleccionada.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if request.method == 'POST':
+            activa = request.data.get('activa')
+            if not isinstance(activa, bool):
+                return Response({'success': False, 'message': 'Indique se as notas ficam protegidas.'}, status=status.HTTP_400_BAD_REQUEST)
+            if activa != escola.proteger_notas_turmas:
+                escola.proteger_notas_turmas = activa
+                escola.save(update_fields=['proteger_notas_turmas'])
+                registrar_auditoria(
+                    usuario=request.user, escola=escola, entidade='ESCOLA', objeto_id=escola.id,
+                    acao='PROTEGER_NOTAS' if activa else 'DESPROTEGER_NOTAS',
+                    antes={'proteger_notas_turmas': not activa}, depois={'proteger_notas_turmas': activa})
+
+        pode_alterar = request.user.is_superuser or getattr(request.user, 'role', '') in DIRECCAO
+        return Response({'success': True, 'data': {'activa': escola.proteger_notas_turmas, 'pode_alterar': pode_alterar}})
 
     @action(detail=False, methods=['post'], url_path='criar-lote')
     def criar_lote(self, request):

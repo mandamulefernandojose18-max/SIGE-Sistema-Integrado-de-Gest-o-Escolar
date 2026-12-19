@@ -159,7 +159,9 @@
 | `POST`| `/api/v1/turmas/` | Admin / `DAP` | Cria uma nova turma com capacidade máxima, turno e sala. |
 | `GET` | `/api/v1/turmas/<uuid:pk>/` | Autenticado | Consulta detalhes de uma turma específica. |
 | `PUT` | `/api/v1/turmas/<uuid:pk>/` | Admin / `DAP` | Atualiza turma, sala, capacidade e directores. |
-| `DELETE`| `/api/v1/turmas/<uuid:pk>/` | Admin / `DAP` | Remove turma (bloqueado se houver alunos matriculados). |
+| `DELETE`| `/api/v1/turmas/<uuid:pk>/` | Admin / `DAP` | Envia a turma para a Lixeira (30 dias). Com a protecção das notas ligada, recusa (409) uma turma com notas lançadas. |
+| `GET` | `/api/v1/turmas/proteccao-notas/` | Autenticado | Estado da protecção das notas: `activa` e `pode_alterar` (v2.10.3). |
+| `POST`| `/api/v1/turmas/proteccao-notas/` | Direcção | `{"activa": true|false}`: protege ou desprotege as notas; fica registado na auditoria. |
 | `POST`| `/api/v1/turmas/criar-lote/` | Admin / `DAP` | Criação automática de múltiplas turmas por classe e turno. |
 | `POST`| `/api/v1/turmas/distribuir-automaticamente/` | Admin / `DAP` | Distribui alunos sem turma por enchimento sequencial: cada turma enche até à capacidade máxima antes de a seguinte receber alunos. |
 | `GET` | `/api/v1/turmas/previa-formacao-automatica/` | Admin / `DAP` | Pré-visualização da distribuição de alunos antes de confirmar. |

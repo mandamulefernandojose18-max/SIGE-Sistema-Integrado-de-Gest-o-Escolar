@@ -599,4 +599,4 @@ Armazenamento e auditoria de SMS de confirmação recebidos do M-Pesa ou e-Mola 
 | `sige_planos_aula` | Rascunho: escola, professor, disciplina, turma, tema, duração, `conteudo` (JSON), `chave_idempotencia`. | Chave única por professor. |
 | `sige_planos_aula_versoes` | Instantâneo de cada emissão, nome do professor, resumo SHA-256. | Versão única por plano. |
 
-Campos acrescentados: `sige_certificados` (instantâneo, ano de conclusão, numeração e anulação), catálogo de disciplinas (`codigo`, `classes`, `area_plano`, `tipo_plano`, `usa_matematica`, `figuras`, `activa`) e `Escola.config_percurso`.
+Campos acrescentados: `sige_certificados` (instantâneo, ano de conclusão, numeração e anulação), catálogo de disciplinas (`codigo`, `classes`, `area_plano`, `tipo_plano`, `usa_matematica`, `figuras`, `activa`), `Escola.config_percurso` e `Escola.proteger_notas_turmas` (ligado de origem: turma com notas não se elimina).

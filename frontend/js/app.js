@@ -4739,7 +4739,7 @@ async function navegarPara(viewId) {
   }
   if (viewId === 'escola') carregarEscolaETurmas();
   if (viewId === 'contas-pagamento' && typeof window.carregarContasPagamento === 'function') window.carregarContasPagamento();
-  if (viewId === 'turmas') carregarTurmas();
+  if (viewId === 'turmas') { carregarTurmas(); sigeProteccaoNotas(); }
   if (viewId === 'plano-curricular') { if (typeof window.carregarPlanoCurricular === 'function') window.carregarPlanoCurricular(); return; }
   if (viewId === 'alunos') carregarAlunos();
   if (viewId === 'professores') carregarProfessores();
@@ -8136,6 +8136,32 @@ async function eliminarTurma(turmaId, nome) {
     }
   } catch (err) {
     alert(err.message || 'Erro ao comunicar com o servidor');
+  }
+}
+
+// Protecção das notas: enquanto ligada, o servidor recusa eliminar turmas com notas lançadas.
+async function sigeProteccaoNotas(activa) {
+  const botao = document.getElementById('btnProteccaoNotas');
+  const estado = document.getElementById('estadoProteccaoNotas');
+  if (!botao || !estado) return;
+  try {
+    const opcoes = activa === undefined ? {} : { method: 'POST', body: JSON.stringify({ activa }) };
+    const res = await apiFetch('/api/v1/escola-admin/turmas/proteccao-notas', opcoes);
+    if (!res.success) return;
+    const ligada = res.data.activa;
+    estado.textContent = ligada ? 'Protegidas' : 'Desprotegidas';
+    estado.className = `badge ms-1 ${ligada ? 'bg-success' : 'bg-danger'}`;
+    botao.className = `btn btn-sm fw-semibold ${ligada ? 'btn-outline-danger' : 'btn-success'}${res.data.pode_alterar ? '' : ' d-none'}`;
+    botao.innerHTML = ligada
+      ? '<i class="bi bi-unlock me-1"></i>Desproteger notas'
+      : '<i class="bi bi-shield-lock me-1"></i>Proteger notas';
+    botao.onclick = () => {
+      if (ligada && !confirm('Desproteger as notas?\n\nPassa a ser possível eliminar turmas que já têm notas lançadas.')) return;
+      sigeProteccaoNotas(!ligada);
+    };
+    if (activa !== undefined) mostrarNotificacao(ligada ? 'Notas protegidas.' : 'Notas desprotegidas.', ligada ? 'success' : 'warning');
+  } catch (err) {
+    if (activa !== undefined) alert(err.message || 'Erro ao comunicar com o servidor');
   }
 }
 
@@ -23438,6 +23464,7 @@ async function executarGatilhosCarregamentoView(viewId, ano) {
     if (typeof carregarDashboardGeral === 'function') await carregarDashboardGeral(ano, true);
   } else if (viewId === 'turmas') {
     if (typeof carregarTurmas === 'function') await carregarTurmas(ano);
+    await sigeProteccaoNotas();
   } else if (viewId === 'alunos') {
     state.filtroAlunoAno = ano;
     if (typeof carregarAlunos === 'function') await carregarAlunos(ano);

@@ -2670,3 +2670,12 @@ Sem Plano Curricular, a 11ª e a 12ª classes têm sempre área; as opções vê
 - **Matemática sempre na vertical** no Word (equações nativas) e no PDF; escrita em linha (fracções, potências, raízes) impede a emissão.
 - **Figuras explicativas obrigatórias** (pelo menos duas; quatro em temas como inequações fraccionárias e associação de resistores e capacitores), escolhidas pelo tema e pela disciplina, desenhadas pelo sistema e com legenda; sem figura própria, mapa de conceitos e percurso de resolução ou de estudo. São exemplos ilustrativos: não se desenham a partir das equações escritas no plano.
 - A disciplina escolhe-se em cascata Classe → Turma → Disciplina (as atribuídas ao professor); uma disciplina sem configuração no catálogo não bloqueia (o tipo de plano deduz-se do nome).
+
+## Proteger as notas (v2.10.3)
+
+No ecrã **Turmas & Capacidade** há o cartão «Proteger as notas», ligado de origem em todas as escolas.
+
+- **Ligado:** uma turma com notas lançadas (caderneta ou exame) não pode ser eliminada; o sistema explica porquê.
+- **Desproteger / Proteger:** só a Direcção vê o botão; cada mudança fica registada na auditoria. Os outros perfis vêem o estado.
+- Turmas sem notas eliminam-se como antes.
+- Uma turma eliminada fica na Lixeira 30 dias, com as notas. Ao restaurá-la, os alunos **não** voltam sozinhos à turma: têm de ser colocados de novo.
