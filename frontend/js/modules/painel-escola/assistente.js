@@ -96,14 +96,32 @@ window.assRenderAlertas = function () {
   }).join('');
 };
 
-// Só aparece quando o Super Admin disponibilizou duas IA a este utilizador.
+// Estado das IA, visível só ao Super Admin (a API só lhe envia `ias`).
+function assIaEstado(d) {
+  const card = document.getElementById('assIaCard');
+  if (!card) return;
+  card.style.display = d?.ias ? '' : 'none';
+  if (!d?.ias) return;
+  const etiqueta = i => {
+    const emUso = (d.opcoes || []).some(o => o.id === i.id);
+    const [cor, texto] = !i.com_chave ? ['warning text-dark', 'falta a chave no servidor'] : emUso ? ['success', 'activa para si'] : ['secondary', 'com chave'];
+    return `<span>${escapeHtml(i.nome)} <span class="badge bg-${cor}">${texto}</span></span>`;
+  };
+  const para = d.ias.filter(i => i.com_chave && d.config?.[`para_${i.id}`]).map(i => i.nome);
+  document.getElementById('assIaEstado').innerHTML =
+    d.ias.map(etiqueta).join('') + `<span class="text-muted">Utilizadores: ${escapeHtml(para.join(' e ') || 'nenhuma')}</span>`;
+}
+
+// O selector só aparece quando o Super Admin disponibilizou duas IA a este utilizador.
 async function assCarregarIAs() {
   const sel = document.getElementById('assIA');
   if (!sel) return;
-  let opcoes = [];
+  let dados = null;
   try {
-    opcoes = (await apiFetch('/api/v1/assistente/ia/', { noCache: true }))?.opcoes || [];
+    dados = await apiFetch('/api/v1/assistente/ia/', { noCache: true });
   } catch (e) { /* sem lista: o servidor usa a predefinida */ }
+  assIaEstado(dados);
+  const opcoes = dados?.opcoes || [];
   const escolhida = sel.value;
   sel.innerHTML = opcoes.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.nome)}</option>`).join('');
   if (opcoes.some(o => o.id === escolhida)) sel.value = escolhida;
