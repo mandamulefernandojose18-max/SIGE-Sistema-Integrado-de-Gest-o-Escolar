@@ -2656,6 +2656,8 @@ Sem Plano Curricular, a 11ª e a 12ª classes têm sempre área; as opções vê
 - Perfis: consulta por Direcção, Secretaria e Pedagógico; escrita por Direcção e Secretaria; ciclos por Direcção e DAP.
 
 ### Planos de Aula em Word e PDF (`#view-planos-de-aula`)
+
+**Super Administrador (v2.10.6):** a entrada está no painel próprio (Administração Geral SaaS). Escolhe a Escola e depois Classe → Turma (opcional, «Sem turma») → Disciplina do cadastro dessa escola, sem depender de haver professor atribuído. O documento leva o nome da conta do Super Administrador e o logótipo/emblema da escola. Nos planos dos professores só consulta e descarrega.
 - O professor cria os planos das turmas e disciplinas que lecciona; a Direcção e o DAP consultam e gerem o catálogo.
 - **4 momentos obrigatórios:** Introdução e Motivação; Mediação e Assimilação; Domínio e Consolidação; Controle e Avaliação. O professor só pode acrescentar outras funções didácticas (até 8 no total).
 - **Objectivo geral e 3 objectivos específicos** (obrigatórios).

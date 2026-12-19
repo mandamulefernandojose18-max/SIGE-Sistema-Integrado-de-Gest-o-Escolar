@@ -2762,6 +2762,8 @@ const MENUS_POR_PAINEL = {
   [['painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-escola'], 'alunos',
     { id: 'percurso', titulo: 'Percurso & Matrícula por Ano', icone: 'bi-signpost-2-fill text-primary' }],
   [['painel-direcao', 'painel-pedagogico', 'painel-escola', 'painel-professor'], 'sumarios',
+    { id: 'planos-de-aula', titulo: 'Planos de Aula (Word e PDF)', icone: 'bi-journal-richtext text-primary' }],
+  [['painel-superadmin'], 'administradores-escolas',
     { id: 'planos-de-aula', titulo: 'Planos de Aula (Word e PDF)', icone: 'bi-journal-richtext text-primary' }]
 ].forEach(([paineis, depoisDe, item]) => paineis.forEach(p => {
   const menu = MENUS_POR_PAINEL[p];
@@ -4539,7 +4541,8 @@ async function navegarPara(viewId) {
 
   let painel;
   if (isSuperAdmin) {
-    if (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas'].includes(viewId)) {
+    if (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas'].includes(viewId)
+        || (viewId === 'planos-de-aula' && !isSuperAdminInspecionando)) {   // escolhe a escola no próprio ecrã
       painel = 'painel-superadmin';
     } else if (['prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId)) {
       painel = isSuperAdminInspecionando ? 'painel-escola' : 'painel-superadmin';

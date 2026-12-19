@@ -285,3 +285,47 @@ class TestFiguras:
         assert PlanoAulaVersao.objects.get().dados['figuras'][0] == 'hiperbole'
         d = Document(io.BytesIO(ctx['c'].get(f'{URL}{pk}/versoes/1/docx/?carimbo=nao').content))
         assert len(d.inline_shapes) >= 5 and 'Fig. 4' in d.element.xml      # logótipo e quatro figuras
+
+
+class TestSuperAdmin:
+    """O Super Administrador não é professor: escolhe a escola e cria com o nome da própria conta."""
+
+    @staticmethod
+    def cliente(ctx):
+        conta = Usuario.objects.create_user(email='super@planos.mz', password='TestPassword123!', role='SUPERADMIN',
+                                            nome='Administradora Geral do Sistema')
+        c = APIClient()
+        c.force_authenticate(conta)
+        c.credentials(HTTP_X_TENANT_ID=str(ctx['escola'].id))
+        return c, conta
+
+    def test_opcoes_vem_do_cadastro_da_escola_com_turma_opcional(self, ctx):
+        AlocacaoDocente.objects.all().delete()                     # não depende de haver professor atribuído
+        c, conta = self.cliente(ctx)
+        d = c.get(f'{URL}opcoes/').data['data']
+        assert d['professor'] == conta.nome
+        assert {(a['classe'], a['turma_id'], a['disciplina']) for a in d['atribuicoes']} == {
+            ('11ª Classe', 'sem', 'Matemática'), ('11ª Classe', str(ctx['turma'].id), 'Matemática')}
+
+    def test_cria_sem_turma_emite_e_descarrega(self, ctx):
+        c, conta = self.cliente(ctx)
+        r = c.post(URL, pedido(ctx, turma_id='sem', chave_idempotencia='sa1'), format='json')
+        assert r.status_code == 201, r.data
+        pk = r.data['data']['id']
+        assert r.data['data']['meu'] is True and r.data['data']['classe'] == '11ª Classe'
+        assert c.post(URL, pedido(ctx, turma_id='sem', chave_idempotencia='sa1'), format='json').data['data']['id'] == pk
+        assert c.put(f'{URL}{pk}/', {**{k: v for k, v in pedido(ctx).items() if k not in ('turma_id', 'disciplina_id')},
+                                     'tema': 'Outro tema'}, format='json').status_code == 200
+        assert c.post(f'{URL}{pk}/emitir/').status_code == 201
+        assert PlanoAulaVersao.objects.get().professor_nome == conta.nome
+        sem_cabecalho = APIClient()
+        sem_cabecalho.force_authenticate(conta)
+        r = sem_cabecalho.get(f"{URL}{pk}/versoes/1/docx/?escola_id={ctx['escola'].id}&carimbo=nao")
+        assert r.status_code == 200 and conta.nome in Document(io.BytesIO(r.content)).element.xml
+
+    def test_plano_de_um_professor_so_se_consulta(self, ctx):
+        pk = criar(ctx).data['data']['id']
+        c, _ = self.cliente(ctx)
+        assert c.get(f'{URL}{pk}/').data['data']['meu'] is False
+        assert c.post(f'{URL}{pk}/emitir/').status_code == 404
+        assert c.put(f'{URL}{pk}/', {'tema': 'x'}, format='json').status_code == 404

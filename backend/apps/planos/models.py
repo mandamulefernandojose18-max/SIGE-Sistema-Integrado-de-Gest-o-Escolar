@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 
@@ -9,7 +10,9 @@ class PlanoAula(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='planos_aula')
-    professor = models.ForeignKey('professores.Professor', on_delete=models.CASCADE, related_name='planos_aula')
+    # Vazio nos planos do Super Administrador, que ficam ligados à conta que os criou (autor)
+    professor = models.ForeignKey('professores.Professor', on_delete=models.CASCADE, null=True, blank=True, related_name='planos_aula')
+    autor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     disciplina = models.ForeignKey('disciplinas.Disciplina', on_delete=models.PROTECT, related_name='planos_aula')
     turma = models.ForeignKey('turmas.Turma', on_delete=models.SET_NULL, null=True, related_name='planos_aula')
     ano_letivo = models.CharField(max_length=10)
@@ -34,7 +37,10 @@ class PlanoAula(models.Model):
         indexes = [models.Index(fields=['escola', 'professor'])]
         constraints = [models.UniqueConstraint(fields=['professor', 'chave_idempotencia'],
                                                condition=~models.Q(chave_idempotencia=''),
-                                               name='unique_plano_chave_idempotencia')]
+                                               name='unique_plano_chave_idempotencia'),
+                       models.UniqueConstraint(fields=['autor', 'chave_idempotencia'],
+                                               condition=~models.Q(chave_idempotencia=''),
+                                               name='unique_plano_autor_chave')]
 
 
 class PlanoAulaVersao(models.Model):

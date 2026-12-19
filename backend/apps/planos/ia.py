@@ -38,7 +38,7 @@ def _pedido(plano, item):
     return json.dumps({
         'disciplina': item.nome, 'tipo_de_plano': 'A (com cálculo e dedução)' if item.tipo_plano == 'A' else 'B (casos, textos ou esquemas)',
         'usa_matematica': item.usa_matematica, 'figuras_caracteristicas': item.figuras,
-        'classe': plano.turma.grau_ano if plano.turma else '', 'unidade_tematica': plano.unidade_tematica,
+        'classe': plano.turma.grau_ano if plano.turma else plano.disciplina.classe, 'unidade_tematica': plano.unidade_tematica,
         'tema': plano.tema, 'objectivos_gerais': plano.objectivos_gerais, 'duracao_minutos': plano.duracao,
         'objectivos_especificos': regras.sanear_conteudo(plano.conteudo, plano.duracao)['objectivos_especificos'],
         'max_paginas': regras.sanear_conteudo(plano.conteudo, plano.duracao)['max_paginas'],

@@ -309,7 +309,8 @@ GUIAS = [
     {'id': 'planos_de_aula_documento', 'destino': 'planos-de-aula', 'rotulo': 'Abrir Planos de Aula (Word e PDF)',
      'chaves': [' plano de aula em word', ' plano de aula em pdf', ' gerar plano de aula', ' descarregar plano de aula', ' funcao didactica', ' funcoes didacticas',
                 ' momentos da aula', ' bilhete de saida', ' gabarito do professor', ' plano de licao'],
-     'texto': 'Em Planos de Aula (Word e PDF) o professor escolhe Classe → Turma → Disciplina, preenche Unidade temática, Tema, Objectivos gerais e os 3 Objectivos específicos (obrigatórios, marcados com *), e a duração: 45\' ou 90\'. '
+     'texto': 'O Super Administrador tem a entrada «Planos de Aula (Word e PDF)» no seu painel: escolhe a Escola, depois Classe → Turma (ou «Sem turma») → Disciplina do cadastro dessa escola, e o documento sai com o nome da conta dele. '
+              'Em Planos de Aula (Word e PDF) o professor escolhe Classe → Turma → Disciplina, preenche Unidade temática, Tema, Objectivos gerais e os 3 Objectivos específicos (obrigatórios, marcados com *), e a duração: 45\' ou 90\'. '
               'Em «Máx. de páginas» escolhe o tamanho do plano (vazio = sem limite); se o documento passar o limite, a emissão é recusada e diz quantas páginas tem. '
               'Ao criar o rascunho aparecem 4 momentos: Introdução e Motivação; Mediação e Assimilação; Domínio e Consolidação; Controle e Avaliação. '
               'Estes 4 são obrigatórios; o professor pode acrescentar outras funções didácticas (até 8 no total) e retirar as que acrescentou. Os minutos têm de somar a duração: o indicador fica verde quando somam. '

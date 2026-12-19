@@ -44,7 +44,7 @@ _ALUNO = {
 }
 _FINANCEIRO = {'dashboard', 'prontidao', 'pagamentos', 'contas-pagamento', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados',
                'respostas-homologacao'}
-_SUPERADMIN = {'saas', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos', 'assistente-relatorio'}
+_SUPERADMIN = {'saas', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos', 'assistente-relatorio', 'planos-de-aula'}
 
 MODULOS_POR_PERFIL = {
     'SUPERADMIN': _SUPERADMIN | _COMUM,

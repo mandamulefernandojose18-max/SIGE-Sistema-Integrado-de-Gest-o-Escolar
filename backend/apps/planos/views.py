@@ -14,7 +14,7 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.audit import registrar_auditoria
-from apps.disciplinas.models import DisciplinaCatalogo
+from apps.disciplinas.models import Disciplina, DisciplinaCatalogo
 from apps.disciplinas.plano import mesma_classe
 from apps.escudo.services.ia_sige import IAIndisponivel
 from apps.professores.models import AlocacaoDocente, Professor
@@ -65,6 +65,17 @@ class _Base(APIView):
             _registar(request, escola, 'ACESSO_NEGADO')
             raise PermissionDenied('Só o professor, com conta activa, cria e emite os seus planos de aula.')
         return escola, prof
+
+    def autor(self, request):
+        """(escola, professor) de quem cria e emite. O Super Administrador não é professor: devolve (escola, None)."""
+        if request.user.role == 'SUPERADMIN':
+            return self.escola(request), None
+        return self.professor(request)
+
+    def meu(self, request, escola, prof, pk, qs=None):
+        """O plano de quem pede: o do professor, ou o que o Super Administrador criou com a própria conta."""
+        dono = {'professor': prof} if prof else {'professor__isnull': True, 'autor': request.user}
+        return get_object_or_404(PlanoAula if qs is None else qs, pk=pk, escola=escola, **dono)
 
     def consulta(self, request):
         """(escola, queryset visível): o professor vê os seus; Direcção e Pedagógico vêem os da escola."""
@@ -135,14 +146,20 @@ def _aplicar(plano, d):
         raise ValidationError({'numero_licao': 'O número da lição é um inteiro positivo.'})
 
 
-def _serializar(plano, completo=False):
+def _classe(plano):
+    return plano.turma.grau_ano if plano.turma else plano.disciplina.classe
+
+
+def _serializar(plano, completo=False, user=None):
     d = {
         'id': str(plano.id), 'tema': plano.tema, 'disciplina': plano.disciplina.nome, 'disciplina_id': str(plano.disciplina_id),
-        'classe': plano.turma.grau_ano if plano.turma else '', 'turma': plano.turma.nome if plano.turma else '',
+        'classe': _classe(plano), 'turma': plano.turma.nome if plano.turma else '',
         'turma_id': str(plano.turma_id or ''), 'estado': plano.estado, 'atualizado_em': plano.updated_at,
         'versoes': [{'numero': v.numero, 'emitido_em': v.emitido_em} for v in plano.versoes.all()],
     }
     if completo:
+        d['meu'] = bool(user) and (plano.autor_id == user.id if plano.professor_id is None
+                                   else str(plano.professor_id) == str(user.professor_id or ''))
         d.update({k: getattr(plano, k) for k in ('unidade_tematica', 'objectivos_gerais', 'duracao', 'numero_licao',
                                                    'contexto', 'tipo_aula', 'meios', 'pre_requisitos')})
         d['conteudo'] = regras.sanear_conteudo(plano.conteudo, plano.duracao)
@@ -153,17 +170,29 @@ class OpcoesView(_Base):
     """O que o professor pode escolher (cascata Classe → Turma → Disciplina) e o nome que sairá no documento."""
 
     def get(self, request):
-        escola, prof = self.professor(request)
+        escola, prof = self.autor(request)
         try:
             nome, aviso = regras.nome_completo_valido(request.user), ''
         except regras.Erro as e:
             nome, aviso = '', e.mensagem
         atribuicoes = []
-        for a in (AlocacaoDocente.objects.filter(escola=escola, professor=prof, turma__ano_letivo=escola.ano_letivo_ativo)
-                  .select_related('turma', 'disciplina', 'disciplina__catalogo')):
-            item = regras.atributos(escola, a.disciplina)
-            atribuicoes.append({'classe': a.turma.grau_ano, 'turma_id': str(a.turma_id), 'turma': a.turma.nome,
-                                'disciplina_id': str(a.disciplina_id), 'disciplina': a.disciplina.nome,
+        if prof:
+            pares = [(a.turma, a.disciplina) for a in (
+                AlocacaoDocente.objects.filter(escola=escola, professor=prof, turma__ano_letivo=escola.ano_letivo_ativo)
+                .select_related('turma', 'disciplina', 'disciplina__catalogo'))]
+        else:       # Super Administrador: todas as disciplinas cadastradas na escola; a turma é opcional
+            from apps.turmas.models import Turma
+            turmas = list(Turma.objects.filter(escola=escola, ano_letivo=escola.ano_letivo_ativo).order_by('nome'))
+            pares = [(t, d) for d in Disciplina.objects.filter(escola=escola).exclude(classe='')
+                     .select_related('catalogo').order_by('classe', 'nome')
+                     for t in [None] + [t for t in turmas if mesma_classe(d.classe, t.grau_ano)]]
+        for turma, disciplina in pares:
+            item = regras.atributos(escola, disciplina)
+            if not prof and not item.activa:
+                continue
+            atribuicoes.append({'classe': turma.grau_ano if turma else disciplina.classe,
+                                'turma_id': str(turma.id) if turma else 'sem', 'turma': turma.nome if turma else 'Sem turma',
+                                'disciplina_id': str(disciplina.id), 'disciplina': disciplina.nome,
                                 'configurada': item.activa})
         return Response({'success': True, 'data': {
             'professor': nome, 'aviso_nome': aviso, 'escola': escola.nome, 'atribuicoes': atribuicoes,
@@ -188,69 +217,78 @@ class PlanosView(_Base):
                                                     'linhas': [_serializar(p) for p in linhas]}})
 
     def post(self, request):
-        escola, prof = self.professor(request)
+        escola, prof = self.autor(request)
         d = self.pedido(request, escola)
         chave = str(d.get('chave_idempotencia') or '')[:64]
+        dono = {'professor': prof} if prof else {'professor': None, 'autor': request.user}
         if chave:
-            ja = PlanoAula.objects.filter(professor=prof, chave_idempotencia=chave).first()
+            ja = PlanoAula.objects.filter(chave_idempotencia=chave, **dono).first()
             if ja:
-                return Response({'success': True, 'data': _serializar(ja, completo=True)})
-        from apps.disciplinas.models import Disciplina
+                return Response({'success': True, 'data': _serializar(ja, completo=True, user=request.user)})
         from apps.turmas.models import Turma
         disciplina = Disciplina.objects.filter(pk__in=_uuids(d.get('disciplina_id')), escola=escola).first()
         turma = Turma.objects.filter(pk__in=_uuids(d.get('turma_id')), escola=escola).first()
-        if not disciplina or not turma:
+        if not disciplina or (prof and not turma):
             _registar(request, escola, 'ATRIBUICAO_RECUSADA')
-            raise regras.Erro('ATRIBUICAO_RECUSADA', 'Seleccione uma disciplina e uma turma suas.', 403)
-        try:
-            regras.validar_atribuicao(escola, prof, disciplina, turma)
-        except regras.Erro as e:
-            _registar(request, escola, 'ATRIBUICAO_RECUSADA', disciplina=str(disciplina.id), turma=str(turma.id))
-            raise e
-        plano = PlanoAula(escola=escola, professor=prof, disciplina=disciplina, turma=turma, duracao=90,
-                          ano_letivo=turma.ano_letivo, chave_idempotencia=chave)
+            raise regras.Erro('ATRIBUICAO_RECUSADA', 'Seleccione uma disciplina e uma turma suas.' if prof
+                              else 'Seleccione a classe e a disciplina.', 403)
+        if prof:
+            try:
+                regras.validar_atribuicao(escola, prof, disciplina, turma)
+            except regras.Erro as e:
+                _registar(request, escola, 'ATRIBUICAO_RECUSADA', disciplina=str(disciplina.id), turma=str(turma.id))
+                raise e
+        elif turma and not mesma_classe(disciplina.classe, turma.grau_ano):
+            raise regras.Erro('ATRIBUICAO_RECUSADA', f'A disciplina escolhida não é da {turma.grau_ano}.', 403)
+        plano = PlanoAula(escola=escola, professor=prof, autor=request.user, disciplina=disciplina, turma=turma,
+                          duracao=90, ano_letivo=turma.ano_letivo if turma else escola.ano_letivo_ativo,
+                          chave_idempotencia=chave)
         _aplicar(plano, d)
         plano.conteudo = regras.sanear_conteudo(d.get('conteudo'), plano.duracao)
         try:
             with transaction.atomic():
                 plano.save()
         except IntegrityError:          # duplo clique em simultâneo
-            plano = PlanoAula.objects.get(professor=prof, chave_idempotencia=chave)
+            plano = PlanoAula.objects.get(chave_idempotencia=chave, **dono)
         _registar(request, escola, 'PLANO_CRIADO', plano.id)
-        return Response({'success': True, 'data': _serializar(plano, completo=True)}, status=status.HTTP_201_CREATED)
+        return Response({'success': True, 'data': _serializar(plano, completo=True, user=request.user)},
+                        status=status.HTTP_201_CREATED)
 
 
 class PlanoView(_Base):
     def get(self, request, pk):
         _, qs = self.consulta(request)
-        return Response({'success': True, 'data': _serializar(get_object_or_404(qs, pk=pk), completo=True)})
+        return Response({'success': True, 'data': _serializar(get_object_or_404(qs, pk=pk), completo=True, user=request.user)})
 
     def put(self, request, pk):
-        escola, prof = self.professor(request)
+        escola, prof = self.autor(request)
         d = self.pedido(request, escola)
-        plano = get_object_or_404(PlanoAula, pk=pk, escola=escola, professor=prof)
+        plano = self.meu(request, escola, prof, pk)
         _aplicar(plano, d)
         if 'conteudo' in d:
             plano.conteudo = regras.sanear_conteudo(d['conteudo'], plano.duracao)
         plano.estado = 'RASCUNHO'
         plano.save()
-        return Response({'success': True, 'data': _serializar(plano, completo=True)})
+        return Response({'success': True, 'data': _serializar(plano, completo=True, user=request.user)})
 
 
 class RascunhoIAView(_Base):
     throttle_classes = [LimiteIA]
 
     def post(self, request, pk):
-        escola, prof = self.professor(request)
-        plano = get_object_or_404(PlanoAula, pk=pk, escola=escola, professor=prof)
-        item = regras.validar_atribuicao(escola, prof, plano.disciplina, plano.turma) if plano.turma else None
+        escola, prof = self.autor(request)
+        plano = self.meu(request, escola, prof, pk)
+        if not prof:
+            item = regras.atributos(escola, plano.disciplina)
+        else:
+            item = regras.validar_atribuicao(escola, prof, plano.disciplina, plano.turma) if plano.turma else None
         if not item:
             raise regras.Erro('ATRIBUICAO_RECUSADA', 'A turma deste plano já não existe.', 403)
         plano.conteudo = ia.redigir(plano, item)
         plano.estado = 'RASCUNHO'
         plano.save()
         _registar(request, escola, 'RASCUNHO_IA', plano.id)
-        return Response({'success': True, 'data': _serializar(plano, completo=True)})
+        return Response({'success': True, 'data': _serializar(plano, completo=True, user=request.user)})
 
 
 def _logo(escola):
@@ -266,7 +304,7 @@ class EmitirView(_Base):
     throttle_classes = [LimiteEmissao]
 
     def post(self, request, pk):
-        escola, prof = self.professor(request)
+        escola, prof = self.autor(request)
         self.pedido(request, escola)
         try:
             nome = regras.nome_completo_valido(request.user)     # lido uma só vez, usado nos dois ficheiros
@@ -274,16 +312,17 @@ class EmitirView(_Base):
             _registar(request, escola, 'NOME_EM_FALTA', pk)
             raise e
         with transaction.atomic():
-            plano = get_object_or_404(PlanoAula.objects.select_for_update(), pk=pk, escola=escola, professor=prof)
-            if not plano.turma:
+            plano = self.meu(request, escola, prof, pk, qs=PlanoAula.objects.select_for_update())
+            if prof and not plano.turma:
                 raise regras.Erro('ATRIBUICAO_RECUSADA', 'A turma deste plano já não existe.', 403)
-            item = regras.validar_atribuicao(escola, prof, plano.disciplina, plano.turma)
+            item = (regras.validar_atribuicao(escola, prof, plano.disciplina, plano.turma) if prof
+                    else regras.atributos(escola, plano.disciplina))
             conteudo = regras.verificar_para_emissao(plano)
             agora = timezone.localtime()
             cabecalho = {
                 'professor': nome, 'escola': escola.nome, 'disciplina': item.nome, 'tipo_plano': item.tipo_plano,
                 'rotulo_exemplos': 'Exemplos Resolvidos' if item.tipo_plano == 'A' else 'Casos, textos ou esquemas analisados',
-                'classe': plano.turma.grau_ano, 'turma': plano.turma.nome, 'tema': plano.tema,
+                'classe': _classe(plano), 'turma': plano.turma.nome if plano.turma else '', 'tema': plano.tema,
                 'unidade': plano.unidade_tematica, 'objectivos': plano.objectivos_gerais, 'duracao': plano.duracao,
                 'licao': plano.numero_licao, 'meios': plano.meios, 'tipo_aula': plano.tipo_aula,
                 'pre_requisitos': plano.pre_requisitos,

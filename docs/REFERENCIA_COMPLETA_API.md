@@ -444,3 +444,5 @@ Isolado por escola. Violações de regra do percurso respondem 409.
 | `POST <id>/emitir/` | Nova versão imutável (30/hora). 422 com `detalhes` se faltar conteúdo; 422 `PERFIL_NOME_INCOMPLETO`. |
 | `GET <id>/versoes/<n>/(docx\|pdf)/?carimbo=sim\|nao` | Ficheiro da versão. |
 | `GET catalogo/`, `PUT catalogo/<id>/` | Catálogo de disciplinas (Direcção e DAP). |
+
+**Super Administrador (v2.10.6):** pode criar, editar e emitir os seus planos (sem perfil de professor), indicando a escola no cabeçalho `X-Tenant-ID` ou em `?escola_id=`; `turma_id` é opcional.

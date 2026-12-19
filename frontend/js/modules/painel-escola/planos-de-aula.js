@@ -5,6 +5,11 @@
   const E = (v) => escapeHtml(v === null || v === undefined ? '' : v);
   const $ = (id) => document.getElementById(id);
   const ehProfessor = () => state.user?.role === 'PROFESSOR';
+  const ehSuper = () => state.user?.role === 'SUPERADMIN';
+  const ehAutor = () => ehProfessor() || ehSuper();
+  // Na vista própria do Super Admin não há escola aberta: escolhe-se neste ecrã e segue em cada pedido
+  const semEscolaAberta = () => ehSuper() && !localStorage.getItem('sige_selected_tenant') && !state.tenant?.id;
+  let escolaSA = '';
   const geraCatalogo = () => ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP'].includes(state.user?.role);
   const COLUNAS = [['objectivos', 'Objectivos específicos'], ['metodo', 'Método'], ['professor', 'Actividades do professor'],
     ['aluno', 'Actividades do aluno'], ['competencias', 'Competências']];
@@ -39,8 +44,9 @@
       return null;
     }
   }
-  const obter = (url) => apiFetch(url, { noCache: true });
-  const enviar = (url, corpo, method = 'POST', extra = {}) => apiFetch(url, { method, body: JSON.stringify(corpo || {}), ...extra });
+  const cabecalhos = () => (semEscolaAberta() && escolaSA ? { 'X-Tenant-ID': escolaSA } : {});
+  const obter = (url) => apiFetch(url, { noCache: true, headers: cabecalhos() });
+  const enviar = (url, corpo, method = 'POST', extra = {}) => apiFetch(url, { method, body: JSON.stringify(corpo || {}), headers: cabecalhos(), ...extra });
 
   window.carregarPlanosDeAula = async function () {
     plano = null;
@@ -50,17 +56,53 @@
     $('paAviso').classList.add('d-none');
     $('paProfessor').textContent = '';
     $('paCatalogo').classList.add('d-none');
-    if (ehProfessor()) {
+    $('paEscola').classList.add('d-none');
+    $('paLista').innerHTML = '';
+    if (semEscolaAberta()) {
+      await desenharEscolas();
+      if (!escolaSA) return;
+    }
+    await carregarEscola();
+  };
+
+  async function carregarEscola() {
+    if (ehAutor()) {
       const r = await executar(() => obter(`${API}/opcoes/`));
       if (!r) return;
       opc = r.data;
       $('paProfessor').textContent = opc.professor || 'Perfil sem nome completo';
       if (opc.aviso_nome) { $('paAviso').textContent = opc.aviso_nome; $('paAviso').classList.remove('d-none'); }
-    } else if (geraCatalogo()) {
-      await carregarCatalogo();
     }
+    if (geraCatalogo()) await carregarCatalogo();
     await carregarLista();
-  };
+  }
+
+  // Super Admin: a escola de cujo cadastro saem as classes, disciplinas, turmas e o logótipo do documento
+  async function desenharEscolas() {
+    const r = await executar(() => apiFetch('/api/v1/saas-admin/escolas', { noCache: true }));
+    const escolas = r?.data || [];
+    if (!escolas.some((e) => e.id === escolaSA)) escolaSA = '';
+    const caixa = $('paEscola');
+    caixa.classList.remove('d-none');
+    caixa.innerHTML = escolas.length
+      ? `<div class="row g-2"><div class="col-md-6"><label class="form-label small fw-bold mb-1" for="paEscolaSA">Escola</label>
+        <select id="paEscolaSA" class="form-select form-select-sm">${opcoes(escolas.map((e) => [e.id, e.nome]), 'Seleccione a escola')}</select></div></div>`
+      : vazio('Ainda não há escolas cadastradas.');
+    if ($('paEscolaSA')) $('paEscolaSA').value = escolaSA;
+  }
+
+  async function mudarEscola(id) {
+    escolaSA = id;
+    plano = null;
+    opc = null;
+    pagina = 1;
+    $('paEditor').innerHTML = '';
+    $('paLista').innerHTML = '';
+    $('paProfessor').textContent = '';
+    $('paCatalogo').classList.add('d-none');
+    $('paAviso').classList.add('d-none');
+    if (id) await carregarEscola();
+  }
 
   // ---------------------------------------------------------------- lista
   async function carregarLista() {
@@ -81,7 +123,7 @@
       <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
         <div class="input-group input-group-sm" style="max-width:320px"><input id="paBusca" class="form-control" placeholder="Tema" value="${E(termo)}">
           <button type="button" class="btn btn-outline-secondary" id="paBuscar"><i class="bi bi-search"></i></button></div>
-        ${ehProfessor() ? '<button type="button" class="btn btn-sm btn-primary" id="paNovo"><i class="bi bi-plus-lg me-1"></i>Novo plano</button>' : ''}
+        ${ehAutor() ? '<button type="button" class="btn btn-sm btn-primary" id="paNovo"><i class="bi bi-plus-lg me-1"></i>Novo plano</button>' : ''}
       </div>
       ${d.total ? `<div class="table-responsive"><table class="table table-sm table-striped align-middle mb-1">
         <thead><tr><th class="text-center">Tema</th><th class="text-center">Disciplina</th><th class="text-center">Classe / Turma</th><th class="text-center">Estado</th><th></th></tr></thead>
@@ -96,7 +138,7 @@
   // ---------------------------------------------------------------- editor
   function cabecalhoNovo() {
     const a = opc.atribuicoes;
-    if (!a.length) return vazio('Aguarde a atribuição de turmas e disciplinas pelo Sector Pedagógico.');
+    if (!a.length) return vazio(ehSuper() ? 'Aguarde o cadastro das disciplinas desta escola pelo Sector Pedagógico.' : 'Aguarde a atribuição de turmas e disciplinas pelo Sector Pedagógico.');
     return `<div class="row g-2">
       <div class="col-md-3"><label class="form-label small fw-bold mb-1" for="paClasse">Classe</label>
         <select id="paClasse" class="form-select form-select-sm">${opcoes(unicos(a.map((x) => [x.classe, x.classe])), 'Seleccione a classe')}</select></div>
@@ -166,7 +208,7 @@
 
   function desenharEditor() {
     if (!plano) { $('paEditor').innerHTML = ''; return; }
-    if (!ehProfessor()) {
+    if (!ehAutor() || (ehSuper() && plano.id && !plano.meu)) {
       $('paEditor').innerHTML = `<div class="border rounded p-3 mt-3"><strong>${E(plano.tema)}</strong>
         <div class="small text-muted">${E(plano.disciplina)} · ${E(plano.classe)} ${E(plano.turma)}</div>
         <div class="mt-2">${versoes()}</div></div>`;
@@ -363,10 +405,11 @@
       $('paDisciplina').innerHTML = opcoes([], 'Seleccione primeiro a Turma');
     } else if (id === 'paTurma') {
       const turma = ev.target.value;
-      const lista = opc.atribuicoes.filter((a) => a.turma_id === turma)
+      const lista = opc.atribuicoes.filter((a) => a.turma_id === turma && a.classe === valor('paClasse'))
         .map((a) => [a.disciplina_id, a.configurada ? a.disciplina : `${a.disciplina} (aguarde o cadastro pela Direcção)`]);
       $('paDisciplina').innerHTML = opcoes(lista, turma ? 'Seleccione a disciplina' : 'Seleccione primeiro a Turma');
-    } else if (id === 'paCatDisc') formCatalogo();
+    } else if (id === 'paEscolaSA') mudarEscola(ev.target.value);
+    else if (id === 'paCatDisc') formCatalogo();
     else if (id === 'paDuracao') ajustarDuracao();
   });
 
@@ -385,7 +428,13 @@
     if (d.paAbrir) return abrir(d.paAbrir);
     if (d.paPag) { pagina += Number(d.paPag); return carregarLista(); }
     if (d.paBaixar) {
-      return downloadFicheiroBinario(`${API}/${d.paBaixar}/versoes/${d.versao}/${d.formato}/`, `Plano_de_aula.${d.formato}`);
+      let url = `${API}/${d.paBaixar}/versoes/${d.versao}/${d.formato}/`;
+      if (semEscolaAberta()) {      // o descarregamento não leva cabeçalho de escola: vai no endereço, com a escolha do carimbo
+        const carimbo = await perguntarCarimboDocumento();
+        if (!carimbo) return;
+        url += `?escola_id=${encodeURIComponent(escolaSA)}&carimbo=${carimbo}`;
+      }
+      return downloadFicheiroBinario(url, `Plano_de_aula.${d.formato}`);
     }
     if (b.id === 'paBuscar') { termo = valor('paBusca').trim(); pagina = 1; return carregarLista(); }
     if (b.id === 'paNovo') {
