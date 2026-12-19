@@ -7,7 +7,48 @@ function relKpi(titulo, valor, cor, dica) {
     <div class="fs-4 fw-bold text-${cor}">${valor}</div><div class="small text-muted" title="${escapeHtml(dica || '')}">${escapeHtml(titulo)}</div></div></div></div>`;
 }
 
+// IA para perguntas livres: só o Super Admin vê e grava. As chaves ficam no servidor; aqui só se sabe se existem.
+function relIaMostrar(d) {
+  document.getElementById('relIaMinha').value = d.config.minha;
+  document.getElementById('relIaClaude').checked = d.config.para_claude;
+  document.getElementById('relIaGemini').checked = d.config.para_gemini;
+  const estados = (d.ias || []).map(i => `${i.nome}: ${i.com_chave ? 'chave pronta' : 'falta a chave no servidor'}`);
+  document.getElementById('relIaEstado').textContent = `${estados.join(' · ')} · Hoje: ${d.hoje} de ${d.limite} perguntas`;
+}
+
+async function relIaCarregar() {
+  const card = document.getElementById('relIaCard');
+  if (!card) return;
+  if (state.user?.role !== 'SUPERADMIN') { card.style.display = 'none'; return; }
+  try {
+    relIaMostrar(await apiFetch('/api/v1/assistente/ia/', { noCache: true }));
+    card.style.display = '';
+  } catch (e) {
+    card.style.display = 'none';
+    mostrarToast(e.message || 'Não foi possível ler a configuração da IA.', 'danger');
+  }
+}
+
+window.relIaGuardar = async function () {
+  const btn = document.getElementById('relIaBtn');
+  btn.disabled = true;
+  try {
+    const d = await apiFetch('/api/v1/assistente/ia/', { method: 'POST', body: JSON.stringify({
+      minha: document.getElementById('relIaMinha').value,
+      para_claude: document.getElementById('relIaClaude').checked,
+      para_gemini: document.getElementById('relIaGemini').checked,
+    }) });
+    relIaMostrar(d);
+    mostrarToast('Escolha da IA guardada.', 'success');
+  } catch (e) {
+    mostrarToast(e.message || 'Não foi possível guardar.', 'danger');
+  } finally {
+    btn.disabled = false;
+  }
+};
+
 window.relCarregar = async function () {
+  relIaCarregar();
   const dias = document.getElementById('relDias')?.value || 30;
   const kpis = document.getElementById('relKpis');
   try {

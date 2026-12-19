@@ -16,6 +16,31 @@
     </div>
   </div>
 
+  <div class="card border-0 shadow-sm mb-3" id="relIaCard" style="display: none;">
+    <div class="card-header bg-white small fw-semibold"><i class="bi bi-stars text-primary me-1"></i>IA para perguntas livres</div>
+    <div class="card-body py-2">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="relIaMinha">A IA que eu uso</label>
+          <select id="relIaMinha" class="form-select form-select-sm">
+            <option value="claude">Claude Haiku (pago)</option><option value="gemini">Gemini (gratuito, Google)</option><option value="">Nenhuma</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <span class="form-label small d-block mb-1">Disponíveis aos utilizadores</span>
+          <div class="form-check form-check-inline small">
+            <input class="form-check-input" type="checkbox" id="relIaClaude"><label class="form-check-label" for="relIaClaude">Claude Haiku</label>
+          </div>
+          <div class="form-check form-check-inline small">
+            <input class="form-check-input" type="checkbox" id="relIaGemini"><label class="form-check-label" for="relIaGemini">Gemini (o texto vai para a Google)</label>
+          </div>
+        </div>
+        <div class="col-md-2 text-md-end"><button type="button" class="btn btn-sm btn-primary" id="relIaBtn" onclick="relIaGuardar()">Guardar</button></div>
+      </div>
+      <div class="small text-muted mt-2" id="relIaEstado"></div>
+    </div>
+  </div>
+
   <div class="row g-2 mb-3" id="relKpis"></div>
 
   <div class="row g-3">

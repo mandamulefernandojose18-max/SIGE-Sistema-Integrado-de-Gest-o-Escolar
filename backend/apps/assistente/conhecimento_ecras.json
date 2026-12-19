@@ -1384,10 +1384,14 @@
     "Relatório do Assistente"
    ],
    "campos": [
-    "Período"
+    "Período",
+    "A IA que eu uso",
+    "Claude Haiku",
+    "Gemini (o texto vai para a Google)"
    ],
    "botoes": [
-    "Exportar CSV"
+    "Exportar CSV",
+    "Guardar"
    ],
    "colunas": [
     "Pergunta",

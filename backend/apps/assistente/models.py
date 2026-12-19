@@ -2,6 +2,20 @@ import uuid
 from django.db import models
 
 
+class ConfiguracaoIA(models.Model):
+    """Escolha do Super Admin sobre a IA das perguntas livres. Uma só linha para toda a plataforma; as chaves NÃO ficam aqui."""
+    IAS = (('claude', 'Claude Haiku'), ('gemini', 'Gemini'), ('', 'Nenhuma'))
+
+    minha = models.CharField(max_length=10, choices=IAS, blank=True, default='claude')      # a que o Super Admin usa
+    para_claude = models.BooleanField(default=True)      # disponíveis aos utilizadores
+    para_gemini = models.BooleanField(default=False)     # o texto vai para a Google: so quando o Super Admin ligar
+    atualizado_por = models.ForeignKey('accounts.Usuario', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'sige_assistente_config_ia'
+
+
 class ConsultaAssistente(models.Model):
     """Auditoria das perguntas feitas ao assistente (por escola). Não guarda a resposta nem dados do aluno.
 

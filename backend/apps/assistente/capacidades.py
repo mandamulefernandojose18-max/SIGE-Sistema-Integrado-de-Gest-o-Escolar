@@ -45,6 +45,7 @@ class Ctx:
     aluno: object = None
     educandos: object = None
     modulos: object = None          # módulos do painel do perfil (as capacidades compostas só juntam o que o perfil pode ver)
+    ia: str = ''                    # IA que o utilizador escolheu para perguntas livres (só vale se o Super Admin a disponibilizou)
     hoje: datetime.date = field(default_factory=datetime.date.today)
 
     @property
@@ -763,7 +764,7 @@ _EXEMPLOS = {
     'guia_assistente_guia': 'O que sabes fazer?', 'guia_pedir_documentos': 'Como peço uma declaração?', 'guia_recuperar_acesso': 'Esqueci a minha senha.', 'guia_ano_lectivo': 'Porque a página está vazia?',
     'guia_saas_painel': 'O que mostra o painel master?', 'guia_saas_cadastrar': 'Como cadastro uma escola?', 'guia_saas_inspeccionar': 'Como inspeciono uma escola?',
     'guia_saas_renovar': 'Como renovo a assinatura de uma escola?', 'guia_pagamentos_saas': 'Como valido um comprovativo de pagamento?',
-    'guia_acessos_guia': 'Onde vejo os registos de acessos?',
+    'guia_acessos_guia': 'Onde vejo os registos de acessos?', 'guia_ia_assistente': 'Como escolho a inteligência artificial?',
 }
 
 

@@ -522,6 +522,11 @@ GUIAS = [
      'texto': 'No menu lateral, a página para onde aponta acende com a cor da sua família e mostra a seta «›» (Entrar); ao clicar, uma onda de luz e uma barra de progresso confirmam a entrada. '
               'A página onde está fica marcada com uma barra branca e um ponto luminoso. Com o teclado (Tab) o efeito é o mesmo; em telemóvel aparece a onda ao tocar. '
               'Se o aparelho tiver "reduzir movimento" activado, só a cor muda.'},
+    {'id': 'ia_assistente', 'destino': 'assistente-relatorio', 'rotulo': 'Abrir o Relatório do Assistente',
+     'chaves': [' inteligencia artificial', ' claude', ' gemini', ' ligar a ia', ' ligo a ia', ' escolher a ia', ' escolho a ia', ' desligar a ia'],
+     'texto': 'Em Relatório do Assistente, o Super Administrador escolhe a IA que usa (Claude Haiku, Gemini ou nenhuma) e quais ficam disponíveis aos utilizadores. '
+              'A IA só responde às perguntas que o assistente não percebe, até 30 por dia em todo o sistema. Com duas disponíveis, cada utilizador escolhe no ecrã do Assistente. '
+              'As chaves são postas no servidor, nunca no sistema.'},
     {'id': 'assistente_guia', 'destino': 'assistente', 'rotulo': 'Abrir o Assistente',
      'chaves': [' o que sabes', ' o que podes', ' ajuda ', ' como funcionas', ' para que serves'],
      'texto': 'Sou o assistente do SIGE. Respondo (só em leitura) com dados reais da escola e com os guias dos módulos. Pergunte, por exemplo, por faltas, notas, propinas, horário, calendário, exames, transferências, '

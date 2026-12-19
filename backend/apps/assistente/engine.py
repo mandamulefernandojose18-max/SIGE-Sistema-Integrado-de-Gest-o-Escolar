@@ -215,13 +215,13 @@ def _responder_nome_ambiguo(nome, ambiguos, ctx):
 
 LIMIAR_CAPACIDADE = 3.0      # abaixo disto o motor de consulta por parametros pode superar a capacidade pre-definida
 
-def responder(user, escola, pergunta, aluno_id=None, pagina=None, anterior=None):
+def responder(user, escola, pergunta, aluno_id=None, pagina=None, anterior=None, ia=''):
     """Devolve (nome da capacidade, aluno|None, dict de resposta). Só leitura. `anterior` = capacidade da pergunta anterior (seguimento)."""
     _registar()
     role = getattr(user, 'role', '')
     em_plataforma = role == 'SUPERADMIN' and escola is None
     modulos = modulos_do_perfil(role, inspeccionando=(role == 'SUPERADMIN' and escola is not None))
-    ctx = Ctx(user=user, escola=escola, pergunta=pergunta, texto=normalizar(pergunta), pagina=pagina, modulos=modulos)
+    ctx = Ctx(user=user, escola=escola, pergunta=pergunta, texto=normalizar(pergunta), pagina=pagina, modulos=modulos, ia=ia)
 
     def prox():
         return {'sugestoes': proximas(ctx.texto, role, modulos, escola is not None) or cap.sugestoes(role, pagina)}

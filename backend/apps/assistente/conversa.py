@@ -84,7 +84,7 @@ def do_sistema(ctx, estrito=False):
 
 def nao_percebida(ctx, mensagem):
     """Última linha: a IA (se ligada); senão, diz que não sabe e propõe as páginas mais próximas. Nunca fica sem caminho."""
-    texto = ia.responder(ctx.pergunta, ctx.role, ctx.modulos, ctx.escola, ctx.pagina)
+    texto = ia.responder(ctx.pergunta, ctx.role, ctx.modulos, ctx.escola, ctx.pagina, ctx.ia)
     if texto:
         return ia.INTENCAO, {'texto': texto}
     temas = conhecimento.proximos_temas(ctx.pergunta, ctx.role, ctx.modulos, ctx.pagina)

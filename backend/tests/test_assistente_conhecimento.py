@@ -3,18 +3,21 @@ O Assistente tem de conhecer o sistema tal como ele é: estes testes travam um m
 passe despercebido, uma resposta sobre páginas de outro painel e a IA opcional ligada sem ordem.
 """
 import json
+from io import StringIO
 
 import pytest
+from django.core.management import call_command
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Usuario
 from apps.alunos.models import Aluno
 from apps.assistente import conhecimento, extractor, ia
 from apps.assistente.modulos import MODULOS_POR_PERFIL
+from apps.escudo.services import ia_sige
 from apps.tenants.models import Escola
 
 URL = '/api/v1/assistente/perguntar/'
-CHAVES_IA = ('SIGE_ASSISTENTE_IA', 'SIGE_ASSISTENTE_IA_PROVEDOR', 'SIGE_ASSISTENTE_IA_MODELO', 'SIGE_ASSISTENTE_IA_LIMITE_DIA',
+CHAVES_IA = ('SIGE_ASSISTENTE_IA_CHAVE_CLAUDE', 'SIGE_ASSISTENTE_IA_CHAVE_GEMINI', 'SIGE_ASSISTENTE_IA_LIMITE_DIA',
              'SIGE_IA_PROVEDOR', 'SIGE_IA_CHAVE', 'SIGE_IA_URL', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY',
              'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')
 
@@ -173,51 +176,157 @@ class TestConversa:
 
 
 # ---------------------------------------------------------------- IA opcional
-def test_ia_desligada_por_omissao(monkeypatch):
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'chave-de-teste')
-    assert not ia.ativa()
-    assert ia.responder('uma pergunta livre', 'SECRETARIA', MODULOS_POR_PERFIL['SECRETARIA'], None) is None
+def _ligar(monkeypatch, *ias, resposta='Resposta de ensaio.'):
+    """Põe chaves de ensaio e substitui o fornecedor: devolve a lista de pedidos feitos (ia, texto)."""
+    pedidos = []
+    for i in ias:
+        monkeypatch.setenv(ia.IAS[i]['chave'], f'chave-de-teste-{i}')
+    monkeypatch.setattr(ia, 'chamar', lambda i, pedido: pedidos.append((i, pedido)) or resposta)
+    return pedidos
 
 
-def _ligar_ia(monkeypatch, pedidos, resposta='Resposta de ensaio.'):
-    monkeypatch.setenv('SIGE_ASSISTENTE_IA', '1')
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'chave-de-teste')
-    monkeypatch.setattr(ia, '_claude', lambda modelo, pedido: pedidos.append((modelo, pedido)) or resposta)
+def _perguntar(role='SECRETARIA', escola=None, pergunta='uma pergunta livre', pedida=''):
+    return ia.responder(pergunta, role, MODULOS_POR_PERFIL[role], escola, pedida=pedida)
+
+
+def test_sem_chave_do_assistente_nao_ha_ia(monkeypatch):
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'chave-das-provas')
+    monkeypatch.setenv('GEMINI_API_KEY', 'chave-das-provas')
+    assert ia.com_chave() == []
+    assert _perguntar() is None and _perguntar('SUPERADMIN') is None
+
+
+@pytest.mark.django_db
+def test_chaves_do_assistente_nao_ligam_a_ia_das_provas(monkeypatch):
+    """Os guiões de provas usam um modelo muito mais caro: não podem ligar por causa do assistente."""
+    _ligar(monkeypatch, 'claude', 'gemini')
+    assert not ia_sige.disponivel()
+
+
+def test_cada_ia_usa_a_sua_chave_e_o_seu_modelo(monkeypatch):
+    import types
+
+    import anthropic
+
+    visto = {}
+
+    class Falso:
+        def __init__(self, **kw):
+            visto.update(kw)
+            self.messages = self
+
+        def create(self, **kw):
+            visto.update(kw)
+            return types.SimpleNamespace(stop_reason='end_turn', content=[types.SimpleNamespace(type='text', text='ok')])
+
+    class RespostaHttp(StringIO):
+        def read(self):
+            return json.dumps({'choices': [{'message': {'content': 'ok'}}]}).encode()
+
+    def abrir(pedido, timeout=None):
+        visto['autorizacao'] = pedido.get_header('Authorization')
+        visto['corpo'] = json.loads(pedido.data)
+        return RespostaHttp()
+
+    monkeypatch.setattr(anthropic, 'Anthropic', Falso)
+    monkeypatch.setattr(ia.urllib.request, 'urlopen', abrir)
+    monkeypatch.setenv('SIGE_ASSISTENTE_IA_CHAVE_CLAUDE', 'so-claude')
+    monkeypatch.setenv('SIGE_ASSISTENTE_IA_CHAVE_GEMINI', 'so-gemini')
+
+    saida = StringIO()
+    call_command('testar_ia_assistente', stdout=saida)
+
+    assert saida.getvalue().count('ACTIVA') == 2
+    assert visto['api_key'] == 'so-claude' and visto['model'] == 'claude-haiku-5-5'
+    assert visto['autorizacao'] == 'Bearer so-gemini' and visto['corpo']['model'] == ia.modelo('gemini')
 
 
 @pytest.mark.django_db
 def test_ia_nao_envia_nomes_numeros_nem_emails(monkeypatch):
     escola = Escola.objects.create(nome='Escola IA', nif_cnpj='NIF_IA1', email='ia1@sige.mz', status='ATIVA')
     Aluno.objects.create(escola=escola, matricula='IA_001', nome='Zulmira', apelido='Cossa', data_nascimento='2012-01-01', genero='F')
-    pedidos = []
-    _ligar_ia(monkeypatch, pedidos)
+    pedidos = _ligar(monkeypatch, 'claude')
 
-    texto = ia.responder('a zulmira cossa (tel 841234567, z@exemplo.mz) quer saber algo', 'SECRETARIA',
-                         MODULOS_POR_PERFIL['SECRETARIA'], escola)
+    texto = _perguntar(escola=escola, pergunta='a zulmira cossa (tel 841234567, z@exemplo.mz) quer saber algo')
 
-    assert 'gerada por IA' in texto
-    modelo, pedido = pedidos[0]
-    assert modelo == ia.MODELO_CLAUDE
-    pergunta = pedido.rsplit('Pergunta: ', 1)[1].lower()
+    assert 'gerada por IA, Claude Haiku' in texto
+    pergunta = pedidos[0][1].rsplit('Pergunta: ', 1)[1].lower()
     for proibido in ('zulmira', 'cossa', '841234567', 'z@exemplo.mz'):
         assert proibido not in pergunta
 
 
 @pytest.mark.django_db
 def test_ia_respeita_o_limite_diario(monkeypatch):
-    pedidos = []
-    _ligar_ia(monkeypatch, pedidos)
+    pedidos = _ligar(monkeypatch, 'claude')
     monkeypatch.setenv('SIGE_ASSISTENTE_IA_LIMITE_DIA', '0')
-    assert ia.responder('uma pergunta livre', 'SECRETARIA', MODULOS_POR_PERFIL['SECRETARIA'], None) is None
-    assert pedidos == []
+    assert _perguntar() is None and pedidos == []
 
 
 @pytest.mark.django_db
 def test_falha_da_ia_nao_parte_o_assistente(monkeypatch):
-    _ligar_ia(monkeypatch, [])
+    _ligar(monkeypatch, 'claude')
 
-    def falha(modelo, pedido):
+    def falha(i, pedido):
         raise TimeoutError
 
-    monkeypatch.setattr(ia, '_claude', falha)
-    assert ia.responder('uma pergunta livre', 'SECRETARIA', MODULOS_POR_PERFIL['SECRETARIA'], None) is None
+    monkeypatch.setattr(ia, 'chamar', falha)
+    assert _perguntar() is None
+
+
+@pytest.mark.django_db
+class TestEscolhaDoSuperAdmin:
+    URL_IA = '/api/v1/assistente/ia/'
+
+    def setup_method(self):
+        self.escola = Escola.objects.create(nome='Escola Esc', nif_cnpj='NIF_ESC1', email='esc1@sige.mz', status='ATIVA')
+
+    def _cliente(self, role):
+        u = Usuario.objects.create_user(email=f'{role.lower()}.esc@sige.mz', password='PassTeste123!', role=role,
+                                        escola=None if role == 'SUPERADMIN' else self.escola)
+        c = APIClient()
+        c.force_authenticate(u)
+        return c
+
+    def _gravar(self, cli, minha='claude', claude=True, gemini=True):
+        return cli.post(self.URL_IA, {'minha': minha, 'para_claude': claude, 'para_gemini': gemini}, format='json')
+
+    def test_so_o_super_admin_grava_e_ve_a_configuracao(self, monkeypatch):
+        _ligar(monkeypatch, 'claude')
+        director = self._cliente('DIRECTOR_ESCOLA')
+        assert self._gravar(director).status_code == 403
+        dados = director.get(self.URL_IA).data
+        assert set(dados) == {'opcoes'}
+        r = self._gravar(self._cliente('SUPERADMIN'), minha='gemini', claude=False, gemini=False)
+        assert r.status_code == 200, r.data
+        assert r.data['config'] == {'minha': 'gemini', 'para_claude': False, 'para_gemini': False}
+        assert {i['id']: i['com_chave'] for i in r.data['ias']} == {'claude': True, 'gemini': False}
+        assert 'chave-de-teste' not in str(r.data)
+
+    def test_valores_invalidos_sao_recusados(self):
+        sa = self._cliente('SUPERADMIN')
+        assert self._gravar(sa, minha='outra').status_code == 400
+        assert self._gravar(sa, claude='sim').status_code == 400
+
+    def test_utilizadores_so_recebem_o_que_foi_disponibilizado(self, monkeypatch):
+        pedidos = _ligar(monkeypatch, 'claude', 'gemini')
+        sa = self._cliente('SUPERADMIN')
+        assert ia.opcoes('SECRETARIA') == ['claude']   # o Gemini so chega aos utilizadores quando o Super Admin o liga
+
+        self._gravar(sa, minha='claude', claude=False, gemini=True)
+        assert ia.opcoes('SECRETARIA') == ['gemini']
+        _perguntar(pedida='claude')                    # pedir a que não foi disponibilizada não serve
+        assert pedidos[-1][0] == 'gemini'
+        assert ia.opcoes('SUPERADMIN') == ['claude']   # o Super Admin usa a sua
+
+        self._gravar(sa, minha='', claude=False, gemini=False)
+        assert ia.opcoes('SECRETARIA') == [] and ia.opcoes('SUPERADMIN') == []
+        assert _perguntar() is None
+
+    def test_o_utilizador_escolhe_entre_as_duas_no_ecra(self, monkeypatch):
+        pedidos = _ligar(monkeypatch, 'claude', 'gemini')
+        assert self._gravar(self._cliente('SUPERADMIN')).status_code == 200
+        c = self._cliente('SECRETARIA')
+        assert [o['id'] for o in c.get(self.URL_IA).data['opcoes']] == ['claude', 'gemini']
+        r = c.post(URL, {'pergunta': 'quem ganhou o mundial?', 'ia': 'gemini'}, format='json')
+        assert r.data['intencao'] == ia.INTENCAO and 'Gemini' in r.data['resposta']
+        assert pedidos[-1][0] == 'gemini'

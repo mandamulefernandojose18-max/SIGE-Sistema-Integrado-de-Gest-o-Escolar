@@ -96,7 +96,22 @@ window.assRenderAlertas = function () {
   }).join('');
 };
 
+// Só aparece quando o Super Admin disponibilizou duas IA a este utilizador.
+async function assCarregarIAs() {
+  const sel = document.getElementById('assIA');
+  if (!sel) return;
+  let opcoes = [];
+  try {
+    opcoes = (await apiFetch('/api/v1/assistente/ia/', { noCache: true }))?.opcoes || [];
+  } catch (e) { /* sem lista: o servidor usa a predefinida */ }
+  const escolhida = sel.value;
+  sel.innerHTML = opcoes.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.nome)}</option>`).join('');
+  if (opcoes.some(o => o.id === escolhida)) sel.value = escolhida;
+  sel.style.display = opcoes.length > 1 ? '' : 'none';
+}
+
 async function assIniciar() {
+  assCarregarIAs();
   if (typeof sigeAtualizarAlertas === 'function') sigeAtualizarAlertas(true);
   assRenderAlertas();
   // Aluno: sem escolha de aluno. Super Admin em modo plataforma (sem escola em inspecção): sem alunos, só dados da plataforma.
@@ -179,6 +194,8 @@ window.assEnviar = async function () {
     const corpo = { pergunta };
     if (assState.alunoId && (!assEhProprio() || assEhEncarregado())) corpo.aluno_id = assState.alunoId;
     if (assState.pagina) corpo.pagina = assState.pagina;
+    const iaEscolhida = document.getElementById('assIA')?.value;
+    if (iaEscolhida) corpo.ia = iaEscolhida;
     if (assState.anterior) corpo.anterior = assState.anterior;     // permite perguntas de seguimento ("e do João?")
     const res = await apiFetch('/api/v1/assistente/perguntar/', { method: 'POST', body: JSON.stringify(corpo) });
     if (res?.intencao && !ASS_SEM_SEGUIMENTO.includes(res.intencao)) assState.anterior = res.intencao;

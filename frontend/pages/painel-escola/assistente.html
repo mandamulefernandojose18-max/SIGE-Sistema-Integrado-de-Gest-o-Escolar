@@ -27,6 +27,7 @@
     <div class="card-body" id="assConversa" style="height: 340px; overflow-y: auto; background: #f8f9fa;" aria-live="polite"></div>
     <div class="card-footer bg-white">
       <div class="d-flex flex-wrap gap-1 mb-2" id="assSugestoes"></div>
+      <select id="assIA" class="form-select form-select-sm w-auto mb-2" style="display: none;" aria-label="Inteligência artificial para perguntas livres" title="IA para perguntas livres"></select>
       <div class="input-group">
         <input id="assPergunta" class="form-control" maxlength="500" placeholder="Escreva a sua pergunta..." onkeydown="if(event.key==='Enter'){assEnviar();}">
         <button type="button" class="btn btn-primary" id="assBtnEnviar" onclick="assEnviar()"><i class="bi bi-send-fill"></i> Perguntar</button>

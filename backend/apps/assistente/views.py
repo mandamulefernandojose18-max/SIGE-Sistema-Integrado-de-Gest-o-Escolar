@@ -1,14 +1,14 @@
 import re
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.utils.tenant import get_tenant_escola
-from . import alertas, capacidades, engine
-from .models import ConsultaAssistente
+from . import alertas, capacidades, engine, ia
+from .models import ConfiguracaoIA, ConsultaAssistente
 
 TAMANHO_MAX = 500
 PAGINA_VALIDA = re.compile(r'^[a-z0-9\-]{1,60}$')
@@ -45,13 +45,47 @@ class PerguntarView(APIView):
         anterior = str(request.data.get('anterior') or '')
         anterior = anterior if PAGINA_VALIDA_ID.match(anterior) else None
         try:
-            intencao, aluno, resposta = engine.responder(request.user, escola, pergunta, aluno_id, pagina or None, anterior)
+            intencao, aluno, resposta = engine.responder(request.user, escola, pergunta, aluno_id, pagina or None, anterior,
+                                                         ia=str(request.data.get('ia') or '')[:10])
         except (ValueError, TypeError, DjangoValidationError):
             raise ValidationError({'aluno_id': 'Identificador de aluno inválido.'})
         consulta = ConsultaAssistente.objects.create(escola=escola, usuario=request.user, aluno=aluno, pergunta=pergunta,
                                                      intencao=intencao, pagina=pagina)
         resposta['consulta_id'] = str(consulta.id)
         return Response(resposta)
+
+
+class IAView(APIView):
+    """GET /assistente/ia/ — as IA que este utilizador pode usar. O Super Admin vê e grava (POST) a escolha da plataforma.
+
+    As chaves nunca passam por aqui: ficam em variáveis de ambiente do servidor e a API só diz se existem.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def _estado(self, request):
+        role = getattr(request.user, 'role', '')
+        out = {'opcoes': [{'id': i, 'nome': ia.IAS[i]['nome']} for i in ia.opcoes(role)]}
+        if role == 'SUPERADMIN':
+            c = ia.configuracao()
+            out['config'] = {'minha': c.minha, 'para_claude': c.para_claude, 'para_gemini': c.para_gemini}
+            out['ias'] = [{'id': i, 'nome': d['nome'], 'com_chave': bool(ia.chave(i))} for i, d in ia.IAS.items()]
+            out['hoje'], out['limite'] = ia.usadas_hoje(), ia.limite_do_dia()
+        return out
+
+    def get(self, request):
+        return Response(self._estado(request))
+
+    def post(self, request):
+        if getattr(request.user, 'role', '') != 'SUPERADMIN':
+            raise PermissionDenied('Apenas o Super Admin escolhe a IA do assistente.')
+        minha = request.data.get('minha')
+        if minha not in ('', *ia.IAS):
+            raise ValidationError({'minha': 'IA desconhecida.'})
+        para = {f'para_{i}': request.data.get(f'para_{i}') for i in ia.IAS}
+        if not all(isinstance(v, bool) for v in para.values()):
+            raise ValidationError({'ia': 'Indique true ou false para cada IA.'})
+        ConfiguracaoIA.objects.update_or_create(pk=1, defaults={'minha': minha, 'atualizado_por': request.user, **para})
+        return Response(self._estado(request))
 
 
 class FeedbackView(APIView):

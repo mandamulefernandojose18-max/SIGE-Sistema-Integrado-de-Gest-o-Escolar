@@ -8,6 +8,8 @@
   Chave gratuita do Google Gemini (sem cartão): https://aistudio.google.com/apikey  ("Create API key")
   Uso:     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\definir-chave-ia.ps1
   Outros:  -Provedor groq | openrouter | anthropic (pago)      -Remover (desliga a IA)
+  Assistente Virtual:  -Assistente  grava as chaves Claude Haiku (pago) e Gemini (gratuito) SÓ para o Assistente, sem tocar na IA das provas.
+                       -Assistente -Remover  desliga só a IA do Assistente.
 #>
 param(
     [ValidateSet("gemini", "groq", "openrouter", "anthropic")][string]$Provedor = "gemini",
@@ -15,7 +17,8 @@ param(
     [string]$VmUser = "root",
     [string]$KeyPath = "$env:USERPROFILE\.ssh\sige_vm_key",
     [string]$Pasta = "/var/www/sige",
-    [switch]$Remover
+    [switch]$Remover,
+    [switch]$Assistente
 )
 $ErrorActionPreference = "Stop"
 
@@ -29,6 +32,43 @@ function Invocar-Remoto([string]$comando, [string]$entrada = $null) {
     if ($LASTEXITCODE -ne 0) { throw "O servidor devolveu um erro (código $LASTEXITCODE)." }
 }
 
+if ($Assistente) {
+    if ($Remover) {
+        Invocar-Remoto "cd $Pasta && sed -i -e '/^SIGE_ASSISTENTE_IA/d' .env && docker compose up -d backend"
+        Write-Host "A IA do Assistente ficou desligada. A IA das provas nao foi alterada." -ForegroundColor Yellow
+        return
+    }
+    function Pedir-Chave([string]$nome, [string]$onde, [string]$formato) {
+        Write-Host ""
+        Write-Host "$nome  -  chave em $onde" -ForegroundColor Cyan
+        $segura = Read-Host "Cola a chave $nome (nao aparece no ecra; Enter para saltar)" -AsSecureString
+        $ponteiro = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($segura)
+        try { $valor = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ponteiro).Trim() }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ponteiro) }
+        if (-not $valor) { return "0" }
+        if ($valor -notmatch $formato) { throw "Isso nao parece uma chave $nome valida (formato errado ou incompleta). Nada foi alterado." }
+        return $valor
+    }
+    Write-Host "IA do Assistente Virtual. Limite: 30 perguntas por dia em todo o sistema."
+    $claude = Pedir-Chave "Claude Haiku (PAGA, menos de 1 USD por mes)" "https://platform.claude.com (API Keys; define la um limite de gasto mensal)" '^sk-ant-[0-9A-Za-z_\-]{20,}$'
+    $gemini = Pedir-Chave "Gemini (GRATUITA; a Google pode usar o texto)" "https://aistudio.google.com/apikey (Create API key, sem cartao)" '^(AIza|AQ\.)[0-9A-Za-z_\-]{20,}$'
+    if ($claude -eq "0" -and $gemini -eq "0") { Write-Host "Nenhuma chave colada. Nada foi alterado." -ForegroundColor Yellow; return }
+    # As chaves seguem pela entrada padrao do SSH; o tr tira o BOM e o CR que o PowerShell 5.1 acrescenta.
+    # Saltada = "0": a linha que ja existir no .env do servidor fica como esta.
+    $gravar = "read -r C; read -r G; C=`$(printf %s `$C | tr -cd 'A-Za-z0-9_.-'); G=`$(printf %s `$G | tr -cd 'A-Za-z0-9_.-'); cd $Pasta && touch .env"
+    foreach ($par in @(@('C', 'CLAUDE'), @('G', 'GEMINI'))) {
+        $v = '$' + $par[0]; $nomeVar = "SIGE_ASSISTENTE_IA_CHAVE_" + $par[1]
+        $gravar += " && if [ `${#$($par[0])} -gt 10 ]; then sed -i -e '/^$nomeVar=/d' .env && printf '\n$nomeVar=%s\n' $v >> .env; fi"
+    }
+    $gravar += " && chmod 600 .env && docker compose up -d backend"
+    Invocar-Remoto $gravar "$claude`n$gemini"
+    $claude = $null; $gemini = $null
+    Start-Sleep -Seconds 20
+    Write-Host "A confirmar no servidor (uma pergunta de teste a cada IA)..." -ForegroundColor Cyan
+    Invocar-Remoto "cd $Pasta && docker compose exec -T backend python manage.py testar_ia_assistente < /dev/null"
+    Write-Host "Escolha qual usar e quais ficam disponiveis: https://sigesaas.duckdns.org/ > Relatorio do Assistente." -ForegroundColor Green
+    return
+}
 if ($Remover) {
     Invocar-Remoto "cd $Pasta && sed -i -e '/^GEMINI_API_KEY=/d' -e '/^GROQ_API_KEY=/d' -e '/^OPENROUTER_API_KEY=/d' -e '/^ANTHROPIC_API_KEY=/d' -e '/^SIGE_IA_PROVEDOR=/d' .env && docker compose up -d backend"
     Write-Host "Chaves removidas. A IA do SIGE ficou desactivada." -ForegroundColor Yellow
