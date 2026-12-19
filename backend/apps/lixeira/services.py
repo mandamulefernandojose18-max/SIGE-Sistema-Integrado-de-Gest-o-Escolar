@@ -82,7 +82,11 @@ def enviar_para_lixeira(instancia, request=None, escola=None, titulo=None, detal
 
 
 def restaurar_item(item):
-    """Volta a gravar o objecto e os dependentes. Levanta ValueError com mensagem legível se não for possível."""
+    """Volta a gravar o objecto e os dependentes. Levanta ValueError com mensagem legível se não for possível.
+
+    Numa turma, volta também a colocar os alunos e devolve quantos voltaram (nos outros registos devolve None).
+    """
+    alunos = None
     try:
         with transaction.atomic():
             for obj in serializers.deserialize('json', json.dumps(item.dados), ignorenonexistent=True):
@@ -90,11 +94,17 @@ def restaurar_item(item):
                 if modelo._base_manager.filter(pk=obj.object.pk).exists():
                     continue
                 obj.save()
+            if item.modelo == 'turmas.turma':
+                from apps.alunos.historico import recolocar_na_turma
+                from apps.turmas.models import Turma
+                turma = Turma.objects.filter(pk=item.objeto_id).first()
+                alunos = recolocar_na_turma(turma) if turma else 0
             item.delete()
     except IntegrityError:
         raise ValueError('Não foi possível restaurar: já existe um registo igual ou um dado de que dependia foi apagado.')
     except Exception as exc:  # modelo removido, campo alterado, etc.
         raise ValueError(f'Não foi possível restaurar este item ({exc.__class__.__name__}).')
+    return alunos
 
 
 def eliminar_definitivo(item):

@@ -75,10 +75,13 @@ class LixeiraRestaurarView(APIView):
         if not item:
             return Response({'success': False, 'message': 'Item não encontrado na lixeira.'}, status=status.HTTP_404_NOT_FOUND)
         try:
-            restaurar_item(item)
+            alunos = restaurar_item(item)
         except ValueError as e:
             return Response({'success': False, 'message': str(e)}, status=status.HTTP_409_CONFLICT)
-        return Response({'success': True, 'message': 'Item restaurado com sucesso.'})
+        mensagem = 'Item restaurado com sucesso.'
+        if alunos is not None:
+            mensagem += f' Alunos colocados de novo na turma: {alunos}.'
+        return Response({'success': True, 'message': mensagem})
 
 
 class LixeiraItemView(APIView):

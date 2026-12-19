@@ -54,7 +54,7 @@ GUIAS = [
               'A classe e a secção/área vêm do Plano Curricular. A barra de ocupação fica verde abaixo de 80%, amarela a partir de 80% e vermelha quando a turma está lotada. '
               'A Formação Automática distribui os alunos sem turma por ordem alfabética ou equilibrando o género. '
               'Proteger as notas (ligado de origem): enquanto estiver ligado, uma turma com notas não pode ser eliminada. Só a Direcção usa os botões «Desproteger notas» e «Proteger notas»; '
-              'uma turma eliminada fica na Lixeira 30 dias, com as notas, mas ao restaurá-la os alunos têm de voltar a ser colocados na turma.'},
+              'uma turma eliminada fica na Lixeira 30 dias, com as notas; ao restaurá-la, os alunos que continuam sem turma, na mesma classe, voltam a ser colocados nela.'},
     {'id': 'plano_curricular', 'destino': 'plano-curricular', 'rotulo': 'Abrir Plano Curricular',
      'chaves': [' plano curricular', ' cadastrar disciplina', ' adicionar disciplina', ' classe tem exame', ' areas e seccoes'],
      'texto': 'O Plano Curricular (Área Pedagógica) é uma só página com 4 passos: 1) Classe/Nível e se tem exame; 2) Disciplinas da classe, escolhidas do catálogo "Todas Disciplinas de Ensino"; '

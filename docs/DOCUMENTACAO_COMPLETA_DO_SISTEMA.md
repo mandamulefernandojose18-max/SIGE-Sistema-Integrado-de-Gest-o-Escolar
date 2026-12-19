@@ -2678,4 +2678,4 @@ No ecrã **Turmas & Capacidade** há o cartão «Proteger as notas», ligado de 
 - **Ligado:** uma turma com notas lançadas (caderneta ou exame) não pode ser eliminada; o sistema explica porquê.
 - **Desproteger / Proteger:** só a Direcção vê o botão; cada mudança fica registada na auditoria. Os outros perfis vêem o estado.
 - Turmas sem notas eliminam-se como antes.
-- Uma turma eliminada fica na Lixeira 30 dias, com as notas. Ao restaurá-la, os alunos **não** voltam sozinhos à turma: têm de ser colocados de novo.
+- Uma turma eliminada fica na Lixeira 30 dias, com as notas. Ao restaurá-la, os alunos que saíram por causa da eliminação **voltam a ser colocados nela** (v2.10.4), desde que continuem sem turma, na mesma classe e sem matrícula em ano posterior; a mensagem diz quantos voltaram.
