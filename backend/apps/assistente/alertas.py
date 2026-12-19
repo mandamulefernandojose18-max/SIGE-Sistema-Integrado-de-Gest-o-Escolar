@@ -159,7 +159,7 @@ def alertas_assinatura(user, escola):
     ass = AssinaturaEscola.objects.filter(escola=escola).order_by('-data_fim').first()
     if not ass:
         return []
-    dias = (ass.data_fim.date() - datetime.date.today()).days
+    dias = (timezone.localdate(ass.data_fim) - datetime.date.today()).days    # a data de Maputo, não a UTC
     if dias < 0:
         return [_a('alta', 'A assinatura do sistema terminou', f'Há {-dias} dia(s).', 'assinatura-escola', 'Regularizar')]
     if dias <= 15:

@@ -9,7 +9,7 @@ recusado sem revelar nada.
 import difflib
 
 from . import capacidades as cap
-from . import capacidades_estatisticas, capacidades_extra, consulta, plataforma
+from . import capacidades_estatisticas, capacidades_extra, consulta, conversa, plataforma
 from .capacidades import ACESSO_ALUNO, GESTAO, PROPRIO, Ctx, normalizar
 from .modulos import modulos_do_perfil
 
@@ -226,8 +226,13 @@ def responder(user, escola, pergunta, aluno_id=None, pagina=None, anterior=None)
     def prox():
         return {'sugestoes': proximas(ctx.texto, role, modulos, escola is not None) or cap.sugestoes(role, pagina)}
 
-    # "Onde fica X?" → atalho para o ecrã (só módulos do painel do perfil)
-    alvo = cap.navegar(ctx.texto)
+    # saudações, agradecimentos, "o que posso perguntar?" e "o que faz esta página?"
+    social = conversa.social(ctx)
+    if social is not None:
+        return social[0], None, _simples(social[0], social[1].pop('texto'), ctx, **social[1])
+
+    # "Onde fica X?" → atalho para o ecrã (só módulos do painel do perfil); "onde está o botão X" responde o conhecimento dos ecrãs
+    alvo = None if ' botao ' in ctx.texto else cap.navegar(ctx.texto)
     if alvo:
         destino, rotulo = alvo
         if destino not in modulos:
@@ -237,6 +242,15 @@ def responder(user, escola, pergunta, aluno_id=None, pagina=None, anterior=None)
 
     ordem = cap.pontuacoes(ctx.texto, pagina)
     permitida, bloqueada = _escolher(ordem, ctx, modulos, em_plataforma)
+    # "Como apago um aluno?", "para que serve a central de impressão?": se o painel do perfil cobre a pergunta, responde o conhecimento
+    # dos ecrãs antes do motor de consulta. Uma recusa mantém-se; só "como configuro…" algo que está TODO no próprio painel é respondido.
+    fraca = permitida is None or permitida[1].nome == 'guia_assistente_guia' or (permitida[1].tipo == 'dados' and permitida[0] < 3)
+    recusa = bloqueada is not None and bloqueada[0] > (permitida[0] if permitida else 0)
+    if (fraca and conversa.e_procedimento(ctx.texto) and (not recusa or ' configur' in ctx.texto)
+            and (ctx.texto.startswith(' como ') or not consulta.tem_cue(ctx.texto))):
+        achado = conversa.do_sistema(ctx, estrito=recusa)
+        if achado is not None:
+            return achado[0], None, _simples(achado[0], achado[1].pop('texto'), ctx, **achado[1])
     # "Como está o João Silva?" (com um nome de aluno na pergunta) → resumo do aluno; sem nome, "como está…" continua a ser a pergunta que já foi percebida
     if any(p in ctx.texto for p in (' como esta', ' como vai', ' como anda', ' como estao', ' como vao')) and not (permitida and permitida[0] >= 3):
         c_resumo = cap.POR_NOME.get('resumo_aluno')
@@ -298,8 +312,15 @@ def responder(user, escola, pergunta, aluno_id=None, pagina=None, anterior=None)
         conhecidos = [t for t in toks if t in conhecidas or cap._singular(t) in conhecidas]
         if len(toks) >= 3 and len(conhecidos) / len(toks) < 0.5:
             permitida = None
+    # Pergunta livre sobre o sistema que nenhuma capacidade apanhou: responde o conhecimento dos ecrãs
     if not permitida:
-        return 'desconhecida', None, _simples('desconhecida', DESCONHECIDA, ctx, **prox())
+        achado = conversa.do_sistema(ctx)
+        if achado is not None:
+            return achado[0], None, _simples(achado[0], achado[1].pop('texto'), ctx, **achado[1])
+    if not permitida:
+        nome, extra = conversa.nao_percebida(ctx, DESCONHECIDA)
+        extra.setdefault('sugestoes', prox()['sugestoes'])
+        return nome, None, _simples(nome, extra.pop('texto'), ctx, **extra)
 
     capacidade = permitida[1]
     nome = capacidade.nome

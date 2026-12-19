@@ -73,6 +73,10 @@ EOF
     cp frontend/version.json backend/versao_build.json || log_warn "Não foi possível copiar version.json para backend/versao_build.json."
 fi
 
+# Conhecimento do Assistente Virtual: relido dos ecrãs deste commit (o contentor do backend só monta a pasta backend).
+# Página, botão ou campo novo passa assim a ser conhecido sem ninguém o escrever. Se falhar, fica o ficheiro do repositório.
+python3 backend/apps/assistente/extractor.py || log_warn "Conhecimento do Assistente não regenerado: fica o ficheiro do repositório."
+
 for PAGINA_HTML in index login painel; do
   if [ -f "frontend/${PAGINA_HTML}.html" ]; then
     sed -i "s/<meta name=\"sige-build\" content=\".*\">/<meta name=\"sige-build\" content=\"${COMMIT_HASH}\">/g" "frontend/${PAGINA_HTML}.html"

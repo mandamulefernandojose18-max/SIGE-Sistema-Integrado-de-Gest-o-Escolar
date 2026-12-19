@@ -454,7 +454,7 @@ def h_assinatura(ctx):
     ass = AssinaturaEscola.objects.filter(escola=ctx.escola).select_related('plano').order_by('-data_fim').first()
     if not ass:
         return _res('Não há assinatura registada para esta escola.', {}, 'assinatura-escola', 'Abrir Assinatura do Sistema')
-    dias = (ass.data_fim.date() - ctx.hoje).days
+    dias = (timezone.localdate(ass.data_fim) - ctx.hoje).days                 # a data de Maputo, não a UTC
     prazo = f'termina em {_data(ass.data_fim)} (faltam {dias} dia(s))' if dias >= 0 else f'terminou a {_data(ass.data_fim)} (há {-dias} dia(s))'
     return _res(f'A assinatura ({ass.plano.nome}) está {ass.status.lower()} e {prazo}.', {'status': ass.status, 'dias': dias},
                 'assinatura-escola', 'Abrir Assinatura do Sistema')
@@ -918,7 +918,7 @@ def _corrigir_escrita(tc):
     vocab = _vocabulario()
     out = []
     for t in tc.split():
-        if len(t) >= 6 and t not in vocab:
+        if len(t) >= 6 and t not in vocab and t not in _VERBOS.values():      # "apagar" é uma palavra, não "pagar" mal escrito
             m = difflib.get_close_matches(t, vocab, n=1, cutoff=0.88)
             if m and _e_erro_de_escrita(t, m[0]):
                 t = m[0]

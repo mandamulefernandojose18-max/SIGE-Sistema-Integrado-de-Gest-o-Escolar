@@ -97,6 +97,14 @@ class TestAlertas:
         # a secretaria não vê alertas da Direcção
         assert not any('assinatura' in t or 'pauta' in t or 'Director' in t for t in titulos)
 
+    def test_dias_da_assinatura_contam_pela_data_de_maputo(self):
+        """23h UTC já é o dia seguinte em Maputo: a contagem não pode depender da hora a que se pergunta."""
+        dirc = self._cli('DIRECTOR_ESCOLA', 'dir3.alr@sige.mz')
+        dia = HOJE + datetime.timedelta(days=5)
+        fim = datetime.datetime(dia.year, dia.month, dia.day, 23, tzinfo=datetime.timezone.utc)
+        AssinaturaEscola.objects.create(escola=self.escola, plano=self.plano, data_fim=fim, valor=100)
+        assert 'A assinatura do sistema termina em 6 dia(s)' in self._titulos(dirc)
+
     def test_direccao_pautas_assinatura_e_despesas(self):
         dirc = self._cli('DIRECTOR_ESCOLA', 'dir2.alr@sige.mz')
         Pauta.objects.create(escola=self.escola, turma=self.turma, ano_letivo='2026', periodo='1_TRIMESTRE', status='ABERTA')

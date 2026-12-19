@@ -1,0 +1,4596 @@
+{
+ "mapa_paineis": {
+  "SUPERADMIN": "painel-superadmin",
+  "ADMIN_ESCOLA": "painel-direcao",
+  "DIRECTOR_ESCOLA": "painel-direcao",
+  "DAP": "painel-pedagogico",
+  "CHEFE_SECRETARIA": "painel-secretaria",
+  "SECRETARIA": "painel-secretaria",
+  "PROFESSOR": "painel-professor",
+  "ALUNO": "painel-aluno",
+  "ENCARREGADO": "painel-aluno",
+  "FINANCEIRO": "painel-financeiro"
+ },
+ "proprios": {
+  "painel-aluno": [
+   "aluno-notas",
+   "aluno-pagamentos",
+   "aluno-perfil",
+   "aluno-faltas",
+   "aluno-calendario",
+   "material-escolar"
+  ],
+  "painel-professor": [
+   "caderneta",
+   "director-turma",
+   "estatisticas-aproveitamento",
+   "estatistica-pedagogica",
+   "exames",
+   "material-escolar",
+   "pautas",
+   "professor-perfil",
+   "provas-anti-ia",
+   "folha-resposta",
+   "correcao-provas"
+  ],
+  "painel-financeiro": [
+   "dashboard",
+   "impressao",
+   "pagamentos",
+   "prompt-gateway"
+  ],
+  "painel-superadmin": [
+   "acessos",
+   "administradores-escolas",
+   "gestor-planos",
+   "pagamentos-saas",
+   "prompt-gateway",
+   "saas",
+   "usuarios-senhas"
+  ]
+ },
+ "titulos": {
+  "acessos": {
+   "painel-superadmin": [
+    "Auditoria & Acessos Globais",
+    "Segurança"
+   ],
+   "*": [
+    "Auditoria & Acessos Globais",
+    "Segurança"
+   ]
+  },
+  "administradores-escolas": {
+   "painel-superadmin": [
+    "Administradores das Instituições",
+    "Administração Geral SaaS"
+   ],
+   "*": [
+    "Administradores das Instituições",
+    "Administração Geral SaaS"
+   ]
+  },
+  "aluno-calendario": {
+   "painel-aluno": [
+    "Calendário Académico",
+    "Espaço do Aluno"
+   ],
+   "*": [
+    "Calendário Académico",
+    "Espaço do Aluno"
+   ]
+  },
+  "aluno-faltas": {
+   "painel-aluno": [
+    "As Minhas Faltas (PDF)",
+    "Espaço do Aluno"
+   ],
+   "*": [
+    "As Minhas Faltas (PDF)",
+    "Espaço do Aluno"
+   ]
+  },
+  "aluno-notas": {
+   "painel-aluno": [
+    "As Minhas Notas & Boletim",
+    "Espaço do Aluno"
+   ],
+   "*": [
+    "As Minhas Notas & Boletim",
+    "Espaço do Aluno"
+   ]
+  },
+  "aluno-pagamentos": {
+   "painel-aluno": [
+    "As Minhas Propinas & Recibos",
+    "Espaço do Aluno"
+   ],
+   "*": [
+    "As Minhas Propinas & Recibos",
+    "Espaço do Aluno"
+   ]
+  },
+  "aluno-perfil": {
+   "painel-aluno": [
+    "O Meu Perfil & Matrícula",
+    "Espaço do Aluno"
+   ],
+   "*": [
+    "O Meu Perfil & Matrícula",
+    "Espaço do Aluno"
+   ]
+  },
+  "alunos": {
+   "painel-direcao": [
+    "Alunos & Matrículas",
+    "Secretaria & Expediente"
+   ],
+   "painel-pedagogico": [
+    "Processo do Aluno & Turmas",
+    "Acompanhamento Discente"
+   ],
+   "painel-secretaria": [
+    "Matrículas & Confirmações",
+    "Alunos & Matrículas"
+   ],
+   "painel-financeiro": [
+    "Consulta de Matrículas",
+    "Apoio & Controlo"
+   ],
+   "painel-escola": [
+    "Alunos & Matrículas",
+    "Secretaria & Expediente"
+   ],
+   "*": [
+    "Alunos & Matrículas",
+    "Secretaria & Expediente"
+   ]
+  },
+  "assinatura-escola": {
+   "painel-direcao": [
+    "Assinatura do Sistema",
+    "Gestão & Governação"
+   ],
+   "painel-escola": [
+    "Assinatura do Sistema",
+    "Gestão & Governação"
+   ],
+   "*": [
+    "Assinatura do Sistema",
+    "Gestão & Governação"
+   ]
+  },
+  "assistente": {
+   "*": [
+    "Assistente Virtual",
+    ""
+   ]
+  },
+  "assistente-relatorio": {
+   "*": [
+    "Relatório do Assistente",
+    ""
+   ]
+  },
+  "atribuicoes-cargos": {
+   "painel-direcao": [
+    "Cadastro de (DT, DC, Delegado) e suas Actividades",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Cadastro de (DT, DC, Delegado) e suas Actividades",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Cadastro de (DT, DC, Delegado) e suas Actividades",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Cadastro de (DT, DC, Delegado) e suas Actividades",
+    "Área Pedagógica"
+   ]
+  },
+  "auditoria": {
+   "painel-direcao": [
+    "Auditoria de Operações",
+    "Gestão & Governação"
+   ],
+   "painel-escola": [
+    "Auditoria de Operações",
+    "Gestão & Governação"
+   ],
+   "*": [
+    "Auditoria de Operações",
+    "Gestão & Governação"
+   ]
+  },
+  "cadastro-professores": {
+   "painel-secretaria": [
+    "Cadastro de Todos os Professores",
+    "Alunos & Matrículas"
+   ],
+   "*": [
+    "Cadastro de Todos os Professores",
+    "Alunos & Matrículas"
+   ]
+  },
+  "caderneta": {
+   "painel-direcao": [
+    "Caderneta Pedagógica",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Caderneta Pedagógica",
+    "Área Pedagógica"
+   ],
+   "painel-professor": [
+    "Caderneta do Professor (Notas)",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Caderneta Pedagógica",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Caderneta Pedagógica",
+    "Área Pedagógica"
+   ]
+  },
+  "calendario": {
+   "painel-direcao": [
+    "Calendário Escolar",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Calendário Escolar & Provas",
+    "Área Pedagógica"
+   ],
+   "painel-secretaria": [
+    "Calendário Escolar",
+    "Consulta & Apoio"
+   ],
+   "painel-financeiro": [
+    "Calendário Escolar",
+    "Apoio & Controlo"
+   ],
+   "painel-escola": [
+    "Calendário Escolar",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Calendário Escolar",
+    "Área Pedagógica"
+   ]
+  },
+  "calendario-exames": {
+   "painel-direcao": [
+    "Calendário e Júris dos Exames",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Calendário e Júris dos Exames",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Calendário e Júris dos Exames",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Calendário e Júris dos Exames",
+    "Área Pedagógica"
+   ]
+  },
+  "categorias-deficiencias": {
+   "painel-direcao": [
+    "Categorias e Deficiências",
+    "Gestão & Governação"
+   ],
+   "painel-pedagogico": [
+    "Categorias e Deficiências",
+    "Gestão da Secretaria"
+   ],
+   "*": [
+    "Categorias e Deficiências",
+    "Gestão & Governação"
+   ]
+  },
+  "certificados": {
+   "painel-direcao": [
+    "Certificados & Declarações",
+    "Secretaria & Expediente"
+   ],
+   "painel-secretaria": [
+    "Declarações & Certificados",
+    "Documentos & Pautas"
+   ],
+   "painel-escola": [
+    "Certificados & Declarações",
+    "Secretaria & Expediente"
+   ],
+   "*": [
+    "Certificados & Declarações",
+    "Secretaria & Expediente"
+   ]
+  },
+  "comunicados": {
+   "painel-direcao": [
+    "Comunicados Oficiais",
+    "Comunicação"
+   ],
+   "painel-pedagogico": [
+    "Comunicados Pedagógicos",
+    "Comunicação"
+   ],
+   "painel-secretaria": [
+    "Comunicados da Secretaria",
+    "Comunicação"
+   ],
+   "painel-professor": [
+    "Comunicados Oficiais",
+    "Espaço do Docente"
+   ],
+   "painel-aluno": [
+    "Comunicados Escolares",
+    "Espaço do Aluno"
+   ],
+   "painel-financeiro": [
+    "Comunicados Financeiros",
+    "Comunicação"
+   ],
+   "painel-escola": [
+    "Comunicados Oficiais",
+    "Comunicação"
+   ],
+   "*": [
+    "Comunicados Oficiais",
+    "Comunicação"
+   ]
+  },
+  "contas-pagamento": {
+   "painel-direcao": [
+    "Contas de Pagamento",
+    "Gestão Financeira & Bens"
+   ],
+   "painel-financeiro": [
+    "Contas de Pagamento",
+    "Financeiro & Tesouraria"
+   ],
+   "painel-escola": [
+    "Contas de Pagamento",
+    "Gestão Financeira & Bens"
+   ],
+   "*": [
+    "Contas de Pagamento",
+    "Gestão Financeira & Bens"
+   ]
+  },
+  "coordenadores-pedagogicos": {
+   "painel-direcao": [
+    "Coordenadores de Classes, Turmas e Disciplinas",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Coordenadores de Classes, Turmas e Disciplinas",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Coordenadores de Classes, Turmas e Disciplinas",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Coordenadores de Classes, Turmas e Disciplinas",
+    "Área Pedagógica"
+   ]
+  },
+  "correcao-provas": {
+   "painel-professor": [
+    "Correcção de Provas",
+    "Espaço do Docente"
+   ],
+   "*": [
+    "Correcção de Provas",
+    "Espaço do Docente"
+   ]
+  },
+  "crm": {
+   "*": [
+    "CRM Escolar (Encarregados)",
+    "Comunicação"
+   ]
+  },
+  "dashboard": {
+   "painel-direcao": [
+    "Painel Principal Executivo",
+    "Visão Geral"
+   ],
+   "painel-secretaria": [
+    "Painel da Secretaria",
+    "Visão Geral"
+   ],
+   "painel-financeiro": [
+    "Visão Geral Financeira",
+    "Financeiro & Tesouraria"
+   ],
+   "painel-escola": [
+    "Painel Principal Executivo",
+    "Visão Geral"
+   ],
+   "*": [
+    "Painel Principal Executivo",
+    "Visão Geral"
+   ]
+  },
+  "desbloqueio": {
+   "painel-direcao": [
+    "Desbloqueio de Trimestre",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Desbloqueio de Trimestre",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Desbloqueio de Trimestre",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Desbloqueio de Trimestre",
+    "Área Pedagógica"
+   ]
+  },
+  "despesas": {
+   "painel-direcao": [
+    "Receitas & Despesas (Aprovação)",
+    "Gestão Financeira & Bens"
+   ],
+   "painel-financeiro": [
+    "Receitas, Despesas & Caixa",
+    "Financeiro & Tesouraria"
+   ],
+   "painel-escola": [
+    "Receitas & Despesas (Aprovação)",
+    "Gestão Financeira & Bens"
+   ],
+   "*": [
+    "Receitas & Despesas (Aprovação)",
+    "Gestão Financeira & Bens"
+   ]
+  },
+  "director-classe": {
+   "painel-professor": [
+    "Painel Director de Classe",
+    "Espaço do Docente"
+   ],
+   "*": [
+    "Painel Director de Classe",
+    "Espaço do Docente"
+   ]
+  },
+  "director-turma": {
+   "painel-professor": [
+    "Painel Director de Turma",
+    "Espaço do Docente"
+   ],
+   "*": [
+    "Painel Director de Turma",
+    "Espaço do Docente"
+   ]
+  },
+  "escola": {
+   "painel-direcao": [
+    "Definições & Logótipo",
+    "Gestão & Governação"
+   ],
+   "painel-escola": [
+    "Definições & Logótipo",
+    "Gestão & Governação"
+   ],
+   "*": [
+    "Definições & Logótipo",
+    "Gestão & Governação"
+   ]
+  },
+  "estatistica-inicio-classe": {
+   "painel-direcao": [
+    "Estatística início do ano: Classe",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Estatística início do ano: Classe",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Estatística início do ano: Classe",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Estatística início do ano: Classe",
+    "Área Pedagógica"
+   ]
+  },
+  "estatistica-inicio-escola": {
+   "painel-direcao": [
+    "Estatística início do ano: Geral da Escola",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Estatística início do ano: Geral da Escola",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Estatística início do ano: Geral da Escola",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Estatística início do ano: Geral da Escola",
+    "Área Pedagógica"
+   ]
+  },
+  "estatistica-inicio-turma": {
+   "painel-direcao": [
+    "Estatística início do ano: Turma",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Estatística início do ano: Turma",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Estatística início do ano: Turma",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Estatística início do ano: Turma",
+    "Área Pedagógica"
+   ]
+  },
+  "estatistica-pedagogica": {
+   "painel-professor": [
+    "Estatística do Aproveitamento Pedagógico",
+    "Espaço do Docente"
+   ],
+   "*": [
+    "Estatística do Aproveitamento Pedagógico",
+    "Espaço do Docente"
+   ]
+  },
+  "estatisticas-aproveitamento": {
+   "painel-direcao": [
+    "Estatística de Aproveitamento",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Painel Pedagógico Geral",
+    "Visão Pedagógica"
+   ],
+   "painel-professor": [
+    "Estatística das Minhas Turmas",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Estatística de Aproveitamento",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Estatística de Aproveitamento",
+    "Área Pedagógica"
+   ]
+  },
+  "exames": {
+   "painel-direcao": [
+    "Exames",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Controlo de Exames",
+    "Área Pedagógica"
+   ],
+   "painel-professor": [
+    "Consulta de Exames",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Exames",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Exames",
+    "Área Pedagógica"
+   ]
+  },
+  "folha-resposta": {
+   "painel-direcao": [
+    "Folha de Resposta Personalizada",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Folha de Resposta Personalizada",
+    "Área Pedagógica"
+   ],
+   "painel-professor": [
+    "Folha de Resposta Personalizada",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Folha de Resposta Personalizada",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Folha de Resposta Personalizada",
+    "Área Pedagógica"
+   ]
+  },
+  "funcionarios-secretaria": {
+   "painel-direcao": [
+    "Funcionários da Secretaria",
+    "Gestão & Governação"
+   ],
+   "painel-pedagogico": [
+    "Funcionários da Secretaria",
+    "Gestão da Secretaria"
+   ],
+   "*": [
+    "Funcionários da Secretaria",
+    "Gestão & Governação"
+   ]
+  },
+  "gestor-planos": {
+   "painel-superadmin": [
+    "Gestor de plano SaaS",
+    "Administração Geral SaaS"
+   ],
+   "*": [
+    "Gestor de plano SaaS",
+    "Administração Geral SaaS"
+   ]
+  },
+  "guias-marcha": {
+   "painel-secretaria": [
+    "Guias de Marcha",
+    "Documentos & Pautas"
+   ],
+   "*": [
+    "Guias de Marcha",
+    "Documentos & Pautas"
+   ]
+  },
+  "homologacao": {
+   "painel-direcao": [
+    "Homologação (Sector Pedagógico e Secretaria)",
+    "Gestão & Governação"
+   ],
+   "painel-escola": [
+    "Homologação (Sector Pedagógico e Secretaria)",
+    "Gestão & Governação"
+   ],
+   "*": [
+    "Homologação (Sector Pedagógico e Secretaria)",
+    "Gestão & Governação"
+   ]
+  },
+  "horarios": {
+   "painel-direcao": [
+    "Horários Lectivos",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Horários Lectivos",
+    "Área Pedagógica"
+   ],
+   "painel-secretaria": [
+    "Horários das Turmas",
+    "Consulta & Apoio"
+   ],
+   "painel-professor": [
+    "Horário & Minhas Turmas",
+    "Espaço do Docente"
+   ],
+   "painel-aluno": [
+    "O Meu Horário Escolar",
+    "Espaço do Aluno"
+   ],
+   "painel-escola": [
+    "Horários Lectivos",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Horários Lectivos",
+    "Área Pedagógica"
+   ]
+  },
+  "impressao": {
+   "painel-direcao": [
+    "Central de Impressão",
+    "Secretaria & Expediente"
+   ],
+   "painel-secretaria": [
+    "Central de Impressão Oficial",
+    "Documentos & Pautas"
+   ],
+   "painel-financeiro": [
+    "Central de Impressão de Recibos",
+    "Financeiro & Tesouraria"
+   ],
+   "painel-escola": [
+    "Central de Impressão",
+    "Secretaria & Expediente"
+   ],
+   "*": [
+    "Central de Impressão",
+    "Secretaria & Expediente"
+   ]
+  },
+  "material-escolar": {
+   "painel-direcao": [
+    "Material Didático & Escolar",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Material Didático & Escolar",
+    "Acompanhamento Discente"
+   ],
+   "painel-professor": [
+    "Material Didático & Escolar",
+    "Espaço do Docente"
+   ],
+   "painel-aluno": [
+    "Material Escolar da Classe",
+    "Espaço do Aluno"
+   ],
+   "painel-escola": [
+    "Material Didático & Escolar",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Material Didático & Escolar",
+    "Área Pedagógica"
+   ]
+  },
+  "minhas-atividades": {
+   "painel-professor": [
+    "As Minhas Actividades de Cargo",
+    "Espaço do Docente"
+   ],
+   "*": [
+    "As Minhas Actividades de Cargo",
+    "Espaço do Docente"
+   ]
+  },
+  "ocorrencias": {
+   "painel-direcao": [
+    "Ocorrências Disciplinares",
+    "Secretaria & Expediente"
+   ],
+   "painel-pedagogico": [
+    "Ocorrências Disciplinares",
+    "Acompanhamento Discente"
+   ],
+   "painel-secretaria": [
+    "Ocorrências Disciplinares",
+    "Consulta & Apoio"
+   ],
+   "painel-professor": [
+    "Ocorrências Disciplinares",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Ocorrências Disciplinares",
+    "Secretaria & Expediente"
+   ],
+   "*": [
+    "Ocorrências Disciplinares",
+    "Secretaria & Expediente"
+   ]
+  },
+  "pagamentos": {
+   "painel-direcao": [
+    "Propinas & Mensalidades",
+    "Gestão Financeira & Bens"
+   ],
+   "painel-secretaria": [
+    "Consulta de Propinas & Recibos",
+    "Consulta & Apoio"
+   ],
+   "painel-financeiro": [
+    "Mensalidades & Propinas",
+    "Financeiro & Tesouraria"
+   ],
+   "painel-escola": [
+    "Propinas & Mensalidades",
+    "Gestão Financeira & Bens"
+   ],
+   "*": [
+    "Propinas & Mensalidades",
+    "Gestão Financeira & Bens"
+   ]
+  },
+  "pagamentos-saas": {
+   "painel-superadmin": [
+    "Assinaturas & Pagamentos SaaS",
+    "Administração Geral SaaS"
+   ],
+   "*": [
+    "Assinaturas & Pagamentos SaaS",
+    "Administração Geral SaaS"
+   ]
+  },
+  "pautas": {
+   "painel-direcao": [
+    "Pautas & Actas Oficiais",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Pautas, Actas & Conselhos",
+    "Área Pedagógica"
+   ],
+   "painel-secretaria": [
+    "Emissão de Pautas & Boletins",
+    "Documentos & Pautas"
+   ],
+   "painel-professor": [
+    "Pautas & Actas da Turma",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Pautas & Actas Oficiais",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Pautas & Actas Oficiais",
+    "Área Pedagógica"
+   ]
+  },
+  "percurso": {
+   "*": [
+    "Percurso & Matrícula por Ano",
+    ""
+   ]
+  },
+  "plano-curricular": {
+   "painel-direcao": [
+    "Plano Curricular",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Plano Curricular",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Plano Curricular",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Plano Curricular",
+    "Área Pedagógica"
+   ]
+  },
+  "planos-de-aula": {
+   "*": [
+    "Planos de Aula (Word e PDF)",
+    ""
+   ]
+  },
+  "presencas": {
+   "painel-direcao": [
+    "Presenças dos Alunos",
+    "Secretaria & Expediente"
+   ],
+   "painel-pedagogico": [
+    "Presenças dos Alunos",
+    "Acompanhamento Discente"
+   ],
+   "painel-secretaria": [
+    "Consulta de Presenças",
+    "Alunos & Matrículas"
+   ],
+   "painel-professor": [
+    "Registo de Presenças & Faltas",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Presenças dos Alunos",
+    "Secretaria & Expediente"
+   ],
+   "*": [
+    "Presenças dos Alunos",
+    "Secretaria & Expediente"
+   ]
+  },
+  "professor-perfil": {
+   "painel-professor": [
+    "Meu Perfil Docente",
+    "Espaço do Docente"
+   ],
+   "*": [
+    "Meu Perfil Docente",
+    "Espaço do Docente"
+   ]
+  },
+  "professores": {
+   "painel-direcao": [
+    "Atribuição & Docentes",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Atribuição de Disciplinas",
+    "Área Pedagógica"
+   ],
+   "painel-secretaria": [
+    "Registo de Funcionários",
+    "Consulta & Apoio"
+   ],
+   "painel-escola": [
+    "Atribuição & Docentes",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Atribuição & Docentes",
+    "Área Pedagógica"
+   ]
+  },
+  "prompt-gateway": {
+   "painel-superadmin": [
+    "Gateway SMS & Pagamentos",
+    "Ferramentas & Integrações"
+   ],
+   "painel-financeiro": [
+    "Gateway SMS & Pagamentos",
+    "Financeiro & Tesouraria"
+   ],
+   "*": [
+    "Gateway SMS & Pagamentos",
+    "Ferramentas & Integrações"
+   ]
+  },
+  "prontidao": {
+   "*": [
+    "Estado de Configuração",
+    ""
+   ]
+  },
+  "provas-anti-ia": {
+   "painel-direcao": [
+    "Blindagem Anti-IA de Provas",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Blindagem Anti-IA de Provas",
+    "Área Pedagógica"
+   ],
+   "painel-professor": [
+    "Blindagem Anti-IA de Provas",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Blindagem Anti-IA de Provas",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Blindagem Anti-IA de Provas",
+    "Área Pedagógica"
+   ]
+  },
+  "regras-pedagogicas": {
+   "painel-direcao": [
+    "Definições de Regras Pedagógicas",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Definições de Regras Pedagógicas",
+    "Área Pedagógica"
+   ],
+   "painel-escola": [
+    "Definições de Regras Pedagógicas",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Definições de Regras Pedagógicas",
+    "Área Pedagógica"
+   ]
+  },
+  "respostas-homologacao": {
+   "*": [
+    "Respostas do Director (Homologação)",
+    ""
+   ]
+  },
+  "saas": {
+   "painel-superadmin": [
+    "Gestão de Escolas & Planos",
+    "Administração Geral SaaS"
+   ],
+   "*": [
+    "Gestão de Escolas & Planos",
+    "Administração Geral SaaS"
+   ]
+  },
+  "sumarios": {
+   "painel-direcao": [
+    "Planos de Aula & Sumários",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Planos de Aula & Sumários",
+    "Área Pedagógica"
+   ],
+   "painel-professor": [
+    "Planos de Aula & Sumários",
+    "Espaço do Docente"
+   ],
+   "painel-escola": [
+    "Planos de Aula & Sumários",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Planos de Aula & Sumários",
+    "Área Pedagógica"
+   ]
+  },
+  "termos-exame": {
+   "painel-secretaria": [
+    "Termos de Exame",
+    "Documentos & Pautas"
+   ],
+   "*": [
+    "Termos de Exame",
+    "Documentos & Pautas"
+   ]
+  },
+  "transferencias": {
+   "painel-direcao": [
+    "Transferências & Anulações",
+    "Secretaria & Expediente"
+   ],
+   "painel-pedagogico": [
+    "Transferências & Anulações",
+    "Acompanhamento Discente"
+   ],
+   "painel-secretaria": [
+    "Guias de Transferência & Anulação",
+    "Alunos & Matrículas"
+   ],
+   "painel-financeiro": [
+    "Quitação de Transferências",
+    "Apoio & Controlo"
+   ],
+   "painel-escola": [
+    "Transferências & Anulações",
+    "Secretaria & Expediente"
+   ],
+   "*": [
+    "Transferências & Anulações",
+    "Secretaria & Expediente"
+   ]
+  },
+  "turmas": {
+   "painel-direcao": [
+    "Turmas & Capacidade",
+    "Área Pedagógica"
+   ],
+   "painel-pedagogico": [
+    "Turmas & Distribuição",
+    "Área Pedagógica"
+   ],
+   "painel-secretaria": [
+    "Turmas & Listas de Alunos",
+    "Alunos & Matrículas"
+   ],
+   "painel-escola": [
+    "Turmas & Capacidade",
+    "Área Pedagógica"
+   ],
+   "*": [
+    "Turmas & Capacidade",
+    "Área Pedagógica"
+   ]
+  },
+  "usuarios-senhas": {
+   "painel-superadmin": [
+    "Cofre de Credenciais Master",
+    "Segurança"
+   ],
+   "painel-direcao": [
+    "Utilizadores & Permissões",
+    "Gestão & Governação"
+   ],
+   "painel-escola": [
+    "Utilizadores & Permissões",
+    "Gestão & Governação"
+   ],
+   "*": [
+    "Cofre de Credenciais Master",
+    "Segurança"
+   ]
+  }
+ },
+ "ecras": {
+  "painel-aluno/aluno-calendario": {
+   "seccoes": [
+    "Calendário Académico",
+    "Os Meus Exames"
+   ],
+   "botoes": [
+    "Buscar",
+    "Descarregar PDF",
+    "Ver / Descarregar PDF"
+   ],
+   "colunas": [
+    "Disciplina",
+    "Chamada",
+    "Data",
+    "Período",
+    "Horário",
+    "Júri",
+    "Sala"
+   ]
+  },
+  "painel-aluno/aluno-faltas": {
+   "seccoes": [
+    "As Minhas Faltas",
+    "Faltas e atrasos registados"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF"
+   ],
+   "colunas": [
+    "Disciplina",
+    "Aulas",
+    "Presenças",
+    "F. justif.",
+    "F. injustif.",
+    "Atrasos",
+    "% Faltas",
+    "Data",
+    "Estado",
+    "Observação / Justificação"
+   ]
+  },
+  "painel-aluno/aluno-notas": {
+   "seccoes": [
+    "O Meu Histórico de Notas & Avaliações"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Sair",
+    "Todos (I, II e III)",
+    "I Trimestre",
+    "II Trimestre",
+    "III Trimestre"
+   ],
+   "colunas": [
+    "Disciplina",
+    "1º Trimestre",
+    "2º Trimestre",
+    "3º Trimestre",
+    "Média Final (MFD)",
+    "Faltas",
+    "Situação",
+    "1º Trimestre (T1)",
+    "2º Trimestre (T2)",
+    "3º Trimestre (T3)",
+    "Faltas Totais",
+    "Situação Anual",
+    "Teste 1 (ACS 1)",
+    "Teste 2 (ACS 2)",
+    "Trabalho (ACT)",
+    "Aval. Trimestral (APT)",
+    "Média"
+   ],
+   "notas": [
+    "Trimestre em Consolidação: As notas deste trimestre ainda não foram homologadas nem publicadas pela Direcção Pedagógica da Escola."
+   ]
+  },
+  "painel-aluno/aluno-pagamentos": {
+   "seccoes": [
+    "Regular",
+    "As Minhas Mensalidades & Propinas"
+   ],
+   "campos": [
+    "Seleccione a Carteira Móvel",
+    "Número do Telemóvel (+258)",
+    "Código / Referência da Transacção"
+   ],
+   "obrigatorios": [
+    "Seleccione a Carteira Móvel",
+    "Número do Telemóvel (+258)",
+    "Código / Referência da Transacção"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Contas da escola",
+    "Actualizar",
+    "Comunicar à escola um pagamento feito por M-Pesa ou e-Mola",
+    "Imprimir",
+    "Cancelar",
+    "Enviar Comunicação"
+   ],
+   "colunas": [
+    "Descrição",
+    "Mês Ref.",
+    "Valor (MZN)",
+    "Vencimento",
+    "Estado",
+    "Recibo"
+   ]
+  },
+  "painel-aluno/aluno-perfil": {
+   "seccoes": [
+    "Os Meus Dados Pessoais",
+    "Filiação & Encarregado de Educação"
+   ],
+   "botoes": [
+    "Buscar",
+    "Boletim de Matrícula",
+    "Alterar a Minha Senha",
+    "Sair do Sistema"
+   ],
+   "colunas": [
+    "Nome Completo",
+    "Apelido",
+    "Data de Nascimento",
+    "Código do Aluno (Matrícula)",
+    "Turma & Grau",
+    "Secção / Área de Estudo",
+    "Documento (BI/DIRE)",
+    "NUIT",
+    "Província / Distrito",
+    "Deficiência",
+    "Nome do Pai",
+    "Nome da Mãe",
+    "Encarregado de Educação",
+    "Contacto do Encarregado",
+    "E-mail do Encarregado"
+   ],
+   "notas": [
+    "Visualização estritamente de consulta. Para qualquer actualização dos seus dados pessoais ou de filiação, dirija-se à Secretaria da Escola."
+   ]
+  },
+  "painel-aluno/material-escolar": {
+   "seccoes": [
+    "Material Escolar & Recursos Didáticos"
+   ],
+   "campos": [
+    "1. Classe / Grau",
+    "2. Disciplina",
+    "3. Tipo de Material",
+    "4. Pesquisa"
+   ],
+   "botoes": [
+    "Buscar",
+    "Carregar / Importar Material",
+    "Limpar pesquisa"
+   ]
+  },
+  "painel-escola/acessos": {
+   "seccoes": [
+    "Auditoria de Acessos e Logs de Segurança"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Excel"
+   ],
+   "colunas": [
+    "Data/Hora",
+    "Utilizador",
+    "Endereço IP",
+    "Navegador / Dispositivo",
+    "Evento de Segurança"
+   ]
+  },
+  "painel-escola/alunos": {
+   "seccoes": [
+    "Gestão de Alunos & Matrículas Oficiais"
+   ],
+   "campos": [
+    "1. Classe / Grau",
+    "2. Secção / Área",
+    "3. Turma da Secção",
+    "Pesquisa Rápida"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Excel",
+    "Actualizar",
+    "Sem área · A confirmar",
+    "Modelos",
+    "Matricular Aluno",
+    "Pagamento de Matrículas",
+    "Gerar Mensalidades do Mês",
+    "Gerar Nova Inscrição de Exame",
+    "Ver as cobranças geradas",
+    "Limpar pesquisa",
+    "Repor Filtros",
+    "Editar Dados Cadastrais",
+    "Boletim de Matrícula (PDF)",
+    "Transferir / Atribuir Turma",
+    "Eliminar Aluno"
+   ],
+   "colunas": [
+    "Matrícula",
+    "Nome Completo & Apelido",
+    "Classe / Grau",
+    "Secção / Área",
+    "Turma",
+    "Documento",
+    "Género",
+    "Contacto Encarregado",
+    "Estado",
+    "Acções"
+   ]
+  },
+  "painel-escola/assinatura-escola": {
+   "seccoes": [
+    "Activa",
+    "Plano Básico",
+    "Contas Oficiais e Carteiras Móveis para Pagamento de Assinaturas",
+    "Histórico de Faturas da Instituição",
+    "Adiantamento Detectado"
+   ],
+   "campos": [
+    "Fatura a Liquidar",
+    "Método de Pagamento",
+    "Código / Referência da Transacção",
+    "Valor Pago (MZN)",
+    "Anexar Comprovativo (PDF, JPG, PNG)",
+    "Periodicidade Desejada"
+   ],
+   "botoes": [
+    "Buscar",
+    "Alterar Periodicidade",
+    "Registar Pagamento",
+    "Actualizar",
+    "Cancelar",
+    "Enviar Comprovativo para Validação",
+    "Guardar Periodicidade",
+    "Pagar"
+   ],
+   "colunas": [
+    "Nº Fatura",
+    "Período Cobrado",
+    "Valor Base",
+    "Multa por Atraso",
+    "Valor Liquidado",
+    "Data-Limite de Pagamento",
+    "Estado",
+    "Operação"
+   ],
+   "janelas": [
+    "Submeter Comprovativo de Pagamento",
+    "Periodicidade de Pagamento"
+   ],
+   "notas": [
+    "Adiantamento Detectado",
+    "Ao alterar a periodicidade, o próximo ciclo de cobrança da instituição calculará o valor correspondente ao período escolhido e aplicará o desconto oficial."
+   ]
+  },
+  "painel-escola/assistente": {
+   "seccoes": [
+    "Assistente Virtual"
+   ],
+   "campos": [
+    "Aluno a que as perguntas se referem"
+   ],
+   "botoes": [
+    "Perguntar"
+   ]
+  },
+  "painel-escola/assistente-relatorio": {
+   "seccoes": [
+    "Relatório do Assistente"
+   ],
+   "campos": [
+    "Período"
+   ],
+   "botoes": [
+    "Exportar CSV"
+   ],
+   "colunas": [
+    "Pergunta",
+    "Vezes",
+    "Motivo",
+    "Escolas"
+   ]
+  },
+  "painel-escola/atribuicoes-cargos": {
+   "seccoes": [
+    "Cadastro de (DT, DC, Delegado) e suas Actividades",
+    "Actividades atribuídas"
+   ],
+   "campos": [
+    "1. Cargo",
+    "2. Classe",
+    "3. Turma",
+    "4. Professor responsável",
+    "Prazo",
+    "Prioridade",
+    "Guardar nas sugestões da escola",
+    "Título",
+    "Descrição"
+   ],
+   "botoes": [
+    "Buscar",
+    "Juntar à lista",
+    "Limpar",
+    "Atribuir actividades",
+    "Remover das sugestões",
+    "Atribuir mais actividades a este responsável",
+    "Editar",
+    "Remover",
+    "= totalPaginas ? 'disabled' : ''} onclick=\"atrListar\">",
+    "Gravar"
+   ],
+   "colunas": [
+    "Cargo",
+    "Responsável",
+    "Classe / Local",
+    "Actividade",
+    "Prazo",
+    "Estado",
+    "Acções"
+   ]
+  },
+  "painel-escola/auditoria": {
+   "seccoes": [
+    "Auditoria & Trilha de Segurança"
+   ],
+   "campos": [
+    "Módulo / Entidade",
+    "De",
+    "Até",
+    "Operação"
+   ],
+   "botoes": [
+    "Actualizar Trilha",
+    "Anterior",
+    "Seguinte"
+   ],
+   "colunas": [
+    "Data & Hora",
+    "Utilizador",
+    "Perfil / Cargo",
+    "Entidade",
+    "Operação",
+    "Detalhes do Evento"
+   ]
+  },
+  "painel-escola/cadastro-professores": {
+   "seccoes": [
+    "Cadastro de Todos os Professores"
+   ],
+   "campos": [
+    "1. Categoria",
+    "2. Estado",
+    "Pesquisar",
+    "Nome",
+    "Apelido",
+    "E-mail",
+    "Telefone"
+   ],
+   "obrigatorios": [
+    "Nome",
+    "E-mail"
+   ],
+   "botoes": [
+    "Actualizar",
+    "Identificação",
+    "Novo professor",
+    "Editar",
+    "Documentos de identificação",
+    "Cancelar",
+    "Guardar"
+   ],
+   "colunas": [
+    "Código",
+    "Nome Completo",
+    "Género",
+    "Categoria",
+    "Área de Formação",
+    "Contacto",
+    "Estado",
+    "Acções"
+   ]
+  },
+  "painel-escola/caderneta": {
+   "seccoes": [
+    "Caderneta Escolar & Mapa de Avaliação Contínua",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "Mapa de Registo de Avaliações — 2026"
+   ],
+   "campos": [
+    "1. Classe / Grau",
+    "2. Secção / Área",
+    "3. Turma da Secção",
+    "4. Trimestre",
+    "Aluno Seleccionado",
+    "Trimestre Lectivo",
+    "1ª ACS (0 a 20)",
+    "2ª ACS (0 a 20)",
+    "3ª ACS (0 a 20)",
+    "MAP - Aulas Práticas (0 a 20)",
+    "AT - Avaliação Trimestral (0 a 20)",
+    "Faltas no Trimestre",
+    "Anotação Especial do Aluno"
+   ],
+   "botoes": [
+    "Buscar",
+    "Excel",
+    "PDF",
+    "Imprimir em A4 horizontal",
+    "Contar as faltas registadas nas presenças deste trimestre",
+    "Gravar Avaliação no Trimestre"
+   ],
+   "colunas": [
+    "Nome Completo do Aluno",
+    "Gén",
+    "Iº TRIMESTRE",
+    "IIº TRIMESTRE",
+    "IIIº TRIMESTRE",
+    "MFD",
+    "FALTAS",
+    "MAP",
+    "MAS",
+    "AT",
+    "MT",
+    "Cp",
+    "Tot"
+   ],
+   "notas": [
+    "Trimestre Encerrado: Este trimestre lectivo encontra-se fechado para edição directa. Contacte a Direcção da Escola ou DAP para solicitar autorização de desbloqueio."
+   ]
+  },
+  "painel-escola/calendario": {
+   "seccoes": [
+    "Calendário Escolar & Avaliações",
+    "Clique para seleccionar ou arraste o ficheiro aqui",
+    "Eventos Detectados ( 0 )"
+   ],
+   "abas": [
+    "1. Importar Eventos via Ficheiro (Excel / CSV)",
+    "2. Documento Oficial (PDF / Word / Circular)"
+   ],
+   "campos": [
+    "Filtrar por Trimestre",
+    "Tipo de Evento",
+    "Título do Documento",
+    "Ano Lectivo",
+    "Ficheiro Oficial (PDF, DOCX, Imagem)",
+    "Descrição / Observações / Número da Circular (Opcional)",
+    "Título do Evento",
+    "Tipo",
+    "Trimestre",
+    "Data de Início",
+    "Data de Fim (Opcional)",
+    "Descrição / Orientações",
+    "Anexar Documento / Ficheiro ao Evento (Opcional - PDF, Circular, Guia)"
+   ],
+   "obrigatorios": [
+    "Título do Documento",
+    "Ficheiro Oficial (PDF, DOCX, Imagem)",
+    "Título do Evento",
+    "Data de Início"
+   ],
+   "botoes": [
+    "Carregar Documento / Ficheiro",
+    "Propor Novo Evento",
+    "Atualizar",
+    "Aprovar",
+    "Remover",
+    "Descarregar Documento",
+    "Substituir",
+    "Remover documento oficial",
+    "Carregar Documento Oficial",
+    "Descarregar Modelo CSV",
+    "Cancelar",
+    "Confirmar e Importar Eventos",
+    "Publicar Documento Oficial",
+    "Salvar Evento"
+   ],
+   "colunas": [
+    "Data / Período",
+    "Título do Evento",
+    "Categoria",
+    "Trimestre",
+    "Documento / Anexo",
+    "Estado de Validação",
+    "Acções",
+    "Data",
+    "Título",
+    "Descrição"
+   ],
+   "janelas": [
+    "Carregar Calendário por Documento / Ficheiro",
+    "Propor Evento no Calendário"
+   ]
+  },
+  "painel-escola/calendario-exames": {
+   "seccoes": [
+    "Datas e horários por disciplina",
+    "Formação automática de júris",
+    "Folha de resposta personalizada dos alunos admitidos"
+   ],
+   "abas": [
+    "Calendário",
+    "Júris de Exames",
+    "Excluídos"
+   ],
+   "campos": [
+    "1º Passo: escolha a Classe",
+    "Chamada / Época",
+    "Máx. de alunos por júri",
+    "Nº de salas da escola (opcional)",
+    "Formar os júris com base em",
+    "Formar para todas as classes",
+    "Disciplina",
+    "Júri",
+    "Júri (opcional)",
+    "Nº de perguntas",
+    "Alternativas"
+   ],
+   "obrigatorios": [
+    "Máx. de alunos por júri",
+    "Disciplina",
+    "Nº de perguntas"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF da classe",
+    "PDF de todas as classes",
+    "Excel da classe",
+    "Excel de todas",
+    "Guardar calendário",
+    "Formar júris",
+    "PDF da disciplina",
+    "PDF de todos os júris",
+    "Excel da disciplina",
+    "Excel de todos",
+    "PDF",
+    "Excel",
+    "PDF dos excluídos da classe",
+    "Excel dos excluídos"
+   ],
+   "colunas": [
+    "Disciplina",
+    "1ª Chamada / Época",
+    "2ª Chamada / Época",
+    "Admitidos",
+    "Excluídos",
+    "Data",
+    "Período (opcional)",
+    "Início",
+    "Duração (min)",
+    "Fim",
+    "Nome completo",
+    "Matrícula",
+    "Turma",
+    "Nota de Frequência"
+   ]
+  },
+  "painel-escola/categorias-deficiencias": {
+   "seccoes": [
+    "Categorias",
+    "Deficiências"
+   ],
+   "botoes": [
+    "Adicionar"
+   ],
+   "colunas": [
+    "Categoria",
+    "Aplica-se a",
+    "Em uso",
+    "Estado",
+    "Acções",
+    "Tipo de deficiência"
+   ]
+  },
+  "painel-escola/certificados": {
+   "seccoes": [
+    "Emissão de Certificados com Autenticação Digital QR Code"
+   ],
+   "botoes": [
+    "Buscar",
+    "Modelos",
+    "Emitir Novo Certificado"
+   ],
+   "colunas": [
+    "Código de Autenticidade",
+    "Aluno",
+    "Tipo de Certificado",
+    "Data de Emissão",
+    "QR Code",
+    "Validação Pública"
+   ]
+  },
+  "painel-escola/comunicados": {
+   "seccoes": [
+    "Comunicados & Avisos Oficiais"
+   ],
+   "botoes": [
+    "Publicar"
+   ],
+   "colunas": [
+    "Data",
+    "Título do Comunicado",
+    "Público-Alvo",
+    "Prioridade",
+    "Estado",
+    "Validação"
+   ]
+  },
+  "painel-escola/contas-pagamento": {
+   "seccoes": [
+    "Numerário e POS",
+    "M-Pesa",
+    "e-Mola",
+    "Contas bancárias"
+   ],
+   "campos": [
+    "Aceita numerário",
+    "Aceita cartão (POS)",
+    "Local de pagamento",
+    "Número",
+    "Titular"
+   ],
+   "botoes": [
+    "Conta",
+    "Editar",
+    "Cancelar",
+    "Guardar",
+    "Retirar esta conta"
+   ]
+  },
+  "painel-escola/coordenadores-pedagogicos": {
+   "seccoes": [
+    "Coordenadores de Classes, Turmas e Disciplinas"
+   ],
+   "abas": [
+    "Directores de Classe",
+    "Directores de Turma",
+    "Delegados de Disciplina"
+   ],
+   "campos": [
+    "1. Classe",
+    "2. Secção / Área",
+    "3. Turma da Secção",
+    "1. Disciplina",
+    "Professor a nomear"
+   ],
+   "botoes": [
+    "Buscar",
+    "Retirar",
+    "Nomear",
+    "PDF",
+    "Excel"
+   ],
+   "colunas": [
+    "Local",
+    "Nomeado(a)",
+    "Estado"
+   ]
+  },
+  "painel-escola/crm": {
+   "seccoes": [
+    "CRM Escolar",
+    "Contas de encarregado associadas",
+    "Registar contacto com o encarregado",
+    "Últimos contactos"
+   ],
+   "abas": [
+    "Alertas de evasão",
+    "Atendimentos"
+   ],
+   "campos": [
+    "Classe",
+    "Turma",
+    "Faltas ≥",
+    "Propinas em atraso ≥",
+    "Estado",
+    "Prioridade",
+    "Assunto",
+    "Descrição",
+    "Canal",
+    "Aluno (opcional)"
+   ],
+   "obrigatorios": [
+    "Assunto"
+   ],
+   "botoes": [
+    "Buscar",
+    "Mostrar mais",
+    "Novo atendimento",
+    "Cancelar",
+    "Registar",
+    "Ficha",
+    "Remover a associação",
+    "Associar",
+    "Resolver"
+   ],
+   "colunas": [
+    "Aluno",
+    "Classe / Turma",
+    "Faltas efectivas",
+    "Propinas em atraso",
+    "Motivo",
+    "Ficha",
+    "Data",
+    "Assunto",
+    "Prioridade",
+    "Estado",
+    "Acções"
+   ],
+   "janelas": [
+    "Ficha 360º",
+    "Novo atendimento"
+   ]
+  },
+  "painel-escola/dashboard": {
+   "seccoes": [
+    "0 dias",
+    "Identidade Visual & Logótipo Oficial da Instituição",
+    "Receitas Arrecadadas vs. Propinas Pendentes (MZN)",
+    "Distribuição por Género"
+   ],
+   "botoes": [
+    "Buscar",
+    "Carregar / Gerir Logótipo"
+   ]
+  },
+  "painel-escola/desbloqueio": {
+   "seccoes": [
+    "Calendário Oficial de Prazos de Lançamento",
+    "Autorização / Redefinição de Prazo por Atraso",
+    "Autorizações de Desbloqueio em Vigor"
+   ],
+   "campos": [
+    "Regra de Calendarização",
+    "Data Base Inicial (A partir de)",
+    "Duração",
+    "Unidade",
+    "Permitir sempre",
+    "Data de Início",
+    "Data Limite (Fim)",
+    "Turma Alvo",
+    "Docente Titular (Opcional - Em branco para toda a turma)",
+    "Trimestre a Desbloquear",
+    "Prazo de Validade (Horas)",
+    "Justificação Administrativa Oficial"
+   ],
+   "botoes": [
+    "Buscar",
+    "Calcular e Visualizar Prazos",
+    "Guardar Calendário de Prazos",
+    "Conceder Autorização de Desbloqueio",
+    "Actualizar",
+    "Revogar autorização"
+   ],
+   "colunas": [
+    "Turma",
+    "Docente Autorizado",
+    "Trimestre",
+    "Concedido Por",
+    "Data de Concessão",
+    "Motivo / Validade",
+    "Estado",
+    "Acção"
+   ]
+  },
+  "painel-escola/despesas": {
+   "seccoes": [
+    "Receitas & Despesas Operacionais"
+   ],
+   "botoes": [
+    "Aprovar"
+   ],
+   "colunas": [
+    "Data",
+    "Tipo",
+    "Categoria & Descrição",
+    "Valor (MZN)",
+    "Forma Pagamento",
+    "Estado de Aprovação",
+    "Aprovação do Director"
+   ]
+  },
+  "painel-escola/direccao": {
+   "campos": [
+    "Nome completo",
+    "Cargo",
+    "Categoria",
+    "Telefone",
+    "E-mail"
+   ],
+   "botoes": [
+    "Adicionar",
+    "Cancelar",
+    "Guardar",
+    "Editar"
+   ]
+  },
+  "painel-escola/director-classe": {
+   "seccoes": [
+    "Painel Oficial do Director de Classe"
+   ],
+   "campos": [
+    "Classe"
+   ],
+   "botoes": [
+    "Buscar"
+   ]
+  },
+  "painel-escola/director-turma": {
+   "seccoes": [
+    "Painel Oficial do Director de Turma",
+    "Configurar Dados da Sessão do Conselho de Avaliação (Presidente, Datas e Horários)",
+    "Pauta Geral",
+    "Acta Oficial do Conselho de Avaliação",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR"
+   ],
+   "abas": [
+    "Pauta Geral da Turma",
+    "Acta Oficial do Conselho de Avaliação",
+    "Estatística início do ano (03/03)"
+   ],
+   "campos": [
+    "Turma Atribuída",
+    "Presidente do Conselho",
+    "Data da Realização",
+    "Início (HH:MM)",
+    "Término (HH:MM)"
+   ],
+   "botoes": [
+    "Buscar",
+    "Configurar Dados da Sessão do Conselho de Avaliação (Presidente, Datas e Horários)",
+    "Limpar / Deixar em Branco",
+    "Gravar Parâmetros do Conselho",
+    "Excel",
+    "PDF",
+    "Imprimir",
+    "Imprimir / Descarregar em PDF"
+   ],
+   "colunas": [
+    "MFD",
+    "Nome Completo do Aluno",
+    "Gén",
+    "Médias Trimestrais",
+    "Disciplinas Negativas",
+    "Média Final",
+    "Resultado",
+    "Total",
+    "VIGÊNCIA E CLÁUSULAS CONTRATUAIS",
+    "Data de Início",
+    "Data de Vencimento",
+    "Capacidade Licenciada",
+    "Alunos Ativos Registados",
+    "Corpo Docente Ativo",
+    "Turmas Cadastradas"
+   ]
+  },
+  "painel-escola/escola": {
+   "seccoes": [
+    "Dados da Instituição de Ensino",
+    "Carimbo digital da escola",
+    "Turmas & Direcção de Classe"
+   ],
+   "campos": [
+    "Nome da Instituição",
+    "Nível de Ensino",
+    "Ano Lectivo Activo",
+    "Trimestre Activo",
+    "Publicação / Visualização das Notas dos Alunos",
+    "Província",
+    "Distrito",
+    "Contacto da Instituição (+258)",
+    "E-mail da Secretaria",
+    "Direcção da Escola",
+    "Nome completo",
+    "Cargo",
+    "Telefone",
+    "E-mail",
+    "Categoria",
+    "Parâmetros gerais",
+    "Moldura (PDF)",
+    "Cor do título (PDF e Excel)",
+    "Tema de Cores da Instituição",
+    "Ou abra o Seletor/Conta-Gotas Livre",
+    "Cor Primária",
+    "Cor da Barra Lateral",
+    "Cor de Destaque / Hover",
+    "Item Activo do Menu",
+    "Imagem de Fundo & Marca de Água",
+    "Modo de Exibição do Fundo",
+    "Transparência / Opacidade 15%",
+    "1. Carregar do Computador",
+    "2. Ou Link / URL da Imagem",
+    "Nível do carimbo",
+    "Aspecto do carimbo"
+   ],
+   "botoes": [
+    "Buscar",
+    "Adicionar",
+    "Cancelar",
+    "Guardar",
+    "Guardar parâmetros",
+    "Importar",
+    "Repor as cores de título",
+    "Sem marca de água em nenhum documento",
+    "Azul Real SIGE (#1e3a8a)",
+    "Azul Elétrico (#2563eb)",
+    "Azul Safira (#0284c7)",
+    "Azul Céu (#0ea5e9)",
+    "Índigo Save (#312e81)",
+    "Índigo Universitário (#4338ca)",
+    "Púrpura Imperial (#581c87)",
+    "Violeta Moderno (#7c3aed)",
+    "Verde Floresta (#064e3b)",
+    "Verde Esmeralda (#065f46)",
+    "Verde Jade (#059669)",
+    "Verde Bandeira (#16a34a)",
+    "Bordeaux Nobre (#881337)",
+    "Rubi Clássico (#991b1b)",
+    "Vermelho Institucional (#b91c1c)",
+    "Carmesim (#dc2626)",
+    "Bronze Nobre (#78350f)",
+    "Âmbar Dourado (#b45309)",
+    "Dourado Solar (#d97706)",
+    "Coral Quente (#ea580c)",
+    "Petróleo Noite (#083344)",
+    "Petróleo Marítimo (#0e7490)",
+    "Turquesa Escuro (#0f766e)",
+    "Turquesa Ciano (#0d9488)",
+    "Bordô Rosado (#831843)",
+    "Framboesa (#9d174d)",
+    "Magenta (#be185d)",
+    "Rosa Carmim (#e11d48)",
+    "Ardósia Escura (#0f172a)",
+    "Grafite Moderno (#1e293b)",
+    "Chumbo (#334155)",
+    "Aço Institucional (#475569)"
+   ],
+   "colunas": [
+    "Documento",
+    "Cabeçalho",
+    "Marca de água (PDF)",
+    "Moldura (PDF)",
+    "Cor do título (PDF e Excel)",
+    "Turma",
+    "Classe / Grau",
+    "Turno",
+    "Ocupação / Máx",
+    "Dir. Turma",
+    "Dir. Classe",
+    "Ações",
+    "c.checked = this.checked)\">"
+   ]
+  },
+  "painel-escola/estatistica-inicio-classe": {
+   "seccoes": [
+    "Estatística de Início do Ano (03/03) — da Classe"
+   ],
+   "campos": [
+    "Classe"
+   ],
+   "botoes": [
+    "Buscar"
+   ]
+  },
+  "painel-escola/estatistica-inicio-escola": {
+   "seccoes": [
+    "Estatística de Início do Ano (03/03) — Geral da Escola"
+   ],
+   "botoes": [
+    "Buscar"
+   ]
+  },
+  "painel-escola/estatistica-inicio-turma": {
+   "seccoes": [
+    "Estatística de Início do Ano (03/03) — da Turma"
+   ],
+   "campos": [
+    "Classe",
+    "Secção / Área",
+    "Turma da Secção"
+   ],
+   "botoes": [
+    "Buscar"
+   ]
+  },
+  "painel-escola/estatisticas-aproveitamento": {
+   "seccoes": [
+    "Estatística do Aproveitamento Pedagógico Escolar",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "1. Resumo Global da Escola",
+    "2. Rendimento por Classe",
+    "3. Aproveitamento Pedagógico por Turma",
+    "4. Rendimento Comparativo por Disciplina"
+   ],
+   "campos": [
+    "Período / Trimestre",
+    "Mapa"
+   ],
+   "botoes": [
+    "Buscar",
+    "Visualizar",
+    "Imprimir",
+    "PDF",
+    "Excel"
+   ],
+   "colunas": [
+    "Inscritos / Matriculados",
+    "Efectivo Avaliado",
+    "Aproveitamento Positivo (Aprovados)",
+    "Não Aproveitamento (Reprovados)",
+    "HM",
+    "Total",
+    "% Tx Aprov.",
+    "% Tx Reprov.",
+    "Nível / Classe",
+    "Turmas",
+    "Inscritos",
+    "Avaliados",
+    "Aprovados",
+    "% Aproveitamento",
+    "Reprovados",
+    "% Reprovação",
+    "Turma",
+    "Classe",
+    "Turno",
+    "Director de Turma",
+    "Inscritos Total",
+    "Avaliados Total",
+    "Disciplina",
+    "Código",
+    "Avaliados (HM)",
+    "Avaliados (M)",
+    "Aprovados Total",
+    "Reprovados Total",
+    "Média da Disciplina"
+   ]
+  },
+  "painel-escola/exames": {
+   "seccoes": [
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "ESCOLA SECUNDÁRIA DE MASSINGA",
+    "PAUTA DE EXAMES / Ano 2026",
+    "Nome do Aluno"
+   ],
+   "campos": [
+    "Classe / Nível (com Exame)",
+    "Turma de Exame",
+    "% Nota de Frequência",
+    "% Nota de Exame",
+    "Nota Mínima do Exame (Aprovação Direta)",
+    "Definir quem pode lançar as notas de exame na instituição",
+    "Apenas o DAP",
+    "Alguns Professores",
+    "Todos os Professores",
+    "Disciplinas com Exame na Instituição",
+    "Incluir outro docente neste grupo",
+    "Candidato",
+    "Pesquisar Aluno / Candidato",
+    "Selecionar Candidato",
+    "1ª Época (0 a 20)",
+    "2ª Época (se necessária)",
+    "Média Final da Disciplina"
+   ],
+   "botoes": [
+    "Buscar",
+    "Lançar as notas de Exame",
+    "Autorizar Professores",
+    "Parâmetros do Exame",
+    "Guardar Notas de Exame",
+    "Termos de Exame",
+    "Excel (.xlsx)",
+    "PDF (.pdf)",
+    "Imprimir",
+    "Padrão MEC",
+    "Cancelar",
+    "Guardar Parâmetros",
+    "Por Grupo de Disciplina (Parcial)",
+    "Matriz Geral por Professor",
+    "Autorizar Todos do Grupo",
+    "Revogar Todos do Grupo",
+    "Adicionar",
+    "Autorizar Todos",
+    "Revogar Todos",
+    "Guardar Permissões",
+    "Emitir PDF",
+    "Aluno Anterior",
+    "Próximo Aluno",
+    "Fechar",
+    "Guardar Notas",
+    "Guardar e Próximo",
+    "Tentar Novamente",
+    "Todas",
+    "Nenhuma"
+   ],
+   "colunas": [
+    "Professor do Grupo",
+    "Especialidade",
+    "Autorização",
+    "Classes Autorizadas",
+    "Professor",
+    "Disciplinas Autorizadas",
+    "Ações",
+    "Nº Candidato",
+    "Nome do Aluno",
+    "Gén.",
+    "Turma",
+    "Freq.",
+    "Exame",
+    "Média",
+    "RESULTADO FINAL",
+    "Resultado",
+    "MF",
+    "Disciplinas com Exame"
+   ],
+   "janelas": [
+    "Parâmetros de Avaliação de Exame",
+    "Permissões para Lançar Notas de Exame",
+    "Termos de Exame",
+    "Lançar Notas de Exame (Formulário do Candidato)"
+   ],
+   "notas": [
+    "Se a nota da 1ª Época for igual ou superior à nota mínima, o aluno é Aprovado no exame. Caso contrário, o aluno pode e tem direito a realizar a 2ª Época .",
+    "A soma das percentagens de Frequência e Exame deve totalizar rigorosamente 100%.",
+    "Modo de Apenas Leitura: O lançamento das notas de exame nesta classe está reservado ao Director Pedagógico ou professores autorizados por ele."
+   ]
+  },
+  "painel-escola/folha-resposta": {
+   "seccoes": [
+    "Folha de Resposta Personalizada"
+   ],
+   "campos": [
+    "Âmbito da exportação",
+    "Classe",
+    "Secção / Área",
+    "Turma",
+    "Nº de folhas em branco",
+    "Lista de alunos (.xlsx ou .csv)",
+    "Aluno",
+    "Tipo de avaliação",
+    "Trimestre",
+    "Disciplina",
+    "Data",
+    "Hora inicial",
+    "Duração (min)",
+    "Hora final",
+    "Sala",
+    "Professor(a) (opcional)",
+    "Nº de perguntas (máx. 100)",
+    "Alternativas",
+    "Cotação",
+    "Cotação/pergunta",
+    "Cotação total",
+    "Parte / secção",
+    "Nº de perguntas abertas",
+    "Versões (anti-cópia)",
+    "Instrução adicional impressa (opcional)",
+    "Chave de correcção (opcional — imprime uma página «uso exclusivo do professor»)",
+    "Marcas de registo (OMR) nos cantos",
+    "Código de barras do aluno",
+    "Logotipo da escola à esquerda dos dados da escola",
+    "Anexar chave de correcção ao PDF",
+    "Verificar automaticamente e sempre — a escola salta, sem perguntar, quem estiver nestas condições (vale também para o Escudo Anti-IA).",
+    "Total de faltas acumuladas (a partir do qual não se gera)",
+    "Cor dos excluídos na lista",
+    "Faltas",
+    "PPF",
+    "PDF",
+    "Transferida",
+    "Óbito",
+    "Outros/as",
+    "Outros/as: alunos a excluir (código ou nome, um por linha)"
+   ],
+   "botoes": [
+    "Buscar",
+    "Adicionar secção",
+    "Seleccionar todos",
+    "Guardar como regra da escola",
+    "Exportar PDF",
+    "Exportar Excel",
+    "Pré-visualizar",
+    "Fechar"
+   ],
+   "notas": [
+    "Escolha a classe e a turma.",
+    "Escreva as letras seguidas ou separadas por vírgulas, por exemplo: A B C D A…"
+   ]
+  },
+  "painel-escola/funcionarios-secretaria": {
+   "seccoes": [
+    "Funcionários da Secretaria"
+   ],
+   "campos": [
+    "1. Função",
+    "2. Estado",
+    "Pesquisar",
+    "Nome completo",
+    "Função na Secretaria",
+    "Telefone",
+    "E-mail (opcional)"
+   ],
+   "obrigatorios": [
+    "Nome completo",
+    "Função na Secretaria"
+   ],
+   "botoes": [
+    "Actualizar",
+    "PDF",
+    "Excel",
+    "Identificação",
+    "Novo funcionário",
+    "Documentos de identificação",
+    "Editar",
+    "Cancelar",
+    "Guardar"
+   ],
+   "colunas": [
+    "Código de Acesso",
+    "Nome Completo",
+    "Função",
+    "Telefone",
+    "Estado",
+    "Acções"
+   ]
+  },
+  "painel-escola/guias-marcha": {
+   "seccoes": [
+    "Guias de Marcha"
+   ],
+   "campos": [
+    "Tipo de guia",
+    "Motivo (Segue...)",
+    "Destino",
+    "Data de partida",
+    "Data de regresso",
+    "Meio de transporte",
+    "Observações",
+    "Local de emissão",
+    "Data de emissão",
+    "N.º da 1.ª guia",
+    "1. Grupo",
+    "2. Para quem",
+    "Guias por página"
+   ],
+   "botoes": [
+    "Actualizar",
+    "Exportar PDF"
+   ],
+   "notas": [
+    "A carregar..."
+   ]
+  },
+  "painel-escola/homologacao": {
+   "seccoes": [
+    "Homologação e Aprovação — Pedagógico, Secretaria e Finanças"
+   ],
+   "abas": [
+    "À espera de decisão",
+    "Já decididos"
+   ],
+   "campos": [
+    "1. Sector",
+    "2. Tipo",
+    "Seleccionar todos (do filtro actual)"
+   ],
+   "botoes": [
+    "Actualizar",
+    "Homologar seleccionados",
+    "Rejeitar seleccionados",
+    "Homologar todos",
+    "Rejeitar todos",
+    "Homologar",
+    "Rejeitar"
+   ],
+   "colunas": [
+    "Item",
+    "Detalhe",
+    "Submetido por",
+    "Data",
+    "Decisão"
+   ]
+  },
+  "painel-escola/horarios": {
+   "seccoes": [
+    "Horários Lectivos da Turma"
+   ],
+   "campos": [
+    "Selecionar Turma"
+   ],
+   "colunas": [
+    "Tempo / Hora",
+    "Segunda-feira",
+    "Terça-feira",
+    "Quarta-feira",
+    "Quinta-feira",
+    "Sexta-feira"
+   ]
+  },
+  "painel-escola/impressao": {
+   "seccoes": [
+    "Central de Impressão de Documentos Oficiais"
+   ],
+   "campos": [
+    "Tipo de Documento",
+    "Classe ou Geral",
+    "Turma",
+    "Destinatário (Todos / Individual)",
+    "Orientação da Página"
+   ],
+   "obrigatorios": [
+    "Classe ou Geral"
+   ],
+   "botoes": [
+    "Buscar",
+    "Auto",
+    "Vertical",
+    "Horizontal",
+    "Visualizar",
+    "Imprimir",
+    "PDF (.pdf)",
+    "PDF em Duplicado",
+    "Excel (.xlsx)",
+    "Pacote ZIP (.zip)",
+    "Modelos"
+   ]
+  },
+  "painel-escola/lixeira": {
+   "botoes": [
+    "Esvaziar lixeira",
+    "Restaurar",
+    "Eliminar de vez"
+   ],
+   "janelas": [
+    "Lixeira"
+   ]
+  },
+  "painel-escola/material-escolar": {
+   "seccoes": [
+    "Material Escolar & Recursos Didáticos"
+   ],
+   "campos": [
+    "1. Classe / Grau",
+    "2. Tipo de Material",
+    "3. Pesquisa"
+   ],
+   "botoes": [
+    "Buscar",
+    "Carregar / Importar Material",
+    "Limpar pesquisa"
+   ]
+  },
+  "painel-escola/minhas-atividades": {
+   "seccoes": [
+    "As Minhas Actividades de Cargo"
+   ],
+   "botoes": [
+    "= totalPaginas ? 'disabled' : ''} onclick=\"carregarMinhasAtividades\">"
+   ],
+   "colunas": [
+    "Cargo",
+    "Classe / Local",
+    "Actividade",
+    "Prazo",
+    "Estado",
+    "Nota"
+   ]
+  },
+  "painel-escola/ocorrencias": {
+   "seccoes": [
+    "Ocorrências Disciplinares"
+   ],
+   "botoes": [
+    "Homologar"
+   ],
+   "colunas": [
+    "Data",
+    "Aluno",
+    "Gravidade",
+    "Descrição do Facto",
+    "Medida Tomada",
+    "Estado",
+    "Homologação"
+   ]
+  },
+  "painel-escola/pagamentos": {
+   "seccoes": [
+    "Gestão de Propinas & Mensalidades (MZN)",
+    "Planos de Pagamento & Emolumentos da Escola"
+   ],
+   "abas": [
+    "Cobranças & Mensalidades aos Alunos",
+    "Planos & Tabela de Propinas da Escola"
+   ],
+   "campos": [
+    "1. Tipo",
+    "2. Referência",
+    "3. Classe",
+    "4. Turma",
+    "Aluno / Nº de matrícula",
+    "Método de Liquidação",
+    "Número de Carteira Móvel (+258)",
+    "Código / Referência da Transacção",
+    "Valor Liquidado em Meticais (MZN)",
+    "Aluno",
+    "Plano de Propinas da Escola (Opcional)",
+    "Descrição",
+    "Mês Ref.",
+    "Valor em Meticais (MZN)",
+    "Data de Vencimento",
+    "Turma",
+    "Descrição da Cobrança",
+    "Mês Ref. (AAAA-MM)",
+    "Valor da Propina (MZN)",
+    "Nome do Plano / Emolumento",
+    "Periodicidade",
+    "Dia de Vencimento Padrão",
+    "Multa por Atraso (%)",
+    "Descrição / Observações"
+   ],
+   "obrigatorios": [
+    "Método de Liquidação",
+    "Valor Liquidado em Meticais (MZN)",
+    "Aluno",
+    "Descrição",
+    "Mês Ref.",
+    "Valor em Meticais (MZN)",
+    "Data de Vencimento",
+    "Turma",
+    "Descrição da Cobrança",
+    "Mês Ref. (AAAA-MM)",
+    "Valor da Propina (MZN)",
+    "Nome do Plano / Emolumento",
+    "Periodicidade",
+    "Dia de Vencimento Padrão"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Excel",
+    "Gerar em Lote para Turma",
+    "Modelo do recibo",
+    "Nova Cobrança",
+    "Limpar filtros",
+    "Novo Plano Escolar",
+    "Tentar de novo",
+    "Mostrar mais ( de restantes)",
+    "Liquidar Saldo",
+    "Recibo em Duplicado (2 vias na mesma página)",
+    "Cancelar",
+    "Confirmar Liquidação de Saldo",
+    "Gerar Cobrança",
+    "Gerar Mensalidades para Todos os Alunos",
+    "Editar",
+    "Criar Plano de Propinas",
+    "Guardar Alterações"
+   ],
+   "colunas": [
+    "Aluno",
+    "Descrição",
+    "Plano da Escola",
+    "Mês Ref.",
+    "Valor (MZN)",
+    "Vencimento",
+    "Estado",
+    "Liquidação & Recibo",
+    "Nome do Plano / Taxa",
+    "Periodicidade",
+    "Valor Oficial (MZN)",
+    "Vencimento Padrão",
+    "Cobranças Emitidas",
+    "Acções"
+   ]
+  },
+  "painel-escola/pautas": {
+   "seccoes": [
+    "Pauta Oficial de Aproveitamento Pedagógico",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "Aproveitamento por Trimestres e Fim do Ano",
+    "Aproveitamento Pedagógico",
+    "Área Curricular & Estatística por Disciplina",
+    "Director de Turma / Secretário (Opcional)",
+    "1º Trimestre Lectivo (Opcional)",
+    "2º Trimestre Lectivo (Opcional)",
+    "3º Trimestre Lectivo (Opcional)"
+   ],
+   "campos": [
+    "Classe",
+    "Turma",
+    "Orientação da Página",
+    "Nome do Director / Substituto (Opcional)",
+    "Presidente da Sessão (Opcional)",
+    "Data da Realização (Opcional)",
+    "Horário Início (Horas : Min)",
+    "Horário Término (Horas : Min)",
+    "Turma a Consolidar",
+    "Período Lectivo"
+   ],
+   "botoes": [
+    "Buscar",
+    "Pauta Geral da Turma",
+    "Acta do Conselho de Avaliação",
+    "Consolidar",
+    "Excel (.xlsx)",
+    "PDF (.pdf)",
+    "Imprimir",
+    "Configurar Dados da Sessão do Conselho",
+    "Limpar / Deixar em Branco",
+    "Cancelar",
+    "Salvar e Actualizar Acta",
+    "Gerar Pauta Oficial"
+   ],
+   "colunas": [
+    "CATEGORIA",
+    "GÉN",
+    "Iº TRIMESTRE",
+    "IIº TRIMESTRE",
+    "IIIº TRIMESTRE",
+    "FIM DO ANO",
+    "CLASSIFICAÇÃO",
+    "CRESCIMENTO",
+    "Iº-IIº",
+    "IIº-IIIº",
+    "GLOBAL",
+    "HM"
+   ]
+  },
+  "painel-escola/percurso": {
+   "seccoes": [
+    "Percurso do Aluno & Matrícula por Ano",
+    "Certificado"
+   ],
+   "abas": [
+    "Aluno",
+    "Sem resultado",
+    "Vagas",
+    "Ciclos e certificado"
+   ],
+   "campos": [
+    "Código do aluno",
+    "Classe",
+    "Turma",
+    "Aluno",
+    "Resultado",
+    "Aprovação exigida",
+    "Duas aprovações: usar",
+    "Conta recurso",
+    "Conta dispensa / equivalência"
+   ],
+   "botoes": [
+    "Colocar em turma",
+    "Renovar matrícula",
+    "Lançar resultado",
+    "Anular certificado",
+    "Registar",
+    "Anular",
+    "Confirmar",
+    "Abrir",
+    "= d.paginas ? 'disabled' : ''}>›",
+    "Gravar"
+   ]
+  },
+  "painel-escola/plano-curricular": {
+   "seccoes": [
+    "Plano Curricular"
+   ],
+   "abas": [
+    "Todas Disciplinas de Ensino",
+    "1 Classe / Nível",
+    "2 Disciplinas da Classe",
+    "3 Áreas / Secções",
+    "4 Disciplinas por Área"
+   ],
+   "campos": [
+    "Classe / Nível",
+    "Disciplina",
+    "Classe a cadastrar",
+    "A classe tem exame?",
+    "Disciplina (escolha da lista \"Todas Disciplinas de Ensino\")",
+    "Código",
+    "Carga (h/sem)",
+    "Área / Secção",
+    "Filtrar disciplinas"
+   ],
+   "botoes": [
+    "Buscar",
+    "Cadastrar",
+    "Cancelar",
+    "Cadastrar a lista",
+    "Guardar Área",
+    "Renomear",
+    "Eliminar",
+    "Gerir disciplinas e áreas desta classe",
+    "Remover",
+    "Editar",
+    "Escolher as disciplinas desta área"
+   ],
+   "colunas": [
+    "Disciplina",
+    "Usada em (classes)",
+    "Ações",
+    "Classe / Nível",
+    "Tem exame?",
+    "Disciplinas",
+    "Áreas",
+    "Código",
+    "Carga",
+    "Área / Secção",
+    "Com exame"
+   ]
+  },
+  "painel-escola/planos-de-aula": {
+   "seccoes": [
+    "Planos de Aula (Word e PDF)",
+    "Funções didácticas",
+    "2. Exemplos"
+   ],
+   "campos": [
+    "Classe",
+    "Turma",
+    "Disciplina",
+    "Duração",
+    "Problema do quotidiano",
+    "Disciplina activa"
+   ],
+   "botoes": [
+    "Abrir",
+    "Word",
+    "PDF",
+    "Novo plano",
+    "= d.paginas ? 'disabled' : ''}>›",
+    "Retirar",
+    "Acrescentar função didáctica",
+    "Acrescentar",
+    "Retirar o último",
+    "Rascunho com IA",
+    "Emitir Word e PDF",
+    "Gravar"
+   ],
+   "colunas": [
+    "Tema",
+    "Disciplina",
+    "Classe / Turma",
+    "Estado"
+   ]
+  },
+  "painel-escola/presencas": {
+   "seccoes": [
+    "Presenças & Assiduidade dos Alunos"
+   ],
+   "abas": [
+    "Registo por aula",
+    "Lista geral de faltas"
+   ],
+   "campos": [
+    "Classe",
+    "Secção / Área",
+    "Turma",
+    "Disciplina",
+    "Data da Aula",
+    "Tipo de aula",
+    "Período",
+    "De",
+    "Até",
+    "Disciplina e trimestre",
+    "Nº de faltas",
+    "Motivo"
+   ],
+   "obrigatorios": [
+    "Tipo de aula"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "XLSX",
+    "Todos presentes",
+    "Lançar Faltas / Presenças",
+    "Resumo PDF",
+    "Resumo Excel",
+    "Por datas PDF",
+    "Por datas Excel",
+    "Justificar",
+    "Anular",
+    "Avisar"
+   ],
+   "colunas": [
+    "Matrícula",
+    "Nome Completo do Aluno",
+    "Estado de Assiduidade",
+    "Observação",
+    "Nome do aluno",
+    "Aulas",
+    "Presenças",
+    "F. justif.",
+    "F. injustif.",
+    "Atrasos",
+    "% Faltas",
+    "Faltas 1.º T",
+    "Faltas 2.º T",
+    "Faltas 3.º T",
+    "Total faltas",
+    "Data",
+    "Disciplina",
+    "Trimestre",
+    "Tipo de aula",
+    "Faltas",
+    "Justificadas",
+    "Efectivas",
+    "Estado / nota",
+    "Motivo",
+    "Por",
+    "Aluno",
+    "Turma",
+    "Total",
+    "Faltas justificadas"
+   ],
+   "janelas": [
+    "Faltas do aluno"
+   ],
+   "notas": [
+    "Escolha o tipo de aula: 1 aula = 1 falta · aula dupla (2 aulas) = 2 faltas , contadas automaticamente por aluno ausente."
+   ]
+  },
+  "painel-escola/professores": {
+   "seccoes": [
+    "Corpo Docente & Carreiras (MEC)",
+    "Atribuição Sequencial: Classe(s) & Turma(s)",
+    "Carga Horária Normal Máxima por Classe",
+    "Classes & Turmas Alocadas",
+    "Análise de Carga Horária do Docente"
+   ],
+   "campos": [
+    "1. Classe / Grau",
+    "2. Pesquisar Docente",
+    "Nome Completo",
+    "Apelido",
+    "E-mail Institucional",
+    "Telefone (+258 Padrão)",
+    "Carreira Docente (Quadro Oficial)",
+    "Especialidade / Área de Formação",
+    "Província",
+    "Distrito",
+    "Carga Horária Semanal (Horas)",
+    "Passo 1: Seleccione a(s) Classe(s) do Docente",
+    "Passo 2: Turmas Disponíveis nas Classes Seleccionadas",
+    "Passo 3: Disciplina Curricular a Ministrar",
+    "Telefone",
+    "Especialidade / Disciplina",
+    "Estado do Docente",
+    "1. Professor / Docente",
+    "2. Seleccione a Classe / Grau",
+    "Carga Normal Máx. nesta Classe",
+    "3. Turma da Classe Seleccionada",
+    "4. Disciplina Curricular",
+    "Modo de Operação",
+    "Transferir Integralmente (Substituir turmas anteriores pela nova classe)",
+    "Atribuir Classe Adicional (Manter turmas actuais e acrescentar a nova classe)",
+    "1. Nova Classe / Grau",
+    "2. Turma da Nova Classe",
+    "3. Disciplina a Ministrar",
+    "Professor / Docente",
+    "Turma Atribuída",
+    "Disciplina Curricular"
+   ],
+   "obrigatorios": [
+    "1. Professor / Docente",
+    "2. Seleccione a Classe / Grau",
+    "3. Turma da Classe Seleccionada",
+    "4. Disciplina Curricular"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Excel",
+    "Actualizar",
+    "Alocar a Turma/Disciplina",
+    "Cadastrar Docente",
+    "Limpar pesquisa",
+    "Repor Filtro",
+    "Alocar nova turma ou classe a este docente",
+    "Editar",
+    "Transferir Classe",
+    "Eliminar Docente do Quadro",
+    "Cancelar",
+    "Cadastrar Docente & Alocar",
+    "Desvincular esta turma",
+    "Atribuir Nova Turma",
+    "Eliminar Docente",
+    "Salvar Alterações",
+    "Confirmar Atribuição",
+    "Confirmar Atribuição / Transferência"
+   ],
+   "colunas": [
+    "Docente",
+    "Contacto & E-mail",
+    "Carreira Docente",
+    "Província / Distrito",
+    "Carga Horária",
+    "Classes & Turmas Alocadas",
+    "Ações"
+   ]
+  },
+  "painel-escola/prompt-gateway": {
+   "seccoes": [
+    "Gateway de SMS, USSD e Pagamentos Móveis",
+    "Disparar Notificação Escolar",
+    "Histórico de Envios Recentes",
+    "Efetuar / Processar Pagamento",
+    "Reconciliação Automática por SMS",
+    "Transações e Recibos Emitidos",
+    "Reconciliação Automática por SMS M-Pesa / e-Mola",
+    "SMS Recebidos e Reconciliados",
+    "Como Funciona o Canal USSD no SIGE",
+    "Definições Operacionais do Gateway"
+   ],
+   "abas": [
+    "1. Enviar Mensagens (SMS & WhatsApp)",
+    "2. Efetuar Pagamentos (Manual & STK Push)",
+    "3. Reconciliação SMS M-Pesa / e-Mola",
+    "4. Simulador USSD (...#)",
+    "5. Definições & Prompt Técnico"
+   ],
+   "campos": [
+    "Escolha o Canal de Envio Para Este Disparo",
+    "1. Android SIM SMS real pelo telemóvel da escola. Custo 0 MT. Custo Zero",
+    "2. WhatsApp Link directo wa.me ou Webhook. Custo 0 MT. 100% Grátis",
+    "3. Sandbox Modo de simulação e teste de entrega. Simulação",
+    "Destinatários da Mensagem",
+    "Selecionar Turma",
+    "Número(s) de Telemóvel (+258)",
+    "Modelos Rápidos (Clique para aplicar)",
+    "Tipo de Notificação",
+    "Texto da Mensagem",
+    "Escolha o Método de Pagamento Para Este Registo",
+    "1. Manual Comprovativo M-Pesa / Talão Banco. Custo Zero",
+    "2. STK Push Dispara pedido de PIN no telemóvel. M-Pesa API",
+    "3. SMS Telemóvel Lê confirmações M-Pesa recebidas. Automático 0 MT",
+    "Estudante Beneficiário",
+    "Método Utilizado pelo Encarregado",
+    "Código de Transação / Referência do Talão",
+    "Valor Pago (MZN)",
+    "Observações da Quitação",
+    "Escolha a Carteira",
+    "Vincular a Aluno",
+    "Telemóvel do Pagador (+258)",
+    "Valor a Cobrar (MZN)",
+    "Testar Recebimento de SMS M-Pesa Agora",
+    "URL do Telemóvel Android da Escola (Custo Zero)",
+    "Shortcode Comercial M-Pesa (Vodacom)"
+   ],
+   "botoes": [
+    "Buscar",
+    "Guardar",
+    "Aviso de Propina",
+    "Quitação / Recibo",
+    "Reunião de Pais",
+    "Falta do Aluno",
+    "Pautas Prontas",
+    "Disparar Notificação Agora",
+    "Actualizar",
+    "Liquidar Propina & Emitir Recibo REC-...",
+    "Disparar Solicitação STK Push (PIN)",
+    "Abrir Painel de Reconciliações SMS",
+    "Simular Recebimento & Reconciliar",
+    "Enviar",
+    "Encerrar Sessão",
+    "Limpar",
+    "Gravar Definições do Gateway",
+    "Copiar prompt",
+    "Descarregar .txt"
+   ],
+   "colunas": [
+    "Data/Hora",
+    "Destinatário",
+    "Canal",
+    "Mensagem",
+    "Ação",
+    "Data",
+    "Método",
+    "Estudante",
+    "Valor",
+    "Recibo",
+    "Estado",
+    "Origem",
+    "Referência"
+   ],
+   "notas": [
+    "Reconciliação Automática por SMS Os pagamentos transferidos pelos encarregados são lidos diretamente do telemóvel Android da escola através dos SMS de confirmação do M-Pesa e e-Mola. Abrir Painel de Reconciliações SMS",
+    "As sessões USSD cumprem o padrão das operadoras com tempo limite de 30 segundos e comandos CON e END ."
+   ]
+  },
+  "painel-escola/prontidao": {
+   "seccoes": [
+    "Estado de Configuração"
+   ],
+   "botoes": [
+    "Configurar agora (guiado)",
+    "Verificar de novo",
+    "Abrir"
+   ],
+   "notas": [
+    "A verificar a configuração..."
+   ]
+  },
+  "painel-escola/provas-anti-ia": {
+   "seccoes": [
+    "Painel",
+    "Próxima prova a sair da proteção",
+    "Carregar prova",
+    "Ficheiros",
+    "Variantes por cópia (recomendado)",
+    "Identificação",
+    "Período de proteção (opcional)",
+    "O que vai acontecer",
+    "esc(p.titulo)",
+    "Sem data limite",
+    "Embargo terminado",
+    "Variantes por cópia",
+    "Conferir respostas de um aluno",
+    "Verificar autoria (armadilha anti-IA)",
+    "Mudar a data",
+    "Ligação dos códigos",
+    "Dados da sala (o que falta na folha)",
+    "Avisos por e-mail",
+    "Editar prova",
+    "Apagar prova",
+    "Verificar fotografia suspeita",
+    "Selos e cópias",
+    "Novo código",
+    "Protecção contra IA",
+    "Gerar",
+    "O que isto garante"
+   ],
+   "campos": [
+    "Variáveis (uma por linha)",
+    "Condições (opcional, uma por linha)",
+    "Respostas para o gabarito (opcional: n.º da questão e resposta)",
+    "E-mail do professor para os avisos (opcional) Recebe aqui o aviso quando alguém ler o QR ou o código de barras desta prova durante a protecção. Podes mudá-lo depois em Gerir.",
+    "Proteger até (hora de Maputo)",
+    "Depois da data, disponibilizar a prova e o gabarito a quem ler o código Se desligares, o código só confirma que o embargo terminou.",
+    "Cópia n.º",
+    "Respostas",
+    "Resposta do aluno",
+    "Nova data e hora (Maputo)",
+    "Abre em (hora de Maputo)",
+    "Durante (minutos)",
+    "Receber avisos Sim, avisar-me por e-mail Não avisar",
+    "Título",
+    "Disciplina",
+    "Classe",
+    "Novo ficheiro da prova (Word ou PDF) opcional",
+    "Novo gabarito opcional",
+    "Remover o gabarito guardado",
+    "Tipo QR Código de barras",
+    "Largura: 22 mm",
+    "Em que páginas Só nesta página (posição própria) Só a primeira Só a última",
+    "N.º de perguntas",
+    "Alternativas por pergunta 2 3 4 5 6",
+    "Tipo de avaliação 1ª ACS",
+    "Trimestre Seleccione o trimestre… 1.º Trimestre 2.º Trimestre 3.º Trimestre Escolha obrigatória: não é preenchido automaticamente. Não se aplica ao Exame Final.",
+    "Data",
+    "Sala",
+    "Hora inicial",
+    "Duração (minutos)",
+    "Hora final (calculada: hora inicial + duração; podes ajustar)",
+    "Professor(a)",
+    "Parte / secção",
+    "N.º de perguntas abertas",
+    "Cotação/pergunta",
+    "Versões (anti-cópia)",
+    "Instrução adicional impressa",
+    "Folha codificada Sim: com código de barras e QR de verificação Não: sem códigos",
+    "Logótipo próprio da escola Não Sim (não se aplica ao Exame Final)",
+    "Personalizada Não: só os dados do aluno ficam em branco Sim: com os dados de cada aluno"
+   ],
+   "botoes": [
+    "Buscar",
+    "Voltar ao painel",
+    "Carregar a primeira prova",
+    "Amanhã 08:00",
+    "Daqui a 1 semana",
+    "Daqui a 2 semanas",
+    "Daqui a 1 mês",
+    "Editar prova",
+    "Eliminar prova",
+    "Conferir",
+    "Verificar",
+    "Capturas",
+    "Registo",
+    "Gerir",
+    "Guardar nova data",
+    "Libertar agora",
+    "Guardar dados da sala",
+    "Guardar",
+    "Guardar alterações",
+    "Apagar prova",
+    "Editar ou eliminar prova",
+    "Voltar à edição",
+    "Mostrar barras",
+    "Não mostrar barras",
+    "Seleccionar todos",
+    "Guardar regra",
+    "Voltar a gerar"
+   ],
+   "colunas": [
+    "Quando (Maputo)",
+    "Cópia",
+    "Aparelho",
+    "Rede",
+    "Local",
+    "Resultado",
+    "C\\u00f3pia",
+    "P\\u00e1ginas",
+    "Perguntas",
+    "Fotos",
+    "Questão",
+    "Resposta do aluno",
+    "Certa nesta cópia",
+    "Coincide com a cópia",
+    "Opção",
+    "Resposta",
+    "Confiança"
+   ]
+  },
+  "painel-escola/regras-pedagogicas": {
+   "seccoes": [
+    "Definições de Regras Pedagógicas"
+   ],
+   "abas": [
+    "Aprovação (classes com exame)",
+    "Transição (classes sem exame)",
+    "Admissão ao exame",
+    "Formação de júri"
+   ],
+   "campos": [
+    "Classe"
+   ],
+   "botoes": [
+    "Buscar",
+    "Remover regra",
+    "Guardar regra",
+    "Seleccionar disciplinas",
+    "Juntar disciplina",
+    "Cancelar",
+    "Confirmar",
+    "Remover"
+   ]
+  },
+  "painel-escola/respostas-homologacao": {
+   "seccoes": [
+    "Respostas do Director — Homologação e Aprovação"
+   ],
+   "campos": [
+    "1. Sector"
+   ],
+   "botoes": [
+    "Actualizar",
+    "Carregar mais"
+   ],
+   "colunas": [
+    "Decisão",
+    "Sector",
+    "Item",
+    "Detalhe",
+    "Submetido por",
+    "Decidido por",
+    "Data"
+   ]
+  },
+  "painel-escola/sumarios": {
+   "seccoes": [
+    "Planos de Aula & Sumários"
+   ],
+   "campos": [
+    "Filtrar por Turma"
+   ],
+   "botoes": [
+    "Validar"
+   ],
+   "colunas": [
+    "Aula # / Data",
+    "Turma & Disciplina",
+    "Tema / Unidade Temática",
+    "Sumário da Aula",
+    "Estado Pedagógico",
+    "Validação DAP"
+   ]
+  },
+  "painel-escola/termos-exame": {
+   "campos": [
+    "Classe (com Exame)",
+    "Turma de Exame",
+    "Candidato"
+   ],
+   "botoes": [
+    "Buscar",
+    "Emitir PDF"
+   ]
+  },
+  "painel-escola/transferencias": {
+   "seccoes": [
+    "Transferências & Anulações de Matrícula",
+    "Quitação",
+    "Anexos",
+    "Histórico"
+   ],
+   "campos": [
+    "Pesquisar aluno",
+    "Tipo",
+    "Estado",
+    "Classe",
+    "Secção / Área",
+    "Turma",
+    "Tipo de processo",
+    "Motivo",
+    "Aluno (pesquise por nome ou código)",
+    "Data de nascimento",
+    "Género",
+    "Escola de destino",
+    "Pormenores do motivo",
+    "Anexo (pedido do encarregado ou guia da outra escola — PDF, JPG ou PNG)",
+    "Dispensar a quitação por decisão da Direcção",
+    "Motivo da rejeição (obrigatório)"
+   ],
+   "obrigatorios": [
+    "Data de nascimento",
+    "Género",
+    "Classe",
+    "Escola de destino"
+   ],
+   "botoes": [
+    "Buscar",
+    "Novo Processo",
+    "Excel",
+    "PDF",
+    "Homologar seleccionados",
+    "Detalhes",
+    "Homologar",
+    "= pages ? 'disabled' : ''} onclick=\"trMudarPagina(1)\">Seguinte",
+    "Cancelar",
+    "Confirmar homologação",
+    "Fechar",
+    "Submeter ao Director",
+    "Rejeitar",
+    "Cancelar pedido",
+    "Voltar"
+   ],
+   "colunas": [
+    "Data",
+    "Aluno",
+    "Tipo de Processo",
+    "Escola Destino / Origem",
+    "Motivo",
+    "Estado Oficial",
+    "Acções"
+   ],
+   "notas": [
+    "Está a operar como Engenheiro do Sistema nesta escola. As acções ficam registadas na auditoria como feitas pelo SuperAdmin.",
+    "0 processo(s) seleccionado(s) Homologar seleccionados"
+   ]
+  },
+  "painel-escola/turmas": {
+   "seccoes": [
+    "Painel de Turmas & Capacidade Máxima"
+   ],
+   "campos": [
+    "Classe / Nível",
+    "Secção / Área",
+    "Turno",
+    "Pesquisar",
+    "Formato",
+    "Carimbo",
+    "Modalidade Curricular da Turma",
+    "Classe (1ª à 12ª Classe)",
+    "Nível (Nível 1, Nível 2...)",
+    "Nome da Turma",
+    "Classe / Grau",
+    "Secção / Área de Estudo",
+    "Capacidade Máxima (Alunos)",
+    "Sala de Aula",
+    "Director de Turma",
+    "Director de Classe",
+    "Modalidade Curricular",
+    "Quantidade de Turmas a Criar",
+    "Identificação da Turma",
+    "Turno Predeterminado",
+    "Número Máximo de Alunos (Capacidade)",
+    "Distribuir automaticamente alunos pendentes desta classe após gerar as turmas",
+    "Critério de Distribuição dos Alunos",
+    "Classe / Grau Alvo",
+    "Critério Pedagógico & Paridade",
+    "Distribuição de Turnos",
+    "Capacidade Máxima por Turma"
+   ],
+   "obrigatorios": [
+    "Formato",
+    "Carimbo",
+    "Nome da Turma",
+    "Classe / Grau"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Excel",
+    "Cadastrar Classe / Nível",
+    "Formação Automática de Turmas (1, 2, 3...)",
+    "Gerar Turmas em Lote",
+    "Cadastrar Turma",
+    "Corrigir Numeração",
+    "Classe / Nível",
+    "Homologar",
+    "Alunos",
+    "Descarregar",
+    "Editar",
+    "Eliminar",
+    "Cancelar",
+    "Gerar Turmas 1, 2, 3... Automaticamente",
+    "Adicionar Nível",
+    "Criar Turma Manual",
+    "Gerar Turmas da Classe",
+    "Gerar Turmas 1, 2, 3... e Enturmar Automaticamente"
+   ],
+   "colunas": [
+    "Turma",
+    "Classe / Grau",
+    "Secção / Área",
+    "Turno",
+    "Sala",
+    "Ocupação / Máx",
+    "Director de Turma",
+    "Director de Classe",
+    "Ações",
+    "Alunos Elegíveis",
+    "Idades (Faixa)",
+    "Género (M/F)",
+    "Turmas a Gerar Automaticamente"
+   ]
+  },
+  "painel-escola/usuarios-senhas": {
+   "seccoes": [
+    "Cofre Restrito de Utilizadores e Palavras-passe"
+   ],
+   "botoes": [
+    "Buscar",
+    "Folha de acessos (PDF)",
+    "PDF",
+    "Excel",
+    "Actualizar",
+    "Gerir Senha"
+   ],
+   "colunas": [
+    "Código de Acesso",
+    "Nome Completo",
+    "E-mail de Acesso",
+    "Perfil / Órgão",
+    "Telefone",
+    "Último Acesso",
+    "Estado",
+    "Acções"
+   ]
+  },
+  "painel-financeiro/dashboard": {
+   "seccoes": [
+    "0 dias",
+    "Identidade Visual & Logótipo Oficial da Instituição",
+    "Receitas Arrecadadas vs. Propinas Pendentes (MZN)",
+    "Distribuição por Género"
+   ],
+   "botoes": [
+    "Buscar",
+    "Carregar / Gerir Logótipo"
+   ]
+  },
+  "painel-financeiro/impressao": {
+   "seccoes": [
+    "Central de Impressão de Documentos Oficiais"
+   ],
+   "campos": [
+    "Tipo de Documento",
+    "Turma",
+    "Destinatário (Todos / Individual)",
+    "Orientação da Página"
+   ],
+   "botoes": [
+    "Buscar",
+    "Auto",
+    "Vertical",
+    "Horizontal",
+    "Visualizar",
+    "Imprimir",
+    "PDF (.pdf)",
+    "PDF em Duplicado",
+    "Excel (.xlsx)",
+    "Pacote ZIP (.zip)",
+    "Modelo do recibo"
+   ]
+  },
+  "painel-financeiro/pagamentos": {
+   "seccoes": [
+    "Gestão de Propinas & Mensalidades (MZN)",
+    "Planos de Pagamento & Emolumentos da Escola"
+   ],
+   "abas": [
+    "Cobranças & Mensalidades aos Alunos",
+    "Planos & Tabela de Propinas da Escola"
+   ],
+   "campos": [
+    "1. Tipo",
+    "2. Referência",
+    "3. Classe",
+    "4. Turma",
+    "Aluno / Nº de matrícula",
+    "Método de Liquidação",
+    "Número de Carteira Móvel (+258)",
+    "Código / Referência da Transacção",
+    "Valor Liquidado em Meticais (MZN)",
+    "Aluno",
+    "Plano de Propinas da Escola (Opcional)",
+    "Descrição",
+    "Mês Ref.",
+    "Valor em Meticais (MZN)",
+    "Data de Vencimento",
+    "Turma",
+    "Descrição da Cobrança",
+    "Mês Ref. (AAAA-MM)",
+    "Valor da Propina (MZN)",
+    "Nome do Plano / Emolumento",
+    "Periodicidade",
+    "Dia de Vencimento Padrão",
+    "Multa por Atraso (%)",
+    "Descrição / Observações"
+   ],
+   "obrigatorios": [
+    "Método de Liquidação",
+    "Valor Liquidado em Meticais (MZN)",
+    "Aluno",
+    "Descrição",
+    "Mês Ref.",
+    "Valor em Meticais (MZN)",
+    "Data de Vencimento",
+    "Turma",
+    "Descrição da Cobrança",
+    "Mês Ref. (AAAA-MM)",
+    "Valor da Propina (MZN)",
+    "Nome do Plano / Emolumento",
+    "Periodicidade",
+    "Dia de Vencimento Padrão"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Excel",
+    "Gerar em Lote para Turma",
+    "Modelo do recibo",
+    "Nova Cobrança",
+    "Limpar filtros",
+    "Novo Plano Escolar",
+    "Tentar de novo",
+    "Mostrar mais ( de restantes)",
+    "Liquidar Saldo",
+    "Recibo em Duplicado (2 vias na mesma página)",
+    "Cancelar",
+    "Confirmar Liquidação de Saldo",
+    "Gerar Cobrança",
+    "Gerar Mensalidades para Todos os Alunos",
+    "Editar",
+    "Criar Plano de Propinas",
+    "Guardar Alterações"
+   ],
+   "colunas": [
+    "Aluno",
+    "Descrição",
+    "Plano da Escola",
+    "Mês Ref.",
+    "Valor (MZN)",
+    "Vencimento",
+    "Estado",
+    "Liquidação & Recibo",
+    "Nome do Plano / Taxa",
+    "Periodicidade",
+    "Valor Oficial (MZN)",
+    "Vencimento Padrão",
+    "Cobranças Emitidas",
+    "Acções"
+   ]
+  },
+  "painel-financeiro/prompt-gateway": {
+   "seccoes": [
+    "Gateway de SMS, USSD e Pagamentos Móveis",
+    "Disparar Notificação Escolar",
+    "Histórico de Envios Recentes",
+    "Efetuar / Processar Pagamento",
+    "Reconciliação Automática por SMS",
+    "Transações e Recibos Emitidos",
+    "Reconciliação Automática por SMS M-Pesa / e-Mola",
+    "SMS Recebidos e Reconciliados",
+    "Como Funciona o Canal USSD no SIGE",
+    "Definições Operacionais do Gateway"
+   ],
+   "abas": [
+    "1. Enviar Mensagens (SMS & WhatsApp)",
+    "2. Efetuar Pagamentos (Manual & STK Push)",
+    "3. Reconciliação SMS M-Pesa / e-Mola",
+    "4. Simulador USSD (...#)",
+    "5. Definições & Prompt Técnico"
+   ],
+   "campos": [
+    "Escolha o Canal de Envio Para Este Disparo",
+    "1. Android SIM SMS real pelo telemóvel da escola. Custo 0 MT. Custo Zero",
+    "2. WhatsApp Link directo wa.me ou Webhook. Custo 0 MT. 100% Grátis",
+    "3. Sandbox Modo de simulação e teste de entrega. Simulação",
+    "Destinatários da Mensagem",
+    "Selecionar Turma",
+    "Número(s) de Telemóvel (+258)",
+    "Modelos Rápidos (Clique para aplicar)",
+    "Tipo de Notificação",
+    "Texto da Mensagem",
+    "Escolha o Método de Pagamento Para Este Registo",
+    "1. Manual Comprovativo M-Pesa / Talão Banco. Custo Zero",
+    "2. STK Push Dispara pedido de PIN no telemóvel. M-Pesa API",
+    "3. SMS Telemóvel Lê confirmações M-Pesa recebidas. Automático 0 MT",
+    "Estudante Beneficiário",
+    "Método Utilizado pelo Encarregado",
+    "Código de Transação / Referência do Talão",
+    "Valor Pago (MZN)",
+    "Observações da Quitação",
+    "Escolha a Carteira",
+    "Vincular a Aluno",
+    "Telemóvel do Pagador (+258)",
+    "Valor a Cobrar (MZN)",
+    "Testar Recebimento de SMS M-Pesa Agora",
+    "URL do Telemóvel Android da Escola (Custo Zero)",
+    "Shortcode Comercial M-Pesa (Vodacom)"
+   ],
+   "botoes": [
+    "Buscar",
+    "Guardar",
+    "Aviso de Propina",
+    "Quitação / Recibo",
+    "Reunião de Pais",
+    "Falta do Aluno",
+    "Pautas Prontas",
+    "Disparar Notificação Agora",
+    "Actualizar",
+    "Liquidar Propina & Emitir Recibo REC-...",
+    "Disparar Solicitação STK Push (PIN)",
+    "Abrir Painel de Reconciliações SMS",
+    "Simular Recebimento & Reconciliar",
+    "Enviar",
+    "Encerrar Sessão",
+    "Limpar",
+    "Gravar Definições do Gateway",
+    "Copiar prompt",
+    "Descarregar .txt"
+   ],
+   "colunas": [
+    "Data/Hora",
+    "Destinatário",
+    "Canal",
+    "Mensagem",
+    "Ação",
+    "Data",
+    "Método",
+    "Estudante",
+    "Valor",
+    "Recibo",
+    "Estado",
+    "Origem",
+    "Referência"
+   ],
+   "notas": [
+    "Reconciliação Automática por SMS Os pagamentos transferidos pelos encarregados são lidos diretamente do telemóvel Android da escola através dos SMS de confirmação do M-Pesa e e-Mola. Abrir Painel de Reconciliações SMS",
+    "As sessões USSD cumprem o padrão das operadoras com tempo limite de 30 segundos e comandos CON e END ."
+   ]
+  },
+  "painel-professor/caderneta": {
+   "seccoes": [
+    "Caderneta Escolar & Mapa de Avaliação Contínua",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "Mapa de Registo de Avaliações — 2026"
+   ],
+   "campos": [
+    "1. Classe / Grau",
+    "2. Secção / Área",
+    "3. Turma da Secção",
+    "4. Trimestre",
+    "Aluno Seleccionado",
+    "Trimestre Lectivo",
+    "1ª ACS (0 a 20)",
+    "2ª ACS (0 a 20)",
+    "3ª ACS (0 a 20)",
+    "MAP - Aulas Práticas (0 a 20)",
+    "AT - Avaliação Trimestral (0 a 20)",
+    "Faltas no Trimestre",
+    "Anotação Especial do Aluno"
+   ],
+   "botoes": [
+    "Buscar",
+    "Lançar as notas",
+    "Excel",
+    "PDF",
+    "Imprimir em A4 horizontal",
+    "Contar as faltas registadas nas presenças deste trimestre",
+    "Gravar Avaliação no Trimestre"
+   ],
+   "colunas": [
+    "Nome Completo do Aluno",
+    "Gén",
+    "Iº TRIMESTRE",
+    "IIº TRIMESTRE",
+    "IIIº TRIMESTRE",
+    "MFD",
+    "FALTAS",
+    "MAP",
+    "MAS",
+    "AT",
+    "MT",
+    "Cp",
+    "Tot"
+   ],
+   "notas": [
+    "Trimestre Encerrado: Este trimestre lectivo encontra-se fechado para edição directa. Contacte a Direcção da Escola ou DAP para solicitar autorização de desbloqueio."
+   ]
+  },
+  "painel-professor/correcao-provas": {
+   "seccoes": [
+    "Correcção Assistida de Provas"
+   ],
+   "campos": [
+    "Classe",
+    "Secção / Área",
+    "Turma",
+    "Disciplina",
+    "Trimestre",
+    "Prova",
+    "Título",
+    "Tipo de prova",
+    "Instrumento de avaliação",
+    "Cotação de cada pergunta (separadas por vírgula, espaço ou linha)",
+    "Avaliação da folha",
+    "Nº de perguntas",
+    "Nº de alternativas (2–6)",
+    "Cotação por pergunta",
+    "Versões (opcional)",
+    "Perguntas abertas (nº)",
+    "Cotação de cada aberta",
+    "Ficheiro (PDF com texto, Word, Excel, CSV ou TXT)",
+    "…ou cole a chave (ex.: 1-A 2-C 3-B)",
+    "Usar um gabarito guardado",
+    "Guardar o gabarito actual com o nome",
+    "Folhas (JPG, PNG ou PDF; pode escolher vários)",
+    "Esta folha é de que aluno?",
+    "Versão",
+    "Aluno",
+    "Versão da folha",
+    "Adicionar página (foto, PNG, JPG ou PDF)",
+    "Respostas rápidas (ex.: ABCD-A; «-» = em branco)"
+   ],
+   "botoes": [
+    "Buscar",
+    "Nova prova",
+    "Eliminar prova",
+    "Ler gabarito",
+    "Usar",
+    "Eliminar o gabarito guardado",
+    "Guardar gabarito",
+    "Descarregar gabarito (PDF)",
+    "Criar prova",
+    "Cancelar",
+    "Provas corrigidas",
+    "Digitalizar com o scanner",
+    "Iniciar correcção automática",
+    "Ver provas corrigidas",
+    "Descarregar provas corrigidas (PDF)",
+    "Lista de notas (PDF)",
+    "Lista de notas (Excel)",
+    "Iniciar lançamento automático",
+    "Anterior",
+    "Seguinte",
+    "Eliminar esta",
+    "Atribuir ao aluno e guardar",
+    "Confirmar as folhas sem dúvidas",
+    "Folha anterior",
+    "Folha seguinte",
+    "Corrigir e guardar esta folha",
+    "Saltar",
+    "Descartar",
+    "Provas corrigidas (PDF)",
+    "Aluno anterior",
+    "Aluno seguinte",
+    "Descarregar prova corrigida (PDF)",
+    "Eliminar prova corrigida (PDF)",
+    "Guardar",
+    "Guardar e seguinte",
+    "Lançar corrigidas na caderneta",
+    "LETRAS[a",
+    "Em branco",
+    "Nula (mais de uma alternativa assinalada)",
+    "Remover página"
+   ],
+   "colunas": [
+    "Prova",
+    "Data e duração",
+    "Descarregar · Exportar · Eliminar"
+   ]
+  },
+  "painel-professor/director-turma": {
+   "seccoes": [
+    "Painel Oficial do Director de Turma",
+    "Configurar Dados da Sessão do Conselho de Avaliação (Presidente, Datas e Horários)",
+    "Pauta Geral",
+    "Acta Oficial do Conselho de Avaliação",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR"
+   ],
+   "abas": [
+    "Pauta Geral da Turma",
+    "Acta Oficial do Conselho de Avaliação",
+    "Estatística início do ano (03/03)"
+   ],
+   "campos": [
+    "Turma Atribuída",
+    "Presidente do Conselho",
+    "Data da Realização",
+    "Início (HH:MM)",
+    "Término (HH:MM)"
+   ],
+   "botoes": [
+    "Buscar",
+    "Configurar Dados da Sessão do Conselho de Avaliação (Presidente, Datas e Horários)",
+    "Limpar / Deixar em Branco",
+    "Gravar Parâmetros do Conselho",
+    "Excel",
+    "PDF",
+    "Imprimir",
+    "Imprimir / Descarregar em PDF"
+   ],
+   "colunas": [
+    "MFD",
+    "Nome Completo do Aluno",
+    "Gén",
+    "Médias Trimestrais",
+    "Disciplinas Negativas",
+    "Média Final",
+    "Resultado",
+    "Total",
+    "VIGÊNCIA E CLÁUSULAS CONTRATUAIS",
+    "Data de Início",
+    "Data de Vencimento",
+    "Capacidade Licenciada",
+    "Alunos Ativos Registados",
+    "Corpo Docente Ativo",
+    "Turmas Cadastradas"
+   ]
+  },
+  "painel-professor/estatistica-pedagogica": {
+   "seccoes": [
+    "Estatística do Aproveitamento Pedagógico"
+   ],
+   "abas": [
+    "As minhas disciplinas",
+    "Mapa do Director de Classe",
+    "Mapa do Delegado de Disciplina"
+   ],
+   "campos": [
+    "Disciplina",
+    "Trimestre"
+   ],
+   "botoes": [
+    "Buscar",
+    "PDF",
+    "Excel"
+   ],
+   "colunas": [
+    "Classe",
+    "Turma",
+    "Efectivo H/M/T",
+    "Avaliados H/M/T",
+    "Positivas",
+    "% Pos.",
+    "Negativas",
+    "% Neg.",
+    "Média",
+    "Director de Turma",
+    "Inscritos H/M/T",
+    "Avaliados",
+    "Aprovados",
+    "% Aprov.",
+    "Reprovados",
+    "% Reprov."
+   ]
+  },
+  "painel-professor/estatisticas-aproveitamento": {
+   "seccoes": [
+    "Estatística do Aproveitamento Pedagógico Escolar",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "1. Resumo Global da Escola",
+    "2. Rendimento por Classe",
+    "3. Aproveitamento Pedagógico por Turma",
+    "4. Rendimento Comparativo por Disciplina"
+   ],
+   "campos": [
+    "Período / Trimestre",
+    "Mapa"
+   ],
+   "botoes": [
+    "Buscar",
+    "Visualizar",
+    "Imprimir",
+    "PDF",
+    "Excel"
+   ],
+   "colunas": [
+    "Inscritos / Matriculados",
+    "Efectivo Avaliado",
+    "Aproveitamento Positivo (Aprovados)",
+    "Não Aproveitamento (Reprovados)",
+    "HM",
+    "Total",
+    "% Tx Aprov.",
+    "% Tx Reprov.",
+    "Nível / Classe",
+    "Turmas",
+    "Inscritos",
+    "Avaliados",
+    "Aprovados",
+    "% Aproveitamento",
+    "Reprovados",
+    "% Reprovação",
+    "Turma",
+    "Classe",
+    "Turno",
+    "Director de Turma",
+    "Inscritos Total",
+    "Avaliados Total",
+    "Disciplina",
+    "Código",
+    "Avaliados (HM)",
+    "Avaliados (M)",
+    "Aprovados Total",
+    "Reprovados Total",
+    "Média da Disciplina"
+   ]
+  },
+  "painel-professor/exames": {
+   "seccoes": [
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "ESCOLA SECUNDÁRIA DE MASSINGA",
+    "PAUTA DE EXAMES / Ano 2026"
+   ],
+   "campos": [
+    "Classe / Nível (com Exame)",
+    "Turma de Exame",
+    "% Nota de Frequência",
+    "% Nota de Exame",
+    "Nota Mínima do Exame (Aprovação Direta)"
+   ],
+   "botoes": [
+    "Buscar",
+    "Parâmetros do Exame",
+    "Guardar Notas de Exame",
+    "Excel (.xlsx)",
+    "PDF (.pdf)",
+    "Imprimir",
+    "Padrão MEC",
+    "Cancelar",
+    "Guardar Parâmetros"
+   ],
+   "janelas": [
+    "Parâmetros de Avaliação de Exame"
+   ],
+   "notas": [
+    "Se a nota da 1ª Época for igual ou superior à nota mínima, o aluno é Aprovado no exame. Caso contrário, o aluno pode e tem direito a realizar a 2ª Época .",
+    "A soma das percentagens de Frequência e Exame deve totalizar rigorosamente 100%."
+   ]
+  },
+  "painel-professor/folha-resposta": {
+   "seccoes": [
+    "Folha de Resposta Personalizada"
+   ],
+   "campos": [
+    "Âmbito da exportação",
+    "Classe",
+    "Secção / Área",
+    "Turma",
+    "Nº de folhas em branco",
+    "Lista de alunos (.xlsx ou .csv)",
+    "Aluno",
+    "Tipo de avaliação",
+    "Trimestre",
+    "Disciplina",
+    "Data",
+    "Hora inicial",
+    "Duração (min)",
+    "Hora final",
+    "Sala",
+    "Professor(a) (opcional)",
+    "Nº de perguntas (máx. 100)",
+    "Alternativas",
+    "Cotação",
+    "Cotação/pergunta",
+    "Cotação total",
+    "Parte / secção",
+    "Nº de perguntas abertas",
+    "Versões (anti-cópia)",
+    "Instrução adicional impressa (opcional)",
+    "Chave de correcção (opcional — imprime uma página «uso exclusivo do professor»)",
+    "Marcas de registo (OMR) nos cantos",
+    "Código de barras do aluno",
+    "Logotipo da escola à esquerda dos dados da escola",
+    "Anexar chave de correcção ao PDF",
+    "Verificar automaticamente e sempre — a escola salta, sem perguntar, quem estiver nestas condições (vale também para o Escudo Anti-IA).",
+    "Total de faltas acumuladas (a partir do qual não se gera)",
+    "Cor dos excluídos na lista",
+    "Faltas",
+    "PPF",
+    "PDF",
+    "Transferida",
+    "Óbito",
+    "Outros/as",
+    "Outros/as: alunos a excluir (código ou nome, um por linha)"
+   ],
+   "botoes": [
+    "Buscar",
+    "Adicionar secção",
+    "Seleccionar todos",
+    "Guardar como regra da escola",
+    "Exportar PDF",
+    "Exportar Excel",
+    "Pré-visualizar",
+    "Fechar"
+   ],
+   "notas": [
+    "Escolha a classe e a turma.",
+    "Escreva as letras seguidas ou separadas por vírgulas, por exemplo: A B C D A…"
+   ]
+  },
+  "painel-professor/material-escolar": {
+   "seccoes": [
+    "Material Escolar & Recursos Didáticos"
+   ],
+   "campos": [
+    "1. Classe / Grau",
+    "2. Tipo de Material",
+    "3. Pesquisa"
+   ],
+   "botoes": [
+    "Buscar",
+    "Carregar / Importar Material",
+    "Limpar pesquisa"
+   ]
+  },
+  "painel-professor/pautas": {
+   "seccoes": [
+    "Pauta Oficial de Aproveitamento Pedagógico",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "Aproveitamento por Trimestres e Fim do Ano",
+    "Aproveitamento Pedagógico",
+    "Área Curricular & Estatística por Disciplina",
+    "Director de Turma / Secretário (Opcional)",
+    "1º Trimestre Lectivo (Opcional)",
+    "2º Trimestre Lectivo (Opcional)",
+    "3º Trimestre Lectivo (Opcional)"
+   ],
+   "campos": [
+    "Classe",
+    "Turma",
+    "Orientação da Página",
+    "Nome do Director / Substituto (Opcional)",
+    "Presidente da Sessão (Opcional)",
+    "Data da Realização (Opcional)",
+    "Horário Início (Horas : Min)",
+    "Horário Término (Horas : Min)",
+    "Turma a Consolidar",
+    "Período Lectivo"
+   ],
+   "botoes": [
+    "Buscar",
+    "Pauta Geral da Turma",
+    "Acta do Conselho de Avaliação",
+    "Consolidar",
+    "Excel (.xlsx)",
+    "PDF (.pdf)",
+    "Imprimir",
+    "Configurar Dados da Sessão do Conselho",
+    "Limpar / Deixar em Branco",
+    "Cancelar",
+    "Salvar e Actualizar Acta",
+    "Gerar Pauta Oficial"
+   ],
+   "colunas": [
+    "CATEGORIA",
+    "GÉN",
+    "Iº TRIMESTRE",
+    "IIº TRIMESTRE",
+    "IIIº TRIMESTRE",
+    "FIM DO ANO",
+    "CLASSIFICAÇÃO",
+    "CRESCIMENTO",
+    "Iº-IIº",
+    "IIº-IIIº",
+    "GLOBAL",
+    "HM"
+   ]
+  },
+  "painel-professor/professor-perfil": {
+   "seccoes": [
+    "Perfil Individual do Docente"
+   ],
+   "botoes": [
+    "Buscar",
+    "Os meus documentos de identificação e fotografia",
+    "Alterar a Minha Senha",
+    "Actualizar"
+   ]
+  },
+  "painel-professor/provas-anti-ia": {
+   "seccoes": [
+    "Painel",
+    "Próxima prova a sair da proteção",
+    "Carregar prova",
+    "Ficheiros",
+    "Variantes por cópia (recomendado)",
+    "Identificação",
+    "Período de proteção (opcional)",
+    "O que vai acontecer",
+    "esc(p.titulo)",
+    "Sem data limite",
+    "Embargo terminado",
+    "Variantes por cópia",
+    "Conferir respostas de um aluno",
+    "Verificar autoria (armadilha anti-IA)",
+    "Mudar a data",
+    "Ligação dos códigos",
+    "Dados da sala (o que falta na folha)",
+    "Avisos por e-mail",
+    "Editar prova",
+    "Apagar prova",
+    "Verificar fotografia suspeita",
+    "Selos e cópias",
+    "Novo código",
+    "Protecção contra IA",
+    "Gerar",
+    "O que isto garante"
+   ],
+   "campos": [
+    "Variáveis (uma por linha)",
+    "Condições (opcional, uma por linha)",
+    "Respostas para o gabarito (opcional: n.º da questão e resposta)",
+    "E-mail do professor para os avisos (opcional) Recebe aqui o aviso quando alguém ler o QR ou o código de barras desta prova durante a protecção. Podes mudá-lo depois em Gerir.",
+    "Proteger até (hora de Maputo)",
+    "Depois da data, disponibilizar a prova e o gabarito a quem ler o código Se desligares, o código só confirma que o embargo terminou.",
+    "Cópia n.º",
+    "Respostas",
+    "Resposta do aluno",
+    "Nova data e hora (Maputo)",
+    "Abre em (hora de Maputo)",
+    "Durante (minutos)",
+    "Receber avisos Sim, avisar-me por e-mail Não avisar",
+    "Título",
+    "Disciplina",
+    "Classe",
+    "Novo ficheiro da prova (Word ou PDF) opcional",
+    "Novo gabarito opcional",
+    "Remover o gabarito guardado",
+    "Tipo QR Código de barras",
+    "Largura: 22 mm",
+    "Em que páginas Só nesta página (posição própria) Só a primeira Só a última",
+    "N.º de perguntas",
+    "Alternativas por pergunta 2 3 4 5 6",
+    "Tipo de avaliação 1ª ACS",
+    "Trimestre Seleccione o trimestre… 1.º Trimestre 2.º Trimestre 3.º Trimestre Escolha obrigatória: não é preenchido automaticamente. Não se aplica ao Exame Final.",
+    "Data",
+    "Sala",
+    "Hora inicial",
+    "Duração (minutos)",
+    "Hora final (calculada: hora inicial + duração; podes ajustar)",
+    "Professor(a)",
+    "Parte / secção",
+    "N.º de perguntas abertas",
+    "Cotação/pergunta",
+    "Versões (anti-cópia)",
+    "Instrução adicional impressa",
+    "Folha codificada Sim: com código de barras e QR de verificação Não: sem códigos",
+    "Logótipo próprio da escola Não Sim (não se aplica ao Exame Final)",
+    "Personalizada Não: só os dados do aluno ficam em branco Sim: com os dados de cada aluno"
+   ],
+   "botoes": [
+    "Buscar",
+    "Voltar ao painel",
+    "Carregar a primeira prova",
+    "Amanhã 08:00",
+    "Daqui a 1 semana",
+    "Daqui a 2 semanas",
+    "Daqui a 1 mês",
+    "Editar prova",
+    "Eliminar prova",
+    "Conferir",
+    "Verificar",
+    "Capturas",
+    "Registo",
+    "Gerir",
+    "Guardar nova data",
+    "Libertar agora",
+    "Guardar dados da sala",
+    "Guardar",
+    "Guardar alterações",
+    "Apagar prova",
+    "Editar ou eliminar prova",
+    "Voltar à edição",
+    "Mostrar barras",
+    "Não mostrar barras",
+    "Seleccionar todos",
+    "Guardar regra",
+    "Voltar a gerar"
+   ],
+   "colunas": [
+    "Quando (Maputo)",
+    "Cópia",
+    "Aparelho",
+    "Rede",
+    "Local",
+    "Resultado",
+    "C\\u00f3pia",
+    "P\\u00e1ginas",
+    "Perguntas",
+    "Fotos",
+    "Questão",
+    "Resposta do aluno",
+    "Certa nesta cópia",
+    "Coincide com a cópia",
+    "Opção",
+    "Resposta",
+    "Confiança"
+   ]
+  },
+  "painel-superadmin/acessos": {
+   "seccoes": [
+    "Auditoria de Acessos e Logs de Segurança"
+   ],
+   "botoes": [
+    "PDF",
+    "Excel",
+    "« Anterior",
+    "Seguinte »"
+   ],
+   "colunas": [
+    "Data/Hora",
+    "Utilizador",
+    "Escola",
+    "Endereço IP",
+    "Navegador / Dispositivo",
+    "Evento de Segurança"
+   ]
+  },
+  "painel-superadmin/administradores-escolas": {
+   "seccoes": [
+    "Administradores das Instituições"
+   ],
+   "campos": [
+    "Instituição",
+    "Nome completo",
+    "Telefone",
+    "E-mail"
+   ],
+   "botoes": [
+    "Novo administrador",
+    "Cancelar",
+    "Guardar",
+    "Recarregar",
+    "Editar",
+    "a.ativo ? 'Desactivar' : 'Reactivar'",
+    "Eliminar"
+   ],
+   "colunas": [
+    "Instituição",
+    "Administrador",
+    "Código de acesso",
+    "Contacto",
+    "Estado",
+    "Acções"
+   ],
+   "janelas": [
+    "Novo administrador"
+   ]
+  },
+  "painel-superadmin/gestor-planos": {
+   "seccoes": [
+    "Gestor de Planos SaaS",
+    "Mts (Meticais)"
+   ],
+   "campos": [
+    "Mensal",
+    "Trimestral",
+    "Semestral",
+    "Anual",
+    "Todos",
+    "Activos",
+    "Inactivos",
+    "Nome",
+    "Código (único, sem espaços)",
+    "Descrição",
+    "Preço mensal (Mts)",
+    "Máx. alunos",
+    "Máx. professores",
+    "Desc. trimestral %",
+    "Desc. semestral %",
+    "Desc. anual %",
+    "Destacar (recomendado)"
+   ],
+   "botoes": [
+    "Exportar PDF",
+    "Exportar Excel",
+    "Novo plano",
+    "Novo limite",
+    "Ativar todas",
+    "Bloquear todas",
+    "Essencial",
+    "Pedagógico",
+    "Completo",
+    "Cancelar",
+    "Guardar plano",
+    "Guardar permissões",
+    "Recarregar",
+    "Editar",
+    "Permissões",
+    "p.ativo ? 'Desactivar' : 'Activar'",
+    "Eliminar",
+    "Remover"
+   ],
+   "janelas": [
+    "Plano",
+    "Permissões"
+   ]
+  },
+  "painel-superadmin/pagamentos-saas": {
+   "seccoes": [
+    "Fila de Comprovativos Enviados pelas Instituições",
+    "Controlo de Assinaturas e Prazos SaaS",
+    "Dados da Instituição",
+    "Parâmetros da Assinatura",
+    "M-Pesa (Vodacom)",
+    "e-Mola (Movitel)",
+    "Millennium BIM",
+    "BCI / Standard Bank",
+    "NUIT & Instruções de Depósito"
+   ],
+   "abas": [
+    "Histórico de Faturas",
+    "Pagamentos Registados",
+    "Registo de Auditoria Imutável"
+   ],
+   "campos": [
+    "Plano de Subscrição SaaS",
+    "Periodicidade de Cobrança",
+    "Vencimento da Subscrição / Próxima Fatura",
+    "Modo da Data-Limite",
+    "Dia Fixo de Vencimento (1 a 31)",
+    "Dias de Tolerância",
+    "Dias até Suspensão (Corte)",
+    "Data de Bloqueio Manual (Opcional)",
+    "Tipo de Multa por Atraso",
+    "Percentagem da Multa (%)",
+    "Valor da Multa Processado",
+    "Fatura Selecionada",
+    "Nova Data-Limite Efectiva",
+    "Justificação Obrigatória",
+    "Motivo da Rejeição (Obrigatório)",
+    "Fatura",
+    "Meio de pagamento",
+    "Valor (MZN)",
+    "Referência (opcional)",
+    "Observação (obrigatória)",
+    "Número M-Pesa",
+    "Titular da Conta",
+    "Número e-Mola",
+    "Número de Conta",
+    "NIB (21 dígitos)",
+    "NUIT da Entidade",
+    "Instruções / Observações no Comprovativo"
+   ],
+   "botoes": [
+    "Configurar Contas & Carteiras",
+    "Reconciliar SMS",
+    "SMS automático",
+    "Relatório PDF",
+    "Relatório Excel",
+    "Executar Ciclo Diário",
+    "Inserir / Editar Dados",
+    "Actualizar",
+    "Alterar Regras",
+    "Repor Modo Automático",
+    "Suspensão Automática",
+    "Reactivação Automática",
+    "Registar Pagamento",
+    "Suspender Manualmente",
+    "Reactivar Manualmente",
+    "Fechar",
+    "Cancelar",
+    "Guardar Configuração",
+    "Confirmar Prorrogação",
+    "Rejeitar Pagamento",
+    "Confirmar Operação",
+    "Registar e Confirmar",
+    "Reconciliar",
+    "Copiar",
+    "Criar token",
+    "Guardar Contas Oficiais",
+    "Ver Anexo",
+    "Confirmar",
+    "Rejeitar",
+    "Gerir",
+    "Prorrogar",
+    "Abrir comprovativo",
+    "Revogar"
+   ],
+   "colunas": [
+    "Instituição",
+    "Fatura / Período",
+    "Método",
+    "Referência",
+    "Valor (MZN)",
+    "Data de Envio",
+    "Comprovativo",
+    "Decisão",
+    "Plano",
+    "Periodicidade",
+    "Modo Data-Limite",
+    "Próxima Fatura",
+    "Tolerância / Suspensão",
+    "Estado",
+    "Operações",
+    "Nº Fatura",
+    "Período",
+    "Valor Base",
+    "Multa",
+    "Valor Pago",
+    "Data-Limite Efectiva",
+    "Ações",
+    "Data",
+    "Validado Por",
+    "Data / Hora",
+    "Ação",
+    "Estado Anterior ➔ Novo",
+    "Responsável",
+    "Motivo / Justificação",
+    "Nome",
+    "Token",
+    "Último uso",
+    "Usos",
+    "Acção"
+   ],
+   "janelas": [
+    "Ficha da Instituição & Faturação SaaS",
+    "Configurar Parâmetros da Assinatura",
+    "Prorrogar Data-Limite de Fatura",
+    "Rejeitar Comprovativo de Pagamento",
+    "Operação Manual",
+    "Registar Pagamento Recebido",
+    "Reconciliar SMS",
+    "Reencaminhamento Automático de SMS",
+    "Contas Oficiais e Carteiras Móveis"
+   ]
+  },
+  "painel-superadmin/prompt-gateway": {
+   "seccoes": [
+    "Gateway de SMS, USSD e Pagamentos Móveis",
+    "Disparar Notificação Escolar",
+    "Histórico de Envios Recentes",
+    "Efetuar / Processar Pagamento",
+    "Reconciliação Automática por SMS",
+    "Transações e Recibos Emitidos",
+    "Reconciliação Automática por SMS M-Pesa / e-Mola",
+    "SMS Recebidos e Reconciliados",
+    "Como Funciona o Canal USSD no SIGE",
+    "Definições Operacionais do Gateway"
+   ],
+   "abas": [
+    "1. Enviar Mensagens (SMS & WhatsApp)",
+    "2. Efetuar Pagamentos (Manual & STK Push)",
+    "3. Reconciliação SMS M-Pesa / e-Mola",
+    "4. Simulador USSD (...#)",
+    "5. Definições & Prompt Técnico"
+   ],
+   "campos": [
+    "Escolha o Canal de Envio Para Este Disparo",
+    "1. Android SIM SMS real pelo telemóvel da escola. Custo 0 MT. Custo Zero",
+    "2. WhatsApp Link directo wa.me ou Webhook. Custo 0 MT. 100% Grátis",
+    "3. Sandbox Modo de simulação e teste de entrega. Simulação",
+    "Destinatários da Mensagem",
+    "Selecionar Turma",
+    "Número(s) de Telemóvel (+258)",
+    "Modelos Rápidos (Clique para aplicar)",
+    "Tipo de Notificação",
+    "Texto da Mensagem",
+    "Escolha o Método de Pagamento Para Este Registo",
+    "1. Manual Comprovativo M-Pesa / Talão Banco. Custo Zero",
+    "2. STK Push Dispara pedido de PIN no telemóvel. M-Pesa API",
+    "3. SMS Telemóvel Lê confirmações M-Pesa recebidas. Automático 0 MT",
+    "Estudante Beneficiário",
+    "Método Utilizado pelo Encarregado",
+    "Código de Transação / Referência do Talão",
+    "Valor Pago (MZN)",
+    "Observações da Quitação",
+    "Escolha a Carteira",
+    "Vincular a Aluno",
+    "Telemóvel do Pagador (+258)",
+    "Valor a Cobrar (MZN)",
+    "Testar Recebimento de SMS M-Pesa Agora",
+    "URL do Telemóvel Android da Escola (Custo Zero)",
+    "Shortcode Comercial M-Pesa (Vodacom)"
+   ],
+   "botoes": [
+    "Guardar",
+    "Aviso de Propina",
+    "Quitação / Recibo",
+    "Reunião de Pais",
+    "Falta do Aluno",
+    "Pautas Prontas",
+    "Disparar Notificação Agora",
+    "Actualizar",
+    "Liquidar Propina & Emitir Recibo REC-...",
+    "Disparar Solicitação STK Push (PIN)",
+    "Abrir Painel de Reconciliações SMS",
+    "Simular Recebimento & Reconciliar",
+    "Enviar",
+    "Encerrar Sessão",
+    "Limpar",
+    "Gravar Definições do Gateway",
+    "Copiar prompt",
+    "Descarregar .txt"
+   ],
+   "colunas": [
+    "Data/Hora",
+    "Destinatário",
+    "Canal",
+    "Mensagem",
+    "Ação",
+    "Data",
+    "Método",
+    "Estudante",
+    "Valor",
+    "Recibo",
+    "Estado",
+    "Origem",
+    "Referência"
+   ],
+   "notas": [
+    "Reconciliação Automática por SMS Os pagamentos transferidos pelos encarregados são lidos diretamente do telemóvel Android da escola através dos SMS de confirmação do M-Pesa e e-Mola. Abrir Painel de Reconciliações SMS",
+    "As sessões USSD cumprem o padrão das operadoras com tempo limite de 30 segundos e comandos CON e END ."
+   ]
+  },
+  "painel-superadmin/saas": {
+   "seccoes": [
+    "Supervisão de Pagamentos",
+    "Gestão de Escolas (Tenants)",
+    "REPÚBLICA DE MOÇAMBIQUE",
+    "SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR"
+   ],
+   "abas": [
+    "Dados",
+    "Direcção",
+    "Contrato & Pacote",
+    "Excepções"
+   ],
+   "campos": [
+    "Categoria da escola",
+    "A instituição usa",
+    "Director Pedagógico do n.º Ciclo",
+    "Director Pedagógico (DP)",
+    "Nome da Instituição",
+    "NUIT da Escola",
+    "E-mail da Instituição",
+    "Contacto da Instituição (telefone, +258)",
+    "Definição do Código da Escola",
+    "Automático (gerado pelo sistema)",
+    "Definir manualmente",
+    "Província",
+    "Distrito",
+    "Pacote de Funcionalidades",
+    "Periodicidade do Contrato",
+    "Valor do Contrato (MZN)",
+    "Director da Escola (GD)",
+    "Chefe da Secretaria (SECR)",
+    "Telefone do Director (próprio)",
+    "Telefone do Chefe da Secretaria (próprio)",
+    "E-mail do Director (Opcional)",
+    "Senha do Director",
+    "Utilizar Emblema Oficial nos documentos e pautas",
+    "Logótipo da Instituição",
+    "NUIT",
+    "E-mail",
+    "Contacto da Instituição (telefone)",
+    "Código da Escola",
+    "Manter actual",
+    "Utilizar Emblema Oficial nos documentos",
+    "Facturar pelo preço do pacote — as próximas faturas e adiantamentos usam o preço e os descontos do pacote. Faturas já emitidas e contratos antigos (desmarcado) não mudam.",
+    "Data de Vencimento do Contrato",
+    "Estender Prazo (Dias Adicionais)",
+    "Excepção: não suspender automaticamente",
+    "Para confirmar, digite o nome exacto da escola"
+   ],
+   "botoes": [
+    "Assinaturas & Pagamentos",
+    "Actualizar alarmes",
+    "PDF",
+    "Excel",
+    "Cadastrar Nova Escola",
+    "Lixeira",
+    "Rodar Verificação de Expiração",
+    "Limpar filtros",
+    "= paginas ? 'disabled' : ''} onclick=\"mudarPaginaEscolasSaaS\" aria-label=\"Página seguinte\">",
+    "Confirmar",
+    "Rejeitar",
+    "Adiar suspensão",
+    "Abrir",
+    "Tentar novamente",
+    "Entrar",
+    "Editar Dados & Prazo",
+    "Descarregar Extrato / Contrato da Escola",
+    "Relatório de cadastro (PDF com códigos e senhas)",
+    "Eliminar Escola Definitivamente",
+    "Recarregar",
+    "Concluir Cadastro da Escola",
+    "Imprimir relatório",
+    "Descarregar PDF",
+    "Fechar",
+    "Remover",
+    "Usar Emblema Nacional",
+    "Guardar alterações",
+    "Imprimir Extrato",
+    "Cancelar",
+    "Mover para a lixeira",
+    "Restaurar",
+    "Apagar de vez"
+   ],
+   "colunas": [
+    "Escola",
+    "Província / Distrito",
+    "NUIT",
+    "Plano & Contrato",
+    "Validade",
+    "Estado",
+    "Alunos/Profs",
+    "Acções",
+    "VIGÊNCIA E CLÁUSULAS CONTRATUAIS",
+    "Data de Início",
+    "Data de Vencimento",
+    "Capacidade Licenciada",
+    "Alunos Registados",
+    "Corpo Docente Ativo",
+    "Turmas Cadastradas",
+    "Eliminada",
+    "Prazo"
+   ]
+  },
+  "painel-superadmin/usuarios-senhas": {
+   "seccoes": [
+    "Cofre Restrito de Utilizadores e Palavras-passe"
+   ],
+   "botoes": [
+    "PDF",
+    "Excel",
+    "Actualizar",
+    "« Anterior",
+    "Seguinte »",
+    "Gerir Senha"
+   ],
+   "colunas": [
+    "Código de Acesso",
+    "Nome Completo",
+    "Escola",
+    "E-mail de Acesso",
+    "Perfil / Órgão",
+    "Telefone",
+    "Último Acesso",
+    "Estado",
+    "Acções"
+   ]
+  }
+ }
+}

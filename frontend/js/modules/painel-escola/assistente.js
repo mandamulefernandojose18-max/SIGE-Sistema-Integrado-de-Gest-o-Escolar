@@ -38,7 +38,7 @@ function assRender() {
       ? `<div class="mt-1 small text-muted">${m.util === undefined
         ? `Foi útil? <a href="javascript:void(0)" class="text-decoration-none ms-1" onclick="assUtil(${i}, true)" title="Foi útil">👍</a> <a href="javascript:void(0)" class="text-decoration-none ms-1" onclick="assUtil(${i}, false)" title="Não ajudou">👎</a>`
         : (m.util ? 'Obrigado pelo feedback.' : 'Obrigado — vamos melhorar esta resposta.')}</div>` : '';
-    return `<div class="d-flex justify-content-start mb-2"><div class="bg-white border rounded-3 px-3 py-2 small" style="max-width: 85%;"><i class="bi bi-robot text-primary me-1"></i>${escapeHtml(m.texto)}${candidatos ? `<div>${candidatos}</div>` : ''}${acao}${util}</div></div>`;
+    return `<div class="d-flex justify-content-start mb-2"><div class="bg-white border rounded-3 px-3 py-2 small" style="max-width: 85%; white-space: pre-line;"><i class="bi bi-robot text-primary me-1"></i>${escapeHtml(m.texto)}${candidatos ? `<div>${candidatos}</div>` : ''}${acao}${util}</div></div>`;
   }).join('');
   box.scrollTop = box.scrollHeight;
 }

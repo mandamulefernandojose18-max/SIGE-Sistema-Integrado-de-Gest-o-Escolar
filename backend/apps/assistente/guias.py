@@ -525,7 +525,8 @@ GUIAS = [
     {'id': 'assistente_guia', 'destino': 'assistente', 'rotulo': 'Abrir o Assistente',
      'chaves': [' o que sabes', ' o que podes', ' ajuda ', ' como funcionas', ' para que serves'],
      'texto': 'Sou o assistente do SIGE. Respondo (só em leitura) com dados reais da escola e com os guias dos módulos. Pergunte, por exemplo, por faltas, notas, propinas, horário, calendário, exames, transferências, '
-              'ou "como lanço as notas?". Para dados de um aluno, escolha-o primeiro. Se eu não souber, diga-me que a resposta não ajudou.'},
+              'ou "como lanço as notas?". Conheço as páginas do seu painel: pergunte "que páginas tem este painel?", "o que faz esta página?", "que campos tem…?" ou "onde está o botão…?". '
+              'Para dados de um aluno, escolha-o primeiro. Se eu não souber, diga-me que a resposta não ajudou.'},
 ]
 
 # "Onde fica X?" — id do ecrã → (rótulo, palavras-chave normalizadas)
