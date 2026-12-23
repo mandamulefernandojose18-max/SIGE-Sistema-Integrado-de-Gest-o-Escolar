@@ -66,18 +66,19 @@
     var el = document.getElementById('gpHero'); if (!el) return;
     var com = planos.filter(function (p) { return p.ativo && (p.tabela_escaloes || []).length; });
     if (!com.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
-    var porUnid = {};
+    var porUnid = {}, per = periodoActual();
     com.forEach(function (p) {
+      // Valores do período escolhido (mensal, trimestral, semestral ou anual), já com o desconto do plano.
       var u = p.unidade_escalao || 'aluno', t = p.tabela_escaloes;
-      var ini = t[0].preco_unidade, fim = t[t.length - 1].preco_unidade;
+      var ini = t[0].periodos[per].preco_unidade, fim = t[t.length - 1].periodos[per].preco_unidade;
       var g = porUnid[u] || (porUnid[u] = { ini: ini, fim: fim });
       g.ini = Math.min(g.ini, ini); g.fim = Math.min(g.fim, fim);
     });
     var cols = Object.keys(porUnid).map(function (u) {
-      return '<div class="gp-hero-col"><h6>' + (u === 'formando' ? 'Centros de formação' : 'Escolas') + '</h6><b>' + fmt(porUnid[u].ini) + ' MT</b><span>por ' + UNID[u].sg + ' activo por mês</span></div>';
+      return '<div class="gp-hero-col"><h6>' + (u === 'formando' ? 'Centros de formação' : 'Escolas') + '</h6><b>' + fmt(porUnid[u].ini) + ' MT</b><span>por ' + UNID[u].sg + ' activo por ' + PER_SUF[per] + '</span></div>';
     }).join('');
     var ate = Object.keys(porUnid).map(function (u) { return fmt(porUnid[u].fim) + ' MT por ' + UNID[u].sg; }).join(' e ');
-    el.innerHTML = '<div class="gp-hero-topo">' + cols + '</div><div class="gp-hero-faixa"><strong>Quanto mais cresce, menos paga por pessoa</strong><small>Tarifas que podem chegar a ' + esc(ate) + '.</small></div>';
+    el.innerHTML = '<div class="gp-hero-topo">' + cols + '</div><div class="gp-hero-faixa"><strong>O preço unitário diminui à medida que o número de utilizadores aumenta</strong><small>Tarifas que podem chegar a ' + esc(ate) + '.</small></div>';
     el.style.display = '';
   }
 
