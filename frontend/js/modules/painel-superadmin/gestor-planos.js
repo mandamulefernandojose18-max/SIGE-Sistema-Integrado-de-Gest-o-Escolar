@@ -203,24 +203,26 @@
   // ---- Editor de escalões (estado local; «de» é sempre calculado a partir do fim do escalão anterior) ----
   var escEd = [];
   function escLer() {
-    var linhas = document.querySelectorAll('#gpEscaloes .gp-ed-linha');
+    // Só as linhas de dados: a linha de cabeçalho (gp-ed-cab) tem a mesma grelha mas não tem campos.
+    var linhas = document.querySelectorAll('#gpEscaloes .gp-ed-linha:not(.gp-ed-cab)');
     Array.prototype.forEach.call(linhas, function (r, i) {
       if (!escEd[i]) return;
-      var ate = r.querySelector('.gpe-ate');
+      var ate = r.querySelector('.gpe-ate'), preco = r.querySelector('.gpe-preco'), min = r.querySelector('.gpe-min');
+      if (!preco || !min) return;
       escEd[i].ate = ate ? ate.value : '';
-      escEd[i].preco_unidade = r.querySelector('.gpe-preco').value;
-      escEd[i].minimo_mensal = r.querySelector('.gpe-min').value;
+      escEd[i].preco_unidade = preco.value;
+      escEd[i].minimo_mensal = min.value;
     });
   }
   function escRender() {
     var u = UNID[v('gpUnidade')] || UNID.aluno, de = 1;
     var tit = document.getElementById('gpEscTitulo'); if (tit) tit.textContent = 'Escalões de volume (preço por ' + u.sg + ')';
     var rotA = document.getElementById('gpLimAlunosRot'); if (rotA) rotA.textContent = 'Máx. ' + u.pl;
-    var cabEd = escEd.length ? '<div class="gp-ed-linha small fw-semibold text-muted text-uppercase"><div>Início</div><div>Fim</div><div>Preço por ' + u.sg + '</div><div>Mínimo mensal</div><div></div></div>' : '';
+    var cabEd = escEd.length ? '<div class="gp-ed-linha gp-ed-cab small fw-semibold text-muted text-uppercase"><div>Início</div><div>Fim</div><div>Preço por ' + u.sg + '</div><div>Mínimo mensal</div><div></div></div>' : '';
     document.getElementById('gpEscaloes').innerHTML = cabEd + escEd.map(function (e, i) {
       var ultimo = i === escEd.length - 1;
       var html = '<div class="gp-ed-linha"><div class="gp-ed-de">' + fmt(de) + (ultimo ? ' <span class="gp-ed-ou">até ∞</span>' : ' a') + '</div>' +
-        (ultimo ? '<div class="gp-ed-ou">' + esc(u.ativo) + '</div>' : '<input type="number" min="' + de + '" class="form-control form-control-sm gpe-ate" placeholder="Até" value="' + esc(e.ate == null ? '' : e.ate) + '">') +
+        (ultimo ? '<div class="gp-ed-ou">' + esc(u.ativo) + '</div>' : '<input type="number" min="' + de + '" class="form-control form-control-sm gpe-ate" onchange="gpEscRender()" placeholder="Até" value="' + esc(e.ate == null ? '' : e.ate) + '">') +
         '<input type="number" min="0" step="0.01" class="form-control form-control-sm gpe-preco" placeholder="Preço por ' + u.sg + '" value="' + esc(e.preco_unidade == null ? '' : e.preco_unidade) + '">' +
         '<input type="number" min="0" step="0.01" class="form-control form-control-sm gpe-min" placeholder="Mínimo mensal" value="' + esc(e.minimo_mensal == null ? '' : e.minimo_mensal) + '">' +
         '<button type="button" class="btn btn-sm btn-outline-danger"' + (ultimo ? '' : ' disabled') + ' title="' + (ultimo ? 'Remover o último escalão' : 'Só se remove o último') + '" onclick="gpEscRemover()"><i class="bi bi-x-lg"></i></button></div>';
