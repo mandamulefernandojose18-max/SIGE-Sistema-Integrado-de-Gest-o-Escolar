@@ -40,9 +40,15 @@ def usa_preco_do_pacote(ass):
 
 
 def preco_mensal_contratado(ass):
-    """Preço mensal base: do pacote (se facturar por pacote) ou do plano SaaS contratado."""
+    """Preço mensal base: do pacote (se facturar por pacote) ou do plano SaaS contratado.
+    Pacote com escalões: maior valor entre tarifa x alunos activos e o mínimo mensal do escalão."""
     if usa_preco_do_pacote(ass):
-        return ass.instituicao.pacote.preco_mensal
+        pacote = ass.instituicao.pacote
+        if pacote.escaloes:
+            from .pacotes import mensal_por_escaloes, alunos_a_facturar
+            n, _origem = alunos_a_facturar(ass.instituicao, getattr(ass, 'alunos_manual', None))
+            return mensal_por_escaloes(pacote, n)
+        return pacote.preco_mensal
     return ass.plano.preco_mensal if ass.plano else Decimal('0.00')
 
 
@@ -59,7 +65,7 @@ def valor_fatura_periodo(ass):
     from .pacotes import PERIODOS_MESES, preco_periodo
     meses = PERIODOS_MESES.get(ass.periodicidade, 1)
     if usa_preco_do_pacote(ass):
-        return preco_periodo(ass.instituicao.pacote.preco_mensal, meses, desconto_contratado_pct(ass))
+        return preco_periodo(preco_mensal_contratado(ass), meses, desconto_contratado_pct(ass))
     base = ass.plano.preco_mensal
     fator = {'trimestral': Decimal('0.95'), 'semestral': Decimal('0.90'), 'anual': Decimal('0.85')}.get(ass.periodicidade, Decimal('1'))
     return base * Decimal(meses) * fator

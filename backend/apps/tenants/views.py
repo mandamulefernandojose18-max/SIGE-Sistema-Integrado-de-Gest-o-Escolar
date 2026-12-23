@@ -368,14 +368,14 @@ class PacoteViewSet(viewsets.ModelViewSet):
             'periodos': list(PERIODOS_MESES.keys()),
         })
 
-    CAMPOS_AUDITADOS = ('preco_mensal', 'limite_alunos', 'limite_professores', 'limites', 'funcionalidades', 'descontos', 'recomendado', 'ativo')
+    CAMPOS_AUDITADOS = ('preco_mensal', 'limite_alunos', 'limite_professores', 'limites', 'funcionalidades', 'descontos', 'escaloes', 'recomendado', 'ativo')
 
     @staticmethod
     def _snapshot(pacote):
         return {
             'preco_mensal': float(pacote.preco_mensal), 'limite_alunos': pacote.limite_alunos,
             'limite_professores': pacote.limite_professores, 'limites': pacote.limites or [], 'funcionalidades': sorted(pacote.funcionalidades or []),
-            'descontos': pacote.descontos or {}, 'recomendado': pacote.recomendado, 'ativo': pacote.ativo,
+            'descontos': pacote.descontos or {}, 'escaloes': pacote.escaloes or [], 'recomendado': pacote.recomendado, 'ativo': pacote.ativo,
         }
 
     def update(self, request, *args, **kwargs):
@@ -416,6 +416,46 @@ class PacoteViewSet(viewsets.ModelViewSet):
             descricao=f'SuperAdmin eliminou o pacote {nome}.', antes=antes, depois={}, ip=EscolaViewSet._ip_pedido(request),
         )
         return Response({'success': True})
+    @action(detail=True, methods=['get'], url_path='simular')
+    def simular(self, request, pk=None):
+        """
+        Simulador de mensalidade por escalões. Com `escola` (id) o nº de alunos activos é lido do sistema; o `alunos`
+        indicado à mão só vale se a escola ainda não tiver alunos activos (ou se não se escolher escola).
+        """
+        from .pacotes import (alunos_a_facturar, escalao_para, mensal_por_escaloes, preco_periodo,
+                              desconto_periodo, PERIODOS_MESES)
+        pacote = self.get_object()
+        if not pacote.escaloes:
+            return Response({'success': False, 'message': 'Este plano não tem escalões definidos.'}, status=status.HTTP_400_BAD_REQUEST)
+        manual = request.query_params.get('alunos')
+        try:
+            manual = int(manual) if manual not in (None, '') else None
+            if manual is not None and manual < 0:
+                raise ValueError
+        except ValueError:
+            return Response({'success': False, 'message': 'Número de alunos inválido.'}, status=status.HTTP_400_BAD_REQUEST)
+        escola_id, escola_nome, activos = request.query_params.get('escola'), None, None
+        if escola_id:
+            escola = Escola.objects.filter(id=escola_id).first()
+            if escola is None:
+                return Response({'success': False, 'message': 'Escola não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+            escola_nome = escola.nome
+            n, origem = alunos_a_facturar(escola, manual)
+            activos = n if origem == 'automatico' else 0
+        else:
+            n, origem = (manual or 0), ('manual' if manual else 'sem_alunos')
+        mensal = mensal_por_escaloes(pacote, n)
+        esc = escalao_para(pacote, n)
+        periodos = {p: {'meses': m, 'total': float(preco_periodo(mensal, m, desconto_periodo(pacote, p)))}
+                    for p, m in PERIODOS_MESES.items()}
+        return Response({'success': True, 'data': {
+            'escola': escola_nome, 'alunos': n, 'origem': origem, 'alunos_activos_sistema': activos,
+            'manual_ignorado': bool(escola_id and manual and origem == 'automatico'),
+            'escalao': esc, 'mensal': float(mensal),
+            'aplicado_minimo': bool(esc and Decimal(str(esc['preco_unidade'])) * n < Decimal(str(esc['minimo_mensal']))),
+            'periodos': periodos,
+        }})
+
     @action(detail=True, methods=['post'], url_path='impacto')
     def impacto(self, request, pk=None):
         """Pré-visualização (sem gravar) do efeito de alterar um pacote nas escolas que o usam."""

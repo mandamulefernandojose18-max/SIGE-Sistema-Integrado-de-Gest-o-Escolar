@@ -9,6 +9,8 @@ GUIAS = [
     {'id': 'planos_limites', 'destino': 'gestor-planos', 'rotulo': 'Abrir Gestor de planos',
      'chaves': [' limite do plano', ' limites do plano', ' novo limite', ' limites por item', ' editar plano', ' novo plano', ' criar plano', ' plano de pagamento', ' planos de pagamento'],
      'texto': 'No Gestor de planos o Super Admin edita cada plano (nome, preço, descontos, máximo de alunos e de professores, permissões) e cria planos novos em Novo plano; é o único sítio onde se gerem os pacotes e os seus preços (a página Gestão de Escolas já não repete essa tabela). '
+              'Cada plano pode ter escalões de volume: em Editar plano, Novo escalão define de quantos a quantos alunos (ou formandos) vale, o preço por aluno e o mínimo mensal; o último escalão fica «ou mais». A mensalidade é o maior valor entre a tarifa do escalão vezes os alunos activos e o mínimo mensal. Os alunos activos são lidos sozinhos do sistema; só se indica o número à mão quando a escola ainda não tem alunos activos. '
+              'No cartão do plano, os botões Mensal, Trimestral, Semestral e Anual mostram os preços de cada período, e Calcular para a escola abre o simulador: escolhe a escola, o número de alunos vem preenchido e vê a mensalidade prevista e o valor para 1, 3, 6 ou 12 meses. '
               'Em Limites adicionais por item, Novo limite acrescenta um limite de Turmas ou de Disciplinas; a escola deixa de poder criar mais quando o atinge. '
               'Os botões Mensal, Trimestral, Semestral e Anual mudam o preço mostrado nos cartões. O botão do caixote do lixo elimina um plano que nenhuma escola use; se houver escolas nele, mude-as para outro plano ou desactive-o.'},
     {'id': 'menu_expansivo', 'destino': None,

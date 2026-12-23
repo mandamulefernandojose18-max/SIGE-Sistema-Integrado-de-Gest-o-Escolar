@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from common.isolamento import IsolamentoEscolaMixin
 from .models import Plano, Escola, AssinaturaEscola, AnoLectivo, Pacote
-from .pacotes import FUNCIONALIDADES_OCULTAS, FUNCIONALIDADE_POR_MENU, LIMITES_CATALOGO, CHAVES_FUNCIONALIDADES, DESCONTOS_PADRAO, PERIODOS_MESES, tabela_precos
+from .pacotes import FUNCIONALIDADES_OCULTAS, FUNCIONALIDADE_POR_MENU, LIMITES_CATALOGO, CHAVES_FUNCIONALIDADES, DESCONTOS_PADRAO, PERIODOS_MESES, tabela_precos, tabela_escaloes, normalizar_escaloes
 
 
 from . import identidade_visual
@@ -12,6 +12,7 @@ class PacoteSerializer(serializers.ModelSerializer):
     precos = serializers.SerializerMethodField()
     total_escolas = serializers.SerializerMethodField()
     limites_disponiveis = serializers.SerializerMethodField()
+    tabela_escaloes = serializers.SerializerMethodField()
 
     def get_limites_disponiveis(self, obj):
         return [{'chave': k, 'rotulo': r} for k, r in LIMITES_CATALOGO.items()]
@@ -19,11 +20,21 @@ class PacoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Pacote
         fields = ['id', 'codigo', 'nome', 'descricao', 'preco_mensal', 'limite_alunos', 'limite_professores',
-                  'funcionalidades', 'limites', 'descontos', 'recomendado', 'ativo', 'ordem', 'precos', 'total_escolas', 'limites_disponiveis']
+                  'funcionalidades', 'limites', 'descontos', 'escaloes', 'unidade_escalao', 'tabela_escaloes',
+                  'recomendado', 'ativo', 'ordem', 'precos', 'total_escolas', 'limites_disponiveis']
         read_only_fields = ['id']
 
     def get_precos(self, obj):
         return tabela_precos(obj)
+
+    def get_tabela_escaloes(self, obj):
+        return tabela_escaloes(obj)
+
+    def validate_escaloes(self, valor):
+        try:
+            return normalizar_escaloes(valor)
+        except ValueError as e:
+            raise serializers.ValidationError(str(e))
 
     def get_total_escolas(self, obj):
         return getattr(obj, 'total_escolas_count', None) if hasattr(obj, 'total_escolas_count') else obj.escolas.count()

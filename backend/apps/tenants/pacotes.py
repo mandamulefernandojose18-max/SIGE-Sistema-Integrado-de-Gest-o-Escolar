@@ -215,6 +215,98 @@ def tabela_precos(pacote):
     return saida
 
 
+def normalizar_escaloes(lista):
+    """
+    Valida e normaliza os escalões de volume. Devolve a lista limpa ou levanta ValueError com a mensagem para o utilizador.
+    Regras: começa em 1; cada escalão começa logo a seguir ao anterior; só o último é «ou mais» (ate nulo); valores >= 0.
+    """
+    if not isinstance(lista, list):
+        raise ValueError('Os escalões devem ser uma lista.')
+    limpo, esperado = [], 1
+    for i, it in enumerate(lista, 1):
+        if not isinstance(it, dict):
+            raise ValueError(f'Escalão {i}: formato inválido.')
+        try:
+            de = int(it.get('de'))
+            ate = None if it.get('ate') in (None, '') else int(it.get('ate'))
+            tarifa = Decimal(str(it.get('preco_unidade')))
+            minimo = Decimal(str(it.get('minimo_mensal')))
+        except Exception:
+            raise ValueError(f'Escalão {i}: indique o início, o fim, o preço por unidade e o mínimo mensal.')
+        if de != esperado:
+            raise ValueError(f'Escalão {i}: deve começar em {esperado} (sem lacunas nem sobreposição com o anterior).')
+        if ate is None and i != len(lista):
+            raise ValueError(f'Escalão {i}: só o último escalão pode ficar sem fim («ou mais»).')
+        if ate is not None and ate < de:
+            raise ValueError(f'Escalão {i}: o fim ({ate}) não pode ser inferior ao início ({de}).')
+        if tarifa < 0 or minimo < 0:
+            raise ValueError(f'Escalão {i}: os valores não podem ser negativos.')
+        limpo.append({'de': de, 'ate': ate, 'preco_unidade': float(tarifa), 'minimo_mensal': float(minimo)})
+        esperado = (ate + 1) if ate is not None else None
+    if limpo and limpo[-1]['ate'] is not None:
+        raise ValueError('O último escalão deve ficar «ou mais» (sem fim), para cobrir qualquer número de alunos.')
+    return limpo
+
+
+def escalao_para(pacote, quantidade):
+    """Escalão que cobre `quantidade` (>=1); None se o pacote não tem escalões."""
+    esc = getattr(pacote, 'escaloes', None) or []
+    if not esc:
+        return None
+    n = max(int(quantidade or 0), 1)
+    for e in esc:
+        if n >= e['de'] and (e['ate'] is None or n <= e['ate']):
+            return e
+    return esc[-1]
+
+
+def mensal_por_escaloes(pacote, quantidade):
+    """Mensalidade pelos escalões: maior valor entre tarifa x activos e o mínimo mensal; None sem escalões."""
+    e = escalao_para(pacote, quantidade)
+    if e is None:
+        return None
+    por_volume = Decimal(str(e['preco_unidade'])) * Decimal(int(quantidade or 0))
+    return max(por_volume, Decimal(str(e['minimo_mensal']))).quantize(Decimal('0.01'))
+
+
+def tabela_escaloes(pacote):
+    """Escalões com os valores de cada período (por unidade e mínimo do período, com o desconto do período)."""
+    esc = getattr(pacote, 'escaloes', None) or []
+    if not esc:
+        return []
+    descontos = {**DESCONTOS_PADRAO, **(getattr(pacote, 'descontos', None) or {})}
+    saida = []
+    for e in esc:
+        periodos = {}
+        for periodo, meses in PERIODOS_MESES.items():
+            fator = (Decimal('100') - Decimal(str(descontos.get(periodo, 0)))) / Decimal('100')
+            periodos[periodo] = {
+                'preco_unidade': float((Decimal(str(e['preco_unidade'])) * meses * fator).quantize(Decimal('0.01'))),
+                'minimo': float(preco_periodo(e['minimo_mensal'], meses, descontos.get(periodo, 0))),
+            }
+        saida.append({**e, 'periodos': periodos})
+    return saida
+
+
+def contar_activos(escola):
+    """Alunos activos da escola (base da mensalidade por escalões)."""
+    from apps.alunos.models import Aluno
+    return Aluno.objects.filter(escola=escola, status='ATIVO').count()
+
+
+def alunos_a_facturar(escola, manual=None):
+    """
+    (quantidade, origem). Havendo alunos activos no sistema, conta SEMPRE o sistema (automático);
+    o número manual só vale enquanto a escola ainda não tem alunos activos.
+    """
+    n = contar_activos(escola)
+    if n > 0:
+        return n, 'automatico'
+    if manual:
+        return int(manual), 'manual'
+    return 0, 'sem_alunos'
+
+
 # ---- Funcionalidades efectivas de uma escola (cache curto, como o estado da assinatura) ----
 _CACHE = {}
 _TTL = 45

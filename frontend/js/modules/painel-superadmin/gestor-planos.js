@@ -40,13 +40,79 @@
       return !q || (p.nome + ' ' + (p.descricao || '')).toLowerCase().indexOf(q) >= 0;
     });
     var vazio = document.getElementById('gpEstado');
+    renderHero(vis);
     document.getElementById('gpLista').innerHTML = vis.map(cartao).join('');
     vazio.style.display = vis.length ? 'none' : '';
     vazio.textContent = planos.length ? 'Nenhum plano corresponde à pesquisa.' : 'Ainda não há planos definidos. Use «Novo plano» para criar o primeiro.';
   }
 
+  // 1.500 / 22.500 (milhares com ponto, como na tabela de preços oficial)
+  function fmt(n) {
+    n = Number(n || 0);
+    var s = (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return p.join(',');
+  }
+  var UNID = { aluno: { sg: 'aluno', pl: 'alunos', ativo: 'alunos activos' }, formando: { sg: 'formando', pl: 'formandos', ativo: 'formandos activos' } };
+  var PER_ROT = { mensal: 'mensal', trimestral: 'trimestral', semestral: 'semestral', anual: 'anual' };
+  var PER_SUF = { mensal: 'mês', trimestral: 'trimestre', semestral: 'semestre', anual: 'ano' };
+  function faixa(e) { return e.ate == null ? fmt(e.de) + ' ou mais' : fmt(e.de) + ' a ' + fmt(e.ate); }
+  function periodoActual() { return (document.querySelector('input[name="gpPeriodo"]:checked') || {}).value || 'mensal'; }
+
+  // Painel-resumo: valor inicial por unidade e tarifas mínimas, tudo calculado dos planos reais com escalões.
+  function renderHero(vis) {
+    var el = document.getElementById('gpHero'); if (!el) return;
+    var com = planos.filter(function (p) { return p.ativo && (p.tabela_escaloes || []).length; });
+    if (!com.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    var porUnid = {};
+    com.forEach(function (p) {
+      var u = p.unidade_escalao || 'aluno', t = p.tabela_escaloes;
+      var ini = t[0].preco_unidade, fim = t[t.length - 1].preco_unidade;
+      var g = porUnid[u] || (porUnid[u] = { ini: ini, fim: fim });
+      g.ini = Math.min(g.ini, ini); g.fim = Math.min(g.fim, fim);
+    });
+    var cols = Object.keys(porUnid).map(function (u) {
+      return '<div class="gp-hero-col"><h6>' + (u === 'formando' ? 'Centros de formação' : 'Escolas') + '</h6><b>' + fmt(porUnid[u].ini) + ' MT</b><span>por ' + UNID[u].sg + ' activo por mês</span></div>';
+    }).join('');
+    var ate = Object.keys(porUnid).map(function (u) { return fmt(porUnid[u].fim) + ' MT por ' + UNID[u].sg; }).join(' e ');
+    el.innerHTML = '<div class="gp-hero-topo">' + cols + '</div><div class="gp-hero-faixa"><strong>Quanto mais cresce, menos paga por pessoa</strong><small>Tarifas que podem chegar a ' + esc(ate) + '.</small></div>';
+    el.style.display = '';
+  }
+
+  function cartaoEscaloes(p, per) {
+    var u = UNID[p.unidade_escalao] || UNID.aluno, t = p.tabela_escaloes, id = esc(p.id);
+    var laranja = p.unidade_escalao === 'formando';
+    var ini = t[0].periodos[per].preco_unidade;
+    var cab = per === 'mensal' ? ['Por ' + u.sg, 'Mínimo mensal'] : ['Por ' + u.sg + ' /' + PER_SUF[per], 'Mínimo ' + PER_ROT[per]];
+    var linhas = t.map(function (e, i) {
+      var x = e.periodos[per];
+      return '<tr' + (i === t.length - 1 ? ' class="gp-ultimo"' : '') + '><td>' + faixa(e) + '</td><td>' + fmt(x.preco_unidade) + ' MT</td><td>' + fmt(x.minimo) + ' MT</td></tr>';
+    }).join('');
+    var d = (p.precos || {})[per] || {};
+    var poupa = d.desconto_percentual > 0 ? '<span class="gp-meta"><i class="bi bi-piggy-bank"></i>Poupa ' + fmt(d.desconto_percentual) + '% no ' + PER_ROT[per] + '</span>' : '';
+    var limites = '<span class="gp-meta"><i class="bi bi-people"></i>até ' + fmt(p.limite_alunos) + ' ' + u.pl + '</span><span class="gp-meta"><i class="bi bi-person-workspace"></i>até ' + fmt(p.limite_professores) + ' professores</span>';
+    var n = (p.funcionalidades || []).length;
+    return '<div class="col-12 col-lg-6"><div class="gp-esc' + (laranja ? ' gp-tom-laranja' : '') + (p.ativo ? '' : ' gp-inactivo') + '">' +
+      '<div class="gp-esc-topo"><div><div class="gp-esc-eyebrow">' + esc(p.codigo) +
+        '<span class="gp-pilula">' + (p.ativo ? 'Activo' : 'Inactivo') + '</span>' + (p.recomendado ? '<span class="gp-pilula gp-rec"><i class="bi bi-star-fill me-1"></i>Recomendado</span>' : '') + '</div>' +
+        '<h3 class="gp-esc-nome">' + esc(p.nome) + '</h3>' + (p.descricao ? '<p class="gp-esc-desc">' + esc(p.descricao) + '</p>' : '') + '</div>' +
+        '<div class="gp-esc-inicial"><b>' + fmt(ini) + ' MT</b><span>valor inicial por ' + u.sg + (per !== 'mensal' ? ' /' + PER_SUF[per] : '') + '</span></div></div>' +
+      '<div class="gp-esc-corpo"><table class="gp-tab"><thead><tr><th>' + u.ativo.toUpperCase() + '</th><th>' + esc(cab[0]) + '</th><th>' + esc(cab[1]) + '</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+        '<div class="gp-esc-nota">Mensalidade = o maior valor entre a tarifa do escalão × ' + u.ativo + ' e o mínimo.</div></div>' +
+      '<div class="gp-esc-rodape"><div class="gp-esc-meta">' + limites + poupa + '<span class="gp-meta"><i class="bi bi-check2-circle"></i>' + n + ' recurso(s)</span><span class="gp-meta"><i class="bi bi-buildings"></i>' + (p.total_escolas || 0) + ' escola(s)</span></div>' +
+        '<button class="btn gp-btn-simular" onclick="gpSimular(\'' + id + '\')"><i class="bi bi-calculator me-2"></i>Calcular para ' + (laranja ? 'o centro' : 'a escola') + '</button>' +
+        '<div class="gp-esc-accoes">' +
+          '<button class="btn gp-btn-verde" onclick="gpEditar(\'' + id + '\')"><i class="bi bi-pencil"></i> Editar</button>' +
+          '<button class="btn gp-btn-azul" onclick="gpPermissoes(\'' + id + '\')"><i class="bi bi-shield-lock"></i> Permissões</button>' +
+          '<button class="btn ' + (p.ativo ? 'gp-btn-ambar' : 'gp-btn-activar') + '" onclick="gpAlternar(\'' + id + '\')"><i class="bi ' + (p.ativo ? 'bi-pause-circle' : 'bi-play-circle') + '"></i> ' + (p.ativo ? 'Desactivar' : 'Activar') + '</button>' +
+          '<button class="btn gp-btn-vermelho" onclick="gpEliminar(\'' + id + '\')"><i class="bi bi-trash"></i> Eliminar</button>' +
+        '</div></div></div></div>';
+  }
+
   function cartao(p) {
-    var per = (document.querySelector('input[name="gpPeriodo"]:checked') || {}).value || 'mensal';
+    var per = periodoActual();
+    if ((p.tabela_escaloes || []).length) return cartaoEscaloes(p, per);
     var pr = (p.precos || {})[per] || { preco: p.preco_mensal, meses: 1, desconto_percentual: 0, preco_mensal_equivalente: p.preco_mensal };
     var SUF = { mensal: '/mês', trimestral: '/trimestre', semestral: '/semestre', anual: '/ano' };
     var incl = p.funcionalidades || [];
@@ -132,6 +198,67 @@
   function erroForm(msg) { var e = document.getElementById('gpErro'); if (!e) return; e.textContent = msg || ''; e.style.display = msg ? '' : 'none'; }  function abrir() { erroForm(''); bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModal')).show(); }
   function v(id) { return document.getElementById(id).value; }
 
+  // ---- Editor de escalões (estado local; «de» é sempre calculado a partir do fim do escalão anterior) ----
+  var escEd = [];
+  function escLer() {
+    var linhas = document.querySelectorAll('#gpEscaloes .gp-ed-linha');
+    Array.prototype.forEach.call(linhas, function (r, i) {
+      if (!escEd[i]) return;
+      var ate = r.querySelector('.gpe-ate');
+      escEd[i].ate = ate ? ate.value : '';
+      escEd[i].preco_unidade = r.querySelector('.gpe-preco').value;
+      escEd[i].minimo_mensal = r.querySelector('.gpe-min').value;
+    });
+  }
+  function escRender() {
+    var u = UNID[v('gpUnidade')] || UNID.aluno, de = 1;
+    var cabEd = escEd.length ? '<div class="gp-ed-linha small fw-semibold text-muted text-uppercase"><div>Início</div><div>Fim</div><div>Preço por ' + u.sg + '</div><div>Mínimo mensal</div><div></div></div>' : '';
+    document.getElementById('gpEscaloes').innerHTML = cabEd + escEd.map(function (e, i) {
+      var ultimo = i === escEd.length - 1;
+      var html = '<div class="gp-ed-linha"><div class="gp-ed-de">' + fmt(de) + (ultimo ? ' <span class="gp-ed-ou">ou mais</span>' : ' a') + '</div>' +
+        (ultimo ? '<div class="gp-ed-ou">' + esc(u.ativo) + '</div>' : '<input type="number" min="' + de + '" class="form-control form-control-sm gpe-ate" placeholder="Até" value="' + esc(e.ate == null ? '' : e.ate) + '">') +
+        '<input type="number" min="0" step="0.01" class="form-control form-control-sm gpe-preco" placeholder="Preço por ' + u.sg + '" value="' + esc(e.preco_unidade == null ? '' : e.preco_unidade) + '">' +
+        '<input type="number" min="0" step="0.01" class="form-control form-control-sm gpe-min" placeholder="Mínimo mensal" value="' + esc(e.minimo_mensal == null ? '' : e.minimo_mensal) + '">' +
+        '<button type="button" class="btn btn-sm btn-outline-danger"' + (ultimo ? '' : ' disabled') + ' title="' + (ultimo ? 'Remover o último escalão' : 'Só se remove o último') + '" onclick="gpEscRemover()"><i class="bi bi-x-lg"></i></button></div>';
+      de = e.ate === '' || e.ate == null ? de : Number(e.ate) + 1;
+      return html;
+    }).join('') || '<div class="gp-vazio">Sem escalões: o plano usa o preço mensal fixo.</div>';
+  }
+  window.gpEscRender = function () { escLer(); escRender(); };
+  window.gpEscAdd = function () {
+    escLer();
+    var ult = escEd[escEd.length - 1];
+    if (ult && (ult.ate === '' || ult.ate == null)) {
+      // O escalão que deixa de ser o último precisa de um fim: o utilizador preenche-o a seguir.
+      escEd.push({ ate: null, preco_unidade: '', minimo_mensal: '' }); escRender();
+      var campos = document.querySelectorAll('#gpEscaloes .gpe-ate'); if (campos.length) campos[campos.length - 1].focus();
+      return;
+    }
+    escEd.push({ ate: null, preco_unidade: '', minimo_mensal: '' }); escRender();
+  };
+  window.gpEscRemover = function () { escLer(); escEd.pop(); if (escEd.length) escEd[escEd.length - 1].ate = null; escRender(); };
+  function escValidar() {
+    escLer();
+    var de = 1;
+    for (var i = 0; i < escEd.length; i++) {
+      var e = escEd[i], ultimo = i === escEd.length - 1;
+      if (e.preco_unidade === '' || e.minimo_mensal === '' || Number(e.preco_unidade) < 0 || Number(e.minimo_mensal) < 0) return 'Escalão ' + (i + 1) + ': indique o preço por unidade e o mínimo mensal (valores iguais ou superiores a 0).';
+      if (!ultimo) {
+        if (e.ate === '' || e.ate == null || !(Number(e.ate) >= de)) return 'Escalão ' + (i + 1) + ': o fim deve ser um número igual ou superior a ' + de + '.';
+        de = Number(e.ate) + 1;
+      }
+    }
+    return '';
+  }
+  function escPreparar() {
+    var de = 1;
+    return escEd.map(function (e, i) {
+      var ultimo = i === escEd.length - 1, ate = ultimo ? null : Number(e.ate);
+      var o = { de: de, ate: ate, preco_unidade: Number(e.preco_unidade), minimo_mensal: Number(e.minimo_mensal) };
+      de = ate == null ? de : ate + 1; return o;
+    });
+  }
+
   window.carregarGestorPlanos = carregar;
   window.gpRender = render;
   window.gpNovoPlano = function () {
@@ -141,6 +268,7 @@
     document.getElementById('gpPreco').value = 0; document.getElementById('gpLimAlunos').value = 500; document.getElementById('gpLimProf').value = 50;
     document.getElementById('gpDescTri').value = 0; document.getElementById('gpDescSem').value = 0; document.getElementById('gpDescAnu').value = 0;
     document.getElementById('gpRecomendado').checked = false;
+    document.getElementById('gpUnidade').value = 'aluno'; escEd = []; escRender();
     montarLimites([]); montarFuncs([]); abrir();
   };
   window.gpEditar = function (id) {
@@ -153,6 +281,8 @@
     document.getElementById('gpLimAlunos').value = p.limite_alunos; document.getElementById('gpLimProf').value = p.limite_professores;
     document.getElementById('gpDescTri').value = d.trimestral || 0; document.getElementById('gpDescSem').value = d.semestral || 0; document.getElementById('gpDescAnu').value = d.anual || 0;
     document.getElementById('gpRecomendado').checked = !!p.recomendado;
+    document.getElementById('gpUnidade').value = p.unidade_escalao || 'aluno';
+    escEd = (p.escaloes || []).map(function (e) { return { ate: e.ate, preco_unidade: e.preco_unidade, minimo_mensal: e.minimo_mensal }; }); escRender();
     montarLimites(p.limites || []); montarFuncs(p.funcionalidades || []); abrir();
   };
   window.gpGuardar = async function () {
@@ -170,7 +300,9 @@
     var limites = lerLimites();
     if (limites.some(function (l) { return l.valor === '' || !(Number(l.valor) >= 1); })) return erroForm('Cada limite adicional precisa de um valor igual ou superior a 1.');
     if (new Set(limites.map(function (l) { return l.chave; })).size !== limites.length) return erroForm('Há limites repetidos: cada item só pode ter um limite.');
+    var erroEsc = escValidar(); if (erroEsc) return erroForm(erroEsc);
     var corpo = {
+      escaloes: escPreparar(), unidade_escalao: v('gpUnidade'),
       limites: limites, nome: nome, descricao: v('gpDescricao').trim(), preco_mensal: preco,
       limite_alunos: la, limite_professores: lp,
       descontos: { mensal: 0, trimestral: dt, semestral: ds, anual: da },
@@ -222,6 +354,79 @@
       else await window.SigeExport.exportarExcel(Object.assign({ nomeFicheiro: 'Gestor_de_Planos_SaaS.xlsx' }, base));
     } catch (e) { aviso(e.message || 'Não foi possível exportar.', 'danger'); }
   };
+  // ---- Simulador: alunos activos lidos do sistema; número manual só quando a escola ainda não tem alunos activos ----
+  var simTemporizador = null, simUltimo = null, escolasCarregadas = false;
+  async function carregarEscolasSim() {
+    if (escolasCarregadas) return;
+    try {
+      var res = await apiFetch('/api/v1/saas-admin/escolas-opcoes');
+      if (res && res.success && Array.isArray(res.data)) {
+        document.getElementById('gpSimEscola').insertAdjacentHTML('beforeend', res.data.map(function (e) {
+          return '<option value="' + esc(e.id) + '">' + esc(e.codigo ? e.codigo + ' — ' : '') + esc(e.nome) + '</option>';
+        }).join(''));
+        escolasCarregadas = true;
+      }
+    } catch (e) { /* o simulador continua a funcionar com o número manual */ }
+  }
+  window.gpSimular = function (id) {
+    var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var u = UNID[p.unidade_escalao] || UNID.aluno;
+    document.getElementById('gpSimId').value = id;
+    document.getElementById('gpSimTitulo').textContent = 'Calcule a mensalidade · ' + p.nome;
+    document.getElementById('gpSimRotulo').textContent = 'Número de ' + u.ativo;
+    document.getElementById('gpSimEscola').value = '';
+    var campo = document.getElementById('gpSimAlunos'); campo.value = ''; campo.readOnly = false;
+    document.getElementById('gpSimAjuda').textContent = 'Escolha a instituição para ler automaticamente os ' + u.ativo + ' do sistema, ou indique o número à mão.';
+    document.getElementById('gpSimHorizonte').value = periodoActual();
+    document.getElementById('gpSimRes').innerHTML = ''; simUltimo = null; gpSimPintar();
+    carregarEscolasSim();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('gpModalSim')).show();
+  };
+  window.gpSimEscolaMudou = function () { var c = document.getElementById('gpSimAlunos'); c.value = ''; c.readOnly = false; calcularSim(); };
+  window.gpSimAgendar = function () { clearTimeout(simTemporizador); simTemporizador = setTimeout(calcularSim, 250); };
+  async function calcularSim() {
+    var id = v('gpSimId'), escola = v('gpSimEscola'), manual = v('gpSimAlunos');
+    var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var u = UNID[p.unidade_escalao] || UNID.aluno;
+    if (!escola && manual === '') { document.getElementById('gpSimRes').innerHTML = ''; simUltimo = null; gpSimPintar(); return; }
+    var q = [];
+    if (escola) q.push('escola=' + encodeURIComponent(escola));
+    if (manual !== '' && !document.getElementById('gpSimAlunos').readOnly) q.push('alunos=' + encodeURIComponent(manual));
+    try {
+      var res = await apiFetch('/api/v1/saas-admin/pacotes/' + id + '/simular/?' + q.join('&'));
+      if (!res || !res.success) throw new Error((res && res.message) || 'Não foi possível calcular.');
+      var d = res.data, campo = document.getElementById('gpSimAlunos'), ajuda = document.getElementById('gpSimAjuda');
+      simUltimo = d;
+      if (d.origem === 'automatico') {
+        campo.value = d.alunos; campo.readOnly = true;
+        ajuda.innerHTML = '<i class="bi bi-lightning-charge-fill text-success me-1"></i>Lido automaticamente do sistema: <strong>' + fmt(d.alunos_activos_sistema) + '</strong> ' + u.ativo + ' em ' + esc(d.escola) + '. Havendo ' + u.ativo + ' no sistema, o cálculo é sempre automático.';
+      } else if (escola) {
+        campo.readOnly = false;
+        ajuda.textContent = 'Esta instituição ainda não tem ' + u.ativo + ' no sistema: indique o número à mão para simular.';
+      } else { campo.readOnly = false; ajuda.textContent = 'Número indicado à mão (sem instituição escolhida).'; }
+      gpSimPintar();
+    } catch (e) { document.getElementById('gpSimRes').innerHTML = '<div class="text-danger small">' + esc(e.message || 'Erro ao calcular.') + '</div>'; simUltimo = null; }
+  }
+  window.gpSimPintar = function () {
+    var res = document.getElementById('gpSimRes'), orc = document.getElementById('gpSimOrcValor');
+    var d = simUltimo, per = v('gpSimHorizonte') || 'mensal';
+    var p = planos.filter(function (x) { return x.id === v('gpSimId'); })[0];
+    if (!d || !p) { res.innerHTML = ''; orc.textContent = '—'; return; }
+    var u = UNID[p.unidade_escalao] || UNID.aluno;
+    var e = d.escalao;
+    res.innerHTML = '<div class="gp-resumo">' +
+      '<div><small>Escalão</small><b>' + faixa(e) + ' ' + u.pl + '</b></div>' +
+      '<div><small>Tarifa por pessoa</small><b>' + fmt(e.preco_unidade) + ' MT</b></div>' +
+      '<div><small>Mínimo mensal</small><b>' + fmt(e.minimo_mensal) + ' MT</b></div>' +
+      '<div class="gp-prevista"><small>Mensalidade prevista</small><b>' + fmt(d.mensal) + ' MT</b></div>' +
+      '<div><small>Acesso</small><b>' + esc(p.nome) + '</b></div></div>' +
+      '<div class="gp-explica">' + (d.aplicado_minimo
+        ? 'Aplica-se o mínimo mensal: ' + fmt(d.alunos) + ' ' + u.pl + ' × ' + fmt(e.preco_unidade) + ' MT = ' + fmt(d.alunos * e.preco_unidade) + ' MT, abaixo do mínimo.'
+        : 'O valor resulta de ' + fmt(d.alunos) + ' ' + u.pl + ' multiplicados por ' + fmt(e.preco_unidade) + ' MT.') + '</div>';
+    var meses = d.periodos[per].meses;
+    orc.textContent = fmt(d.periodos[per].total) + ' MT para ' + meses + (meses === 1 ? ' mês' : ' meses');
+  };
+
   // Janela única de permissões do plano: um interruptor por permissão (Ativa / Bloqueada), decidido pelo SuperAdmin.
   window.gpPermissoes = function (id) {
     var p = planos.filter(function (x) { return x.id === id; })[0]; if (!p) return;

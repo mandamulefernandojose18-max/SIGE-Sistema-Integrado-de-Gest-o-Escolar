@@ -56,6 +56,10 @@ class Pacote(models.Model):
     # Limites adicionais por item: [{"chave": "turmas", "rotulo": "Turmas", "valor": 40, "unidade": "turmas"}]
     limites = models.JSONField(default=list, blank=True)
     descontos = models.JSONField(default=dict, blank=True)
+    # Preço por escalões de volume: [{"de": 1, "ate": 199, "preco_unidade": 25, "minimo_mensal": 2500}, ..., {"de": 1500, "ate": null, ...}]
+    # Vazio = o plano usa só o preço mensal fixo. Mensalidade = maior valor entre tarifa x activos e o mínimo mensal.
+    escaloes = models.JSONField(default=list, blank=True)
+    unidade_escalao = models.CharField(max_length=10, default='aluno', choices=[('aluno', 'Aluno'), ('formando', 'Formando')])
     recomendado = models.BooleanField(default=False)
     ativo = models.BooleanField(default=True)
     ordem = models.PositiveSmallIntegerField(default=0)
@@ -545,6 +549,8 @@ class SaasAssinatura(models.Model):
     dias_tolerancia = models.IntegerField(default=5)
     dias_ate_suspensao = models.IntegerField(default=15)
     data_bloqueio_manual = models.DateField(null=True, blank=True)
+    # Nº de alunos indicado à mão: só vale quando a escola AINDA não tem alunos activos no sistema (havendo-os, conta o sistema).
+    alunos_manual = models.PositiveIntegerField(null=True, blank=True)
     # Excepção negociada: até esta data a escola não passa a 'suspensa' (fica no máximo em modo restrito)
     suspensao_adiada_ate = models.DateField(null=True, blank=True)
     suspensao_adiada_motivo = models.TextField(blank=True, default='')
