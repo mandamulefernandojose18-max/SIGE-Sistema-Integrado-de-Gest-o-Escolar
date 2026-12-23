@@ -199,24 +199,32 @@
             <div class="col-md-6"><label class="form-label small fw-semibold">Nome</label><input id="gpNome" class="form-control" maxlength="100"></div>
             <div class="col-md-6"><label class="form-label small fw-semibold">Código (único, sem espaços)</label><input id="gpCodigo" class="form-control" maxlength="30"></div>
             <div class="col-12"><label class="form-label small fw-semibold">Descrição</label><textarea id="gpDescricao" class="form-control" rows="2"></textarea></div>
-            <div class="col-md-4"><label class="form-label small fw-semibold">Preço mensal (Mts)</label><input id="gpPreco" type="number" min="0" step="0.01" class="form-control"></div>
-            <div class="col-md-4"><label class="form-label small fw-semibold">Máx. alunos</label><input id="gpLimAlunos" type="number" min="1" class="form-control"></div>
-            <div class="col-md-4"><label class="form-label small fw-semibold">Máx. professores</label><input id="gpLimProf" type="number" min="1" class="form-control"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Desc. trimestral %</label><input id="gpDescTri" type="number" min="0" max="90" step="0.01" class="form-control"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Desc. semestral %</label><input id="gpDescSem" type="number" min="0" max="90" step="0.01" class="form-control"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Desc. anual %</label><input id="gpDescAnu" type="number" min="0" max="90" step="0.01" class="form-control"></div>
-            <div class="col-md-3 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="gpRecomendado"><label class="form-check-label small" for="gpRecomendado">Destacar (recomendado)</label></div></div>
+            <div class="col-md-6"><label class="form-label small fw-semibold" for="gpUnidade">Tipo de instituição (o que se conta)</label>
+              <select id="gpUnidade" class="form-select" onchange="gpEscRender()"><option value="aluno">Escolas, colégios e liceus (por aluno activo)</option><option value="formando">Centros de formação (por formando activo)</option></select></div>
+            <div class="col-md-6 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="gpRecomendado"><label class="form-check-label small" for="gpRecomendado">Destacar (recomendado)</label></div></div>
           </div>
+          <input type="hidden" id="gpPreco" value="0">
           <hr>
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <div class="fw-semibold small text-uppercase text-muted">Escalões de volume (preço por aluno)</div>
-            <div class="d-flex align-items-center gap-2">
-              <select id="gpUnidade" class="form-select form-select-sm" style="width:auto" onchange="gpEscRender()"><option value="aluno">Por aluno</option><option value="formando">Por formando</option></select>
-              <button type="button" class="btn btn-sm btn-outline-primary" onclick="gpEscAdd()"><i class="bi bi-plus-lg"></i> Novo escalão</button>
-            </div>
+            <div><div class="fw-semibold small text-uppercase text-muted" id="gpEscTitulo">Escalões de volume (preço por aluno)</div>
+              <div class="small text-muted">Mensalidade = o maior valor entre a tarifa do escalão × activos e o mínimo mensal. Os activos são lidos do sistema.</div></div>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="gpEscAdd()"><i class="bi bi-plus-lg"></i> Novo escalão</button>
           </div>
           <div id="gpEscaloes" class="mb-1"></div>
-          <div class="form-text mb-2">Sem escalões, o plano usa só o preço mensal fixo. O último escalão vai «até ∞» (infinito). Os preços acima são mensais; os de cada período aplicam o desconto do período.</div>
+          <div class="form-text mb-2">Preços e mínimos mensais; o último escalão vai «até ∞» (infinito). O preço de cada período (trimestral, semestral, anual) aplica o desconto definido abaixo.</div>
+          <hr>
+          <div class="fw-semibold small text-uppercase text-muted mb-2">Desconto por período</div>
+          <div class="row g-2 mb-1">
+            <div class="col-4"><label class="form-label small fw-semibold">Trimestral %</label><input id="gpDescTri" type="number" min="0" max="90" step="0.01" class="form-control"></div>
+            <div class="col-4"><label class="form-label small fw-semibold">Semestral %</label><input id="gpDescSem" type="number" min="0" max="90" step="0.01" class="form-control"></div>
+            <div class="col-4"><label class="form-label small fw-semibold">Anual %</label><input id="gpDescAnu" type="number" min="0" max="90" step="0.01" class="form-control"></div>
+          </div>
+          <hr>
+          <div class="fw-semibold small text-uppercase text-muted mb-1">Limites do plano <span class="fw-normal">(opcional: vazio = sem limite)</span></div>
+          <div class="row g-2 mb-1">
+            <div class="col-6"><label class="form-label small fw-semibold" id="gpLimAlunosRot" for="gpLimAlunos">Máx. alunos</label><input id="gpLimAlunos" type="number" min="1" class="form-control" placeholder="Sem limite"></div>
+            <div class="col-6"><label class="form-label small fw-semibold" for="gpLimProf">Máx. professores</label><input id="gpLimProf" type="number" min="1" class="form-control" placeholder="Sem limite"></div>
+          </div>
           <hr>
           <div class="d-flex justify-content-between align-items-center mb-2">
             <div class="fw-semibold small text-uppercase text-muted">Limites adicionais por item</div>
