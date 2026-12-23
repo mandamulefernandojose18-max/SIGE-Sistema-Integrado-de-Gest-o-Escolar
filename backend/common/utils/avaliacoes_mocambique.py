@@ -458,6 +458,15 @@ def obter_disciplinas_plano_curricular(aluno: Any, escola: Any = None) -> List[D
     else:
         area = str(area_aluno or area_turma or 'Geral').strip()
 
+    # Categorias do 2.º Ciclo (A1, B2...): valem as disciplinas gravadas no Plano Curricular da escola
+    from apps.disciplinas import ciclo2
+    gravadas = ciclo2.disciplinas_da_area(escola or getattr(aluno, 'escola', None), chave_classe, area)
+    if gravadas:
+        ordenadas = sorted(gravadas, key=lambda d: (not ciclo2.e_tronco_comum(d), d.nome))
+        return [{'numero': n, 'codigo': d.codigo, 'nome': d.nome, 'disciplina': d.nome,
+                 'carga': f'{d.carga_horaria}h', 'carga_horaria': f'{d.carga_horaria}h'}
+                for n, d in enumerate(ordenadas, 1)]
+
     # Se for 11ª ou 12ª classe e a área ainda estiver genérica, inferir pela turma ou pelas notas do aluno
     if num_classe in ('11', '12') and not _is_especifica(area):
         try:

@@ -379,6 +379,20 @@
         '<label class="form-check-label small" for="' + p + 'D_' + d.id + '">' + esc(d.nome) + info + '</label></div></div>';
     };
     var soltas = function (lista) { return lista.map(function (d) { return linha(d, 'col-sm-6 col-lg-4'); }).join(''); };
+    // 10.ª–12.ª com categoria: botões separados em tronco comum e categoria (marcados todos, excepto no repetente)
+    var porBotoes = function () {
+      return [['tronco', 'Tronco comum'], ['categoria', 'Categoria ' + s.categoria]].map(function (g) {
+        var itens = s.dados.filter(function (d) { return d.grupo === g[0]; });
+        if (!itens.length) return '';
+        return '<div class="col-12"><div class="small fw-semibold text-secondary mb-1">' + esc(g[1]) + '</div>' + itens.map(function (d) {
+          var info = rep && d.media != null ? ' (' + d.media + ' em ' + esc(d.ano) + ')' : '';
+          return '<input type="checkbox" class="btn-check" id="' + p + 'D_' + d.id + '" data-disc="' + d.id + '" autocomplete="off"' +
+            (estaMarcada(d) ? ' checked' : '') + (rep ? '' : ' disabled') + ' onchange="SigeRepetente.marcar(\'' + p + '\', this)">' +
+            '<label class="btn btn-outline-primary btn-sm me-1 mb-1' + (rep ? '' : ' opacity-100') + '" for="' + p + 'D_' + d.id + '">' +
+            esc(d.nome) + info + '</label>';
+        }).join('') + '</div>';
+      }).join('');
+    };
     // Uma coluna por área: a caixa da área marca ou desmarca de uma vez as disciplinas dela
     var porArea = function () {
       return areas.map(function (a) {
@@ -393,7 +407,7 @@
       }).join('') + soltas(s.dados.filter(function (d) { return !d.area_exame; }));
     };
     caixa.innerHTML = !s.dados.length ? '<span class="text-muted small">Ainda não há disciplinas cadastradas para esta classe.</span>'
-      : areas.length ? porArea() : soltas(s.dados);
+      : areas.length ? porArea() : s.categoria ? porBotoes() : soltas(s.dados);
     Array.prototype.forEach.call(caixa.querySelectorAll('input[data-parcial]'), function (c) { c.indeterminate = true; });
   }
 
@@ -412,6 +426,7 @@
       s.dados = (r && r.data) || [];
       s.historico = !!(r && r.historico);
       s.areas = (r && r.areas) || [];
+      s.categoria = (r && r.categoria) || '';
       desenharDisciplinas(p);
     }).catch(function () { caixa.innerHTML = '<span class="text-danger small">Não foi possível carregar as disciplinas.</span>'; });
   }

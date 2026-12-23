@@ -25,7 +25,12 @@
     areaId: '',
     marcas: {},           // {disciplinaId: {marcado, exame}} da área seleccionada
     passo: 1,
-    codigoManual: false
+    codigoManual: false,
+    ciclo2: null,         // estrutura Secção -> Categoria da classe (só 10ª a 12ª)
+    seccao: '',
+    categoria: '',
+    escolhidas: {},       // {nome ou 'id:<uuid>': bool} botões da categoria aberta
+    areaLivre: false
   };
 
   const $ = (id) => document.getElementById(id);
@@ -66,9 +71,17 @@
     if (reg) reg.value = P.regime;
   }
 
+  const e2Ciclo = (nome) => !ehNivel(nome) && /(^|\D)1[012](\D|$)/.test(String(nome));
+
   async function carregarClasseActual() {
     P.dados = null;
+    P.ciclo2 = null;
     if (!P.classe) return;
+    if (e2Ciclo(P.classe)) {
+      const c = await pedir(API_PLANO + '/2ciclo/?classe=' + encodeURIComponent(P.classe), { noCache: true });
+      if (c && c.success) P.ciclo2 = c.data;
+      marcarCategoria();
+    }
     const r = await pedir(API_PLANO + '/classe/?classe=' + encodeURIComponent(P.classe));
     if (r && r.success) P.dados = r.data;
     if (P.dados && !P.dados.areas.some((a) => a.id === P.areaId)) P.areaId = '';
@@ -98,8 +111,72 @@
     desenharDisciplinas();
     desenharListaCatalogo();
     desenharAreas();
+    desenharCiclo2();
     desenharSelectAreas();
     desenharVinculos();
+  }
+
+  // ---------------------------------------------------------------- 2.º Ciclo (10ª a 12ª)
+  const seccaoActual = () => ((P.ciclo2 && P.ciclo2.seccoes) || []).find((s) => s.seccao === P.seccao) || null;
+  const categoriaActual = () => ((seccaoActual() || {}).categorias || []).find((c) => c.codigo === P.categoria) || null;
+
+  // O que vem marcado: o que a escola já gravou; categoria nova = tronco comum + as da categoria.
+  function marcarCategoria() {
+    P.escolhidas = {};
+    const c = categoriaActual();
+    if (!c) return;
+    (c.area_id ? c.gravadas : P.ciclo2.tronco_comum.concat(c.disciplinas)).forEach((n) => { P.escolhidas[n] = true; });
+    c.extras.forEach((x) => { P.escolhidas['id:' + x.id] = true; });
+  }
+
+  function botao(chave, rotulo, indice) {
+    const id = 'pc2Disc' + indice;
+    return '<input type="checkbox" class="btn-check" id="' + id + '" data-chave="' + esc(chave) + '"' + (P.escolhidas[chave] ? ' checked' : '') +
+      ' autocomplete="off" onchange="PlanoCurricular.alternarDisciplina(this)">' +
+      '<label class="btn btn-outline-primary btn-sm me-1 mb-1" for="' + id + '">' + esc(rotulo) + '</label>';
+  }
+
+  function desenharCiclo2() {
+    const bloco = $('pcCiclo2');
+    const livre = $('pcAreaLivre');
+    if (!bloco || !livre) return;
+    const activo = !!P.ciclo2;
+    bloco.classList.toggle('d-none', !activo);
+    livre.classList.toggle('d-none', activo && !P.areaLivre);
+    if (!activo) return;
+
+    const s = seccaoActual();
+    const c = categoriaActual();
+    $('pc2Seccao').innerHTML = '<option value="">-- Secção --</option>' + P.ciclo2.seccoes.map((x) =>
+      '<option value="' + esc(x.seccao) + '"' + (x.seccao === P.seccao ? ' selected' : '') + '>' + esc(x.seccao) + '</option>').join('');
+    $('pc2Area').value = s ? s.area : '';
+    const cat = $('pc2Categoria');
+    cat.innerHTML = s
+      ? '<option value="">-- Categoria --</option>' + s.categorias.map((x) =>
+        '<option value="' + esc(x.codigo) + '"' + (x.codigo === P.categoria ? ' selected' : '') + '>' + esc(x.codigo + ' — ' + x.titulo) + '</option>').join('')
+      : '<option value="">-- Seleccione primeiro a Secção --</option>';
+    cat.disabled = !s;
+    $('pc2Detalhe').classList.toggle('d-none', !c);
+    if (!c) return;
+
+    $('pc2Resultado').textContent = c.nome_area;
+    let i = 0;
+    const grupo = (titulo, itens) => itens.length
+      ? '<div class="mb-2"><div class="small fw-semibold text-secondary mb-1">' + esc(titulo) + '</div>' + itens.join('') + '</div>' : '';
+    const nomes = (lista) => lista.map((n) => botao(n, n, i++));
+    $('pc2Disciplinas').innerHTML =
+      grupo('Tronco comum', nomes(P.ciclo2.tronco_comum.concat(P.ciclo2.tronco_opcionais))) +
+      grupo('Categoria ' + c.codigo, nomes(c.disciplinas.concat(c.alternativas))) +
+      grupo('Outras desta Área / Secção', c.extras.map((x) => botao('id:' + x.id, x.nome, i++)));
+    resumoCiclo2();
+  }
+
+  function resumoCiclo2() {
+    const marcadas = Object.keys(P.escolhidas).filter((k) => P.escolhidas[k]);
+    const novas = marcadas.filter((k) => !k.startsWith('id:') && !P.ciclo2.na_classe.includes(k)).length;
+    $('pc2BlocoCarga').classList.toggle('d-none', !novas);
+    $('pc2Resumo').textContent = marcadas.length + ' disciplina(s)' + (novas ? ' · ' + novas + ' nova(s) na classe' : '');
+    $('pc2Guardar').disabled = !marcadas.length;
   }
 
   function desenharPassos() {
@@ -317,7 +394,7 @@
     },
 
     async escolherClasse(nome) {
-      P.classe = nome; P.areaId = '';
+      P.classe = nome; P.areaId = ''; P.seccao = ''; P.categoria = ''; P.areaLivre = false;
       await carregarClasseActual();
       desenhar();
     },
@@ -362,7 +439,7 @@
     async abrirClasse(i) {
       const c = P.classes[i];
       if (!c) return;
-      P.classe = c.nome; P.areaId = '';
+      P.classe = c.nome; P.areaId = ''; P.seccao = ''; P.categoria = ''; P.areaLivre = false;
       await carregarClasseActual();
       API.irPasso(2);
     },
@@ -527,6 +604,38 @@
       } catch (e) { erro(e); }
     },
 
+    // ---- 2.º Ciclo: Secção -> Categoria -> disciplinas
+    escolherSeccao(v) { P.seccao = v; P.categoria = ''; marcarCategoria(); desenharCiclo2(); },
+
+    escolherCategoria(v) { P.categoria = v; marcarCategoria(); desenharCiclo2(); },
+
+    alternarDisciplina(el) { P.escolhidas[el.dataset.chave] = el.checked; resumoCiclo2(); },
+
+    alternarAreaLivre() { P.areaLivre = !P.areaLivre; desenharCiclo2(); },
+
+    async guardarCategoria() {
+      const c = categoriaActual();
+      if (!c) return;
+      const marcadas = Object.keys(P.escolhidas).filter((k) => P.escolhidas[k]);
+      const carga = $('pc2Carga').value;
+      if (!$('pc2BlocoCarga').classList.contains('d-none') && !carga) {
+        $('pc2Carga').focus();
+        return aviso('Indique a carga horária semanal das disciplinas novas.', 'warning');
+      }
+      try {
+        await pedir(API_PLANO + '/2ciclo/', json('POST', {
+          classe: P.classe, categoria: c.codigo, carga_horaria: carga,
+          disciplinas: marcadas.filter((k) => !k.startsWith('id:')),
+          extras: marcadas.filter((k) => k.startsWith('id:')).map((k) => k.slice(3))
+        }));
+        aviso(c.nome_area + ' guardada.', 'success');
+        await carregarCatalogo();
+        await carregarClasseActual();
+        await sincronizarGlobais();
+        desenhar();
+      } catch (e) { erro(e); }
+    },
+
     // ---- áreas / secções
     async guardarArea(ev) {
       ev.preventDefault();
@@ -547,6 +656,7 @@
     editarArea(id) {
       const a = ((P.dados && P.dados.areas) || []).find((x) => x.id === id);
       if (!a) return;
+      P.areaLivre = true; desenharCiclo2();
       $('pcAreaId').value = a.id; $('pcAreaNome').value = a.nome;
       $('pcAreaBtn').innerHTML = '<i class="bi bi-check2 me-1"></i>Guardar';
       $('pcAreaCancelar').classList.remove('d-none');

@@ -956,6 +956,7 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
         </div>
 
         ${tabelaPreviaHtml}
+        ${resPrevia.sem_area ? `<div class="alert alert-warning py-2 small">${resPrevia.sem_area} aluno(s) do 2.º Ciclo sem Secção / Área não entram nas turmas.</div>` : ''}
 
         <div class="row g-3">
           <div class="col-md-6">

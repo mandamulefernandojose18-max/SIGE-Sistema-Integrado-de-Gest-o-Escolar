@@ -52,6 +52,13 @@
       + opcoes.map((a) => `<option value="${esc(a)}">${esc(rotulo(a))}</option>`).join('');
     sel.value = escolhida;
     sel.required = obriga;
+    // Os nomes das categorias do 2.º Ciclo são compridos: o campo alarga para se lerem por inteiro
+    const coluna = sel.closest('.col-md-3, .col-md-6');
+    if (coluna) {
+      const larga = opcoes.some((a) => String(a).length > 30);
+      coluna.classList.toggle('col-md-6', larga);
+      coluna.classList.toggle('col-md-3', !larga);
+    }
   }
 
   // ------------------------------------------------------------------ contador e lista na página Alunos

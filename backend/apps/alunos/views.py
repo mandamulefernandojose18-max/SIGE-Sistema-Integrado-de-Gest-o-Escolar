@@ -189,14 +189,19 @@ class AlunoViewSet(AreaDoAlunoMixin, LixeiraDestroyMixin, viewsets.ModelViewSet)
         anteriores = resultados_anteriores(aluno, classe) if aluno else {}
         dados = []
         todas = faz_todas_as_areas(escola, classe)
+        # 10.ª–12.ª com categoria: o formulário separa o tronco comum das disciplinas da categoria
+        from apps.disciplinas import ciclo2
+        par = ciclo2.categoria_de(request.query_params.get('area')) if ciclo2.e_2ciclo(classe) else None
         for d in disciplinas_do_plano(escola, classe, request.query_params.get('area')):
             r = anteriores.get(chave_materia(d.nome, d.codigo))
             dados.append({'id': str(d.id), 'nome': d.nome, 'reprovou': bool(r and r['reprovou']),
                           'media': r['media'] if r else None, 'ano': r['ano'] if r else None,
-                          'area_exame': area_do_1_ciclo(d.nome, d.codigo) if todas else None})
+                          'area_exame': area_do_1_ciclo(d.nome, d.codigo) if todas else None,
+                          'grupo': ('tronco' if ciclo2.e_tronco_comum(d) else 'categoria') if par else None})
         areas = [{'sigla': sigla, 'titulo': cfg['titulo'].split(' - ', 1)[-1]} for sigla, cfg in AREAS_EXAME_1_CICLO.items()
                  if any(x['area_exame'] == sigla for x in dados)]
-        return Response({'success': True, 'data': dados, 'historico': bool(anteriores), 'areas': areas})
+        return Response({'success': True, 'data': dados, 'historico': bool(anteriores), 'areas': areas,
+                         'categoria': par[1]['codigo'] if par else None})
 
     @action(detail=True, methods=['post', 'put'], url_path='transferir')
     def transferir(self, request, pk=None):

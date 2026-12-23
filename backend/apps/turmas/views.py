@@ -11,6 +11,7 @@ from .serializers import TurmaSerializer
 from common.permissions.rbac import IsEscolaAdmin
 from common.permissions.perfis import DIRECCAO, EQUIPA, PEDAGOGICA, PorPerfil, so_do_portal, turmas_dos
 from apps.accounts.audit import registrar_auditoria
+from apps.disciplinas import ciclo2
 from common.utils.tenant import get_tenant_escola
 
 
@@ -569,10 +570,14 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
 
         grupos_dict = {}
         hoje = datetime.date.today()
+        sem_area = 0
 
         for a in alunos_qs:
             cls = (a.classe or '10ª Classe').strip()
             ar = (a.area or 'Geral').strip()
+            if ciclo2.sem_area_para_turma(escola, cls, a.area):
+                sem_area += 1
+                continue
             if ar.lower() in ['geral', 'ensino geral', 'tronco comum']:
                 ar = 'Ensino Geral'
             chave = (cls, ar)
@@ -587,7 +592,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
                 proximo_num_por_classe[cls_k] = obter_proximo_numero_turma_classe(escola, cls_k, ano_letivo, 'NUMERO')
 
         grupos_res = []
-        for (cls, ar), alunos in sorted(grupos_dict.items(), key=lambda x: x[0][0]):
+        for (cls, ar), alunos in sorted(grupos_dict.items(), key=_ordem_grupo):
             total = len(alunos)
             f_count = sum(1 for al in alunos if al.genero == 'F')
             m_count = sum(1 for al in alunos if al.genero == 'M')
@@ -621,7 +626,9 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             propostas = []
             num_atual = proximo_num_por_classe.get(cls, 1)
 
-            for i in range(1, turmas_necessarias + 1):
+            # 2.º Ciclo: só se propõem as turmas a criar, depois de encher as que já existem na área
+            quantas = novas_a_criar if ciclo2.e_2ciclo(cls) else turmas_necessarias
+            for i in range(1, quantas + 1):
                 num_turma = num_atual
                 num_atual += 1
                 turno = 'MANHA' if i <= math.ceil(turmas_necessarias / 2) else 'TARDE'
@@ -650,7 +657,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         return Response({
             'success': True,
             'ano_letivo': ano_letivo,
-            'total_alunos_pendentes': alunos_qs.count(),
+            'total_alunos_pendentes': alunos_qs.count() - sem_area,
+            'sem_area': sem_area,
             'grupos': grupos_res
         })
 
@@ -703,15 +711,23 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
 
         # Agrupar alunos por (Classe, Área)
         grupos = {}
+        sem_area = 0
         for al in alunos_qs:
             cls = (al.classe or '10ª Classe').strip()
             ar = (al.area or 'Geral').strip()
+            if ciclo2.sem_area_para_turma(escola, cls, al.area):
+                sem_area += 1
+                continue
             if ar.lower() in ['geral', 'ensino geral', 'tronco comum']:
                 ar = 'Ensino Geral'
             chave = (cls, ar)
             if chave not in grupos:
                 grupos[chave] = []
             grupos[chave].append(al)
+
+        if not grupos:
+            return Response({'success': False, 'message': f'{sem_area} aluno(s) do 2.º Ciclo sem Secção / Área: defina-a na matrícula antes de formar as turmas.'},
+                            status=status.HTTP_400_BAD_REQUEST)
 
         total_turmas_novas = 0
         total_alunos_alocados = 0
@@ -730,7 +746,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             if cls_k not in proximo_num_por_classe:
                 proximo_num_por_classe[cls_k] = obter_proximo_numero_turma_classe(escola, cls_k, ano_letivo, 'NUMERO')
 
-        for (cls, ar), alunos_grupo in grupos.items():
+        for (cls, ar), alunos_grupo in sorted(grupos.items(), key=_ordem_grupo):
             N = len(alunos_grupo)
             if N == 0:
                 continue
@@ -781,7 +797,11 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
 
             # Todas as turmas utilizáveis para este grupo (MANHA primeiro, depois Turma 1, 2, 3... por número)
             todas_turmas_grupo = existentes_area + turmas_novas
-            todas_turmas_grupo.sort(key=lambda t: (0 if t.turno == 'MANHA' else (1 if t.turno == 'TARDE' else 2), _ordem_natural_turma(t)))
+            # 2.º Ciclo: completa primeiro a turma de número mais baixo, seja qual for o turno
+            if ciclo2.e_2ciclo(cls):
+                todas_turmas_grupo.sort(key=_ordem_natural_turma)
+            else:
+                todas_turmas_grupo.sort(key=lambda t: (0 if t.turno == 'MANHA' else (1 if t.turno == 'TARDE' else 2), _ordem_natural_turma(t)))
 
             # Ordenar alunos conforme critério de idade e género
             if criterio == 'IDADE_ASC':
@@ -849,7 +869,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
 
         return Response({
             'success': True,
-            'message': f'Formação Automática Concluída! Foram criadas {total_turmas_novas} turmas (Turma 1, 2, 3...) e enturmados {total_alunos_alocados} alunos na base da idade, género e secção.',
+            'message': f'Formação Automática Concluída! Foram criadas {total_turmas_novas} turmas (Turma 1, 2, 3...) e enturmados {total_alunos_alocados} alunos na base da idade, género e secção.'
+                       + (f' {sem_area} aluno(s) do 2.º Ciclo sem Secção / Área ficaram por enturmar.' if sem_area else ''),
             'total_turmas_novas': total_turmas_novas,
             'total_alunos_alocados': total_alunos_alocados,
             'detalhes': detalhes_grupos
@@ -894,7 +915,9 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
                     tipo, val, _ = extrair_identificador_turma(t.nome, t.grau_ano)
                     tem_colisao = 1 if '(' in (t.nome or '') else 0
                     num_val = val if tipo == 'NUMERO' else (ord(val) if tipo == 'LETRA' else 999)
-                    return (num_val, tem_colisao, t.created_at)
+                    # 2.º Ciclo: a numeração segue a ordem das Secções / Áreas (A, B, C...)
+                    area = ciclo2.ordem_area(t.area) if ciclo2.e_2ciclo(t.grau_ano) else ()
+                    return (area, num_val, tem_colisao, t.created_at)
 
                 turmas_ordenadas = sorted(turmas, key=chave_ordenacao)
 
@@ -919,6 +942,12 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             'renomeadas': renomeadas,
             'detalhes': detalhes
         })
+
+
+def _ordem_grupo(item):
+    """Ordem de (classe, área): no 2.º Ciclo por Secção / Área (A, B, C...); nas outras classes fica como estava."""
+    cls, area = item[0]
+    return (cls, ciclo2.ordem_area(area) if ciclo2.e_2ciclo(cls) else ())
 
 
 def _ordem_natural_turma(t):
@@ -1017,6 +1046,8 @@ def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, crite
     alocados_count = 0
     # Enchimento sequencial: Turma 1 até à capacidade máxima, só depois Turma 2, etc.
     turmas = sorted(turmas, key=lambda t: ((t.grau_ano or ''), _ordem_natural_turma(t)))
+    if any(ciclo2.e_2ciclo(t.grau_ano) for t in turmas):
+        alunos.sort(key=lambda a: ciclo2.ordem_area(a.area))  # estável: mantém o critério dentro de cada área
 
     for aluno in alunos:
         aluno_area = (aluno.area or 'Geral').strip()
@@ -1031,7 +1062,14 @@ def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, crite
 
         # Filtrar turmas que correspondem à área de estudo do aluno
         candidatas = [t for t in turmas if area_corresponde(t.area, aluno_area.lower())]
-        if not candidatas:
+        classe = aluno.classe or grau_ano
+        if ciclo2.e_2ciclo(classe) or any(ciclo2.e_2ciclo(t.grau_ano) for t in candidatas or turmas):
+            # 2.º Ciclo: só turmas da classe e da Secção / Área em que o aluno se matriculou
+            if aluno.classe:
+                candidatas = [t for t in candidatas if (t.grau_ano or '').strip().lower() == aluno.classe.strip().lower()]
+            if not candidatas or ciclo2.sem_area_para_turma(escola, classe or turmas[0].grau_ano, aluno.area):
+                continue
+        elif not candidatas:
             # Fallback para turmas 'Geral' / 'Ensino Geral' ou todas se a escola não separou por área
             candidatas = [t for t in turmas if (t.area or 'Geral').strip().lower() in ['geral', 'ensino geral', 'tronco comum']] or turmas
 

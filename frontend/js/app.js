@@ -5095,6 +5095,7 @@ window.obterSiglaAreaEstudo = function(areaStr, classeStr = '') {
   if (s.includes('ciencias') && s.includes('desenho')) return 'cd';
   if (s.includes('letras') && s.includes('geografia')) return 'lg';
   if (s.includes('letras') && s.includes('historia')) return 'lh';
+  if (s.includes('comunicacao e ciencias sociais')) return 'lt';
   if (s === 'cg' || s === 'cb' || s === 'cd' || s === 'lg' || s === 'lh' || s === 'eg') return s;
   if (s.includes('ciencias')) return 'cn';
   if (s.includes('letras')) return 'lt';
@@ -6184,7 +6185,7 @@ function aplicarTemaEFundoInstituicao(escola, opcoes = {}) {
       color: ${primaria} !important;
       border-color: ${primaria} !important;
     }
-    .btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary.active {
+    .btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary.active, .btn-check:checked + .btn-outline-primary {
       background-color: ${primaria} !important;
       border-color: ${primaria} !important;
       color: #ffffff !important;
@@ -7732,6 +7733,7 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
         </div>
 
         ${tabelaPreviaHtml}
+        ${resPrevia.sem_area ? `<div class="alert alert-warning py-2 small">${resPrevia.sem_area} aluno(s) do 2.º Ciclo sem Secção / Área não entram nas turmas.</div>` : ''}
 
         <div class="row g-3">
           <div class="col-md-6">
@@ -8361,7 +8363,7 @@ function getBadgeAreaEstudo(area) {
   if (norm === 'Área por definir') {
     return '<span class="badge bg-warning text-dark border border-warning" style="font-size: 0.75rem;"><i class="bi bi-exclamation-circle me-1"></i>Área por definir</span>';
   }
-  if (norm.includes('Letras')) {
+  if (norm.includes('Letras') || norm.includes('Comunicação e Ciências Sociais')) {
     return `<span class="badge border" style="background-color: #f3e8ff; color: #6b21a8; border-color: #d8b4fe !important; font-size: 0.75rem;"><i class="bi bi-book me-1"></i>${norm}</span>`;
   }
   if (norm.includes('Ciências') || norm.includes('Ciencias')) {
@@ -16755,6 +16757,9 @@ function obterDisciplinasPlanoCurricularAlunoDoc(d) {
   }
 
   const areaRaw = String(d.area || alunoObj.area || turmaObj.area || turmaObj.nome || '').toLowerCase();
+  // Categorias do 2.º Ciclo (A1, B2...): o servidor já envia as disciplinas do Plano Curricular da escola
+  const doServidor = Array.isArray(d.disciplinas) ? d.disciplinas : (Array.isArray(alunoObj.disciplinas) ? alunoObj.disciplinas : []);
+  if (/^área de .+ - [abc][1-4]$/.test(areaRaw.trim()) && doServidor.length) return doServidor;
   const opcoesClasse = PLANO_CURRICULAR_MEC_FRONTEND[numClasse] || PLANO_CURRICULAR_MEC_FRONTEND['10'];
   let nomesPlano = null;
 

@@ -1006,7 +1006,7 @@
   },
   "sintese": {
    "*": [
-    "Dashboard",
+    "Síntese do Portal",
     ""
    ]
   },
@@ -2704,14 +2704,21 @@
     "Disciplina (escolha da lista \"Todas Disciplinas de Ensino\")",
     "Código",
     "Carga (h/sem)",
+    "Secção",
+    "Área",
+    "Categoria",
+    "Carga das novas (h/sem)",
     "Área / Secção",
-    "Filtrar disciplinas"
+    "Filtrar disciplinas",
+    "esc(rotulo)"
    ],
    "botoes": [
     "Buscar",
     "Cadastrar",
     "Cancelar",
     "Cadastrar a lista",
+    "Guardar Área / Secção",
+    "Outra área (nome livre)",
     "Guardar Área",
     "Renomear",
     "Eliminar",

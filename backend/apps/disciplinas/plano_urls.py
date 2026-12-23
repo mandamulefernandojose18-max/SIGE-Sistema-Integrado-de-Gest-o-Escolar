@@ -1,10 +1,11 @@
 from django.urls import path
 from .plano_views import (
     PlanoEstruturaView, PlanoClasseView, PlanoAreasView, PlanoAreaDetalheView, PlanoAreaDisciplinasView,
-    PlanoCatalogoView, PlanoCatalogoDetalheView,
+    PlanoCatalogoView, PlanoCatalogoDetalheView, Plano2CicloView,
 )
 
 urlpatterns = [
+    path('2ciclo/', Plano2CicloView.as_view(), name='plano_2ciclo'),
     path('catalogo/', PlanoCatalogoView.as_view(), name='plano_catalogo'),
     path('catalogo/<uuid:pk>/', PlanoCatalogoDetalheView.as_view(), name='plano_catalogo_detalhe'),
     path('estrutura/', PlanoEstruturaView.as_view(), name='plano_estrutura'),

@@ -73,14 +73,19 @@ class FolhaRespostaContextoView(APIView):
             })
         disciplinas = {}
         areas_plano = {}
-        for d in Disciplina.objects.filter(escola=escola, ano_letivo=ano).order_by('nome'):
+        from apps.disciplinas import ciclo2
+        for d in Disciplina.objects.filter(escola=escola, ano_letivo=ano).order_by('nome').prefetch_related('vinculos_area__area'):
             lista = disciplinas.setdefault(d.classe, [])
-            if not any(x['nome'] == d.nome and x['area'] == d.area for x in lista):
-                lista.append({'nome': d.nome, 'area': d.area})
-            if d.area and d.area != 'Geral':
-                areas_plano.setdefault(d.classe, [])
-                if d.area not in areas_plano[d.classe]:
-                    areas_plano[d.classe].append(d.area)
+            # Disciplina de várias categorias do 2.º Ciclo (ex.: História em A1 e A2) aparece em cada uma
+            categorias = [] if d.area == 'Geral' else sorted(
+                v.area.nome for v in d.vinculos_area.all() if ciclo2.categoria_de(v.area.nome))
+            for area in categorias or [d.area]:
+                if not any(x['nome'] == d.nome and x['area'] == area for x in lista):
+                    lista.append({'nome': d.nome, 'area': area})
+                if area and area != 'Geral':
+                    areas_plano.setdefault(d.classe, [])
+                    if area not in areas_plano[d.classe]:
+                        areas_plano[d.classe].append(area)
         # Classes do Plano Curricular entram mesmo sem turmas (permite escolher disciplina e gerar folhas em branco/lista).
         for k in disciplinas:
             classes.setdefault(k, [])

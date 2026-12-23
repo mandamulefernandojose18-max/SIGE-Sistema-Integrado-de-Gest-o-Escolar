@@ -223,7 +223,7 @@ function getBadgeAreaEstudo(area) {
   if (norm === 'Área por definir') {
     return '<span class="badge bg-warning text-dark border border-warning" style="font-size: 0.75rem;"><i class="bi bi-exclamation-circle me-1"></i>Área por definir</span>';
   }
-  if (norm.includes('Letras')) {
+  if (norm.includes('Letras') || norm.includes('Comunicação e Ciências Sociais')) {
     return `<span class="badge border" style="background-color: #f3e8ff; color: #6b21a8; border-color: #d8b4fe !important; font-size: 0.75rem;"><i class="bi bi-book me-1"></i>${norm}</span>`;
   }
   if (norm.includes('Ciências') || norm.includes('Ciencias')) {

@@ -209,6 +209,16 @@ def categorizar_area(area_str, nome_contexto=''):
     sub_area: 'CIENCIAS_BIOLOGIA', 'CIENCIAS_DESENHO', 'CIENCIAS_GEOGRAFIA', 'CIENCIAS_GERAL',
               'LETRAS_GEOGRAFIA', 'LETRAS_HISTORIA', 'LETRAS_GERAL', 'GERAL'
     """
+    # Categorias do 2.º Ciclo: o nome da Área A contém «Ciências», mas é do ramo de Letras
+    from apps.disciplinas import ciclo2
+    par = ciclo2.categoria_de(area_str)
+    if par:
+        return {
+            'A1': ('LETRAS', 'LETRAS_GERAL'), 'A2': ('LETRAS', 'LETRAS_GERAL'),
+            'B1': ('CIENCIAS', 'CIENCIAS_BIOLOGIA'), 'B2': ('CIENCIAS', 'CIENCIAS_GEOGRAFIA'),
+            'B3': ('CIENCIAS', 'CIENCIAS_BIOLOGIA'), 'B4': ('CIENCIAS', 'CIENCIAS_DESENHO'),
+        }.get(par[1]['codigo'], ('GERAL', 'GERAL'))
+
     combinado = f"{area_str or ''} {nome_contexto or ''}"
     norm = normalizar_texto(combinado)
 
@@ -586,9 +596,41 @@ def obter_disciplinas_pauta_exames_1_ciclo(turma):
     return finais
 
 
+def _disciplinas_das_categorias(turma):
+    """10.ª–12.ª com categorias (A1, B2...): valem as disciplinas gravadas no Plano Curricular.
+
+    Turma sem área própria junta as categorias dos seus alunos activos. None = segue a lógica original."""
+    from apps.disciplinas import ciclo2, plano
+
+    if not ciclo2.e_2ciclo(turma.grau_ano):
+        return None
+    areas = [turma.area]
+    if (turma.area or '').strip().lower() in plano.SEM_AREA:
+        areas = list(turma.alunos.filter(status='ATIVO').values_list('area', flat=True).distinct())
+        if not areas or not all(ciclo2.categoria_de(a) for a in areas):
+            return None
+    achadas = {}
+    for area in areas:
+        for d in ciclo2.disciplinas_da_area(turma.escola, turma.grau_ano, area) or []:
+            achadas[d.id] = d
+    if not achadas:
+        return None
+    finais = list(achadas.values())
+    for d in finais:
+        d.nome = MATERIA_NOMES_OFICIAIS.get(identificar_materia_canonica(d)) or d.nome.strip()
+
+    def ordem(d):
+        canon = identificar_materia_canonica(d)
+        posicao = ORDEM_CURRICULAR_CANONICA.index(canon) if canon in ORDEM_CURRICULAR_CANONICA else 999
+        return (posicao, d.nome)
+
+    return sorted(finais, key=ordem)
+
+
 def obter_disciplinas_pauta_turma(turma):
-    """Disciplinas da turma (cadernetas, pautas, exames): lógica original, intacta para todas as classes."""
-    return _obter_disciplinas_pauta_turma_legado(turma)
+    """Disciplinas da turma (cadernetas, pautas, exames)."""
+    das_categorias = _disciplinas_das_categorias(turma)
+    return das_categorias if das_categorias is not None else _obter_disciplinas_pauta_turma_legado(turma)
 
 
 # =====================================================================

@@ -91,7 +91,11 @@ def _disciplinas_do_aluno(user, ano, todos_anos=False):
     else:
         qs = qs.filter(classe=turma.grau_ano)
     comuns = Q(area__iregex=r'^\s*(|geral|ensino geral|tronco comum)\s*$')
-    if area.lower() in _AREAS_COMUNS:
+    from apps.disciplinas import ciclo2
+    gravadas = ciclo2.disciplinas_da_area(aluno.escola, turma.grau_ano, area)
+    if gravadas:
+        qs = qs.filter(id__in=[d.id for d in gravadas])
+    elif area.lower() in _AREAS_COMUNS:
         qs = qs.filter(comuns)
     else:
         # Áreas são texto livre ("Ciências", "Ciências e Letras", "CB"...): compara por ramo/sub-área

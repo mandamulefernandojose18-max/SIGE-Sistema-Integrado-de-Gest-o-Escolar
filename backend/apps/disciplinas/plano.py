@@ -84,6 +84,10 @@ def sincronizar_disciplina(disciplina):
     if vinculos:
         area = vinculos[0].area.nome[:50]
         tem_exame = any(v.tem_exame for v in vinculos)
+        # Tronco comum partilhado pelas categorias do 2.º Ciclo não pertence a uma área só
+        from . import ciclo2
+        if len(vinculos) > 1 and all(ciclo2.categoria_de(v.area.nome) for v in vinculos) and ciclo2.e_tronco_comum(disciplina):
+            area = 'Geral'
     else:
         area = 'Geral'
         tem_exame = False

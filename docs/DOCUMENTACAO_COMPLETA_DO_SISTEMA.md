@@ -543,10 +543,20 @@ Acessível diretamente a partir do ecrã inicial de Login, sem necessidade de au
   2. **Disciplinas da Classe:** filtro *Classe / Nível* → **escolher a disciplina na lista de "Todas Disciplinas de Ensino"** (escreve-se para filtrar; só aparecem as que ainda não estão na classe e não se aceita nome fora da lista) e indicar código e carga horária (o código é único por escola e ano lectivo: o ecrã sugere um código livre que distingue disciplinas parecidas — 3 letras da 1.ª palavra + iniciais das restantes, ex.: Matemática Letras → MATL11, Matemática Ciências → MATC11 — e, se for repetido, a API devolve 400 com a disciplina que já o usa, em vez de erro 500); pesquisa, edição do código/carga e eliminação.
   3. **Áreas / Secções:** cadastrar as áreas ou secções da classe (renomear / eliminar; uma área em uso por turmas não pode ser eliminada).
   4. **Disciplinas por Área:** filtro *Classe / Nível* → *Área / Secção* → lista de **todas as disciplinas cadastradas na classe** com caixa de marcação "pertence a esta área". **Se a classe tem exame**, cada disciplina marcada mostra o seletor **Tem exame? Sim / Não**; se a classe **não** tem exame, a coluna fica desactivada e a API recusa marcar exame.
+- **2.º Ciclo (só 10ª, 11ª e 12ª), no passo 3:** *Secção* → *Área* (preenchida automaticamente) → *Categoria* → disciplinas em botões → **Guardar Área / Secção**.
+  - Secção A, *Área de Comunicação e Ciências Sociais*: A1 (História, Geografia, Língua Francesa ou Línguas Moçambicanas), A2 (História, Geografia, Biologia).
+  - Secção B, *Área de Matemática e Ciências Naturais*: B1 (Biologia, Física, Química), B2 (Geografia, Física, Química), B3 (Biologia, Geografia, Química), B4 (Desenho e Geometria Descritiva, Física, Química).
+  - Secção C, *Área de Artes Visuais e Cénicas*: C1 (Desenho e Geometria Descritiva, Educação Visual, Física), C2 (História, Educação Visual, Artes Cénicas).
+  - Tronco comum: Língua Portuguesa, Língua Inglesa, Matemática, Introdução à Filosofia, TIC, Educação Física; Noções de Empreendedorismo e Agropecuária são opcionais (vêm desmarcadas).
+  - A categoria grava-se como Área/Secção «Área - Código» (ex.: «Área de Comunicação e Ciências Sociais - A1»). Disciplinas já existentes na classe são reaproveitadas; as que faltam são criadas com a carga horária indicada. Áreas com nome livre continuam possíveis.
+  - **Matrícula:** escolhida a Secção / Área, as disciplinas aparecem em botões (tronco comum e categoria): todas marcadas no não repetente; o repetente escolhe.
+  - **Pautas, cadernetas e documentos** destas categorias usam as disciplinas gravadas no plano.
+  - **API:** `GET|POST /api/v1/plano-curricular/2ciclo/` (regras em `apps/disciplinas/ciclo2.py`).
 - **Regras de integridade (servidor):** a disciplina só existe numa classe do plano; uma disciplina de uma área tem de ser da mesma classe; colocar a classe em "Não" retira automaticamente o exame às suas disciplinas.
 - **Este plano condiciona o resto do sistema:**
   - **Turmas** (criar, criar em lote, editar e **Formação Automática**): a classe e a Secção/Área são listas fechadas vindas do plano; a API recusa turmas fora dele (e exige uma área do plano quando a classe tem áreas).
   - **Matrículas:** o seletor de classe só mostra as classes do plano; sem turma, a API recusa classes fora do plano; com turma, o aluno herda classe e área da turma.
+  - **Formação de turmas no 2.º Ciclo (10.ª–12.ª):** as turmas são criadas pela ordem das Secções / Áreas (A1, A2, B1… C2); em cada área a turma seguinte só recebe alunos (e só é criada) depois de a anterior estar completa; o aluno nunca é colocado noutra área nem noutra classe, e sem Secção / Área não é enturmado. «Renumerar turmas» repõe a numeração pela ordem das áreas.
   - **Pautas, notas e exames:** `Disciplina.area` e `Disciplina.tem_exame` são sincronizados a partir da área e do exame definidos no passo 4.
 - **Sem dados fictícios:** uma escola nova começa com o estado vazio explicativo; nada é pré-carregado.
 

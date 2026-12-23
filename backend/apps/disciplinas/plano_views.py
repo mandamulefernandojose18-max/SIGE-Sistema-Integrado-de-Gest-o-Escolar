@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 
 from common.utils.tenant import get_tenant_escola
 from .models import AreaSeccao, AreaSeccaoDisciplina, Disciplina, DisciplinaCatalogo
-from . import plano
+from . import ciclo2, plano
 
 PAPEIS_QUE_EDITAM = {'SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA'}
 
@@ -239,6 +239,44 @@ class PlanoAreaDetalheView(_PlanoBase):
             for d in discs:
                 plano.sincronizar_disciplina(d)
         return Response({'success': True, 'message': 'Área/Secção eliminada.'})
+
+
+class Plano2CicloView(_PlanoBase):
+    """10.ª a 12.ª classe: Secção -> Área -> Categoria -> disciplinas (tronco comum + categoria)."""
+
+    def _classe(self, request, valor):
+        escola = self.escola(request)
+        if not escola:
+            return None, None, self.sem_escola()
+        oficial = plano.nome_classe_oficial(escola, valor)
+        if not oficial:
+            return None, None, self.erro('Esta classe não está cadastrada no Plano Curricular.', status.HTTP_404_NOT_FOUND)
+        if not ciclo2.e_2ciclo(oficial):
+            return None, None, self.erro('As categorias só se aplicam à 10ª, 11ª e 12ª classes.')
+        return escola, oficial, None
+
+    def get(self, request):
+        escola, classe, falha = self._classe(request, request.query_params.get('classe'))
+        if falha:
+            return falha
+        return Response({'success': True, 'data': ciclo2.situacao(escola, classe)})
+
+    def post(self, request):
+        if not self.pode_editar(request):
+            return self.negado()
+        escola, classe, falha = self._classe(request, request.data.get('classe'))
+        if falha:
+            return falha
+        nomes, extras = request.data.get('disciplinas'), request.data.get('extras') or []
+        if not isinstance(nomes, list) or not isinstance(extras, list):
+            return self.erro("Envie a lista 'disciplinas'.")
+        try:
+            area, novas = ciclo2.guardar(escola, classe, request.data.get('categoria'), [str(n) for n in nomes],
+                                         [str(i) for i in extras], request.data.get('carga_horaria'))
+        except ciclo2.Invalido as e:
+            return self.erro(str(e))
+        area = AreaSeccao.objects.prefetch_related('vinculos__disciplina').get(pk=area.pk)
+        return Response({'success': True, 'data': _dados_area(area), 'novas': novas})
 
 
 class PlanoAreaDisciplinasView(_PlanoBase):
