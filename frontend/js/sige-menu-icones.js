@@ -7,6 +7,7 @@
   var ICONES = {
     // Visão e gestão
     'dashboard': ['gestao', 'speedometer2'],
+    'sintese': ['gestao', 'speedometer2'],
     'saas': ['gestao', 'buildings-fill'],
     'gestor-planos': ['gestao', 'layers-fill'],
     'administradores-escolas': ['gestao', 'person-badge-fill'],

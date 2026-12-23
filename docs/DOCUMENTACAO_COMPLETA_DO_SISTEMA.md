@@ -2683,16 +2683,30 @@ No ecrã **Turmas & Capacidade** há o cartão «Proteger as notas», ligado de 
 - Turmas sem notas eliminam-se como antes.
 - Uma turma eliminada fica na Lixeira 30 dias, com as notas. Ao restaurá-la, os alunos que saíram por causa da eliminação **voltam a ser colocados nela** (v2.10.4), desde que continuem sem turma, na mesma classe e sem matrícula em ano posterior; a mensagem diz quantos voltaram.
 
-## Síntese do Portal: o dashboard de cada portal (v2.11.0)
+## Dashboard de cada portal (v2.11.0; gráficos na v2.12.0)
 
 Cada um dos portais resume num só ecrã **todas** as suas páginas, com números reais da escola.
 
 | Portal | Onde aparece |
 |---|---|
 | Direcção, Secretaria, Finanças (e Super Admin a inspeccionar uma escola) | No **Painel**, por baixo dos cartões e gráficos já existentes |
-| Sector Pedagógico, Professor, Aluno/Encarregado, Super Admin | Página **Síntese do Portal**, a primeira do menu e a página de entrada |
+| Sector Pedagógico, Professor, Aluno/Encarregado, Super Admin | Página **Dashboard**, a primeira do menu e a página de entrada |
 
 - **Conteúdo:** número de áreas, áreas a pedir atenção, áreas sem registos, tabela «Merece atenção», um cartão por página (agrupado por categoria, abre a página) e botão Imprimir (Times New Roman).
+**Gráficos (v2.12.0)**, desenhados com Chart.js, cada um com tooltip e «Ver tabela»; sem registos mostra «Sem registos». Definidos em `backend/apps/dashboard/graficos.py` (campo `graficos` da API):
+
+| Portal | Gráficos |
+|---|---|
+| Direcção | Alunos por classe, género, médias positivas/negativas por trimestre, presenças e faltas, propinas por mês, receitas e despesas |
+| Sector Pedagógico | Alunos por classe, género, médias por trimestre, presenças e faltas |
+| Secretaria | Alunos por classe, género, transferências por estado, presenças e faltas |
+| Professor | Género, médias por trimestre, presenças e faltas (só as suas turmas) |
+| Aluno/Encarregado | Média por disciplina (só o publicado), presenças e faltas, cobranças por estado |
+| Finanças | Propinas por mês, cobranças por estado, receitas e despesas |
+| Super Admin | Instituições por estado, faturas por estado, acessos nos últimos 7 dias |
+
+No Painel da Direcção, Secretaria e Finanças não se repetem os gráficos de receitas por mês e de género que já lá estavam.
+
 - **Ano lectivo:** escolhe-se e clica-se em Buscar (o Super Admin não filtra por ano).
 - **Permissões:** o docente só conta as suas turmas; o aluno e o encarregado só o próprio registo e as notas publicadas; páginas de cargo ou fora do plano não aparecem.
 - **API:** `GET /api/v1/dashboard/sintese/?ano_letivo=AAAA` (o encarregado indica `aluno_id`). Resposta: `{painel, ano_letivo, itens: {pagina: [{r, v, t, m}]}, falhas}`.

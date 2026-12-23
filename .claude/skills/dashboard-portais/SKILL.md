@@ -3,7 +3,7 @@ name: dashboard-portais
 description: Usar SEMPRE que se acrescentar, alterar, renomear, mover ou retirar uma funcionalidade, página, menu, perfil ou portal do SIGE (MENUS_POR_PAINEL, pages/, js/modules/, rotas, novas APIs com dados próprios). Obriga a actualizar na mesma alteração o dashboard / Síntese de cada portal afectado. Regra inquebrável, verificada por teste que bloqueia o deploy.
 ---
 
-# Dashboard / Síntese de cada portal
+# Dashboard de cada portal (ids internos: `sintese`)
 
 Cada portal resume **todas** as suas funcionalidades. Uma funcionalidade sem lugar na síntese está incompleta.
 
@@ -21,6 +21,9 @@ Cada portal resume **todas** as suas funcionalidades. Uma funcionalidade sem lug
 
 1. **Página nova no menu:** acrescentar o id em `PORTAIS` para cada portal que a mostra e escrever o indicador em
    `INDICADORES`. O cartão aparece sozinho no ecrã; os números não.
+- **Gráficos:** funcionalidade com distribuição ou evolução própria ganha (ou actualiza) um gráfico em
+  `backend/apps/dashboard/graficos.py` (categorias limitadas; finanças só para Direcção e Finanças) e um teste.
+
 2. **Página alterada** (novo estado, novo fluxo, nova pendência): rever o indicador. O que passa a pedir acção usa
    `v(rótulo, n, 'alerta')` para entrar em «Merece atenção».
 3. **Página retirada ou renomeada:** retirar ou renomear em `PORTAIS` e `INDICADORES`.

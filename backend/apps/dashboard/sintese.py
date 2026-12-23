@@ -1,4 +1,4 @@
-"""Síntese do Portal: um indicador real por cada página de cada portal.
+"""Dashboard de cada portal (antes «Síntese do Portal»): um indicador real por cada página, mais os gráficos (graficos.py).
 
 Regra (skill `dashboard-portais`): página nova ou alterada num menu do frontend tem de ter aqui a sua entrada em
 PORTAIS e o seu indicador em INDICADORES. `tests/test_sintese_portais.py` compara isto com os menus de `js/app.js`
@@ -150,6 +150,15 @@ class Contexto:
                 pares |= Q(turma_id=t, disciplina_id=d)
             qs = qs.filter(pares)
         return qs
+
+    def notas_publicadas(self):
+        """Médias do próprio aluno nos trimestres publicados; None quando a Direcção não publicou."""
+        pub, permitido = self.escola.resolver_publicacao_notas()[:2]
+        if not permitido or pub == 'NENHUM':
+            return None
+        notas = self.do_ambito(self.notas.filter(media_final__isnull=False))
+        visiveis = {'1_TRIMESTRE': ['1_TRIMESTRE'], '2_TRIMESTRE': ['1_TRIMESTRE', '2_TRIMESTRE']}.get(pub)
+        return notas.filter(periodo__in=visiveis) if visiveis else notas
 
     @cached_property
     def pagamentos(self):
@@ -525,13 +534,9 @@ def i_aluno_perfil(c):
 
 def i_aluno_notas(c):
     """Só o que a Direcção publicou: o resumo nunca revela notas por publicar."""
-    pub, permitido = c.escola.resolver_publicacao_notas()[:2]
-    if not permitido or pub == 'NENHUM':
+    notas = c.notas_publicadas()
+    if notas is None:
         return [v('Notas', 'Não publicadas')]
-    notas = c.do_ambito(c.notas.filter(media_final__isnull=False))
-    visiveis = {'1_TRIMESTRE': ['1_TRIMESTRE'], '2_TRIMESTRE': ['1_TRIMESTRE', '2_TRIMESTRE']}.get(pub)
-    if visiveis:
-        notas = notas.filter(periodo__in=visiveis)
     return [v('Médias publicadas', notas.count()), v('Negativas', notas.filter(media_final__lt=10).count(), 'alerta')]
 
 
@@ -609,4 +614,6 @@ def sintese(painel, user, escola, ano, aluno=None):
         except Exception:
             logger.exception('Síntese do portal: falhou o indicador %s (%s)', pagina, painel)
             falhas.append(pagina)
-    return {'painel': painel, 'ano_letivo': str(ano), 'itens': itens, 'falhas': falhas}
+    from .graficos import graficos
+    lista, falhas_graficos = graficos(contexto)
+    return {'painel': painel, 'ano_letivo': str(ano), 'itens': itens, 'graficos': lista, 'falhas': falhas + falhas_graficos}

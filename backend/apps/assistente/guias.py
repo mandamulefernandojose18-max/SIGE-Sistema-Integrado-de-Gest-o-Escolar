@@ -59,10 +59,14 @@ GUIAS = [
               'Proteger as notas (ligado de origem): enquanto estiver ligado, uma turma com notas não pode ser eliminada. Só a Direcção usa os botões «Desproteger notas» e «Proteger notas»; '
               'uma turma eliminada fica na Lixeira 30 dias, com as notas; ao restaurá-la, os alunos que continuam sem turma, na mesma classe, voltam a ser colocados nela.'},
     {'id': 'plano_curricular', 'destino': 'plano-curricular', 'rotulo': 'Abrir Plano Curricular',
-     'chaves': [' plano curricular', ' cadastrar disciplina', ' adicionar disciplina', ' classe tem exame', ' areas e seccoes'],
+     'chaves': [' plano curricular', ' cadastrar disciplina', ' adicionar disciplina', ' classe tem exame', ' areas e seccoes', ' categoria a1', ' seccao a ', ' letras com biologia', ' disciplinas da categoria'],
      'texto': 'O Plano Curricular (Área Pedagógica) é uma só página com 4 passos: 1) Classe/Nível e se tem exame; 2) Disciplinas da classe, escolhidas do catálogo "Todas Disciplinas de Ensino"; '
               '3) Áreas/Secções; 4) Disciplinas por área (com "Tem exame?" quando a classe tem exame). Edita a Direcção, o DAP e a Chefe de Secretaria; os restantes só consultam. '
-              'Este plano condiciona turmas, matrículas, pautas e exames.'},
+              'Este plano condiciona turmas, matrículas, pautas e exames. '
+              'Na 10ª, 11ª e 12ª classes, no passo 3 escolhe-se a Secção (A, B ou C), a Área preenche-se sozinha e escolhe-se a Categoria (A1, A2, B1 a B4, C1 ou C2); '
+              'o nome fica, por exemplo, "Área de Comunicação e Ciências Sociais - A1". As disciplinas (tronco comum e da categoria) marcam-se nos botões e grava-se em "Guardar Área / Secção"; '
+              'as que faltarem na classe são criadas com a carga horária indicada. "Outra área (nome livre)" continua disponível. '
+              'Na matrícula, ao escolher essa Secção / Área, as disciplinas aparecem em botões: todas marcadas para o aluno não repetente; o repetente escolhe as que vai frequentar.'},
     {'id': 'alocacao_docente', 'destino': 'professores', 'rotulo': 'Abrir Atribuição & Docentes',
      'chaves': [' alocacao', ' alocar professor', ' atribuir disciplina', ' carga horaria do professor', ' horas extras', ' carreira'],
      'texto': 'Em Atribuição & Docentes (DAP e Administrador) associa-se Professor + Turma + Disciplina; isso cria automaticamente as grelhas dos 3 trimestres da caderneta. '
@@ -253,9 +257,9 @@ GUIAS = [
               'Na configuração guiada o sistema abre a página da primeira etapa que pode resolver e mantém no topo de todas as páginas uma faixa com o que falta e os passos; '
               'quando grava e a etapa fica concluída, o sistema avisa e propõe logo a seguinte (também pode carregar em «Já fiz: verificar e avançar») («Saltar esta etapa» e «Sair do guia» também estão lá), até aparecer «Configuração concluída». '
               'O botão Verificar de novo actualiza o estado depois de resolver uma etapa.'},
-    {'id': 'sintese_guia', 'destino': 'sintese', 'rotulo': 'Abrir a Síntese do Portal',
-     'chaves': [' sintese do portal', ' sintese', ' resumo do portal', ' resumo do meu portal', ' resumo de tudo', ' relatorio do portal'],
-     'texto': 'A Síntese do Portal resume num só ecrã todas as páginas do seu portal com números reais: quantas áreas tem, o que merece atenção (a vermelho) e o que ainda não tem registos. '
+    {'id': 'sintese_guia', 'destino': 'sintese', 'rotulo': 'Abrir o Dashboard',
+     'chaves': [' dashboard do portal', ' meu dashboard', ' graficos do portal', ' sintese do portal', ' sintese', ' resumo do portal', ' resumo do meu portal', ' resumo de tudo', ' relatorio do portal'],
+     'texto': 'O Dashboard resume num só ecrã, com gráficos e números reais, todas as páginas do seu portal: quantas áreas tem, o que merece atenção (a vermelho) e o que ainda não tem registos. '
               'Nos portais do Sector Pedagógico, Professor, Aluno/Encarregado e Super Admin é a primeira página; na Direcção, Secretaria e Finanças aparece no Painel, por baixo dos cartões e gráficos. '
               'Escolha o ano lectivo e clique em Buscar (o Super Admin não precisa de ano). Cada cartão abre a respectiva página e o botão Imprimir tira o relatório. '
               'Só aparecem as páginas que o seu perfil e o plano da escola permitem.'},
@@ -550,7 +554,7 @@ GUIAS = [
 # "Onde fica X?" — id do ecrã → (rótulo, palavras-chave normalizadas)
 NAVEGACAO = {
     'dashboard': ('o Painel', [' painel', ' dashboard', ' inicio']),
-    'sintese': ('a Síntese do Portal', [' sintese', ' resumo do portal']),
+    'sintese': ('o Dashboard', [' sintese', ' resumo do portal']),
     'alunos': ('Alunos & Matrículas', [' alunos', ' matriculas']),
     'turmas': ('Turmas', [' turmas']),
     'horarios': ('Horários', [' horario', ' horarios']),

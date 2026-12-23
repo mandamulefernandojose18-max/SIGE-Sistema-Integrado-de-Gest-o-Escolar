@@ -2816,10 +2816,10 @@ const MENUS_POR_PAINEL = {
   }
 });
 
-// Síntese do Portal: os portais sem «dashboard» próprio ganham a sua, no topo do menu (skill dashboard-portais).
+// Dashboard: os portais sem «dashboard» próprio ganham o seu, no topo do menu (skill dashboard-portais).
 ['painel-superadmin', 'painel-pedagogico', 'painel-professor', 'painel-aluno'].forEach(p => {
   const menu = MENUS_POR_PAINEL[p];
-  if (menu && !menu.some(m => m.id === 'sintese')) menu.unshift({ id: 'sintese', titulo: 'Síntese do Portal', icone: 'bi-clipboard-data text-primary', categoria: menu[0].categoria });
+  if (menu && !menu.some(m => m.id === 'sintese')) menu.unshift({ id: 'sintese', titulo: 'Dashboard', icone: 'bi-clipboard-data text-primary', categoria: menu[0].categoria });
 });
 
 // Alertas proactivos do Assistente (dados reais, só leitura): contador no menu e painel "Merece atenção" no assistente.

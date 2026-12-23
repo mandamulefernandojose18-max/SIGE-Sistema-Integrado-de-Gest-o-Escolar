@@ -17,6 +17,7 @@ from apps.alunos.models import Aluno
 from apps.dashboard.sintese import INDICADORES, PAGINAS_DE_RESUMO, PAINEL_POR_ROLE, PORTAIS
 from apps.professores.models import Professor
 from apps.tenants.models import Escola, Plano
+from apps.turmas.models import Turma
 
 FRONTEND = Path(__file__).resolve().parents[2] / 'frontend' / 'js'
 
@@ -125,3 +126,21 @@ def test_superadmin_a_inspeccionar_e_isolamento_entre_escolas():
     assert res.data['data']['painel'] == 'painel-escola'
     assert res.data['data']['falhas'] == []
     assert res.data['data']['itens']['alunos'][0]['v'] == 1
+
+
+@pytest.mark.django_db
+def test_graficos_com_dados_reais_e_financas_so_para_quem_pode():
+    a = _escola('A')
+    turma = Turma.objects.create(escola=a, nome='A', grau_ano='10ª Classe', ano_letivo='2026')
+    Aluno.objects.create(escola=a, turma=turma, matricula='M1', nome='Aluna', apelido='Teste', genero='F',
+                         data_nascimento='2010-01-01')
+    director = Usuario.objects.create_user(email='dir@sige.mz', password='Senha12345!', role='DIRECTOR_ESCOLA', escola=a)
+    graficos = {g['id']: g for g in _sintese(director).data['data']['graficos']}
+    assert graficos['alunos_classe']['rotulos'] == ['10ª Classe']
+    assert graficos['alunos_classe']['series'][0]['dados'] == [1]
+    assert graficos['genero']['series'][0]['dados'] == [0, 1]
+    assert 'financas_mes' in graficos
+
+    dap = Usuario.objects.create_user(email='dap@sige.mz', password='Senha12345!', role='DAP', escola=a)
+    ids = {g['id'] for g in _sintese(dap).data['data']['graficos']}
+    assert not ids & {'financas_mes', 'receitas_despesas', 'pagamentos_estado'}

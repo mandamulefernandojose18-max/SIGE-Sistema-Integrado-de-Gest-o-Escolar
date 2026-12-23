@@ -1006,7 +1006,7 @@
   },
   "sintese": {
    "*": [
-    "Síntese do Portal",
+    "Dashboard",
     ""
    ]
   },
@@ -4219,7 +4219,7 @@
    "seccoes": [
     "Gestor de Planos SaaS",
     "Mts (Meticais)",
-    "O preço reduz à medida que a instituição cresce.",
+    "Quanto maior for o número de utilizadores da instituição, menor será o custo por utilizador.",
     "esc(p.nome)"
    ],
    "campos": [

@@ -1,4 +1,4 @@
-/* SIGE — Síntese do Portal: o resumo de todas as páginas do portal do utilizador.
+/* SIGE — Dashboard de cada portal: gráficos e resumo de todas as páginas do portal do utilizador.
  *
  * Os cartões saem do próprio menu (MENUS_POR_PAINEL), por isso uma página nova aparece aqui sozinha; os números
  * vêm de GET /api/v1/dashboard/sintese/ (backend/apps/dashboard/sintese.py). Regra: skill `dashboard-portais`.
@@ -7,6 +7,11 @@
   'use strict';
 
   const RESUMO = ['dashboard', 'sintese'];
+  // Cores das séries (paleta validada para daltonismo), em modo claro e escuro.
+  const CORES = { claro: ['#257de0', '#f47230'], escuro: ['#338ced', '#e76624'] };
+  // Na página «dashboard» estes dois já existem por cima (receitas por mês e género): não se repetem.
+  const JA_NO_PAINEL = ['genero', 'financas_mes'];
+  let graficosAbertos = [];
 
   function painelActual() {
     if (state.user?.role === 'SUPERADMIN') return localStorage.getItem('sige_selected_tenant') ? 'painel-escola' : 'painel-superadmin';
@@ -56,18 +61,63 @@
       <i class="bi ${icone} fs-3 ${cor} d-none d-md-inline"></i></div></div></div>`;
   }
 
-  function desenhar(el, painel, dados) {
+  const valorTexto = (g, n) => (g.moeda ? n.toLocaleString('pt-PT') + ' MZN' : n.toLocaleString('pt-PT'));
+
+  function cartaoGrafico(g, i) {
+    const vazio = !g.series.some(s => s.dados.some(n => n));
+    const tabela = vazio ? '' : `<details class="mt-2 small"><summary class="text-muted">Ver tabela</summary>
+      <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th></th>${g.series.map(s => `<th class="text-end">${escapeHtml(s.nome)}</th>`).join('')}</tr></thead>
+      <tbody>${g.rotulos.map((r, k) => `<tr><td>${escapeHtml(r)}</td>${g.series.map(s => `<td class="text-end">${valorTexto(g, s.dados[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+    return `<div class="col-12 col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-body p-3">
+      <h6 class="fw-bold mb-3">${escapeHtml(g.titulo)}</h6>
+      ${vazio ? '<div class="text-muted small fst-italic">Sem registos.</div>'
+        : `<div style="position:relative;height:240px"><canvas data-grafico="${i}" role="img" aria-label="${escapeHtml(g.titulo)}"></canvas></div>`}
+      ${tabela}</div></div></div>`;
+  }
+
+  function pintarGraficos(el, lista) {
+    graficosAbertos.forEach(c => c.destroy());
+    graficosAbertos = [];
+    if (!window.Chart) return;
+    const cores = CORES[document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'escuro' : 'claro'];
+    el.querySelectorAll('canvas[data-grafico]').forEach(tela => {
+      const g = lista[Number(tela.dataset.grafico)];
+      graficosAbertos.push(new Chart(tela, {
+        type: 'bar',
+        data: {
+          labels: g.rotulos,
+          datasets: g.series.map((s, i) => ({ label: s.nome, data: s.dados, backgroundColor: cores[i], borderRadius: 4, maxBarThickness: 36 }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: g.series.length > 1, position: 'bottom' },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${valorTexto(g, c.parsed.y)}` } }
+          },
+          scales: {
+            x: { stacked: g.empilhado, grid: { display: false } },
+            y: { stacked: g.empilhado, beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      }));
+    });
+  }
+
+  function desenhar(el, painel, viewId, dados) {
     const paginas = paginasDoPortal(painel);
     const itens = dados.itens || {};
     const alertas = [];
     paginas.forEach(p => (itens[p.id] || []).forEach(m => { if (m.t === 'alerta') alertas.push({ p, m }); }));
     const semRegistos = paginas.filter(p => (itens[p.id] || []).length && itens[p.id].every(m => m.v === 0)).length;
+    const graficos = (dados.graficos || []).filter(g => viewId !== 'dashboard' || !JA_NO_PAINEL.includes(g.id));
     const grupos = new Map();
     paginas.forEach(p => { if (!grupos.has(p.categoria)) grupos.set(p.categoria, []); grupos.get(p.categoria).push(p); });
 
     el.innerHTML = `
       <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-        <h5 class="fw-bold mb-0"><i class="bi bi-clipboard-data me-2 text-primary"></i>Síntese do Portal${painel === 'painel-superadmin' ? '' : ' — ' + escapeHtml(dados.ano_letivo)}</h5>
+        <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Dashboard${painel === 'painel-superadmin' ? '' : ' — ' + escapeHtml(dados.ano_letivo)}</h5>
         <button type="button" class="btn btn-sm btn-outline-primary no-print" onclick="sigeImprimirSintese()"><i class="bi bi-printer me-1"></i>Imprimir</button>
       </div>
       <div class="row g-3 mb-3">
@@ -75,6 +125,7 @@
         ${resumo('A pedir atenção', new Set(alertas.map(a => a.p.id)).size, alertas.length ? 'text-danger' : 'text-success', 'bi-bell-fill')}
         ${resumo('Sem registos', semRegistos, 'text-secondary', 'bi-inbox-fill')}
       </div>
+      <div class="row g-3 mb-3">${graficos.map(cartaoGrafico).join('')}</div>
       ${alertas.length ? `<div class="card border-0 shadow-sm mb-3"><div class="card-body p-3">
         <h6 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Merece atenção</h6>
         <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0"><tbody>
@@ -83,6 +134,7 @@
         </tbody></table></div></div></div>` : ''}
       ${[...grupos].map(([categoria, lista]) => `<div class="small text-uppercase fw-bold text-muted mt-3 mb-2">${escapeHtml(categoria)}</div>
         <div class="row g-3">${lista.map(p => cartao(p, itens[p.id] || [])).join('')}</div>`).join('')}`;
+    pintarGraficos(el, graficos);
   }
 
   window.sigeImprimirSintese = function () { window.print(); };
@@ -96,15 +148,15 @@
       vista.querySelector('.sige-barra-ano')?.classList.add('d-none');
       vista.querySelector('.sige-conteudo-modulo-dinamico')?.classList.remove('d-none');
     }
-    el.innerHTML = '<div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>A preparar a síntese…</div>';
+    el.innerHTML = '<div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>A preparar o dashboard…</div>';
     try {
       const query = ano ? '?ano_letivo=' + encodeURIComponent(ano) : '';
       const res = await apiFetch('/api/v1/dashboard/sintese/' + query, { noCache: true, ignoreAuthRedirect: true });
       if (!res || !res.success || !res.data) throw new Error(res?.message || 'Sem resposta.');
-      desenhar(el, painel, res.data);
+      desenhar(el, painel, viewId, res.data);
     } catch (err) {
-      console.error('Erro ao carregar a síntese:', err);
-      el.innerHTML = `<div class="alert alert-warning mb-0">${escapeHtml(err.message || 'Não foi possível carregar a síntese.')}</div>`;
+      console.error('Erro ao carregar o dashboard:', err);
+      el.innerHTML = `<div class="alert alert-warning mb-0">${escapeHtml(err.message || 'Não foi possível carregar o dashboard.')}</div>`;
     }
   };
 
