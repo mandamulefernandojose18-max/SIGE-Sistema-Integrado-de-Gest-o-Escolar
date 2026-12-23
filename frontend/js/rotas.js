@@ -25,15 +25,15 @@
 
   // Página inicial de cada perfil (a que o URL /<perfil>/dashboard abre quando o painel não tem um "dashboard" próprio)
   var VIEW_INICIAL_POR_ROLE = {
-    SUPERADMIN: 'saas',
+    SUPERADMIN: 'sintese',
     ADMIN_ESCOLA: 'dashboard',
     DIRECTOR_ESCOLA: 'dashboard',
-    DAP: 'estatisticas-aproveitamento',
+    DAP: 'sintese',
     CHEFE_SECRETARIA: 'dashboard',
     SECRETARIA: 'alunos',
-    PROFESSOR: 'caderneta',
-    ALUNO: 'aluno-perfil',
-    ENCARREGADO: 'aluno-perfil',
+    PROFESSOR: 'sintese',
+    ALUNO: 'sintese',
+    ENCARREGADO: 'sintese',
     FINANCEIRO: 'dashboard'
   };
 

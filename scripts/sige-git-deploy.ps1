@@ -50,6 +50,20 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# SINTESE DOS PORTAIS: nao se publica se um menu e a sintese divergirem (skill dashboard-portais).
+$pySige = Join-Path $PSScriptRoot "..\backend\venv\Scripts\python.exe"
+if (Test-Path $pySige) {
+    Write-Host "  Verificando a Sintese dos portais..." -ForegroundColor Blue
+    Push-Location (Join-Path $PSScriptRoot "..\backend")
+    & $pySige -m pytest tests/test_sintese_portais.py -q
+    $resultadoSintese = $LASTEXITCODE
+    Pop-Location
+    if ($resultadoSintese -ne 0) {
+        Write-Host "  ERRO: a Sintese dos portais esta desactualizada. Ver .claude\skills\dashboard-portais\SKILL.md" -ForegroundColor Red
+        exit 1
+    }
+}
+
 # 1. GIT COMMIT
 Write-Host "[1/5] Verificando e comitando alteracoes locais..." -ForegroundColor Blue
 # A pasta pode ser partilhada por varias sessoes: o que vai ser comitado e sempre mostrado, e so segue com

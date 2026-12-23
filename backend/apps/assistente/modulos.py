@@ -7,6 +7,7 @@ Ao acrescentar um módulo a um painel no frontend, acrescentar também aqui (e c
 """
 
 _COMUM = {'assistente'}
+# Portais sem dashboard próprio: a sua primeira página é a Síntese do Portal.
 
 _DIRECCAO = {
     'dashboard', 'escola', 'assinatura-escola', 'usuarios-senhas', 'auditoria', 'calendario', 'turmas', 'horarios', 'professores',
@@ -25,7 +26,7 @@ _PEDAGOGICO = {
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
     'coordenadores-pedagogicos', 'regras-pedagogicas', 'funcionarios-secretaria', 'categorias-deficiencias', 'prontidao',
     'respostas-homologacao',
-    'percurso', 'planos-de-aula',
+    'percurso', 'planos-de-aula', 'sintese',
 }
 _SECRETARIA = {
     'dashboard', 'alunos', 'transferencias', 'presencas', 'turmas', 'pautas', 'certificados', 'impressao', 'calendario', 'horarios',
@@ -37,14 +38,15 @@ _PROFESSOR = {
     'caderneta', 'presencas', 'sumarios', 'ocorrencias', 'horarios', 'pautas', 'exames', 'provas-anti-ia', 'folha-resposta',
     'estatisticas-aproveitamento', 'material-escolar', 'comunicados', 'minhas-atividades', 'professor-perfil',
     'correcao-provas', 'director-classe', 'director-turma', 'estatistica-pedagogica',
-    'planos-de-aula',
+    'planos-de-aula', 'sintese',
 }
 _ALUNO = {
     'aluno-perfil', 'aluno-notas', 'aluno-faltas', 'aluno-calendario', 'horarios', 'aluno-pagamentos', 'material-escolar', 'comunicados',
+    'sintese',
 }
 _FINANCEIRO = {'dashboard', 'prontidao', 'pagamentos', 'contas-pagamento', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados',
                'respostas-homologacao'}
-_SUPERADMIN = {'saas', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos', 'assistente-relatorio', 'planos-de-aula'}
+_SUPERADMIN = {'saas', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos', 'assistente-relatorio', 'planos-de-aula', 'sintese'}
 
 MODULOS_POR_PERFIL = {
     'SUPERADMIN': _SUPERADMIN | _COMUM,

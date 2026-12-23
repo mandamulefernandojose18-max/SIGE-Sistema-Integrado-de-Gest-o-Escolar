@@ -38,6 +38,11 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
   3. **Executar git push** para o repositório remoto.
   4. **Executar o deploy desacoplado** na VM de produção (`sigesaas.duckdns.org`), validando o funcionamento dos serviços e os atalhos locais `sige`.
 
+### 6. Dashboard / Síntese de cada portal sempre actualizado
+- Cada portal resume **todas** as suas funcionalidades na Síntese do Portal.
+- **SEMPRE** que se acrescentar, alterar, mover ou retirar uma funcionalidade, página, menu, perfil ou portal, usar a skill `dashboard-portais` (`.claude/skills/dashboard-portais/SKILL.md`) e actualizar o indicador **na mesma alteração**.
+- `backend/tests/test_sintese_portais.py` tem de estar verde; falha quando um menu e a síntese divergem e bloqueia o deploy.
+
 ## 📖 Visão Geral do Sistema & Stack
 
 - **Domínio:** Plataforma SaaS Multi-Tenant Corporativa de Gestão Escolar em Moçambique (conformidade com MEC).

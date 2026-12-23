@@ -2434,7 +2434,7 @@ async function iniciarApp() {
       navegarPara(viewDaRota() || 'dashboard');
     } else {
       document.body.classList.remove('inspecionando-escola');
-      navegarPara(viewDaRota() || 'saas');
+      navegarPara(viewDaRota() || 'sintese');
     }
   } else {
     // Utilizador Comum (Escolar, Docente, Aluno, Financeiro):
@@ -2814,6 +2814,12 @@ const MENUS_POR_PAINEL = {
     const item = { id: 'assistente', titulo: 'Assistente Virtual', icone: 'bi-robot text-primary', categoria };
     if (idx >= 0) menu.splice(idx, 0, item); else menu.push(item);
   }
+});
+
+// Síntese do Portal: os portais sem «dashboard» próprio ganham a sua, no topo do menu (skill dashboard-portais).
+['painel-superadmin', 'painel-pedagogico', 'painel-professor', 'painel-aluno'].forEach(p => {
+  const menu = MENUS_POR_PAINEL[p];
+  if (menu && !menu.some(m => m.id === 'sintese')) menu.unshift({ id: 'sintese', titulo: 'Síntese do Portal', icone: 'bi-clipboard-data text-primary', categoria: menu[0].categoria });
 });
 
 // Alertas proactivos do Assistente (dados reais, só leitura): contador no menu e painel "Merece atenção" no assistente.
@@ -3344,7 +3350,7 @@ function sigePintarBadgeAlertas() {
 window.sigeEducando = { id: '', lista: [], carregado: false };
 function sigeComEducando(endpoint) {
   if (typeof endpoint !== 'string' || state.user?.role !== 'ENCARREGADO' || !window.sigeEducando.id) return endpoint;
-  if (!/\/api\/v1\/alunos\/(me\/|perfil\/me)/.test(endpoint) || /[?&]aluno_id=/.test(endpoint)) return endpoint;
+  if (!/\/api\/v1\/(alunos\/(me\/|perfil\/me)|dashboard\/sintese)/.test(endpoint) || /[?&]aluno_id=/.test(endpoint)) return endpoint;
   return endpoint + (endpoint.includes('?') ? '&' : '?') + 'aluno_id=' + encodeURIComponent(window.sigeEducando.id);
 }
 
@@ -3352,7 +3358,7 @@ async function sigeAtualizarBarraEducando(viewId) {
   const container = document.getElementById('conteudo-modulo') || document.querySelector('main.content-area');
   if (!container) return;
   let barra = document.getElementById('sigeBarraEducando');
-  const aplica = state.user?.role === 'ENCARREGADO' && String(viewId).startsWith('aluno-');
+  const aplica = state.user?.role === 'ENCARREGADO' && (String(viewId).startsWith('aluno-') || viewId === 'sintese');
   if (!aplica) { if (barra) barra.style.display = 'none'; return; }
   const E = window.sigeEducando;
   if (!E.carregado) {
@@ -3381,8 +3387,8 @@ async function sigeAtualizarBarraEducando(viewId) {
 window.sigeEscolherEducando = function (id) {
   window.sigeEducando.id = id || '';
   // Cada página volta a pedir o ano lectivo e o "Buscar" para o novo educando (sem misturar dados entre filhos)
-  Object.keys(state.anosPorView || {}).filter(v => v.startsWith('aluno-')).forEach(v => { delete state.anosPorView[v]; });
-  document.querySelectorAll('.modulo-view[id^="view-aluno-"]').forEach(el => el.remove());
+  Object.keys(state.anosPorView || {}).filter(v => v.startsWith('aluno-') || v === 'sintese').forEach(v => { delete state.anosPorView[v]; });
+  document.querySelectorAll('.modulo-view[id^="view-aluno-"], #view-sintese').forEach(el => el.remove());
   const viewId = window._sigeUltimaPagina || 'aluno-perfil';
   if (typeof navegarPara === 'function') navegarPara(viewId);
 };
@@ -4223,7 +4229,7 @@ async function carregarPaginaModulo(painel, viewId) {
   let pastaCarregamento = 'painel-escola';
   if (ARQUIVOS_PROPRIOS[painel] && ARQUIVOS_PROPRIOS[painel].includes(viewId)) {
     pastaCarregamento = painel;
-  } else if (painel === 'painel-superadmin') {
+  } else if (painel === 'painel-superadmin' && viewId !== 'sintese') {
     pastaCarregamento = 'painel-superadmin';
   }
 
@@ -4310,6 +4316,7 @@ async function carregarScriptModulo(painel, viewId) {
   // redefinia carregarDisciplinas() e deixava a página presa em "A carregar...", por isso não é carregado.
   if (viewId === 'disciplinas') return;
   if (viewId.startsWith('estatistica-inicio-') || viewId === 'director-classe') return;  // codigo partilhado em js/estatistica-inicio-ano.js
+  if (viewId === 'sintese') return;   // código partilhado em js/sige-sintese.js
   // Material escolar: nos painéis de escola/professor a lógica vive no app.js (só o aluno tem módulo próprio)
   if (viewId === 'material-escolar' && painel !== 'painel-aluno') return;
   const buildParam = (typeof sigeCurrentBuild === 'function' && sigeCurrentBuild()) || Date.now();
@@ -4541,8 +4548,9 @@ async function navegarPara(viewId) {
 
   let painel;
   if (isSuperAdmin) {
+    if (viewId === 'sintese' && isSuperAdminInspecionando) viewId = 'dashboard';   // a escola inspeccionada tem o seu dashboard
     if (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas'].includes(viewId)
-        || (viewId === 'planos-de-aula' && !isSuperAdminInspecionando)) {   // escolhe a escola no próprio ecrã
+        || (['planos-de-aula', 'sintese'].includes(viewId) && !isSuperAdminInspecionando)) {   // escolhe a escola no próprio ecrã
       painel = 'painel-superadmin';
     } else if (['prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId)) {
       painel = isSuperAdminInspecionando ? 'painel-escola' : 'painel-superadmin';
@@ -4733,6 +4741,7 @@ async function navegarPara(viewId) {
 
 
   // Gatilhos de carregamento específico
+  if (viewId === 'sintese' && painel === 'painel-superadmin') window.sigeCarregarSintese?.('sintese');
   if (viewId === 'dashboard') carregarDashboardGeral(null, false);
   if (viewId === 'assistente' && typeof window.assIniciar === 'function') window.assIniciar();
   if (viewId === 'homologacao' && typeof window.carregarHomologacao === 'function') window.carregarHomologacao();
@@ -23463,7 +23472,10 @@ window.garantirAnosAluno = garantirAnosAluno;
 
 async function executarGatilhosCarregamentoView(viewId, ano) {
   await garantirAnosAluno();
-  if (viewId === 'dashboard') {
+  if (viewId === 'sintese') {
+    await window.sigeCarregarSintese?.('sintese', ano);
+  } else if (viewId === 'dashboard') {
+    window.sigeCarregarSintese?.('dashboard', ano);
     if (typeof carregarDashboardGeral === 'function') await carregarDashboardGeral(ano, true);
   } else if (viewId === 'turmas') {
     if (typeof carregarTurmas === 'function') await carregarTurmas(ano);

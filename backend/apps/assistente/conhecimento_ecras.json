@@ -1004,6 +1004,12 @@
     "Administração Geral SaaS"
    ]
   },
+  "sintese": {
+   "*": [
+    "Síntese do Portal",
+    ""
+   ]
+  },
   "sumarios": {
    "painel-direcao": [
     "Planos de Aula & Sumários",
@@ -3187,6 +3193,11 @@
     "Data"
    ]
   },
+  "painel-escola/sintese": {
+   "botoes": [
+    "Buscar"
+   ]
+  },
   "painel-escola/sumarios": {
    "seccoes": [
     "Planos de Aula & Sumários"
@@ -4207,7 +4218,9 @@
   "painel-superadmin/gestor-planos": {
    "seccoes": [
     "Gestor de Planos SaaS",
-    "Mts (Meticais)"
+    "Mts (Meticais)",
+    "O preço reduz à medida que a instituição cresce.",
+    "esc(p.nome)"
    ],
    "campos": [
     "Mensal",
@@ -4220,18 +4233,22 @@
     "Nome",
     "Código (único, sem espaços)",
     "Descrição",
-    "Preço mensal (Mts)",
+    "Tipo de instituição (o que se conta)",
+    "Destacar (recomendado)",
+    "Trimestral %",
+    "Semestral %",
+    "Anual %",
     "Máx. alunos",
     "Máx. professores",
-    "Desc. trimestral %",
-    "Desc. semestral %",
-    "Desc. anual %",
-    "Destacar (recomendado)"
+    "Instituição",
+    "Número de alunos activos",
+    "Horizonte da estimativa"
    ],
    "botoes": [
     "Exportar PDF",
     "Exportar Excel",
     "Novo plano",
+    "Novo escalão",
     "Novo limite",
     "Ativar todas",
     "Bloquear todas",
@@ -4240,17 +4257,28 @@
     "Completo",
     "Cancelar",
     "Guardar plano",
+    "Fechar",
     "Guardar permissões",
     "Recarregar",
     "Editar",
     "Permissões",
     "p.ativo ? 'Desactivar' : 'Activar'",
     "Eliminar",
-    "Remover"
+    "Remover",
+    "ultimo ? 'Remover o último escalão' : 'Só se remove o último'"
+   ],
+   "colunas": [
+    "u.ativo.toUpperCase()",
+    "esc(cab[0])",
+    "esc(cab[1])"
    ],
    "janelas": [
     "Plano",
+    "Calcule a mensalidade",
     "Permissões"
+   ],
+   "notas": [
+    "Preços e mínimos mensais; o último escalão vai «até ∞» (infinito). O preço de cada período (trimestral, semestral, anual) aplica o desconto definido abaixo."
    ]
   },
   "painel-superadmin/pagamentos-saas": {

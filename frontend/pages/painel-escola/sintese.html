@@ -1,0 +1,19 @@
+<!-- ===================================================================== -->
+<!-- SIGE | Síntese do Portal (partilhada pelos portais sem dashboard próprio) -->
+<!-- O conteúdo é desenhado por js/sige-sintese.js a partir do menu do portal. -->
+<!-- ===================================================================== -->
+<section id="view-sintese" class="modulo-view" style="display: none;">
+  <div class="card p-3 mb-4 no-print border-0 shadow-sm bg-light sige-barra-ano">
+    <div class="d-flex align-items-center">
+      <div class="sige-seletor-ano-box d-flex align-items-center">
+        <select id="sinteseAnoSelect" class="form-select form-select-sm sige-select-ano-lectivo">
+          <option value="" selected>-- Escolha ano Lectivo --</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-sige-buscar-ano" onclick="aoClicarBuscarAnoMestreView('sintese')">
+          Buscar <i class="bi bi-search ms-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="sinteseConteudoDinamico" class="sige-conteudo-modulo-dinamico d-none"></div>
+</section>

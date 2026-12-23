@@ -17,6 +17,7 @@ UUID = r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 LEITURA_PORTAL = [re.compile(p) for p in (
     r'auth/(?!usuarios)[\w/-]*',
     r'health/?',
+    r'dashboard/sintese/?',                           # resumo do próprio portal (a vista limita ao próprio aluno)
     r'geografia(/[\w/-]*)?',
     r'alunos/?',
     rf'alunos/{UUID}/?',

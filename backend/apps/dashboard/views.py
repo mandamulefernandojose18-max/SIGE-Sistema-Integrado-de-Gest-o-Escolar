@@ -11,6 +11,38 @@ from apps.disciplinas.models import Disciplina
 from apps.pagamentos.models import Pagamento
 from apps.tenants.models import Escola
 from common.utils.tenant import get_tenant_escola
+from apps.alunos.educando import aluno_alvo_id
+from .sintese import PAINEL_POR_ROLE, sintese
+
+class SintesePortalView(APIView):
+    """Síntese do portal do utilizador: um número real por cada página a que o seu perfil tem acesso."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        role = getattr(request.user, 'role', '')
+        painel = PAINEL_POR_ROLE.get(role)
+        if not painel:
+            return Response({'success': False, 'message': 'Perfil sem portal.'}, status=403)
+        escola = get_tenant_escola(request)
+        if role == 'SUPERADMIN' and escola:
+            painel = 'painel-escola'   # o Super Admin está a inspeccionar uma escola
+        if painel != 'painel-superadmin' and not escola:
+            return Response({'success': False, 'message': 'Nenhuma escola associada.'}, status=403)
+
+        ano = (request.query_params.get('ano_letivo') or '').strip()[:10]
+        if not ano or ano == 'TODOS':
+            ano = getattr(escola, 'ano_letivo_ativo', None) or timezone.localdate().year
+
+        aluno = None
+        if painel == 'painel-aluno':
+            aluno_id = aluno_alvo_id(request)   # encarregado: o educando escolhido (validado)
+            if aluno_id:
+                aluno = Aluno.objects.select_related('turma').filter(id=aluno_id, escola=escola).first()
+            if not aluno:
+                return Response({'success': False, 'message': 'Aluno não encontrado.'}, status=404)
+
+        return Response({'success': True, 'data': sintese(painel, request.user, escola, str(ano), aluno)})
+
 
 class DashboardOverviewView(APIView):
     permission_classes = [IsAuthenticated]

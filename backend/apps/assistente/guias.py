@@ -253,6 +253,12 @@ GUIAS = [
               'Na configuração guiada o sistema abre a página da primeira etapa que pode resolver e mantém no topo de todas as páginas uma faixa com o que falta e os passos; '
               'quando grava e a etapa fica concluída, o sistema avisa e propõe logo a seguinte (também pode carregar em «Já fiz: verificar e avançar») («Saltar esta etapa» e «Sair do guia» também estão lá), até aparecer «Configuração concluída». '
               'O botão Verificar de novo actualiza o estado depois de resolver uma etapa.'},
+    {'id': 'sintese_guia', 'destino': 'sintese', 'rotulo': 'Abrir a Síntese do Portal',
+     'chaves': [' sintese do portal', ' sintese', ' resumo do portal', ' resumo do meu portal', ' resumo de tudo', ' relatorio do portal'],
+     'texto': 'A Síntese do Portal resume num só ecrã todas as páginas do seu portal com números reais: quantas áreas tem, o que merece atenção (a vermelho) e o que ainda não tem registos. '
+              'Nos portais do Sector Pedagógico, Professor, Aluno/Encarregado e Super Admin é a primeira página; na Direcção, Secretaria e Finanças aparece no Painel, por baixo dos cartões e gráficos. '
+              'Escolha o ano lectivo e clique em Buscar (o Super Admin não precisa de ano). Cada cartão abre a respectiva página e o botão Imprimir tira o relatório. '
+              'Só aparecem as páginas que o seu perfil e o plano da escola permitem.'},
     {'id': 'guias_marcha_guia', 'destino': 'guias-marcha', 'rotulo': 'Abrir Guias de Marcha',
      'chaves': [' guia de marcha', ' guias de marcha', ' guia de ferias', ' guia de orientacao', ' guia de servico', ' emitir guia de marcha'],
      'texto': 'Em Guias de Marcha (portal da Secretaria) emite em PDF as guias dos funcionários (docentes, Secretaria e Direcção). '
@@ -544,6 +550,7 @@ GUIAS = [
 # "Onde fica X?" — id do ecrã → (rótulo, palavras-chave normalizadas)
 NAVEGACAO = {
     'dashboard': ('o Painel', [' painel', ' dashboard', ' inicio']),
+    'sintese': ('a Síntese do Portal', [' sintese', ' resumo do portal']),
     'alunos': ('Alunos & Matrículas', [' alunos', ' matriculas']),
     'turmas': ('Turmas', [' turmas']),
     'horarios': ('Horários', [' horario', ' horarios']),
