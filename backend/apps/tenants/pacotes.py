@@ -218,7 +218,7 @@ def tabela_precos(pacote):
 def normalizar_escaloes(lista):
     """
     Valida e normaliza os escalões de volume. Devolve a lista limpa ou levanta ValueError com a mensagem para o utilizador.
-    Regras: começa em 1; cada escalão começa logo a seguir ao anterior; só o último é «ou mais» (ate nulo); valores >= 0.
+    Regras: começa em 1; cada escalão começa logo a seguir ao anterior; só o último vai «até ∞» (ate nulo); valores >= 0.
     """
     if not isinstance(lista, list):
         raise ValueError('Os escalões devem ser uma lista.')
@@ -236,7 +236,7 @@ def normalizar_escaloes(lista):
         if de != esperado:
             raise ValueError(f'Escalão {i}: deve começar em {esperado} (sem lacunas nem sobreposição com o anterior).')
         if ate is None and i != len(lista):
-            raise ValueError(f'Escalão {i}: só o último escalão pode ficar sem fim («ou mais»).')
+            raise ValueError(f'Escalão {i}: só o último escalão pode ficar sem fim («até ∞»).')
         if ate is not None and ate < de:
             raise ValueError(f'Escalão {i}: o fim ({ate}) não pode ser inferior ao início ({de}).')
         if tarifa < 0 or minimo < 0:
@@ -244,7 +244,7 @@ def normalizar_escaloes(lista):
         limpo.append({'de': de, 'ate': ate, 'preco_unidade': float(tarifa), 'minimo_mensal': float(minimo)})
         esperado = (ate + 1) if ate is not None else None
     if limpo and limpo[-1]['ate'] is not None:
-        raise ValueError('O último escalão deve ficar «ou mais» (sem fim), para cobrir qualquer número de alunos.')
+        raise ValueError('O último escalão deve ir «até ∞» (sem fim), para cobrir qualquer número de alunos.')
     return limpo
 
 

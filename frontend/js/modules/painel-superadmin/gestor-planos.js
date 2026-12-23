@@ -57,7 +57,7 @@
   var UNID = { aluno: { sg: 'aluno', pl: 'alunos', ativo: 'alunos activos' }, formando: { sg: 'formando', pl: 'formandos', ativo: 'formandos activos' } };
   var PER_ROT = { mensal: 'mensal', trimestral: 'trimestral', semestral: 'semestral', anual: 'anual' };
   var PER_SUF = { mensal: 'mês', trimestral: 'trimestre', semestral: 'semestre', anual: 'ano' };
-  function faixa(e) { return e.ate == null ? fmt(e.de) + ' ou mais' : fmt(e.de) + ' a ' + fmt(e.ate); }
+  function faixa(e) { return e.ate == null ? fmt(e.de) + ' até ∞' : fmt(e.de) + ' a ' + fmt(e.ate); }
   function periodoActual() { return (document.querySelector('input[name="gpPeriodo"]:checked') || {}).value || 'mensal'; }
 
   // Painel-resumo: valor inicial por unidade e tarifas mínimas, tudo calculado dos planos reais com escalões.
@@ -215,7 +215,7 @@
     var cabEd = escEd.length ? '<div class="gp-ed-linha small fw-semibold text-muted text-uppercase"><div>Início</div><div>Fim</div><div>Preço por ' + u.sg + '</div><div>Mínimo mensal</div><div></div></div>' : '';
     document.getElementById('gpEscaloes').innerHTML = cabEd + escEd.map(function (e, i) {
       var ultimo = i === escEd.length - 1;
-      var html = '<div class="gp-ed-linha"><div class="gp-ed-de">' + fmt(de) + (ultimo ? ' <span class="gp-ed-ou">ou mais</span>' : ' a') + '</div>' +
+      var html = '<div class="gp-ed-linha"><div class="gp-ed-de">' + fmt(de) + (ultimo ? ' <span class="gp-ed-ou">até ∞</span>' : ' a') + '</div>' +
         (ultimo ? '<div class="gp-ed-ou">' + esc(u.ativo) + '</div>' : '<input type="number" min="' + de + '" class="form-control form-control-sm gpe-ate" placeholder="Até" value="' + esc(e.ate == null ? '' : e.ate) + '">') +
         '<input type="number" min="0" step="0.01" class="form-control form-control-sm gpe-preco" placeholder="Preço por ' + u.sg + '" value="' + esc(e.preco_unidade == null ? '' : e.preco_unidade) + '">' +
         '<input type="number" min="0" step="0.01" class="form-control form-control-sm gpe-min" placeholder="Mínimo mensal" value="' + esc(e.minimo_mensal == null ? '' : e.minimo_mensal) + '">' +
