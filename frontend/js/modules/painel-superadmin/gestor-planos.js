@@ -78,7 +78,7 @@
       return '<div class="gp-hero-col"><h6>' + (u === 'formando' ? 'Centros de formação' : 'Escolas') + '</h6><b>' + fmt(porUnid[u].ini) + ' MT</b><span>por ' + UNID[u].sg + ' activo por ' + PER_SUF[per] + '</span></div>';
     }).join('');
     var ate = Object.keys(porUnid).map(function (u) { return fmt(porUnid[u].fim) + ' MT por ' + UNID[u].sg; }).join(' e ');
-    el.innerHTML = '<div class="gp-hero-topo">' + cols + '</div><div class="gp-hero-faixa"><strong>O preço unitário diminui à medida que o número de utilizadores aumenta</strong><small>Tarifas que podem chegar a ' + esc(ate) + '.</small></div>';
+    el.innerHTML = '<div class="gp-hero-topo">' + cols + '</div><div class="gp-hero-faixa"><strong>O preço unitário diminui à medida que o número de utilizadores aumenta.</strong><small>Tarifas que podem chegar a ' + esc(ate) + '.</small></div>';
     el.style.display = '';
   }
 
