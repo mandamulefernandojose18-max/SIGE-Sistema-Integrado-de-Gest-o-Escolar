@@ -94,7 +94,7 @@
     var limites = '<span class="gp-meta"><i class="bi bi-people"></i>até ' + fmt(p.limite_alunos) + ' ' + u.pl + '</span><span class="gp-meta"><i class="bi bi-person-workspace"></i>até ' + fmt(p.limite_professores) + ' professores</span>';
     var n = (p.funcionalidades || []).length;
     return '<div class="col-12 col-lg-6"><div class="gp-esc' + (laranja ? ' gp-tom-laranja' : '') + (p.ativo ? '' : ' gp-inactivo') + '">' +
-      '<div class="gp-esc-topo"><div><div class="gp-esc-eyebrow">' + esc(String(p.codigo).replace(/[-_]+/g, ' ')) +
+      '<div class="gp-esc-topo"><div><div class="gp-esc-eyebrow">' + esc(((window.SIGE_CONFIG && window.SIGE_CONFIG.NOME_SISTEMA) || 'SIGE') + ' ' + String(p.codigo).replace(/[-_]+/g, ' ')) +
         '<span class="gp-pilula">' + (p.ativo ? 'Activo' : 'Inactivo') + '</span>' + (p.recomendado ? '<span class="gp-pilula gp-rec"><i class="bi bi-star-fill me-1"></i>Recomendado</span>' : '') + '</div>' +
         '<h3 class="gp-esc-nome">' + esc(p.nome) + '</h3>' + (p.descricao ? '<p class="gp-esc-desc">' + esc(p.descricao) + '</p>' : '') + '</div>' +
         '<div class="gp-esc-inicial"><b>' + fmt(ini) + ' MT</b><span>valor inicial por ' + u.sg + (per !== 'mensal' ? ' /' + PER_SUF[per] : '') + '</span></div></div>' +

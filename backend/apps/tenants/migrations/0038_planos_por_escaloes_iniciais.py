@@ -25,8 +25,8 @@ def criar_planos(apps, schema_editor):
     Pacote = apps.get_model('tenants', 'Pacote')
     funcs = [c for c in CHAVES_FUNCIONALIDADES if c not in FUNCIONALIDADES_OCULTAS]
     planos = [
-        ('softgenial-escolar', 'Escolas, colégios e liceus', 'Preço por aluno activo, por escala de volume.', 'aluno', ESCOLAR),
-        ('softgenial-centros', 'Centros de formação', 'Preço por formando activo, por escala de volume.', 'formando', CENTROS),
+        ('escolar', 'Escolas, colégios e liceus', 'Preço por aluno activo, por escala de volume.', 'aluno', ESCOLAR),
+        ('centros', 'Centros de formação', 'Preço por formando activo, por escala de volume.', 'formando', CENTROS),
     ]
     for ordem, (codigo, nome, descricao, unidade, escaloes) in enumerate(planos):
         Pacote.objects.get_or_create(codigo=codigo, defaults={
