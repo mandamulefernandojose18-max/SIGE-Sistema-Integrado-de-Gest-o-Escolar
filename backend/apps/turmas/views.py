@@ -61,8 +61,13 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         if msg_limite:
             raise drf_serializers.ValidationError({'limite': msg_limite})
 
-        extra_kwargs = {'escola': escola,
-                        'ano_letivo': formacao.ano_do_pedido(escola, self.request.data.get('ano_letivo'))}
+        ano_letivo = formacao.ano_do_pedido(escola, self.request.data.get('ano_letivo'))
+        incompleta = formacao.turma_incompleta(escola, serializer.validated_data.get('grau_ano'),
+                                               serializer.validated_data.get('area'), ano_letivo)
+        if incompleta:
+            raise drf_serializers.ValidationError({'area': formacao.mensagem_turma_incompleta(incompleta)})
+
+        extra_kwargs = {'escola': escola, 'ano_letivo': ano_letivo}
         user_role = getattr(self.request.user, 'role', '')
         pode_homologar = (user_role in ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA']) or getattr(self.request.user, 'is_superuser', False)
         homologar_imediato = bool(self.request.data.get('homologar_directores')) and pode_homologar
@@ -382,9 +387,23 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         distribuir_auto = request.data.get('distribuir_automaticamente', False)
         criterio = request.data.get('criterio', 'IDADE_ASC')
 
-        import re as _re
+        if ciclo2.e_2ciclo(grau_ano) and formacao.especifica(area):
+            incompleta = formacao.turma_incompleta(escola, grau_ano, area, ano_letivo)
+            if incompleta:
+                return Response({'success': False, 'message': formacao.mensagem_turma_incompleta(incompleta)},
+                                status=status.HTTP_400_BAD_REQUEST)
+            pendentes = 0
+            if distribuir_auto and ano_letivo == formacao.ano_activo(escola):
+                pendentes = sum(1 for a in _filtrar_alunos(formacao.candidatos(escola)[0], grau_ano, None)
+                                if (a.area or '').strip().lower() == area.strip().lower())
+            maximo = max(1, -(-pendentes // capacidade_maxima))
+            if quantidade > maximo:
+                return Response({'success': False, 'message': (
+                    f'No 2.º Ciclo a turma seguinte só se forma depois de a anterior estar completa: '
+                    f'nesta área pode criar {maximo} turma(s) ({pendentes} aluno(s) por enturmar, máximo {capacidade_maxima}).')},
+                    status=status.HTTP_400_BAD_REQUEST)
 
-        from .utils import extrair_identificador_turma, obter_proximo_numero_turma_classe
+        from .utils import obter_proximo_numero_turma_classe
 
         criadas = []
         letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'

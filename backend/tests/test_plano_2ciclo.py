@@ -130,6 +130,29 @@ class TestPlano2Ciclo:
         assert r.status_code == 200, r.data
         assert [a for _, a, _ in self._turmas()] == [A1, A1, A1, B4, B4]
 
+    def test_turma_seguinte_da_area_so_com_a_anterior_completa(self):
+        self._guardar('A1', TRONCO + ['História'])
+        self._guardar('B4', TRONCO + ['Física'])
+        url = '/api/v1/escola-admin/turmas'
+        lote = lambda **extra: self.client.post(f'{url}/criar-lote', {
+            'grau_ano': '11ª Classe', 'area': A1, 'capacidade_maxima': 2, 'quantidade': 1, **extra}, format='json')
+        uma = lambda nome, area: self.client.post(url, {
+            'nome': nome, 'grau_ano': '11ª Classe', 'area': area, 'capacidade_maxima': 2}, format='json')
+
+        assert lote(quantidade=2).status_code == 400 and not Turma.objects.filter(escola=self.escola).exists()
+        assert lote().status_code == 201
+        assert lote().status_code == 400
+        assert uma('Turma 2', A1).status_code == 400
+        assert uma('Turma 2', B4).status_code == 201          # a regra é por área
+
+        self._alunos(A1, 2, 'c')
+        assert self._formar().status_code == 200                # completa a Turma 1
+        self._alunos(A1, 3, 'd')
+        assert lote(quantidade=3, distribuir_automaticamente=True).status_code == 400
+        r = lote(quantidade=2, distribuir_automaticamente=True)
+        assert r.status_code == 201, r.data
+        assert [n for _, a, n in self._turmas() if a == A1] == [2, 2, 1]
+
     def test_distribuicao_nunca_poe_o_aluno_noutra_area(self):
         self._guardar('A1', TRONCO + ['História'])
         turma = Turma.objects.create(escola=self.escola, nome='Turma 1', grau_ano='11ª Classe', area=A1, ano_letivo='2026')

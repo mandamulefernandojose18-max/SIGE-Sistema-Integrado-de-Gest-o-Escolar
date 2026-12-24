@@ -5,7 +5,7 @@ resultado lançado ou da renovação, nunca do cadastro antigo); quem nunca freq
 """
 import datetime
 
-from apps.alunos.area import especifica
+from apps.alunos.area import especifica  # também usado pelas views
 from apps.alunos.models import Aluno
 
 
@@ -77,6 +77,28 @@ def colocar(aluno, turma):
     aluno.save()
     Matricula.objects.filter(aluno=aluno, ano_lectivo=turma.ano_letivo, estado='ACTIVA').update(
         turma=turma, turma_nome=turma.nome)
+
+
+def turma_incompleta(escola, classe, area, ano):
+    """2.º Ciclo: a turma desta Secção / Área que ainda não atingiu o número máximo (None nas outras classes).
+
+    Enquanto existir, não se forma a turma seguinte dessa área.
+    """
+    from apps.disciplinas import ciclo2
+    from apps.turmas.models import Turma
+
+    if not ciclo2.e_2ciclo(classe) or not especifica(area):
+        return None
+    alvo = str(area).strip().lower()
+    for turma in Turma.objects.filter(escola=escola, grau_ano__iexact=str(classe).strip(), ano_letivo=ano):
+        if (turma.area or '').strip().lower() == alvo and len(ocupantes(turma)) < turma.capacidade_maxima:
+            return turma
+    return None
+
+
+def mensagem_turma_incompleta(turma):
+    return (f'A {turma.nome} da área «{turma.area}» tem {len(ocupantes(turma))} de {turma.capacidade_maxima} alunos: '
+            'complete-a antes de formar a turma seguinte nesta área.')
 
 
 def aviso_de_pendentes(aguardam, ano):
