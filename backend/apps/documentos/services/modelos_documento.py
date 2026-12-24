@@ -40,6 +40,7 @@ _CAMPOS_ALUNO = (
     ('apelido', 'Apelido', ('apelido',)),
     ('codigo_aluno', 'Número de matrícula / código do aluno', ('n de matricula', 'matricula n', 'codigo do aluno', 'codigo de aluno', 'n do aluno', 'n de processo', 'processo n', 'matricula')),
     ('data_nascimento', 'Data de nascimento', ('data de nascimento', 'data nascimento', 'nascido em', 'nascido(a) em')),
+    ('idade', 'Idade', ('idade',)),
     ('genero', 'Género', ('genero', 'sexo')),
     ('tipo_documento', 'Tipo de documento de identificação', ('tipo de documento',)),
     ('numero_documento', 'Número do documento (BI, DIRE, passaporte)', ('documento de identificacao', 'bilhete de identidade n', 'bilhete de identidade', 'n do bi', 'bi n', 'bi/dire', 'bi', 'n do documento')),
@@ -783,6 +784,17 @@ def _documentos_entregues(aluno):
     return f"Sim: {', '.join(entregues)}" if entregues else 'Não'
 
 
+def _idade(nascimento, hoje=None):
+    """Idade em anos completos hoje; vazio sem data de nascimento ou com data futura."""
+    if not nascimento:
+        return ''
+    if isinstance(nascimento, str):
+        nascimento = datetime.date.fromisoformat(nascimento[:10])
+    hoje = hoje or datetime.date.today()
+    anos = hoje.year - nascimento.year - ((hoje.month, hoje.day) < (nascimento.month, nascimento.day))
+    return '' if anos < 0 else f"{anos} {'ano' if anos == 1 else 'anos'}"
+
+
 def valores_do_aluno(aluno, escola):
     from apps.alunos.inscricao import disciplinas_por_area, e_repetente, nomes_das_areas
     turma = getattr(aluno, 'turma', None)
@@ -794,6 +806,7 @@ def valores_do_aluno(aluno, escola):
     valores = {
         'nome_completo': completo, 'nome': nome, 'apelido': apelido, 'codigo_aluno': aluno.matricula,
         'data_nascimento': _data(aluno.data_nascimento),
+        'idade': _idade(aluno.data_nascimento),
         'genero': {'M': 'Masculino', 'F': 'Feminino'}.get(str(aluno.genero or '').upper(), ''),
         'tipo_documento': aluno.tipo_documento if numero else '', 'numero_documento': numero, 'nuit': aluno.nuit,
         'pai': aluno.pai, 'mae': aluno.mae,

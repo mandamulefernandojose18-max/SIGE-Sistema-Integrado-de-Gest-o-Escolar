@@ -9068,6 +9068,17 @@ window.obterDescricaoAmigavelArea = function(area) {
   return area;
 };
 
+// Idade em anos completos a partir de «aaaa-mm-dd» (data do <input type="date">); vazio se a data faltar ou for futura.
+// Lê as partes à mão: new Date('aaaa-mm-dd') é UTC e pode trocar o dia. O ano < 1900 é o campo ainda a ser digitado.
+function sigeIdade(dataIso) {
+  const [ano, mes, dia] = String(dataIso || '').slice(0, 10).split('-').map(Number);
+  if (!dia || ano < 1900) return '';
+  const hoje = new Date();
+  const fezAnos = hoje.getMonth() + 1 > mes || (hoje.getMonth() + 1 === mes && hoje.getDate() >= dia);
+  const idade = hoje.getFullYear() - ano - (fezAnos ? 0 : 1);
+  return idade < 0 ? '' : `${idade} ${idade === 1 ? 'ano' : 'anos'}`;
+}
+
 // Campos da ficha de matrícula que alimentam o Mapa Estatístico de Início do Ano (órfãos, necessidades especiais, transporte, tempo e local).
 // Encarregado de Educação: Pai / Mãe / Eu próprio (preenchem o nome sozinhos) ou outro parentesco + profissão + código do portal.
 const PARENTESCOS_COM_NOME_AUTOMATICO = ['PAI', 'MAE', 'PROPRIO'];
@@ -9276,7 +9287,11 @@ async function modalEditarAluno(id) {
           ${SigeProcesso.html('me', a)}
           <div class="col-md-3">
             <label class="form-label small fw-semibold">Data de Nascimento</label>
-            <input type="date" id="meNasc" class="form-control" required value="${dtNasc}">
+            <input type="date" id="meNasc" class="form-control" required value="${dtNasc}" oninput="document.getElementById('meIdade').value = sigeIdade(this.value)">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">Idade</label>
+            <input type="text" id="meIdade" class="form-control bg-light" readonly tabindex="-1" value="${sigeIdade(dtNasc)}">
           </div>
           <div class="col-md-3">
             <label class="form-label small fw-semibold">Género</label>
@@ -9285,7 +9300,7 @@ async function modalEditarAluno(id) {
               <option value="F" ${a.genero === 'F' ? 'selected' : ''}>Feminino</option>
             </select>
           </div>
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label class="form-label small fw-semibold">Estado do Aluno</label>
             <select id="meStatus" class="form-select">
               <option value="ATIVO" ${a.status === 'ATIVO' ? 'selected' : ''}>ATIVO</option>
@@ -9730,9 +9745,13 @@ async function modalNovoAluno() {
 
         <div class="col-md-4">
           <label class="form-label small fw-semibold">Data de Nascimento</label>
-          <input type="date" id="maNasc" class="form-control" required>
+          <input type="date" id="maNasc" class="form-control" required oninput="document.getElementById('maIdade').value = sigeIdade(this.value)">
         </div>
-        <div class="col-md-4">
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Idade</label>
+          <input type="text" id="maIdade" class="form-control bg-light" readonly tabindex="-1">
+        </div>
+        <div class="col-md-6">
           <label class="form-label small fw-semibold">Género</label>
           <select id="maGenero" class="form-select">
             <option value="M">Masculino</option>

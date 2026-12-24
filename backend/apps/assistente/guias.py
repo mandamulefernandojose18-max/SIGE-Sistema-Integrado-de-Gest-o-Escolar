@@ -49,7 +49,8 @@ GUIAS = [
               'O seletor de classe só mostra as classes do Plano Curricular; ao escolher turma, o aluno herda a classe e a área dessa turma. '
               'Usam este módulo a Chefe de Secretaria, o Administrador e o DAP. '
               'No campo "Repetente?", com "Não" o aluno frequenta todas as disciplinas da Classe e da Secção / Área; com "Sim", o sistema marca as disciplinas reprovadas no ano anterior (ou escolhe-se à mão). '
-              'São opcionais os documentos de identificação (PDF, JPG ou PNG) e a fotografia meio corpo (corpo inteiro ou sem rosto visível é recusada).'},
+              'São opcionais os documentos de identificação (PDF, JPG ou PNG) e a fotografia meio corpo (corpo inteiro ou sem rosto visível é recusada). '
+              'A idade aparece sozinha ao escolher a data de nascimento e sai no Boletim de Matrícula.'},
     {'id': 'turmas', 'destino': 'turmas', 'rotulo': 'Abrir Turmas',
      'chaves': [' criar turma', ' criar uma turma', ' crio turma', ' crio uma turma', ' formacao automatica', ' lotacao', ' renumerar', ' capacidade da turma',
                 ' proteger notas', ' proteger as notas', ' desproteger notas', ' eliminar turma'],

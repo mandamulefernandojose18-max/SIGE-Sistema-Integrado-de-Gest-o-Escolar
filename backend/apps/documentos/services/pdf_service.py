@@ -33,6 +33,7 @@ def _codigo_cert_registado(escola, aluno):
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 from reportlab.lib.units import cm
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.platypus import (
     SimpleDocTemplate as _ReportLabSimpleDocTemplate, Paragraph as _ReportLabParagraph,
     Spacer, Table, TableStyle as _ReportLabTableStyle, Image as RLImage, KeepTogether, PageBreak, Flowable,
@@ -2771,8 +2772,59 @@ def linha_contactos_escola(escola):
             f"Email: <b>{dado('email')}</b> &bull; Localização: <b>{dado('distrito')}, {dado('provincia')}</b>")
 
 
+_VAO_BOLETIM = 0.2 * cm
+
+
+def _largura_rotulos(linhas):
+    return max(stringWidth(rotulo, 'Times-Bold', 10) for rotulo, _ in linhas) + 14
+
+
+def _larguras_lado_a_lado(esquerda, direita, valor):
+    """Divide os 18 cm pelas duas colunas conforme o texto de cada uma, com uma largura mínima por coluna."""
+    precisa = [_largura_rotulos(linhas) + max(stringWidth(valor(c), 'Times-Roman', 10) for _, c in linhas)
+               for linhas in (esquerda, direita)]
+    util = 18.0 * cm - _VAO_BOLETIM
+    l_esq = min(max(util * precisa[0] / sum(precisa), 7.6 * cm), util - 8.4 * cm)   # 8,4: o título do bloco 2
+    return l_esq, util - l_esq
+
+
+def _titulo_seccao(nome, largura=18.0 * cm):
+    """Título de bloco do boletim, alinhado pela margem esquerda da sua tabela."""
+    tabela = Table([[ParagrafoCompacto(nome, 'Times-Bold', 10, 13, 0, colors.HexColor('#1e3a8a'))]], colWidths=[largura])
+    tabela.setStyle(TableStyle([
+        ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+        ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 1),
+    ]))
+    return tabela
+
+
+def _tabela_campos(linhas, valor, largura):
+    """Tabela «rótulo | valor»: o rótulo ocupa o que precisa e o valor fica com o resto (parte por palavras)."""
+    rotulos = min(_largura_rotulos(linhas), largura * 0.6)
+    tabela = Table([[ParagrafoCompacto(rotulo, 'Times-Bold', 10, 12, 0),
+                     ParagrafoCompacto(_html_seguro(valor(chave)), 'Times-Roman', 10, 12, 0)]
+                    for rotulo, chave in linhas], colWidths=[rotulos, largura - rotulos])
+    tabela.setStyle(TableStyle([
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f8fafc')),
+        ('TOPPADDING', (0, 0), (-1, -1), 1.5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5),
+    ]))
+    return tabela
+
+
+def _lado_a_lado(esquerda, direita, l_esq, l_dir):
+    tabela = Table([[esquerda, '', direita]], colWidths=[l_esq, _VAO_BOLETIM, l_dir])
+    tabela.setStyle(TableStyle([
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+        ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
+    ]))
+    return tabela
+
+
 def construir_elementos_matricula(aluno, escola):
-    """Modelo automático do Boletim de Matrícula. Sem registo, o campo fica em linha para preencher à mão."""
+    """Modelo automático do Boletim de Matrícula. Campo sem registo não sai: nada se preenche à mão."""
     from .modelos_documento import valores_do_aluno
 
     styles = getSampleStyleSheet()
@@ -2788,21 +2840,29 @@ def construir_elementos_matricula(aluno, escola):
         emblema.drawWidth = emblema.drawHeight = 0.62 * cm
     # Contactos da instituição por baixo do nome da escola: a mesma linha do recibo, na letra deste cabeçalho
     elements.append(ParagrafoCompacto(linha_contactos_escola(escola), 'Times-Roman', 8, 9.4, 1, colors.HexColor('#475569')))
+    foto = _imagem_de_aluno(aluno, 2.4 * cm, 3.0 * cm)
+    if foto:
+        canto = 2.6 * cm
+        topo = Table([['', elements, foto]], colWidths=[canto, 18.0 * cm - 2 * canto, canto])
+        topo.setStyle(TableStyle([
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'CENTER'), ('ALIGN', (2, 0), (2, 0), 'RIGHT'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+            ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
+        ]))
+        elements = [topo]
     elements.append(Spacer(1, 0.08 * cm))
     v = valores_do_aluno(aluno, escola)
-    valor = lambda chave: v.get(chave) or '______________________'
-    ano = v.get('ano_lectivo') or '______'
+    valor = lambda chave: str(v.get(chave) or '')
+    ano = v.get('ano_lectivo')
 
     titulo = ParagraphStyle('MatTitulo', parent=styles['Normal'], alignment=1, fontSize=12, leading=15, fontName='Times-Bold')
-    seccao = ParagraphStyle('MatSeccao', parent=styles['Normal'], fontSize=10, leading=13, fontName='Times-Bold',
-                            textColor=colors.HexColor('#1e3a8a'))
-    elements.append(Paragraph(f'BOLETIM DE MATRÍCULA — ANO LECTIVO {ano}', titulo))
+    elements.append(Paragraph('BOLETIM DE MATRÍCULA' + (f' — ANO LECTIVO {ano}' if ano else ''), titulo))
     elements.append(Spacer(1, 0.06 * cm))
 
     blocos = (
         ('1. IDENTIFICAÇÃO DO ALUNO', (
             ('Nome completo', 'nome_completo'), ('Código do aluno', 'codigo_aluno'),
-            ('Data de nascimento', 'data_nascimento'), ('Género', 'genero'),
+            ('Data de nascimento', 'data_nascimento'), ('Idade', 'idade'), ('Género', 'genero'),
             ('Tipo de documento', 'tipo_documento'), ('Número do documento', 'numero_documento'),
             ('NUIT', 'nuit'), ('Nacionalidade', 'nacionalidade'), ('Naturalidade', 'naturalidade'),
             ('Residência', 'morada'), ('Tipo de Deficiência', 'deficiencia'), ('Orfandade', 'orfandade'))),
@@ -2815,46 +2875,46 @@ def construir_elementos_matricula(aluno, escola):
             ('Sala', 'sala'), ('Data da matrícula', 'data_matricula'), ('Repetente', 'repetente'),
             ('Última escola frequentada', 'ultima_escola'), ('Ano na última escola', 'ultima_escola_ano'))),
     )
-    foto = _imagem_de_aluno(aluno)
-    for nome_bloco, linhas in blocos:
-        elements.append(Paragraph(nome_bloco, seccao))
-        elements.append(Spacer(1, 0.06 * cm))
-        tabela = Table([[ParagrafoCompacto(rotulo, 'Times-Bold', 10, 12, 0),
-                         ParagrafoCompacto(_html_seguro(valor(chave)), 'Times-Roman', 10, 12, 0)]
-                        for rotulo, chave in linhas],
-                       colWidths=[5.6 * cm, (9.0 if foto and nome_bloco.startswith('1.') else 12.4) * cm])
-        tabela.setStyle(TableStyle([
+    identificacao, filiacao, matricula = [(nome, [(r, c) for r, c in linhas if valor(c)]) for nome, linhas in blocos]
+    titulado = lambda nome, largura, *corpo: [_titulo_seccao(nome, largura), Spacer(1, 0.06 * cm), *corpo]
+
+    # 1 e 2 lado a lado
+    if filiacao[1]:
+        l_esq, l_dir = _larguras_lado_a_lado(identificacao[1], filiacao[1], valor)
+        elements.append(_lado_a_lado(titulado(identificacao[0], l_esq, _tabela_campos(identificacao[1], valor, l_esq)),
+                                     titulado(filiacao[0], l_dir, _tabela_campos(filiacao[1], valor, l_dir)),
+                                     l_esq, l_dir))
+    else:
+        elements.extend(titulado(identificacao[0], 18.0 * cm, _tabela_campos(identificacao[1], valor, 18.0 * cm)))
+    elements.append(Spacer(1, 0.07 * cm))
+
+    # 3 em duas colunas, pela mesma ordem dos campos
+    meio = (len(matricula[1]) + 1) // 2
+    primeira, segunda = matricula[1][:meio], matricula[1][meio:]
+    if segunda:
+        l_esq, l_dir = _larguras_lado_a_lado(primeira, segunda, valor)
+        elements.extend(titulado(matricula[0], 18.0 * cm, _lado_a_lado(
+            _tabela_campos(primeira, valor, l_esq), _tabela_campos(segunda, valor, l_dir), l_esq, l_dir)))
+    elif primeira:
+        elements.extend(titulado(matricula[0], 18.0 * cm, _tabela_campos(primeira, valor, 18.0 * cm)))
+    if valor('documentos_processo'):   # linha a toda a largura: o nome do campo é comprido
+        entregue = Table([[ParagrafoCompacto(
+            '<b>Documentação do Processo Individual entregue:</b> ' + _html_seguro(valor('documentos_processo')),
+            'Times-Roman', 10, 12, 0)]], colWidths=[18.0 * cm])
+        entregue.setStyle(TableStyle([
             ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f8fafc')),
             ('TOPPADDING', (0, 0), (-1, -1), 1.5),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5),
         ]))
-        if foto and nome_bloco.startswith('1.'):   # fotografia meio corpo ao lado da identificação
-            tabela = Table([[tabela, foto]], colWidths=[14.6 * cm, 3.4 * cm])
-            tabela.setStyle(TableStyle([
-                ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
-                ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
-                ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
-            ]))
-        elements.append(tabela)
-        if nome_bloco.startswith('3.'):   # linha a toda a largura: o nome do campo é comprido
-            entregue = Table([[ParagrafoCompacto(
-                '<b>Documentação do Processo Individual entregue:</b> ' + _html_seguro(valor('documentos_processo')),
-                'Times-Roman', 10, 12, 0)]], colWidths=[18.0 * cm])
-            entregue.setStyle(TableStyle([
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#94a3b8')),
-                ('TOPPADDING', (0, 0), (-1, -1), 1.5),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5),
-            ]))
-            elements.append(entregue)
-        elements.append(Spacer(1, 0.07 * cm))
+        elements.append(entregue)
+    elements.append(Spacer(1, 0.07 * cm))
 
     from apps.alunos.inscricao import disciplinas_de_matricula, disciplinas_por_area, e_repetente
     grupos = disciplinas_por_area(aluno, escola)
     disciplinas = [] if grupos else disciplinas_de_matricula(aluno, escola) if (v.get('classe') or v.get('turma')) else []
     if grupos:   # 1.º Ciclo com exame: uma coluna por área (CCS | MCN | AP)
         from apps.pautas.services import AREAS_EXAME_1_CICLO
-        elements.append(Paragraph('4. DISCIPLINAS A FREQUENTAR (REPETENTE)' if e_repetente(aluno) else '4. DISCIPLINAS', seccao))
+        elements.append(_titulo_seccao('4. DISCIPLINAS A FREQUENTAR (REPETENTE)' if e_repetente(aluno) else '4. DISCIPLINAS'))
         elements.append(Spacer(1, 0.06 * cm))
         cabecalhos, colunas, numero = [], [], 0
         for sigla, nomes in grupos:
@@ -2880,7 +2940,7 @@ def construir_elementos_matricula(aluno, escola):
         ]))
         elements.append(tabela)
     if disciplinas:
-        elements.append(Paragraph('4. DISCIPLINAS A FREQUENTAR (REPETENTE)' if e_repetente(aluno) else '4. DISCIPLINAS', seccao))
+        elements.append(_titulo_seccao('4. DISCIPLINAS A FREQUENTAR (REPETENTE)' if e_repetente(aluno) else '4. DISCIPLINAS'))
         elements.append(Spacer(1, 0.06 * cm))
         celulas = [ParagrafoCompacto(f"{i}. {_html_seguro(d.get('nome', ''))}", 'Times-Roman', 9.5, 11, 0)
                    for i, d in enumerate(disciplinas, 1)]

@@ -232,7 +232,8 @@
             <div class="row g-2">
               <div class="col-6"><input id="trNNome" class="form-control form-control-sm" placeholder="Nome *"></div>
               <div class="col-6"><input id="trNApelido" class="form-control form-control-sm" placeholder="Apelido"></div>
-              <div class="col-6"><label class="small text-muted mb-0">Data de nascimento *</label><input id="trNNasc" type="date" class="form-control form-control-sm"></div>
+              <div class="col-4"><label class="small text-muted mb-0">Data de nascimento *</label><input id="trNNasc" type="date" class="form-control form-control-sm" oninput="document.getElementById('trNIdade').value = sigeIdade(this.value)"></div>
+              <div class="col-2"><label class="small text-muted mb-0">Idade</label><input id="trNIdade" class="form-control form-control-sm bg-light" readonly tabindex="-1"></div>
               <div class="col-3"><label class="small text-muted mb-0">Género *</label><select id="trNGenero" class="form-select form-select-sm"><option value="M">M</option><option value="F">F</option></select></div>
               <div class="col-3"><label class="small text-muted mb-0">Classe *</label><input id="trNClasse" class="form-control form-control-sm" list="trNClasses" placeholder="ex.: 8ª Classe">
                 <datalist id="trNClasses">${classes.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
