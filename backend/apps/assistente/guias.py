@@ -261,7 +261,7 @@ GUIAS = [
      'chaves': [' dashboard do portal', ' meu dashboard', ' graficos do portal', ' sintese do portal', ' sintese', ' resumo do portal', ' resumo do meu portal', ' resumo de tudo', ' relatorio do portal'],
      'texto': 'O Dashboard resume num só ecrã, com gráficos e números reais, todas as páginas do seu portal: quantas áreas tem, o que merece atenção (a vermelho) e o que ainda não tem registos. '
               'Nos portais do Sector Pedagógico, Professor, Aluno/Encarregado e Super Admin é a primeira página; na Direcção, Secretaria e Finanças aparece no Painel, por baixo dos cartões e gráficos. '
-              'Escolha o ano lectivo e clique em Buscar (o Super Admin não precisa de ano). Cada cartão abre a respectiva página e o botão Imprimir tira o relatório. '
+              'O Super Admin pode escolher uma instituição para ver os utilizadores por perfil e os pagamentos da assinatura do sistema. Escolha o ano lectivo e clique em Buscar (o Super Admin não precisa de ano). Cada cartão abre a respectiva página e o botão Imprimir tira o relatório. '
               'Só aparecem as páginas que o seu perfil e o plano da escola permitem.'},
     {'id': 'guias_marcha_guia', 'destino': 'guias-marcha', 'rotulo': 'Abrir Guias de Marcha',
      'chaves': [' guia de marcha', ' guias de marcha', ' guia de ferias', ' guia de orientacao', ' guia de servico', ' emitir guia de marcha'],

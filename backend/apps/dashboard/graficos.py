@@ -15,15 +15,18 @@ MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', '
 TRIMESTRES = [('1_TRIMESTRE', '1.º Trimestre'), ('2_TRIMESTRE', '2.º Trimestre'), ('3_TRIMESTRE', '3.º Trimestre')]
 
 
-def _grafico(titulo, rotulos, series, empilhado=False, moeda=False):
-    """series: [(nome, [valores])]."""
-    return {'titulo': titulo, 'rotulos': rotulos, 'series': [{'nome': n, 'dados': d} for n, d in series],
-            'empilhado': empilhado, 'moeda': moeda}
+def _grafico(tipo, titulo, rotulos, series, moeda=False, **extra):
+    """tipo decide o desenho no ecrã: 'barras' (comparar), 'partes' (repartição de um total),
+    'positivas' (positivas/negativas por período), 'notas' (médias 0–20) e 'meses' (evolução). series: [(nome, [valores])]."""
+    return {'tipo': tipo, 'titulo': titulo, 'rotulos': rotulos, 'series': [{'nome': n, 'dados': d} for n, d in series],
+            'moeda': moeda, **extra}
 
 
-def _por_estado(titulo, qs, campo, estados):
+def _por_estado(titulo, qs, campo, estados, destaque='total', unidade='registos'):
+    """estados: [(valor, rótulo, tom)] com tom em 'ok', 'aviso', 'info', 'mau' ou 'neutro'."""
     contagem = dict(qs.values_list(campo).annotate(n=Count('id')))
-    return _grafico(titulo, [rotulo for _, rotulo in estados], [('Registos', [contagem.get(k, 0) for k, _ in estados])])
+    return _grafico('partes', titulo, [r for _, r, _ in estados], [('Registos', [contagem.get(k, 0) for k, _, _ in estados])],
+                    tons=[tom for _, _, tom in estados], destaque=destaque, unidade=unidade)
 
 
 def _por_mes(qs, campo_data, campo_valor):
@@ -39,21 +42,23 @@ def g_alunos_classe(c):
         return (classe is None, int(numero.group()) if numero else 999, classe or '')
 
     classes = sorted(contagem, key=ordem)
-    return _grafico('Alunos por classe', [k or 'Sem turma' for k in classes], [('Alunos', [contagem[k] for k in classes])])
+    return _grafico('barras', 'Alunos por classe', [k or 'Sem turma' for k in classes],
+                    [('Alunos', [contagem[k] for k in classes])], unidade='alunos')
 
 
 def g_genero(c):
     contagem = dict(c.alunos.values_list('genero').annotate(n=Count('id')))
-    return _grafico('Alunos por género', ['Homens', 'Mulheres'], [('Alunos', [contagem.get('M', 0), contagem.get('F', 0)])])
+    return _grafico('partes', 'Alunos por género', ['Homens', 'Mulheres'],
+                    [('Alunos', [contagem.get('M', 0), contagem.get('F', 0)])], tons=['ok', 'aviso'], destaque='total', unidade='alunos')
 
 
 def g_aproveitamento(c):
     linhas = c.notas.filter(media_final__isnull=False).values('periodo').annotate(
         boas=Count('id', filter=Q(media_final__gte=10)), mas=Count('id', filter=Q(media_final__lt=10)))
     mapa = {li['periodo']: li for li in linhas}
-    return _grafico('Médias positivas e negativas por trimestre', [r for _, r in TRIMESTRES], [
+    return _grafico('positivas', 'Aproveitamento por trimestre', [r for _, r in TRIMESTRES], [
         ('Positivas', [mapa.get(k, {}).get('boas', 0) for k, _ in TRIMESTRES]),
-        ('Negativas', [mapa.get(k, {}).get('mas', 0) for k, _ in TRIMESTRES])], empilhado=True)
+        ('Negativas', [mapa.get(k, {}).get('mas', 0) for k, _ in TRIMESTRES])])
 
 
 def g_presencas(c):
@@ -63,20 +68,20 @@ def g_presencas(c):
     elif c.e_aluno:
         qs = c.do_ambito(qs)
     return _por_estado('Presenças e faltas', qs, 'status', [
-        ('PRESENTE', 'Presenças'), ('ATRASO', 'Atrasos'), ('FALTA_JUSTIFICADA', 'Faltas justificadas'),
-        ('FALTA_INJUSTIFICADA', 'Faltas injustificadas')])
+        ('PRESENTE', 'Presenças', 'ok'), ('ATRASO', 'Atrasos', 'aviso'), ('FALTA_JUSTIFICADA', 'Faltas justificadas', 'info'),
+        ('FALTA_INJUSTIFICADA', 'Faltas injustificadas', 'mau')], destaque='primeiro')
 
 
 def g_transferencias(c):
     return _por_estado('Transferências e anulações por estado',
                        c.da_escola('alunos', 'TransferenciaAnulacao', data_solicitacao__year=c.ano_civil), 'status',
-                       [('PENDENTE', 'Pendentes'), ('APROVADO', 'Aprovadas'), ('REJEITADO', 'Rejeitadas'),
-                        ('CANCELADO', 'Canceladas')])
+                       [('PENDENTE', 'Pendentes', 'aviso'), ('APROVADO', 'Aprovadas', 'ok'), ('REJEITADO', 'Rejeitadas', 'mau'),
+                        ('CANCELADO', 'Canceladas', 'neutro')], unidade='pedidos')
 
 
 def g_financas_mes(c):
     qs = c.pagamentos
-    return _grafico('Propinas por mês (MZN)', MESES, [
+    return _grafico('meses', 'Propinas por mês', MESES, [
         ('Recebido', _por_mes(qs.filter(status='PAGO'), 'data_vencimento', 'valor_pago')),
         ('Por receber', _por_mes(qs.filter(status__in=['PENDENTE', 'ATRASADO']), 'data_vencimento', 'valor'))],
         moeda=True)
@@ -84,12 +89,13 @@ def g_financas_mes(c):
 
 def g_pagamentos_estado(c):
     return _por_estado('Cobranças por estado', c.pagamentos, 'status', [
-        ('PAGO', 'Pagas'), ('PENDENTE', 'Pendentes'), ('ATRASADO', 'Atrasadas'), ('CANCELADO', 'Canceladas')])
+        ('PAGO', 'Pagas', 'ok'), ('PENDENTE', 'Pendentes', 'aviso'), ('ATRASADO', 'Atrasadas', 'mau'),
+        ('CANCELADO', 'Canceladas', 'neutro')], unidade='cobranças')
 
 
 def g_receitas_despesas(c):
     qs = c.da_escola('pagamentos', 'TransacaoFinanceira', data__year=c.ano_civil, status_aprovacao='APROVADO_DIRECTOR')
-    return _grafico('Receitas e despesas aprovadas (MZN)', MESES, [
+    return _grafico('meses', 'Receitas e despesas aprovadas', MESES, [
         ('Receitas', _por_mes(qs.filter(tipo='RECEITA'), 'data', 'valor')),
         ('Despesas', _por_mes(qs.filter(tipo='DESPESA'), 'data', 'valor'))], moeda=True)
 
@@ -99,29 +105,30 @@ def g_notas_disciplina(c):
     notas = c.notas_publicadas()
     linhas = [] if notas is None else list(
         notas.values('disciplina__nome').annotate(media=Avg('media_final')).order_by('disciplina__nome'))
-    return _grafico('Média por disciplina (0–20)', [li['disciplina__nome'] for li in linhas],
+    return _grafico('notas', 'Média por disciplina', [li['disciplina__nome'] for li in linhas],
                     [('Média', [round(float(li['media']), 1) for li in linhas])])
 
 
 def g_escolas(c):
     from .sintese import modelo
     return _por_estado('Instituições por estado', modelo('tenants', 'Escola').objects.all(), 'status', [
-        ('ATIVA', 'Activas'), ('PENDENTE', 'Pendentes'), ('EXPIRADA', 'Expiradas'), ('SUSPENSA', 'Suspensas')])
+        ('ATIVA', 'Activas', 'ok'), ('PENDENTE', 'Pendentes', 'aviso'), ('EXPIRADA', 'Expiradas', 'mau'),
+        ('SUSPENSA', 'Suspensas', 'neutro')], unidade='instituições')
 
 
 def g_faturas(c):
     from .sintese import modelo
     return _por_estado('Faturas SaaS por estado', modelo('tenants', 'SaasFatura').objects.all(), 'estado', [
-        ('aberta', 'Abertas'), ('paga_parcial', 'Pagas em parte'), ('paga', 'Pagas'), ('em_atraso', 'Em atraso'),
-        ('anulada', 'Anuladas')])
+        ('paga', 'Pagas', 'ok'), ('paga_parcial', 'Pagas em parte', 'info'), ('aberta', 'Abertas', 'aviso'),
+        ('em_atraso', 'Em atraso', 'mau'), ('anulada', 'Anuladas', 'neutro')], unidade='faturas')
 
 
 def g_acessos(c):
     from .sintese import modelo
     dias = [c.hoje - timedelta(days=n) for n in range(6, -1, -1)]
     acessos = modelo('accounts', 'LogAcesso').objects
-    return _grafico('Acessos nos últimos 7 dias', [d.strftime('%d/%m') for d in dias],
-                    [('Acessos', [acessos.filter(created_at__date=d).count() for d in dias])])
+    return _grafico('barras', 'Acessos nos últimos 7 dias', [d.strftime('%d/%m') for d in dias],
+                    [('Acessos', [acessos.filter(created_at__date=d).count() for d in dias])], unidade='acessos')
 
 
 _GESTAO = [g_alunos_classe, g_genero, g_aproveitamento, g_presencas, g_financas_mes, g_receitas_despesas]

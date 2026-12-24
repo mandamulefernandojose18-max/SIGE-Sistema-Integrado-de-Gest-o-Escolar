@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Sum
 from django.utils import timezone
+from django.core.exceptions import ValidationError
 
 from apps.alunos.models import Aluno
 from apps.professores.models import Professor
@@ -13,6 +14,7 @@ from apps.tenants.models import Escola
 from common.utils.tenant import get_tenant_escola
 from apps.alunos.educando import aluno_alvo_id
 from .sintese import PAINEL_POR_ROLE, sintese
+from .escola import resumo_da_escola
 
 class SintesePortalView(APIView):
     """Síntese do portal do utilizador: um número real por cada página a que o seu perfil tem acesso."""
@@ -42,6 +44,22 @@ class SintesePortalView(APIView):
                 return Response({'success': False, 'message': 'Aluno não encontrado.'}, status=404)
 
         return Response({'success': True, 'data': sintese(painel, request.user, escola, str(ano), aluno)})
+
+
+class EscolaResumoView(APIView):
+    """Super Admin: utilizadores por perfil e assinatura do sistema de uma instituição (?id=)."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if getattr(request.user, 'role', '') != 'SUPERADMIN':
+            return Response({'success': False, 'message': 'Reservado ao Super Admin.'}, status=403)
+        try:
+            escola = Escola.objects.filter(id=request.query_params.get('id') or None).first()
+        except (ValueError, ValidationError):
+            escola = None
+        if not escola:
+            return Response({'success': False, 'message': 'Instituição não encontrada.'}, status=404)
+        return Response({'success': True, 'data': resumo_da_escola(escola)})
 
 
 class DashboardOverviewView(APIView):

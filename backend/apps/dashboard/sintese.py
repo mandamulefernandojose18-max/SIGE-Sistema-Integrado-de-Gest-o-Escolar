@@ -616,4 +616,8 @@ def sintese(painel, user, escola, ano, aluno=None):
             falhas.append(pagina)
     from .graficos import graficos
     lista, falhas_graficos = graficos(contexto)
-    return {'painel': painel, 'ano_letivo': str(ano), 'itens': itens, 'graficos': lista, 'falhas': falhas + falhas_graficos}
+    dados = {'painel': painel, 'ano_letivo': str(ano), 'itens': itens, 'graficos': lista, 'falhas': falhas + falhas_graficos}
+    if painel == 'painel-superadmin':   # para escolher a instituição a detalhar
+        dados['escolas'] = [{'id': str(i), 'nome': n} for i, n in
+                            modelo('tenants', 'Escola').objects.order_by('nome').values_list('id', 'nome')]
+    return dados

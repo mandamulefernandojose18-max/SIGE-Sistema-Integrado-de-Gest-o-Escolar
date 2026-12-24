@@ -15,6 +15,8 @@ Cada portal resume **todas** as suas funcionalidades. Uma funcionalidade sem lug
 | Cartões, «Merece atenção», impressão | `frontend/js/sige-sintese.js` |
 | Página dos portais sem dashboard próprio | `frontend/pages/painel-escola/sintese.html` |
 | Indicadores reais por página | `backend/apps/dashboard/sintese.py` → `PORTAIS` e `INDICADORES` |
+| Gráficos por portal | `backend/apps/dashboard/graficos.py` |
+| Super Admin: detalhe por instituição (utilizadores, assinatura, pagamentos) | `backend/apps/dashboard/escola.py` |
 | Verificação obrigatória | `backend/tests/test_sintese_portais.py` |
 
 ## Passos (na mesma alteração da funcionalidade)

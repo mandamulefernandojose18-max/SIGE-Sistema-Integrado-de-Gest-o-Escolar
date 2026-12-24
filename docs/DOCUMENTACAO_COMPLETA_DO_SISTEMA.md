@@ -2703,7 +2703,7 @@ Cada um dos portais resume num só ecrã **todas** as suas páginas, com número
 | Sector Pedagógico, Professor, Aluno/Encarregado, Super Admin | Página **Dashboard**, a primeira do menu e a página de entrada |
 
 - **Conteúdo:** número de áreas, áreas a pedir atenção, áreas sem registos, tabela «Merece atenção», um cartão por página (agrupado por categoria, abre a página) e botão Imprimir (Times New Roman).
-**Gráficos (v2.12.0)**, desenhados com Chart.js, cada um com tooltip e «Ver tabela»; sem registos mostra «Sem registos». Definidos em `backend/apps/dashboard/graficos.py` (campo `graficos` da API):
+**Gráficos (v2.12.0)**, desenhados cada um com o total ou a percentagem principal em destaque e os valores escritos nas barras (negativas a vermelho); as evoluções por mês usam colunas (Chart.js) com «Ver valores por mês». Os gráficos sem registos ficam numa só linha. Definidos em `backend/apps/dashboard/graficos.py` (campo `graficos` da API):
 
 | Portal | Gráficos |
 |---|---|
@@ -2715,7 +2715,9 @@ Cada um dos portais resume num só ecrã **todas** as suas páginas, com número
 | Finanças | Propinas por mês, cobranças por estado, receitas e despesas |
 | Super Admin | Instituições por estado, faturas por estado, acessos nos últimos 7 dias |
 
-No Painel da Direcção, Secretaria e Finanças não se repetem os gráficos de receitas por mês e de género que já lá estavam.
+No Painel, os antigos gráficos de género e de receitas por mês dão lugar aos novos quando o portal os tem.
+
+**Super Admin — ver uma instituição (v2.13.1):** escolhe-se a escola e aparecem os utilizadores por perfil (contas activas e inactivas), alunos matriculados, professores activos, a assinatura do sistema (plano, estado, periodicidade, mensalidade, próxima fatura), o facturado, pago e em dívida, e as últimas 6 faturas e 6 pagamentos. API: `GET /api/v1/dashboard/escola/?id=` (só Super Admin).
 
 - **Ano lectivo:** escolhe-se e clica-se em Buscar (o Super Admin não filtra por ano).
 - **Permissões:** o docente só conta as suas turmas; o aluno e o encarregado só o próprio registo e as notas publicadas; páginas de cargo ou fora do plano não aparecem.

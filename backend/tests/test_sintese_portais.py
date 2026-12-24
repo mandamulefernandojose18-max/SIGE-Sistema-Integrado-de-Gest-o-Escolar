@@ -16,7 +16,7 @@ from apps.accounts.models import Usuario
 from apps.alunos.models import Aluno
 from apps.dashboard.sintese import INDICADORES, PAGINAS_DE_RESUMO, PAINEL_POR_ROLE, PORTAIS
 from apps.professores.models import Professor
-from apps.tenants.models import Escola, Plano
+from apps.tenants.models import Escola, Plano, SaasAssinatura, SaasFatura, SaasPagamento, SaasPlano
 from apps.turmas.models import Turma
 
 FRONTEND = Path(__file__).resolve().parents[2] / 'frontend' / 'js'
@@ -82,10 +82,14 @@ def _escola(sufixo):
 
 
 def _sintese(user, query=''):
+    return _pedir(user, f'/api/v1/dashboard/sintese/{query}')
+
+
+def _pedir(user, url):
     cliente = APIClient()
     # token real (não force_authenticate): o pedido passa pelas barreiras de perfil e de plano, como em produção
     cliente.credentials(HTTP_AUTHORIZATION=f'Bearer {RefreshToken.for_user(user).access_token}')
-    return cliente.get(f'/api/v1/dashboard/sintese/{query}')
+    return cliente.get(url)
 
 
 @pytest.mark.django_db
@@ -144,3 +148,29 @@ def test_graficos_com_dados_reais_e_financas_so_para_quem_pode():
     dap = Usuario.objects.create_user(email='dap@sige.mz', password='Senha12345!', role='DAP', escola=a)
     ids = {g['id'] for g in _sintese(dap).data['data']['graficos']}
     assert not ids & {'financas_mes', 'receitas_despesas', 'pagamentos_estado'}
+
+
+@pytest.mark.django_db
+def test_superadmin_navega_por_instituicao():
+    a, b = _escola('A'), _escola('B')
+    Aluno.objects.create(escola=a, matricula='M1', nome='Aluna', apelido='Teste', genero='F', data_nascimento='2010-01-01')
+    Usuario.objects.create_user(email='sec@sige.mz', password='Senha12345!', role='SECRETARIA', escola=a)
+    plano = SaasPlano.objects.create(nome='PLANO_SAAS_SINT', preco_mensal=1000)
+    ass = SaasAssinatura.objects.create(instituicao=a, plano=plano, proxima_fatura_em='2027-01-01')
+    fatura = SaasFatura.objects.create(assinatura=ass, instituicao=a, numero_fatura='F-1', periodo_inicio='2026-11-01',
+                                       periodo_fim='2026-11-30', valor=1000, valor_pago=400, data_abertura='2026-11-01',
+                                       data_limite='2026-11-10', estado='paga_parcial')
+    SaasPagamento.objects.create(fatura=fatura, instituicao=a, metodo='M-Pesa', referencia='R1', valor=400, estado='confirmado')
+
+    admin = Usuario.objects.create_user(email='sa@sige.mz', password='Senha12345!', role='SUPERADMIN')
+    assert {e['nome'] for e in _sintese(admin).data['data']['escolas']} == {'Escola A', 'Escola B'}
+    dados = _pedir(admin, f'/api/v1/dashboard/escola/?id={a.id}').data['data']
+    perfis = {u['perfil']: u['activos'] for u in dados['utilizadores']}
+    assert perfis['Secretaria'] == 1 and dados['alunos_matriculados'] == 1
+    assert dados['totais'] == {'facturado': 1000.0, 'pago': 400.0, 'divida': 600.0, 'faturas': 1}
+    assert dados['pagamentos'][0]['referencia'] == 'R1'
+    assert _pedir(admin, f'/api/v1/dashboard/escola/?id={b.id}').data['data']['totais']['faturas'] == 0
+    assert _pedir(admin, '/api/v1/dashboard/escola/?id=nao-existe').status_code == 404
+
+    director = Usuario.objects.create_user(email='dir@sige.mz', password='Senha12345!', role='DIRECTOR_ESCOLA', escola=a)
+    assert _pedir(director, f'/api/v1/dashboard/escola/?id={b.id}').status_code == 403
