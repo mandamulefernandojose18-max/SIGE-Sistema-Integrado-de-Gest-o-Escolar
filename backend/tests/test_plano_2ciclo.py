@@ -74,6 +74,23 @@ class TestPlano2Ciclo:
         # A pauta usa os nomes curtos oficiais («TIC», «Filosofia»): compara-se por matéria
         assert len(docs) == 9 and {ciclo2.chave(n) for n in docs} == {ciclo2.chave(n) for n in nomes}
 
+    def test_cada_disciplina_tem_a_sua_carga_horaria(self):
+        nomes = ['Matemática', 'História']
+        r = self._guardar('A1', nomes, carga_horaria='', cargas={'Matemática': 5, 'História': '3'})
+        assert r.status_code == 200, r.data
+        horas = lambda: dict(Disciplina.objects.filter(escola=self.escola).values_list('nome', 'carga_horaria'))
+        assert horas() == {'Matemática': 5, 'História': 3}
+        # Alterar actualiza a disciplina; sem valor para uma existente mantém o que estava
+        assert self._guardar('A1', nomes, carga_horaria='', cargas={'História': 4}).status_code == 200
+        assert horas() == {'Matemática': 5, 'História': 4}
+        cargas = self.client.get('/api/v1/plano-curricular/2ciclo/?classe=11ª Classe').data['data']['cargas']
+        assert cargas == {'Matemática': 5, 'História': 4}
+        r = self._guardar('A1', nomes, carga_horaria='', cargas={'Matemática': 120})
+        assert r.status_code == 400 and 'Matemática' in r.data['message']
+        r = self._guardar('A1', nomes + ['Geografia'], carga_horaria='', cargas={})
+        assert r.status_code == 400 and 'Geografia' in r.data['message']
+        assert horas() == {'Matemática': 5, 'História': 4}
+
     def _alunos(self, area, quantos, prefixo):
         for i in range(quantos):
             Aluno.objects.create(escola=self.escola, matricula=f'{prefixo}{i}', nome=f'Aluno {prefixo}{i}',

@@ -30,6 +30,7 @@
     seccao: '',
     categoria: '',
     escolhidas: {},       // {nome ou 'id:<uuid>': bool} botões da categoria aberta
+    cargas: {},           // {nome ou 'id:<uuid>': h/sem escritas} mesma chave dos botões
     areaLivre: false
   };
 
@@ -123,17 +124,25 @@
   // O que vem marcado: o que a escola já gravou; categoria nova = tronco comum + as da categoria.
   function marcarCategoria() {
     P.escolhidas = {};
+    P.cargas = Object.assign({}, (P.ciclo2 || {}).cargas);
     const c = categoriaActual();
     if (!c) return;
     (c.area_id ? c.gravadas : P.ciclo2.tronco_comum.concat(c.disciplinas)).forEach((n) => { P.escolhidas[n] = true; });
-    c.extras.forEach((x) => { P.escolhidas['id:' + x.id] = true; });
+    c.extras.forEach((x) => { P.escolhidas['id:' + x.id] = true; P.cargas['id:' + x.id] = x.carga; });
   }
 
+  // Uma linha por disciplina: o botão escolhe-a; ao lado fica a sua carga horária semanal.
   function botao(chave, rotulo, indice) {
     const id = 'pc2Disc' + indice;
-    return '<input type="checkbox" class="btn-check" id="' + id + '" data-chave="' + esc(chave) + '"' + (P.escolhidas[chave] ? ' checked' : '') +
+    const marcada = !!P.escolhidas[chave];
+    return '<div class="col-md-6 col-xl-4"><div class="input-group input-group-sm flex-nowrap h-100">' +
+      '<input type="checkbox" class="btn-check" id="' + id + '" data-chave="' + esc(chave) + '"' + (marcada ? ' checked' : '') +
       ' autocomplete="off" onchange="PlanoCurricular.alternarDisciplina(this)">' +
-      '<label class="btn btn-outline-primary btn-sm me-1 mb-1" for="' + id + '">' + esc(rotulo) + '</label>';
+      '<label class="btn btn-outline-primary flex-grow-1 text-start text-wrap" for="' + id + '">' + esc(rotulo) + '</label>' +
+      '<input type="number" class="form-control flex-grow-0 text-center pc2-carga" style="width:4.5rem" min="1" max="99" step="1"' +
+      ' data-chave="' + esc(chave) + '" value="' + esc(P.cargas[chave] || '') + '"' + (marcada ? '' : ' disabled') +
+      ' aria-label="' + esc('Carga horária semanal de ' + rotulo) + '" oninput="PlanoCurricular.definirCarga(this)">' +
+      '<span class="input-group-text">h/sem</span></div></div>';
   }
 
   function desenharCiclo2() {
@@ -162,7 +171,8 @@
     $('pc2Resultado').textContent = c.nome_area;
     let i = 0;
     const grupo = (titulo, itens) => itens.length
-      ? '<div class="mb-2"><div class="small fw-semibold text-secondary mb-1">' + esc(titulo) + '</div>' + itens.join('') + '</div>' : '';
+      ? '<div class="mb-3 pc2-grupo"><div class="d-flex justify-content-between small fw-semibold text-secondary border-bottom pb-1 mb-2"><span>' +
+        esc(titulo) + '</span><span class="pc2-subtotal"></span></div><div class="row g-2">' + itens.join('') + '</div></div>' : '';
     const nomes = (lista) => lista.map((n) => botao(n, n, i++));
     $('pc2Disciplinas').innerHTML =
       grupo('Tronco comum', nomes(P.ciclo2.tronco_comum.concat(P.ciclo2.tronco_opcionais))) +
@@ -171,11 +181,21 @@
     resumoCiclo2();
   }
 
+  const cargaValida = (v) => /^\d{1,2}$/.test(String(v || '').trim()) && Number(v) >= 1;
+  const somaHoras = (chaves) => chaves.reduce((t, k) => t + (cargaValida(P.cargas[k]) ? Number(P.cargas[k]) : 0), 0);
+  const marcadasCiclo2 = () => Object.keys(P.escolhidas).filter((k) => P.escolhidas[k]);
+
+  // Subtotais por grupo e total semanal, sem redesenhar (para não perder o cursor ao escrever)
   function resumoCiclo2() {
-    const marcadas = Object.keys(P.escolhidas).filter((k) => P.escolhidas[k]);
-    const novas = marcadas.filter((k) => !k.startsWith('id:') && !P.ciclo2.na_classe.includes(k)).length;
-    $('pc2BlocoCarga').classList.toggle('d-none', !novas);
-    $('pc2Resumo').textContent = marcadas.length + ' disciplina(s)' + (novas ? ' · ' + novas + ' nova(s) na classe' : '');
+    const marcadas = marcadasCiclo2();
+    const vazias = marcadas.filter((k) => !cargaValida(P.cargas[k])).length;
+    document.querySelectorAll('#pc2Disciplinas .pc2-grupo').forEach((g) => {
+      const chaves = Array.from(g.querySelectorAll('.btn-check:checked')).map((el) => el.dataset.chave);
+      g.querySelector('.pc2-subtotal').textContent = chaves.length + ' disciplina(s) · ' + somaHoras(chaves) + ' h/sem';
+    });
+    $('pc2BlocoCarga').classList.toggle('d-none', !vazias);
+    $('pc2Resumo').textContent = marcadas.length + ' disciplina(s) · ' + somaHoras(marcadas) + ' h/sem no total' +
+      (vazias ? ' · ' + vazias + ' sem carga horária' : '');
     $('pc2Guardar').disabled = !marcadas.length;
   }
 
@@ -609,22 +629,43 @@
 
     escolherCategoria(v) { P.categoria = v; marcarCategoria(); desenharCiclo2(); },
 
-    alternarDisciplina(el) { P.escolhidas[el.dataset.chave] = el.checked; resumoCiclo2(); },
+    alternarDisciplina(el) {
+      P.escolhidas[el.dataset.chave] = el.checked;
+      el.parentElement.querySelector('.pc2-carga').disabled = !el.checked;
+      resumoCiclo2();
+    },
+
+    definirCarga(el) {
+      P.cargas[el.dataset.chave] = el.value;
+      el.classList.toggle('is-invalid', !!el.value && !cargaValida(el.value));
+      resumoCiclo2();
+    },
+
+    preencherCargas() {
+      const valor = $('pc2Carga').value;
+      if (!cargaValida(valor)) { $('pc2Carga').focus(); return aviso('Escreva um número de horas de 1 a 99.', 'warning'); }
+      document.querySelectorAll('#pc2Disciplinas .pc2-carga:not(:disabled)').forEach((el) => {
+        if (!cargaValida(el.value)) { el.value = valor; API.definirCarga(el); }
+      });
+    },
 
     alternarAreaLivre() { P.areaLivre = !P.areaLivre; desenharCiclo2(); },
 
     async guardarCategoria() {
       const c = categoriaActual();
       if (!c) return;
-      const marcadas = Object.keys(P.escolhidas).filter((k) => P.escolhidas[k]);
-      const carga = $('pc2Carga').value;
-      if (!$('pc2BlocoCarga').classList.contains('d-none') && !carga) {
-        $('pc2Carga').focus();
-        return aviso('Indique a carga horária semanal das disciplinas novas.', 'warning');
+      const marcadas = marcadasCiclo2();
+      const falta = marcadas.find((k) => !cargaValida(P.cargas[k]));
+      if (falta) {
+        const campo = Array.from(document.querySelectorAll('#pc2Disciplinas .pc2-carga')).find((el) => el.dataset.chave === falta);
+        if (campo) { campo.classList.add('is-invalid'); campo.focus(); }
+        return aviso('Indique a carga horária semanal de cada disciplina escolhida.', 'warning');
       }
+      const cargas = {};
+      marcadas.forEach((k) => { cargas[k] = Number(P.cargas[k]); });
       try {
         await pedir(API_PLANO + '/2ciclo/', json('POST', {
-          classe: P.classe, categoria: c.codigo, carga_horaria: carga,
+          classe: P.classe, categoria: c.codigo, cargas: cargas,
           disciplinas: marcadas.filter((k) => !k.startsWith('id:')),
           extras: marcadas.filter((k) => k.startsWith('id:')).map((k) => k.slice(3))
         }));

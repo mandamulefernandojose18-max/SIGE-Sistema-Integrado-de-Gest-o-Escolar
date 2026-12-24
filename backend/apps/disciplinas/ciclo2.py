@@ -141,7 +141,7 @@ def situacao(escola, classe):
                     if nome:
                         gravadas.append(nome)
                     else:
-                        extras.append({'id': str(d.id), 'nome': d.nome})
+                        extras.append({'id': str(d.id), 'nome': d.nome, 'carga': d.carga_horaria})
             categorias.append({
                 'codigo': c['codigo'], 'titulo': c['titulo'], 'nome_area': nome_area(s, c),
                 'disciplinas': c['disciplinas'], 'alternativas': c.get('alternativas', []),
@@ -151,6 +151,8 @@ def situacao(escola, classe):
     return {
         'tronco_comum': TRONCO_COMUM, 'tronco_opcionais': TRONCO_OPCIONAIS, 'seccoes': seccoes,
         'na_classe': sorted({n for n in nomes if chave(n) in por_chave}),
+        # A carga é da disciplina na classe: vale para todas as categorias que a leccionam
+        'cargas': {n: por_chave[chave(n)].carga_horaria for n in nomes if chave(n) in por_chave},
     }
 
 
@@ -166,7 +168,20 @@ def _codigo_livre(escola, base, ano):
     return codigo
 
 
-def guardar(escola, classe, codigo_categoria, nomes, extras=(), carga_horaria=None):
+def _carga(valor, nome):
+    """Carga semanal indicada para uma disciplina: None se vazia; inteiro de 1 a 99."""
+    if valor is None or str(valor).strip() == '':
+        return None
+    try:
+        horas = int(str(valor).strip())
+    except ValueError:
+        horas = 0
+    if not 1 <= horas <= 99:
+        raise Invalido(f'A carga horária semanal de «{nome}» tem de ser um número inteiro de 1 a 99.')
+    return horas
+
+
+def guardar(escola, classe, codigo_categoria, nomes, extras=(), carga_horaria=None, cargas=None):
     """Cria/actualiza a Área/Secção da categoria com as disciplinas escolhidas (cria as que faltam na classe)."""
     from .models import AreaSeccao, AreaSeccaoDisciplina, Disciplina, DisciplinaCatalogo
 
@@ -189,14 +204,14 @@ def guardar(escola, classe, codigo_categoria, nomes, extras=(), carga_horaria=No
     if not nomes and not extras:
         raise Invalido('Seleccione as disciplinas.')
 
+    cargas = cargas or {}
+    horas = {n: _carga(cargas.get(n), n) for n in nomes}
+    horas_extras = {str(i): _carga(cargas.get(f'id:{i}'), por_id[str(i)].nome) for i in extras}
     novas = [n for n in nomes if chave(n) not in por_chave]
-    if novas:
-        try:
-            carga_horaria = int(carga_horaria)
-        except (TypeError, ValueError):
-            carga_horaria = 0
-        if not 1 <= carga_horaria <= 99:
-            raise Invalido('Indique a carga horária semanal das disciplinas novas (1 a 99).')
+    for n in novas:
+        horas[n] = horas[n] or _carga(carga_horaria, n)  # valor único, se não vier o da disciplina
+        if not horas[n]:
+            raise Invalido(f'Indique a carga horária semanal de «{n}».')
 
     nome = nome_area(seccao, categoria)
     ano = str(getattr(escola, 'ano_letivo_ativo', '') or '2026')
@@ -214,10 +229,18 @@ def guardar(escola, classe, codigo_categoria, nomes, extras=(), carga_horaria=No
                     item = catalogo[chave(n)] = DisciplinaCatalogo.objects.create(escola=escola, nome=n)
                 d = Disciplina.objects.create(
                     escola=escola, catalogo=item, nome=item.nome, classe=classe, ano_letivo=ano,
-                    codigo=_codigo_livre(escola, f'{_CODIGOS[n]}{numero}', ano), carga_horaria=carga_horaria)
+                    codigo=_codigo_livre(escola, f'{_CODIGOS[n]}{numero}', ano), carga_horaria=horas[n])
                 por_chave[chave(n)] = d
+            elif horas[n] and d.carga_horaria != horas[n]:
+                d.carga_horaria = horas[n]
+                d.save()
             escolhidas.append(d)
-        escolhidas += [por_id[str(i)] for i in extras]
+        for i, valor in horas_extras.items():
+            d = por_id[i]
+            if valor and d.carga_horaria != valor:
+                d.carga_horaria = valor
+                d.save()
+            escolhidas.append(d)
         finais = {d.id: d for d in escolhidas}
 
         area = next((a for a in plano.areas_da_classe(escola, classe) if _normal(a.nome) == _normal(nome)), None)

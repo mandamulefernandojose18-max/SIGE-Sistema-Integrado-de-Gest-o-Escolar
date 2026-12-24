@@ -270,9 +270,12 @@ class Plano2CicloView(_PlanoBase):
         nomes, extras = request.data.get('disciplinas'), request.data.get('extras') or []
         if not isinstance(nomes, list) or not isinstance(extras, list):
             return self.erro("Envie a lista 'disciplinas'.")
+        cargas = request.data.get('cargas') or {}
+        if not isinstance(cargas, dict):
+            return self.erro("'cargas' tem de associar cada disciplina à sua carga horária.")
         try:
             area, novas = ciclo2.guardar(escola, classe, request.data.get('categoria'), [str(n) for n in nomes],
-                                         [str(i) for i in extras], request.data.get('carga_horaria'))
+                                         [str(i) for i in extras], request.data.get('carga_horaria'), cargas)
         except ciclo2.Invalido as e:
             return self.erro(str(e))
         area = AreaSeccao.objects.prefetch_related('vinculos__disciplina').get(pk=area.pk)

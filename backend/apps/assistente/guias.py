@@ -65,7 +65,7 @@ GUIAS = [
               'Este plano condiciona turmas, matrículas, pautas e exames. '
               'Na 10ª, 11ª e 12ª classes, no passo 3 escolhe-se a Secção (A, B ou C), a Área preenche-se sozinha e escolhe-se a Categoria (A1, A2, B1 a B4, C1 ou C2); '
               'o nome fica, por exemplo, "Área de Comunicação e Ciências Sociais - A1". As disciplinas (tronco comum e da categoria) marcam-se nos botões e grava-se em "Guardar Área / Secção"; '
-              'as que faltarem na classe são criadas com a carga horária indicada. "Outra área (nome livre)" continua disponível. '
+              'as que faltarem na classe são criadas. Cada disciplina tem a sua própria carga horária semanal (h/sem), escrita ao lado do botão; o ecrã soma o total por grupo e da categoria, e «Preencher as vazias com» aplica um valor às que ainda não têm. A carga é da disciplina na classe, por isso vale para todas as categorias que a leccionam. "Outra área (nome livre)" continua disponível. '
               'Na matrícula, ao escolher essa Secção / Área, as disciplinas aparecem em botões: todas marcadas para o aluno não repetente; o repetente escolhe as que vai frequentar.'},
     {'id': 'alocacao_docente', 'destino': 'professores', 'rotulo': 'Abrir Atribuição & Docentes',
      'chaves': [' alocacao', ' alocar professor', ' atribuir disciplina', ' carga horaria do professor', ' horas extras', ' carreira'],

@@ -182,9 +182,12 @@
             <div class="small mb-2"><span class="fw-semibold text-secondary">Secção / Área:</span> <span id="pc2Resultado" class="fw-bold text-primary"></span></div>
             <div id="pc2Disciplinas"></div>
             <div class="row g-2 align-items-end mt-1">
-              <div class="col-md-3 d-none" id="pc2BlocoCarga">
-                <label class="form-label small fw-semibold mb-1" for="pc2Carga">Carga das novas (h/sem)</label>
-                <input type="number" id="pc2Carga" class="form-control form-control-sm" min="1" max="99">
+              <div class="col-md-4 d-none" id="pc2BlocoCarga">
+                <label class="form-label small fw-semibold mb-1" for="pc2Carga">Preencher as vazias com (h/sem)</label>
+                <div class="input-group input-group-sm">
+                  <input type="number" id="pc2Carga" class="form-control" min="1" max="99">
+                  <button type="button" class="btn btn-outline-secondary" onclick="PlanoCurricular.preencherCargas()">Aplicar</button>
+                </div>
               </div>
               <div class="col-md-4">
                 <button type="button" class="btn btn-success btn-sm w-100" id="pc2Guardar" onclick="PlanoCurricular.guardarCategoria()"><i class="bi bi-check2-circle me-1"></i>Guardar Área / Secção</button>

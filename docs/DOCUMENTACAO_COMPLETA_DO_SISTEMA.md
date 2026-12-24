@@ -548,7 +548,7 @@ Acessível diretamente a partir do ecrã inicial de Login, sem necessidade de au
   - Secção B, *Área de Matemática e Ciências Naturais*: B1 (Biologia, Física, Química), B2 (Geografia, Física, Química), B3 (Biologia, Geografia, Química), B4 (Desenho e Geometria Descritiva, Física, Química).
   - Secção C, *Área de Artes Visuais e Cénicas*: C1 (Desenho e Geometria Descritiva, Educação Visual, Física), C2 (História, Educação Visual, Artes Cénicas).
   - Tronco comum: Língua Portuguesa, Língua Inglesa, Matemática, Introdução à Filosofia, TIC, Educação Física; Noções de Empreendedorismo e Agropecuária são opcionais (vêm desmarcadas).
-  - A categoria grava-se como Área/Secção «Área - Código» (ex.: «Área de Comunicação e Ciências Sociais - A1»). Disciplinas já existentes na classe são reaproveitadas; as que faltam são criadas com a carga horária indicada. Áreas com nome livre continuam possíveis.
+  - A categoria grava-se como Área/Secção «Área - Código» (ex.: «Área de Comunicação e Ciências Sociais - A1»). Disciplinas já existentes na classe são reaproveitadas; as que faltam são criadas. Cada disciplina tem a sua carga horária semanal (1 a 99 h), escrita ao lado do botão, com subtotais por grupo e total; a carga é da disciplina na classe (vale para todas as categorias que a leccionam). Áreas com nome livre continuam possíveis.
   - **Matrícula:** escolhida a Secção / Área, as disciplinas aparecem em botões (tronco comum e categoria): todas marcadas no não repetente; o repetente escolhe.
   - **Pautas, cadernetas e documentos** destas categorias usam as disciplinas gravadas no plano.
   - **API:** `GET|POST /api/v1/plano-curricular/2ciclo/` (regras em `apps/disciplinas/ciclo2.py`).
