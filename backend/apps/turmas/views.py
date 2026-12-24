@@ -12,6 +12,7 @@ from common.permissions.rbac import IsEscolaAdmin
 from common.permissions.perfis import DIRECCAO, EQUIPA, PEDAGOGICA, PorPerfil, so_do_portal, turmas_dos
 from apps.accounts.audit import registrar_auditoria
 from apps.disciplinas import ciclo2
+from . import formacao
 from common.utils.tenant import get_tenant_escola
 
 
@@ -60,7 +61,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         if msg_limite:
             raise drf_serializers.ValidationError({'limite': msg_limite})
 
-        extra_kwargs = {'escola': escola}
+        extra_kwargs = {'escola': escola,
+                        'ano_letivo': formacao.ano_do_pedido(escola, self.request.data.get('ano_letivo'))}
         user_role = getattr(self.request.user, 'role', '')
         pode_homologar = (user_role in ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA']) or getattr(self.request.user, 'is_superuser', False)
         homologar_imediato = bool(self.request.data.get('homologar_directores')) and pode_homologar
@@ -370,7 +372,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         quantidade = int(request.data.get('quantidade') or 1)
         turno = request.data.get('turno', 'MANHA')
         capacidade_maxima = int(request.data.get('capacidade_maxima') or 50)
-        ano_letivo = request.data.get('ano_letivo', '2026')
+        ano_letivo = formacao.ano_do_pedido(escola, request.data.get('ano_letivo'))
         tipo_sufixo = request.data.get('tipo_sufixo', 'NUMERO') # 'NUMERO' (1, 2, 3...) ou 'LETRA' (A, B, C...)
 
         if not grau_ano:
@@ -424,7 +426,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             criadas.append(turma)
 
         alocados_count = 0
-        if distribuir_auto and criadas:
+        if distribuir_auto and criadas and ano_letivo == formacao.ano_activo(escola):
             alocados_count, _ = executar_distribuicao_alunos(
                 escola=escola,
                 turmas=criadas,
@@ -466,6 +468,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             turmas = list(Turma.objects.filter(grau_ano__iexact=grau_ano, escola=escola).order_by('nome'))
         else:
             turmas = list(Turma.objects.filter(escola=escola).order_by('grau_ano', 'nome'))
+
+        turmas = [t for t in turmas if t.ano_letivo == formacao.ano_activo(escola)]
 
         if area and area != 'TODAS':
             def match_area_filtro(t_area, a_filtro):
@@ -538,41 +542,25 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     def previa_formacao_automatica(self, request):
         import datetime
         import math
-        from apps.alunos.models import Aluno
-        from django.db.models import Q
 
         from common.utils.tenant import get_tenant_escola
         escola = get_tenant_escola(request)
         if not escola:
             return Response({'success': False, 'message': 'Nenhuma escola seleccionada.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        ano_letivo = request.query_params.get('ano_letivo') or getattr(escola, 'ano_letivo_ativo', '2026') or '2026'
+        ano_letivo = formacao.ano_activo(escola)
         capacidade_padrao = int(request.query_params.get('capacidade_maxima') or 50)
 
-        # Buscar alunos activos sem turma na escola
-        alunos_qs = Aluno.objects.filter(escola=escola, status='ATIVO', turma__isnull=True)
-        if ano_letivo and ano_letivo != 'TODOS':
-            alunos_qs = alunos_qs.filter(Q(ano_ingresso=ano_letivo) | Q(ano_ingresso__isnull=True) | Q(ano_ingresso=''))
-
+        elegiveis, aguardam = formacao.candidatos(escola)
         grau_filtro = request.query_params.get('grau_ano')
-        if grau_filtro and grau_filtro != 'TODAS':
-            alunos_qs = alunos_qs.filter(classe__iexact=grau_filtro)
-
         area_filtro = request.query_params.get('area')
-        if area_filtro and area_filtro != 'TODAS':
-            a_low = area_filtro.strip().lower()
-            if a_low in ['geral', 'ensino geral', 'tronco comum']:
-                alunos_qs = alunos_qs.filter(
-                    Q(area__iexact='Geral') | Q(area__iexact='Ensino Geral') | Q(area__iexact='Tronco Comum') | Q(area__isnull=True) | Q(area='')
-                )
-            else:
-                alunos_qs = alunos_qs.filter(Q(area__iexact=area_filtro) | Q(area__isnull=True) | Q(area=''))
+        alunos_filtrados = _filtrar_alunos(elegiveis, grau_filtro, area_filtro)
 
         grupos_dict = {}
         hoje = datetime.date.today()
         sem_area = 0
 
-        for a in alunos_qs:
+        for a in alunos_filtrados:
             cls = (a.classe or '10ª Classe').strip()
             ar = (a.area or 'Geral').strip()
             if ciclo2.sem_area_para_turma(escola, cls, a.area):
@@ -617,7 +605,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
                 return False
 
             existentes = [t for t in turmas_existentes if match_area(t.area, ar)]
-            cap_livre = sum(max(0, (t.capacidade_maxima or 50) - t.alunos.filter(status='ATIVO').count()) for t in existentes)
+            cap_livre = sum(max(0, (t.capacidade_maxima or 50) - len(formacao.ocupantes(t))) for t in existentes)
 
             turmas_necessarias = max(1, math.ceil(total / capacidade_padrao))
             novas_a_criar = max(0, math.ceil((total - cap_livre) / capacidade_padrao)) if total > cap_livre else 0
@@ -657,8 +645,9 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         return Response({
             'success': True,
             'ano_letivo': ano_letivo,
-            'total_alunos_pendentes': alunos_qs.count() - sem_area,
+            'total_alunos_pendentes': len(alunos_filtrados) - sem_area,
             'sem_area': sem_area,
+            'aguardam_matricula': len(_filtrar_alunos(aguardam, grau_filtro, None)),
             'grupos': grupos_res
         })
 
@@ -679,40 +668,26 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         area_filtro = request.data.get('area')
         capacidade_maxima = int(request.data.get('capacidade_maxima') or 50)
         criterio = request.data.get('criterio', 'EQUILIBRIO_IDADE_GENERO')
-        ano_letivo = request.data.get('ano_letivo') or getattr(escola, 'ano_letivo_ativo', '2026') or '2026'
+        ano_letivo = formacao.ano_activo(escola)
         turno_modo = request.data.get('turno', 'AUTO_IDADE') # 'AUTO_IDADE', 'MANHA', 'TARDE', 'NOITE'
         apenas_sem_turma = request.data.get('apenas_sem_turma', True)
 
-        # Buscar alunos
-        alunos_qs = Aluno.objects.filter(escola=escola, status='ATIVO')
-        if apenas_sem_turma:
-            alunos_qs = alunos_qs.filter(turma__isnull=True)
+        elegiveis, aguardam = formacao.candidatos(escola)
+        if not apenas_sem_turma:     # redistribuir: entram também os que já têm turma neste ano
+            elegiveis += list(Aluno.objects.filter(escola=escola, status='ATIVO', turma__ano_letivo=ano_letivo))
+        alunos_filtrados = _filtrar_alunos(elegiveis, grau_ano_filtro, area_filtro)
+        aviso = formacao.aviso_de_pendentes(len(_filtrar_alunos(aguardam, grau_ano_filtro, None)), ano_letivo)
 
-        if ano_letivo and ano_letivo != 'TODOS':
-            alunos_qs = alunos_qs.filter(Q(ano_ingresso=ano_letivo) | Q(ano_ingresso__isnull=True) | Q(ano_ingresso=''))
-
-        if grau_ano_filtro and grau_ano_filtro != 'TODAS':
-            alunos_qs = alunos_qs.filter(Q(classe__iexact=grau_ano_filtro) | Q(turma__grau_ano__iexact=grau_ano_filtro))
-
-        if area_filtro and area_filtro != 'TODAS':
-            a_low = area_filtro.strip().lower()
-            if a_low in ['geral', 'ensino geral', 'tronco comum']:
-                alunos_qs = alunos_qs.filter(
-                    Q(area__iexact='Geral') | Q(area__iexact='Ensino Geral') | Q(area__iexact='Tronco Comum') | Q(area__isnull=True) | Q(area='')
-                )
-            else:
-                alunos_qs = alunos_qs.filter(Q(area__iexact=area_filtro) | Q(area__isnull=True) | Q(area=''))
-
-        if not alunos_qs.exists():
+        if not alunos_filtrados:
             return Response({
                 'success': False,
-                'message': 'Não foram encontrados alunos elegíveis para formação automática de turmas nesta selecção.'
+                'message': 'Não foram encontrados alunos elegíveis para formação automática de turmas nesta selecção.' + aviso
             }, status=status.HTTP_400_BAD_REQUEST)
 
         # Agrupar alunos por (Classe, Área)
         grupos = {}
         sem_area = 0
-        for al in alunos_qs:
+        for al in alunos_filtrados:
             cls = (al.classe or '10ª Classe').strip()
             ar = (al.area or 'Geral').strip()
             if ciclo2.sem_area_para_turma(escola, cls, al.area):
@@ -756,7 +731,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             existentes_area = [t for t in turmas_existentes if match_area_str(t.area, ar)]
 
             # Calcular capacidade livre nas turmas existentes
-            cap_livre = sum(max(0, (t.capacidade_maxima or capacidade_maxima) - t.alunos.filter(status='ATIVO').count()) for t in existentes_area)
+            cap_livre = sum(max(0, (t.capacidade_maxima or capacidade_maxima) - len(formacao.ocupantes(t)))
+                            for t in existentes_area)
 
             # Quantas turmas novas precisam ser criadas
             if N > cap_livre:
@@ -831,7 +807,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
 
             # Enturmação sequencial: a turma seguinte só recebe alunos depois de a
             # anterior atingir a capacidade máxima definida (nunca em rodízio).
-            ocupacao = {t.id: t.alunos.filter(status='ATIVO').count() for t in todas_turmas_grupo}
+            ocupacao = {t.id: len(formacao.ocupantes(t)) for t in todas_turmas_grupo}
             turma_idx = 0
             num_turmas = len(todas_turmas_grupo)
 
@@ -842,11 +818,10 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
                 if turma_idx >= num_turmas:
                     break  # todas cheias: não exceder o limite máximo
                 turma_alvo = todas_turmas_grupo[turma_idx]
-                aluno.turma = turma_alvo
                 aluno.classe = turma_alvo.grau_ano
                 if not _area_geral(turma_alvo.area) or _area_geral(aluno.area):
                     aluno.area = turma_alvo.area
-                aluno.save()
+                formacao.colocar(aluno, turma_alvo)
                 ocupacao[turma_alvo.id] += 1
                 total_alunos_alocados += 1
 
@@ -870,7 +845,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         return Response({
             'success': True,
             'message': f'Formação Automática Concluída! Foram criadas {total_turmas_novas} turmas (Turma 1, 2, 3...) e enturmados {total_alunos_alocados} alunos na base da idade, género e secção.'
-                       + (f' {sem_area} aluno(s) do 2.º Ciclo sem Secção / Área ficaram por enturmar.' if sem_area else ''),
+                       + (f' {sem_area} aluno(s) do 2.º Ciclo sem Secção / Área ficaram por enturmar.' if sem_area else '')
+                       + aviso,
             'total_turmas_novas': total_turmas_novas,
             'total_alunos_alocados': total_alunos_alocados,
             'detalhes': detalhes_grupos
@@ -890,7 +866,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         if not escola:
             return Response({'success': False, 'message': 'Nenhuma escola seleccionada.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        ano_letivo = request.data.get('ano_letivo', '2026')
+        ano_letivo = formacao.ano_do_pedido(escola, request.data.get('ano_letivo'))
         grau_filtro = request.data.get('grau_ano')  # Opcional: só renumerar uma classe específica
 
         qs = Turma.objects.filter(escola=escola, ano_letivo=ano_letivo)
@@ -944,6 +920,20 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         })
 
 
+def _filtrar_alunos(alunos, grau_ano=None, area=None):
+    """Filtro de classe e área sobre a lista de candidatos (quem não tem área entra em qualquer uma)."""
+    if grau_ano and grau_ano != 'TODAS':
+        alvo = grau_ano.strip().lower()
+        alunos = [a for a in alunos if (a.classe or '').strip().lower() == alvo]
+    if area and area != 'TODAS':
+        alvo = area.strip().lower()
+        if _area_geral(alvo):
+            alunos = [a for a in alunos if _area_geral(a.area)]
+        else:
+            alunos = [a for a in alunos if (a.area or '').strip().lower() in ('', alvo)]
+    return alunos
+
+
 def _ordem_grupo(item):
     """Ordem de (classe, área): no 2.º Ciclo por Secção / Área (A, B, C...); nas outras classes fica como estava."""
     cls, area = item[0]
@@ -979,19 +969,20 @@ def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, crite
 
     # Selecionar alunos elegíveis respeitando a Classe/Grau e Área de Estudo
     alunos_qs = Aluno.objects.filter(escola=escola, status='ATIVO')
+    elegiveis = {}
     if apenas_sem_turma:
-        alunos_qs = alunos_qs.filter(turma__isnull=True)
-        if grau_ano and grau_ano != 'TODAS':
-            alunos_qs = alunos_qs.filter(
-                Q(classe__iexact=grau_ano) | Q(classe__isnull=True) | Q(classe='')
-            )
+        # Mesma regra da formação automática; a classe e a área são as da matrícula do ano
+        elegiveis = {a.id: a for a in formacao.candidatos(escola)[0]
+                     if not grau_ano or grau_ano == 'TODAS' or not a.classe
+                     or a.classe.strip().lower() == grau_ano.strip().lower()}
+        alunos_qs = alunos_qs.filter(id__in=elegiveis)
     elif grau_ano and grau_ano != 'TODAS':
         alunos_qs = alunos_qs.filter(
             Q(turma__grau_ano__iexact=grau_ano) |
             (Q(turma__isnull=True) & (Q(classe__iexact=grau_ano) | Q(classe__isnull=True) | Q(classe='')))
         )
 
-    if area and area != 'TODAS':
+    if area and area != 'TODAS' and not apenas_sem_turma:
         a_low = area.strip().lower()
         if a_low in ['geral', 'ensino geral', 'tronco comum']:
             alunos_qs = alunos_qs.filter(
@@ -1037,11 +1028,17 @@ def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, crite
     else:
         alunos = list(alunos_qs.order_by('nome'))
 
+    if apenas_sem_turma:
+        alunos = [elegiveis[a.id] for a in alunos]   # classe e área a usar neste ano
+        validos = {a.id for a in _filtrar_alunos(alunos, None, area)}
+        alunos = [a for a in alunos if a.id in validos]
+        if not alunos:
+            return 0, []
+
     # Contagem de ocupação inicial por turma
     ocupacao = {}
     for t in turmas:
-        ja_alocados = t.alunos.filter(status='ATIVO').exclude(id__in=[a.id for a in alunos]).count()
-        ocupacao[t.id] = ja_alocados
+        ocupacao[t.id] = len(formacao.ocupantes(t) - {a.id for a in alunos})
 
     alocados_count = 0
     # Enchimento sequencial: Turma 1 até à capacidade máxima, só depois Turma 2, etc.
@@ -1078,11 +1075,10 @@ def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, crite
         if turma_alvo is None:
             continue  # todas cheias: o aluno fica sem turma, nunca acima do limite
 
-        aluno.turma = turma_alvo
         aluno.classe = turma_alvo.grau_ano
         if not aluno.area or str(aluno.area).strip().lower() in ['', 'geral', 'ensino geral', 'tronco comum']:
             aluno.area = turma_alvo.area
-        aluno.save()
+        formacao.colocar(aluno, turma_alvo)
         ocupacao[turma_alvo.id] += 1
         alocados_count += 1
 

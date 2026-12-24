@@ -851,12 +851,12 @@ async function modalCriarTurmasEmLote() {
 }
 
 async function corrigirNumeracaoTurmas() {
-  const anoAtivo = state.filtroAlunoAno || state.tenant?.ano_letivo_ativo || '2026';
+  const anoAtivo = state.tenant?.ano_letivo_ativo || new Date().getFullYear();
   if (!confirm(`Isto irá renumerar todas as turmas do ano ${anoAtivo} de forma contínua (Turma 1, Turma 2, Turma 3...) por classe, eliminando sobreposições e nomes como "Turma 1 (1)".\n\nContinuar?`)) return;
   try {
     const res = await apiFetch('/api/v1/escola-admin/turmas/renumerar-turmas', {
       method: 'POST',
-      body: JSON.stringify({ ano_letivo: anoAtivo })
+      body: JSON.stringify({})
     });
     if (res.success) {
       alert(res.message || 'Numeração corrigida com sucesso!');
@@ -871,7 +871,6 @@ async function corrigirNumeracaoTurmas() {
 }
 
 window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', areaFiltro = 'TODAS') {
-  const anoAtivo = state.filtroAlunoAno || state.tenant?.ano_letivo_ativo || '2026';
   abrirModal('Formação Automática de Turmas & Enturmação', `
     <div class="text-center py-4 text-muted">
       <div class="spinner-border text-primary mb-2" role="status"></div>
@@ -880,12 +879,12 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
   `);
 
   try {
-    const resPrevia = await apiFetch(`/api/v1/escola-admin/turmas/previa-formacao-automatica?ano_letivo=${anoAtivo}&grau_ano=${classeFiltro}&area=${areaFiltro}`);
+    const resPrevia = await apiFetch(`/api/v1/escola-admin/turmas/previa-formacao-automatica?grau_ano=${classeFiltro}&area=${areaFiltro}`);
     const grupos = resPrevia.grupos || [];
     const totalPendentes = resPrevia.total_alunos_pendentes || 0;
 
     let tabelaPreviaHtml = '';
-    if (grupos.length === 0) {
+    if (grupos.length === 0 && !resPrevia.aguardam_matricula) {
       tabelaPreviaHtml = `
         <div class="alert alert-success py-3 text-center mb-0">
           <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-1"></i>
@@ -893,7 +892,7 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
           <p class="small text-muted mb-0 mt-1">Ao matricular novos alunos ou no início do ano lectivo, utilize esta ferramenta para criar as turmas (1, 2, 3...) e enturmar automaticamente.</p>
         </div>
       `;
-    } else {
+    } else if (grupos.length) {
       tabelaPreviaHtml = `
         <div class="table-responsive border rounded mb-3">
           <table class="table table-sm table-hover align-middle mb-0">
@@ -957,6 +956,7 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
 
         ${tabelaPreviaHtml}
         ${resPrevia.sem_area ? `<div class="alert alert-warning py-2 small">${resPrevia.sem_area} aluno(s) do 2.º Ciclo sem Secção / Área não entram nas turmas.</div>` : ''}
+        ${resPrevia.aguardam_matricula ? `<div class="alert alert-warning py-2 small">${resPrevia.aguardam_matricula} aluno(s) de anos anteriores sem matrícula em ${resPrevia.ano_letivo}: lance o resultado ou renove no Percurso.</div>` : ''}
 
         <div class="row g-3">
           <div class="col-md-6">
@@ -1027,7 +1027,6 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
             criterio,
             turno,
             capacidade_maxima,
-            ano_letivo: anoAtivo,
             apenas_sem_turma: true
           })
         });
