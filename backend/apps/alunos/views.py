@@ -217,8 +217,18 @@ class AlunoViewSet(AreaDoAlunoMixin, LixeiraDestroyMixin, viewsets.ModelViewSet)
         if not turma_destino:
             return Response({'success': False, 'message': 'Turma de destino não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
 
-        aluno.turma = turma_destino
-        aluno.save()
+        from apps.disciplinas.plano import mesma_classe
+        from apps.turmas import formacao
+        classe = aluno.classe or getattr(aluno.turma, 'grau_ano', '')
+        if classe and not mesma_classe(turma_destino.grau_ano, classe):
+            recusa = (f'O aluno é da {classe} e a {turma_destino.nome} é da {turma_destino.grau_ano}: '
+                      'a mudança de classe faz-se em Percurso & Matrícula por Ano.')
+        else:
+            recusa = formacao.recusa_de_lugar(turma_destino, aluno.id)
+        if recusa:
+            return Response({'success': False, 'message': recusa}, status=status.HTTP_400_BAD_REQUEST)
+
+        formacao.colocar(aluno, turma_destino)
 
         return Response({
             'success': True,

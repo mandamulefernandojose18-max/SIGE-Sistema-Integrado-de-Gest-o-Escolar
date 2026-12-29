@@ -403,6 +403,11 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
                     f'nesta área pode criar {maximo} turma(s) ({pendentes} aluno(s) por enturmar, máximo {capacidade_maxima}).')},
                     status=status.HTTP_400_BAD_REQUEST)
 
+        from apps.tenants.pacotes import mensagem_limite_para
+        msg_limite = mensagem_limite_para(escola, 'turmas', quantidade)
+        if msg_limite:
+            return Response({'success': False, 'message': msg_limite}, status=status.HTTP_400_BAD_REQUEST)
+
         from .utils import obter_proximo_numero_turma_classe
 
         criadas = []
@@ -568,7 +573,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             return Response({'success': False, 'message': 'Nenhuma escola seleccionada.'}, status=status.HTTP_400_BAD_REQUEST)
 
         ano_letivo = formacao.ano_activo(escola)
-        capacidade_padrao = int(request.query_params.get('capacidade_maxima') or 50)
+        capacidade_padrao = max(1, int(request.query_params.get('capacidade_maxima') or 50))
 
         elegiveis, aguardam = formacao.candidatos(escola)
         grau_filtro = request.query_params.get('grau_ano')
@@ -624,21 +629,19 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
                 return False
 
             existentes = [t for t in turmas_existentes if match_area(t.area, ar)]
-            cap_livre = sum(max(0, (t.capacidade_maxima or 50) - len(formacao.ocupantes(t))) for t in existentes)
 
             turmas_necessarias = max(1, math.ceil(total / capacidade_padrao))
-            novas_a_criar = max(0, math.ceil((total - cap_livre) / capacidade_padrao)) if total > cap_livre else 0
+            novas_a_criar = formacao.turmas_a_criar(total, existentes, capacidade_padrao)
 
             # Proposta de turmas automáticas contínuas para a classe (sem repetição entre secções)
             propostas = []
             num_atual = proximo_num_por_classe.get(cls, 1)
 
-            # 2.º Ciclo: só se propõem as turmas a criar, depois de encher as que já existem na área
-            quantas = novas_a_criar if ciclo2.e_2ciclo(cls) else turmas_necessarias
-            for i in range(1, quantas + 1):
+            # Só as turmas que a formação vai mesmo criar, depois de encher as que já existem na área
+            for i in range(1, novas_a_criar + 1):
                 num_turma = num_atual
                 num_atual += 1
-                turno = 'MANHA' if i <= math.ceil(turmas_necessarias / 2) else 'TARDE'
+                turno = 'MANHA' if i <= math.ceil(novas_a_criar / 2) else 'TARDE'
                 propostas.append({
                     'nome': f"Turma {num_turma}",
                     'turno': turno,
@@ -666,6 +669,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             'ano_letivo': ano_letivo,
             'total_alunos_pendentes': len(alunos_filtrados) - sem_area,
             'sem_area': sem_area,
+            'areas': sorted({a.area.strip() for a in _filtrar_alunos(elegiveis, grau_filtro) if not _area_geral(a.area)},
+                            key=ciclo2.ordem_area),
             'aguardam_matricula': len(_filtrar_alunos(aguardam, grau_filtro, None)),
             'grupos': grupos_res
         })
@@ -685,7 +690,7 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
 
         grau_ano_filtro = request.data.get('grau_ano')
         area_filtro = request.data.get('area')
-        capacidade_maxima = int(request.data.get('capacidade_maxima') or 50)
+        capacidade_maxima = max(1, int(request.data.get('capacidade_maxima') or 50))
         criterio = request.data.get('criterio', 'EQUILIBRIO_IDADE_GENERO')
         ano_letivo = formacao.ano_activo(escola)
         turno_modo = request.data.get('turno', 'AUTO_IDADE') # 'AUTO_IDADE', 'MANHA', 'TARDE', 'NOITE'
@@ -734,6 +739,16 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             if a_l in ['geral', 'ensino geral', 'tronco comum'] and t_l in ['geral', 'ensino geral', 'tronco comum']: return True
             return False
 
+        # Limite do pacote: verificado antes de criar a primeira turma, para não ficar a meio
+        from apps.tenants.pacotes import mensagem_limite_para
+        do_ano = list(Turma.objects.filter(escola=escola, ano_letivo=ano_letivo))
+        previstas = sum(formacao.turmas_a_criar(
+            len(lista), [t for t in do_ano if t.grau_ano.lower() == c.lower() and match_area_str(t.area, a)],
+            capacidade_maxima) for (c, a), lista in grupos.items())
+        msg_limite = mensagem_limite_para(escola, 'turmas', previstas)
+        if msg_limite:
+            return Response({'success': False, 'message': msg_limite}, status=status.HTTP_400_BAD_REQUEST)
+
         from .utils import obter_proximo_numero_turma_classe
         proximo_num_por_classe = {}
         for (cls_k, _) in grupos.keys():
@@ -749,15 +764,8 @@ class TurmaViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             turmas_existentes = list(Turma.objects.filter(escola=escola, grau_ano__iexact=cls, ano_letivo=ano_letivo))
             existentes_area = [t for t in turmas_existentes if match_area_str(t.area, ar)]
 
-            # Calcular capacidade livre nas turmas existentes
-            cap_livre = sum(max(0, (t.capacidade_maxima or capacidade_maxima) - len(formacao.ocupantes(t)))
-                            for t in existentes_area)
-
-            # Quantas turmas novas precisam ser criadas
-            if N > cap_livre:
-                turmas_a_criar = math.ceil((N - cap_livre) / capacidade_maxima)
-            else:
-                turmas_a_criar = 0
+            # Quantas turmas novas precisam ser criadas, depois de ocupar as vagas existentes
+            turmas_a_criar = formacao.turmas_a_criar(N, existentes_area, capacidade_maxima)
 
             turmas_novas = []
             for i in range(1, turmas_a_criar + 1):

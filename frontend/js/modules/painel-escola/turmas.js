@@ -870,7 +870,7 @@ async function corrigirNumeracaoTurmas() {
   }
 }
 
-window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', areaFiltro = 'TODAS') {
+window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', areaFiltro = 'TODAS', capacidade = 50) {
   abrirModal('Formação Automática de Turmas & Enturmação', `
     <div class="text-center py-4 text-muted">
       <div class="spinner-border text-primary mb-2" role="status"></div>
@@ -879,7 +879,7 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
   `);
 
   try {
-    const resPrevia = await apiFetch(`/api/v1/escola-admin/turmas/previa-formacao-automatica?grau_ano=${classeFiltro}&area=${areaFiltro}`);
+    const resPrevia = await apiFetch(`/api/v1/escola-admin/turmas/previa-formacao-automatica?grau_ano=${classeFiltro}&area=${encodeURIComponent(areaFiltro)}&capacidade_maxima=${capacidade}`);
     const grupos = resPrevia.grupos || [];
     const totalPendentes = resPrevia.total_alunos_pendentes || 0;
 
@@ -961,19 +961,17 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label small fw-semibold">Classe / Grau Alvo</label>
-            <select id="mfaClasse" class="form-select" onchange="modalFormacaoAutomaticaTurmas(this.value, document.getElementById('mfaArea').value)">
+            <select id="mfaClasse" class="form-select" onchange="modalFormacaoAutomaticaTurmas(this.value, document.getElementById('mfaArea').value, document.getElementById('mfaCapacidade').value || 50)">
               ${optClasses}
             </select>
           </div>
           <div class="col-md-6">
             <label class="form-label small fw-semibold">Secção / Área de Estudo</label>
-            <select id="mfaArea" class="form-select" onchange="modalFormacaoAutomaticaTurmas(document.getElementById('mfaClasse').value, this.value)">
+            <select id="mfaArea" class="form-select" onchange="modalFormacaoAutomaticaTurmas(document.getElementById('mfaClasse').value, this.value, document.getElementById('mfaCapacidade').value || 50)">
               <option value="TODAS" ${areaFiltro === 'TODAS' ? 'selected' : ''}>Todas as Áreas / Geral</option>
               <option value="Ensino Geral" ${areaFiltro === 'Ensino Geral' || areaFiltro === 'Geral' ? 'selected' : ''}>Ensino Geral / Tronco Comum</option>
-              <option value="Ciências com Biologia" ${areaFiltro === 'Ciências com Biologia' ? 'selected' : ''}>Ciências com Biologia</option>
-              <option value="Ciências com Desenho" ${areaFiltro === 'Ciências com Desenho' ? 'selected' : ''}>Ciências com Desenho</option>
-              <option value="Letras com Geografia" ${areaFiltro === 'Letras com Geografia' ? 'selected' : ''}>Letras com Geografia</option>
-              <option value="Letras com História" ${areaFiltro === 'Letras com História' ? 'selected' : ''}>Letras com História</option>
+              ${Array.from(new Set([...(resPrevia.areas || []), ...(['TODAS', 'Geral', 'Ensino Geral'].includes(areaFiltro) ? [] : [areaFiltro])]))
+                .map(a => `<option value="${a}" ${a === areaFiltro ? 'selected' : ''}>${a}</option>`).join('')}
             </select>
           </div>
           <div class="col-md-4">
@@ -996,7 +994,7 @@ window.modalFormacaoAutomaticaTurmas = async function(classeFiltro = 'TODAS', ar
           </div>
           <div class="col-md-4">
             <label class="form-label small fw-semibold">Capacidade Máxima por Turma</label>
-            <input type="number" id="mfaCapacidade" class="form-control" value="" min="10" max="150" required>
+            <input type="number" id="mfaCapacidade" class="form-control" value="${capacidade}" min="10" max="150" required onchange="modalFormacaoAutomaticaTurmas(document.getElementById('mfaClasse').value, document.getElementById('mfaArea').value, this.value || 50)">
             <small class="text-muted" style="font-size: 0.72rem;">Padrão MEC: 50 alunos por sala.</small>
           </div>
         </div>

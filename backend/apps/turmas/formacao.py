@@ -79,6 +79,20 @@ def colocar(aluno, turma):
         turma=turma, turma_nome=turma.nome)
 
 
+def recusa_de_lugar(turma, aluno_id=None):
+    """Mensagem quando a turma já não tem lugar para este aluno; '' quando cabe."""
+    ids = ocupantes(turma)
+    if aluno_id not in ids and len(ids) >= turma.capacidade_maxima:
+        return f'A {turma.nome} está cheia ({len(ids)} de {turma.capacidade_maxima} lugares).'
+    return ''
+
+
+def turmas_a_criar(total, existentes, capacidade):
+    """Turmas novas para `total` alunos, depois de ocupar as vagas das que já existem (prévia e formação)."""
+    livres = sum(max(0, (t.capacidade_maxima or capacidade) - len(ocupantes(t))) for t in existentes)
+    return -(-(total - livres) // capacidade) if total > livres else 0
+
+
 def turma_incompleta(escola, classe, area, ano):
     """2.º Ciclo: a turma desta Secção / Área que ainda não atingiu o número máximo (None nas outras classes).
 

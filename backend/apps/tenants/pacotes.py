@@ -407,6 +407,21 @@ def mensagem_limite_extra(escola, chave):
     return None
 
 
+def mensagem_limite_para(escola, chave, novos):
+    """Como `mensagem_limite_extra`, mas para criar vários itens de uma vez."""
+    if escola is None or not getattr(escola, 'pacote_id', None) or novos <= 0:
+        return None
+    pacote = escola.pacote
+    item = next((x for x in (pacote.limites or []) if x.get('chave') == chave), None)
+    if item is None or chave not in LIMITES_CATALOGO:
+        return None
+    livres = max(0, int(item.get('valor', 0)) - _contar_limite(escola, chave))
+    if novos > livres:
+        return (f"Limite do pacote {pacote.nome}: pode criar mais {livres} {LIMITES_CATALOGO[chave].lower()} "
+                f"e este pedido cria {novos}. Contacte o Engenheiro do Sistema para mudar para um pacote superior.")
+    return None
+
+
 def funcionalidade_para_caminho(caminho):
     if caminho.startswith(EXCECOES_NUCLEO):
         return None

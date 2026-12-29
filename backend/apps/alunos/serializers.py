@@ -130,7 +130,18 @@ class AlunoSerializer(IsolamentoEscolaMixin, serializers.ModelSerializer):
             elif parentesco in ('PAI', 'MAE'):
                 raise serializers.ValidationError({
                     'encarregado_parentesco': 'Preencha primeiro o nome do ' + ('pai' if parentesco == 'PAI' else 'da mãe') + ' do aluno.'})
+        self._validar_lugar(attrs)
         return self._validar_area(self._validar_classe(attrs))
+
+    def _validar_lugar(self, attrs):
+        """Matrícula e edição: entrar numa turma exige lugar livre."""
+        turma = attrs.get('turma')
+        if turma is None or (self.instance is not None and self.instance.turma_id == turma.id):
+            return
+        from apps.turmas.formacao import recusa_de_lugar
+        mensagem = recusa_de_lugar(turma, getattr(self.instance, 'id', None))
+        if mensagem:
+            raise serializers.ValidationError({'turma': mensagem})
 
     def _validar_classe(self, attrs):
         """Matrícula: sem turma, a classe de ingresso tem de existir no Plano Curricular da escola."""

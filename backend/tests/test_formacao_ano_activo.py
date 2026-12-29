@@ -5,7 +5,7 @@ from rest_framework.test import APIClient
 from apps.accounts.models import Usuario
 from apps.alunos.models import Aluno
 from apps.percurso.models import Matricula
-from apps.tenants.models import Escola, Plano
+from apps.tenants.models import Escola, Pacote, Plano
 from apps.turmas.models import Turma
 
 URL = '/api/v1/escola-admin/turmas'
@@ -79,3 +79,44 @@ def test_turma_nova_recebe_o_ano_activo(base):
     assert uma.status_code == 201, uma.content
 
     assert set(Turma.objects.filter(escola=escola).values_list('ano_letivo', flat=True)) == {'2027'}
+
+
+def test_lotacao_e_classe_na_matricula_e_na_transferencia(base):
+    escola, client = base
+    cheia = Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='8ª Classe', ano_letivo='2027',
+                                 capacidade_maxima=1)
+    outra_classe = Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='9ª Classe', ano_letivo='2027')
+    _aluno(escola, 'FORM_6', turma=cheia)
+    fora = _aluno(escola, 'FORM_7')
+
+    matricula = client.post('/api/v1/alunos', {'nome': 'Novo', 'genero': 'F', 'data_nascimento': '2012-01-01',
+                                               'classe': '8ª Classe', 'turma_id': str(cheia.id)}, format='json')
+    assert matricula.status_code == 400 and 'cheia' in str(matricula.content.decode())
+    for destino in (cheia, outra_classe):
+        res = client.put(f'/api/v1/alunos/{fora.id}/transferir', {'turma_destino_id': str(destino.id)}, format='json')
+        assert res.status_code == 400, res.content
+    fora.refresh_from_db()
+    assert fora.turma is None and fora.classe == '8ª Classe'
+
+
+def test_previa_igual_a_formacao_e_limite_do_pacote(base):
+    escola, client = base
+    Turma.objects.create(escola=escola, nome='Turma 1', grau_ano='8ª Classe', ano_letivo='2027', capacidade_maxima=2)
+    for i in range(5):
+        _aluno(escola, f'FORM_P{i}')
+
+    previa = client.get(f'{URL}/previa-formacao-automatica', {'capacidade_maxima': 2}).json()
+    assert len(previa['grupos'][0]['propostas']) == 2
+
+    escola.pacote = Pacote.objects.create(codigo='pacote-form', preco_mensal=1, nome='Pacote Form',limites=[{'chave': 'turmas', 'valor': 2}])
+    escola.save()
+    for url, corpo in ((f'{URL}/gerar-e-enturmar-automatico', {'capacidade_maxima': 2}),
+                       (f'{URL}/criar-lote', {'grau_ano': '9ª Classe', 'quantidade': 2})):
+        res = client.post(url, corpo, format='json')
+        assert res.status_code == 400 and 'Limite do pacote' in res.json()['message'], res.content
+    assert Turma.objects.filter(escola=escola).count() == 1
+
+    escola.pacote = None
+    escola.save()
+    res = client.post(f'{URL}/gerar-e-enturmar-automatico', {'capacidade_maxima': 2}, format='json')
+    assert res.json()['total_turmas_novas'] == 2, res.content
