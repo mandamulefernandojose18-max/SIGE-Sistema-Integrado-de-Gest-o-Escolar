@@ -1764,8 +1764,8 @@ def construir_elementos_declaracao(aluno, escola, ano_letivo, notas_disciplinas,
     # Campos de conferência
     conf_data = [
         [
-            Paragraph("Extraído por: ____________________________<br/>Data: _____ / _____ / 2026", ParagraphStyle('C1', fontName='Times-Roman', fontSize=9, leading=12)),
-            Paragraph("Conferido por: ____________________________<br/>Data: _____ / _____ / 2026", ParagraphStyle('C2', fontName='Times-Roman', fontSize=9, leading=12))
+            Paragraph(f"Extraído por: ____________________________<br/>Data: _____ / _____ / {datetime.date.today().year}", ParagraphStyle('C1', fontName='Times-Roman', fontSize=9, leading=12)),
+            Paragraph(f"Conferido por: ____________________________<br/>Data: _____ / _____ / {datetime.date.today().year}", ParagraphStyle('C2', fontName='Times-Roman', fontSize=9, leading=12))
         ]
     ]
     t_conf = Table(conf_data, colWidths=[9.0 * cm, 9.0 * cm])
@@ -4050,7 +4050,7 @@ def gerar_documento_individual_pdf(tipo, doc_item, escola, ano_doc, orientacao='
         return gerar_certificado_pdf(
             aluno=aluno_obj,
             escola=escola,
-            ano_letivo=ano_doc,
+            ano_letivo=doc_item.get('anoConclusao') or ano_doc,
             notas_disciplinas=notas_disc,
             media_global=media_pdf,
             codigo_autenticidade=doc_item.get('codigoAutenticidade') or _codigo_cert_registado(escola, aluno_obj),
@@ -4123,7 +4123,7 @@ def gerar_lote_pdf(turma, escola, tipo_documento, alunos_documentos, orientacao=
             elem_aluno = construir_elementos_certificado(
                 aluno=aluno_obj,
                 escola=escola,
-                ano_letivo=ano_doc,
+                ano_letivo=doc_item.get('anoConclusao') or ano_doc,
                 notas_disciplinas=notas_disc,
                 media_global=media_pdf,
                 codigo_autenticidade=doc_item.get('codigoAutenticidade') or _codigo_cert_registado(escola, aluno_obj),

@@ -1968,7 +1968,8 @@ def inserir_documento_individual_docx(doc, tipo_documento, doc_item, turma, esco
     elif tipo == 'CERTIFICADO':
         notas_disc = doc_item.get('disciplinas') or doc_item.get('_dados_disc') or []
         med = doc_item.get('mediaGlobal') or doc_item.get('mediaGeral')
-        inserir_conteudo_certificado_docx(doc, aluno_obj, escola, ano_letivo, notas_disc, media_global=med)
+        inserir_conteudo_certificado_docx(doc, aluno_obj, escola, doc_item.get('anoConclusao') or ano_letivo,
+                                          notas_disc, media_global=med)
     elif tipo == 'FICHA':
         inserir_conteudo_ficha_docx(doc, aluno_obj, escola)
     elif tipo == 'RECIBO':

@@ -1694,6 +1694,8 @@ def _adicionar_aba_aluno_lote(wb, idx, doc_item, tipo_documento, turma, escola, 
 
     tipo = tipo_documento.upper()
     ano_val = getattr(turma, 'ano_letivo', 2026) or 2026
+    if tipo == 'CERTIFICADO':
+        ano_val = doc_item.get('anoConclusao') or ano_val
     prov = (getattr(escola, 'provincia', 'Inhambane') or 'Inhambane').upper()
     dist = (getattr(escola, 'distrito', 'Massinga') or 'Massinga').upper()
 

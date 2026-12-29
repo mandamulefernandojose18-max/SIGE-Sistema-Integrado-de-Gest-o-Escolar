@@ -89,6 +89,8 @@ def _obter_nome_completo_aluno(aluno) -> str:
         nome_completo = nome or "Estudante"
     return _sanitizar_para_nome_arquivo(nome_completo) or "Estudante"
 
+from .services.ano_documento import ano_do_aluno, do_ano_da_turma
+
 def _obter_ano_letivo_documento(aluno=None, escola=None, pagamento=None) -> str:
     if aluno and getattr(aluno, 'turma', None) and getattr(aluno.turma, 'ano_letivo', None):
         ano_turma = str(aluno.turma.ano_letivo).strip()
@@ -254,10 +256,11 @@ def obter_dados_boletim_aluno(aluno, escola, disciplinas_prefetched=None, notas_
     if notas_prefetched is not None:
         notas = notas_prefetched
     else:
-        notas = list(Nota.objects.filter(aluno=aluno).select_related('disciplina'))
+        notas = list(Nota.objects.filter(aluno=aluno).select_related('disciplina', 'turma'))
 
     # Carregar notas de exame do aluno para integração mandatória com Certificado e Declaração
-    notas_exame_list = list(NotaExame.objects.filter(aluno=aluno).select_related('disciplina'))
+    notas = do_ano_da_turma(aluno, notas)
+    notas_exame_list = do_ano_da_turma(aluno, NotaExame.objects.filter(aluno=aluno).select_related('disciplina', 'turma'))
     tem_regime_exame = turma_tem_exame(getattr(aluno, 'turma', None), escola)
 
     # Carregar estritamente as disciplinas do plano curricular da classe e secção/área que o aluno estuda
@@ -395,8 +398,8 @@ def montar_payload_boletim(aluno, escola, dados_disc, media_global, avaliacao):
             'distrito': escola.distrito or 'Morrumbene',
             'codigo_escola': codigo_inst
         },
-        'anoLetivo': escola.ano_letivo_ativo or '2026',
-        'anoLectivo': escola.ano_letivo_ativo or '2026',
+        'anoLetivo': ano_do_aluno(aluno, escola),
+        'anoLectivo': ano_do_aluno(aluno, escola),
         'disciplinas': dados_disc,
         'mediaGlobal': media_global,
         'mediaGeral': media_global,
@@ -404,10 +407,10 @@ def montar_payload_boletim(aluno, escola, dados_disc, media_global, avaliacao):
         'resultadoFinal': avaliacao['resultado']
     }
 
-def _campos_do_termo(aluno, escola, termos=None):
+def _campos_do_termo(aluno, escola, ano, termos=None):
     """Número (e folha) do Termo de Exame já emitido; vazio se não houver. `temExame` diz se a classe tem exame."""
     from apps.notas.termos_servico import referencia_no_livro
-    numero, com_exame = referencia_no_livro(escola, aluno, escola.ano_letivo_ativo or '2026', numeros=termos)
+    numero, com_exame = referencia_no_livro(escola, aluno, ano, numeros=termos)
     texto = str(numero) if numero else ''
     return {'termoExames': texto, 'folha': texto, 'temExame': com_exame}
 
@@ -417,8 +420,10 @@ def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao
     codigo_inst = getattr(escola, 'codigo_escola', None) or f"ESC-{str(escola.id)[:4].upper()}"
     grau_ano_str = (aluno.turma.grau_ano if aluno.turma else aluno.classe) or '10ª Classe'
 
+    ano = ano_do_aluno(aluno, escola)
+
     return {
-        **_campos_do_termo(aluno, escola, termos),
+        **_campos_do_termo(aluno, escola, ano, termos),
         'titulo': f"DECLARAÇÃO ESCOLAR — {aluno.nome.upper()}",
         'aluno': {
             'id': str(aluno.id),
@@ -448,8 +453,8 @@ def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao
             'codigo_escola': codigo_inst
         },
         'disciplinas': dados_disc,
-        'anoLetivo': escola.ano_letivo_ativo or '2026',
-        'anoLectivo': escola.ano_letivo_ativo or '2026',
+        'anoLetivo': ano,
+        'anoLectivo': ano,
         'grauAno': grau_ano_str,
         'mediaGlobal': media_global,
         'mediaGeral': media_global,
@@ -462,7 +467,7 @@ def montar_payload_declaracao(aluno, escola, dados_disc, media_global, avaliacao
             'aluno': aluno.nome,
             'matricula': aluno.matricula,
             'turma': aluno.turma.nome if aluno.turma else '',
-            'anoLetivo': escola.ano_letivo_ativo or '2026',
+            'anoLetivo': ano,
             'escola': escola.nome,
             'director': escola.director_nome
         }
@@ -503,8 +508,10 @@ def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliaca
         except Exception:
             pass
 
+    ano = cert.ano_conclusao or ano_do_aluno(aluno, escola)
+
     return {
-        **_campos_do_termo(aluno, escola, termos),
+        **_campos_do_termo(aluno, escola, ano, termos),
         'titulo': f"CERTIFICADO DE HABILITAÇÕES — {aluno.nome.upper()}",
         'aluno': {
             'id': str(aluno.id),
@@ -557,8 +564,8 @@ def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliaca
         'mediaGeral': media_global,
         'resultadoFinal': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
         'situacaoGlobal': avaliacao.get('resultado', 'Pendente') if isinstance(avaliacao, dict) else (str(avaliacao) if avaliacao else 'Pendente'),
-        'anoLectivo': escola.ano_letivo_ativo or '2026',
-        'anoLetivo': escola.ano_letivo_ativo or '2026',
+        'anoLectivo': ano,
+        'anoLetivo': ano,
         'directorNome': assinantes['director_nome'],
         'directorCarreira': assinantes['director_carreira'],
         'chefeSecretariaNome': assinantes['chefe_nome'],
@@ -635,14 +642,14 @@ class BoletimPDFView(APIView):
         pdf_bytes = gerar_boletim_pdf(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=ano_do_aluno(aluno, escola),
             notas_disciplinas=dados_disc,
             orientacao=orientacao
         )
 
         _registrar_log_impressao(escola, request, 'BOLETIM', f"Emissão PDF de Boletim de {aluno.nome}")
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = ano_do_aluno(aluno, escola)
         fname = _gerar_nome_documento_aluno("Boletim", aluno, ano_doc, "pdf")
         pdf_bytes = _carimbar(request, com_carimbo, pdf_bytes, 'pdf', escola, 'BOLETIM', aluno=aluno)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
@@ -661,12 +668,12 @@ class BoletimDOCXView(APIView):
         docx_bytes = gerar_boletim_docx(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=ano_do_aluno(aluno, escola),
             notas_disciplinas=dados_disc,
             orientacao=orientacao
         )
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = ano_do_aluno(aluno, escola)
         fname = _gerar_nome_documento_aluno("Boletim", aluno, ano_doc, "docx")
         docx_bytes = _carimbar(request, com_carimbo, docx_bytes, 'docx', escola, 'BOLETIM', aluno=aluno)
         response = HttpResponse(docx_bytes, content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
@@ -684,12 +691,12 @@ class BoletimXLSXView(APIView):
         xlsx_bytes = gerar_boletim_xlsx(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=ano_do_aluno(aluno, escola),
             notas_disciplinas=dados_disc,
             orientacao=orientacao
         )
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = ano_do_aluno(aluno, escola)
         fname = _gerar_nome_documento_aluno("Boletim", aluno, ano_doc, "xlsx")
         response = HttpResponse(xlsx_bytes, content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         _definir_content_disposition(response, fname)
@@ -730,7 +737,7 @@ class DeclaracaoPDFView(APIView):
         pdf_bytes = documento_por_modelo('DECLARACAO', aluno, escola, 'pdf', dados_disc, media_global) or gerar_declaracao_pdf(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=ano_do_aluno(aluno, escola),
             notas_disciplinas=dados_disc,
             media_global=media_pdf,
             director_nome=escola.director_nome,
@@ -739,7 +746,7 @@ class DeclaracaoPDFView(APIView):
 
         _registrar_log_impressao(escola, request, 'DECLARACAO', f"Emissão PDF de Declaração de {aluno.nome}")
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = ano_do_aluno(aluno, escola)
         fname = _gerar_nome_documento_aluno("Declaracao", aluno, ano_doc, "pdf")
         pdf_bytes = _carimbar(request, com_carimbo, pdf_bytes, 'pdf', escola, 'DECLARACAO', aluno=aluno)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
@@ -762,14 +769,14 @@ class DeclaracaoDOCXView(APIView):
         docx_bytes = documento_por_modelo('DECLARACAO', aluno, escola, 'docx', dados_disc, media_global) or gerar_declaracao_docx(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=ano_do_aluno(aluno, escola),
             notas_disciplinas=dados_disc,
             media_global=media_val,
             director_nome=escola.director_nome,
             orientacao=orientacao
         )
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = ano_do_aluno(aluno, escola)
         fname = _gerar_nome_documento_aluno("Declaracao", aluno, ano_doc, "docx")
         docx_bytes = _carimbar(request, com_carimbo, docx_bytes, 'docx', escola, 'DECLARACAO', aluno=aluno)
         response = HttpResponse(docx_bytes, content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
@@ -791,14 +798,14 @@ class DeclaracaoXLSXView(APIView):
         xlsx_bytes = gerar_declaracao_xlsx(
             aluno=aluno,
             escola=escola,
-            ano_letivo=escola.ano_letivo_ativo or '2026',
+            ano_letivo=ano_do_aluno(aluno, escola),
             notas_disciplinas=dados_disc,
             media_global=media_val,
             director_nome=escola.director_nome,
             orientacao=orientacao
         )
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = ano_do_aluno(aluno, escola)
         fname = _gerar_nome_documento_aluno("Declaracao", aluno, ano_doc, "xlsx")
         response = HttpResponse(xlsx_bytes, content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         _definir_content_disposition(response, fname)
@@ -966,7 +973,7 @@ class CertificadoPDFView(APIView):
 
         cod = emissao['certificado'].codigo_autenticidade
 
-        pdf_bytes = documento_por_modelo('CERTIFICADO', aluno, escola, 'pdf', dados_disc, media_global, avaliacao, cod) or gerar_certificado_pdf(
+        pdf_bytes = documento_por_modelo('CERTIFICADO', aluno, escola, 'pdf', dados_disc, media_global, avaliacao, cod, ano=emissao['ano']) or gerar_certificado_pdf(
             aluno=aluno,
             escola=escola,
             ano_letivo=emissao['ano'],
@@ -978,7 +985,7 @@ class CertificadoPDFView(APIView):
 
         _registrar_log_impressao(escola, request, 'CERTIFICADO', f"Emissão PDF de Certificado de {aluno.nome}")
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = emissao['ano']
         fname = _gerar_nome_documento_aluno("Certificado", aluno, ano_doc, "pdf")
         pdf_bytes = _carimbar(request, com_carimbo, pdf_bytes, 'pdf', escola, 'CERTIFICADO', aluno=aluno)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
@@ -998,7 +1005,7 @@ class CertificadoDOCXView(APIView):
 
         cod = emissao['certificado'].codigo_autenticidade
 
-        docx_bytes = documento_por_modelo('CERTIFICADO', aluno, escola, 'docx', dados_disc, media_global, avaliacao, cod) or gerar_certificado_docx(
+        docx_bytes = documento_por_modelo('CERTIFICADO', aluno, escola, 'docx', dados_disc, media_global, avaliacao, cod, ano=emissao['ano']) or gerar_certificado_docx(
             aluno=aluno,
             escola=escola,
             ano_letivo=emissao['ano'],
@@ -1008,7 +1015,7 @@ class CertificadoDOCXView(APIView):
             orientacao=orientacao
         )
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = emissao['ano']
         fname = _gerar_nome_documento_aluno("Certificado", aluno, ano_doc, "docx")
         docx_bytes = _carimbar(request, com_carimbo, docx_bytes, 'docx', escola, 'CERTIFICADO', aluno=aluno)
         response = HttpResponse(docx_bytes, content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
@@ -1037,7 +1044,7 @@ class CertificadoXLSXView(APIView):
             orientacao=orientacao
         )
 
-        ano_doc = _obter_ano_letivo_documento(aluno, escola)
+        ano_doc = emissao['ano']
         fname = _gerar_nome_documento_aluno("Certificado", aluno, ano_doc, "xlsx")
         response = HttpResponse(xlsx_bytes, content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         _definir_content_disposition(response, fname)
@@ -1049,7 +1056,7 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
     from rest_framework.exceptions import PermissionDenied as SemDireito
     alunos = list(Aluno.objects.filter(turma=turma, status='ATIVO').select_related('turma').order_by('nome'))
     disciplinas_turma = obter_disciplinas_pauta_turma(turma)
-    todas_notas = list(Nota.objects.filter(aluno__in=alunos).select_related('disciplina'))
+    todas_notas = list(Nota.objects.filter(aluno__in=alunos).select_related('disciplina', 'turma'))
     notas_por_aluno = {}
     for n in todas_notas:
         notas_por_aluno.setdefault(n.aluno_id, []).append(n)
@@ -1062,7 +1069,7 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
     termos = None
     if tipo in ('DECLARACAO', 'CERTIFICADO'):
         from apps.notas.termos_servico import numeros_existentes
-        termos = numeros_existentes(escola, escola.ano_letivo_ativo or '2026', [a.id for a in alunos])
+        termos = numeros_existentes(escola, turma.ano_letivo, [a.id for a in alunos])
     assinantes = assinantes_da_escola(escola) if tipo in ('DECLARACAO', 'CERTIFICADO') else None
 
     pagamentos_por_aluno = {}
@@ -1130,7 +1137,8 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         elif tipo == 'CERTIFICADO':
             doc = montar_payload_certificado(
                 aluno, escola, dados_disc, media_global, avaliacao,
-                getattr(request, 'user', None), cert_prefetched=certs_por_aluno.get(aluno.id), termos=termos,
+                getattr(request, 'user', None), cert_prefetched=certs_por_aluno.get(aluno.id),
+                termos=termos if str(emissao['ano']) == str(turma.ano_letivo) else None,
                 assinantes=assinantes
             )
         elif tipo == 'FICHA':

@@ -206,12 +206,14 @@ def _com_codigo(conteudo, saida, codigo):
 
 
 def documento_por_modelo(tipo, aluno, escola, saida='pdf', disciplinas=None, media_global=None, avaliacao=None,
-                         codigo=''):
+                         codigo='', ano=None):
     """Ficha, declaração, certificado ou boletim de matrícula pelo modelo importado; None = gerar o automático."""
     modelo = modelo_activo(escola, tipo)
     if not modelo:
         return None
     valores = motor.valores_do_aluno(aluno, escola)
+    if ano:
+        valores['ano_lectivo'] = str(ano)
     if tipo in ('DECLARACAO', 'CERTIFICADO'):
         valores.update(_extras_de_notas(escola, media_global, _resultado_de(avaliacao), codigo))
     else:
@@ -256,6 +258,7 @@ def lote_por_modelo(tipo, documentos, escola):
         else:
             valores = motor.valores_do_aluno(aluno, escola)
             if tipo == 'CERTIFICADO':
+                valores['ano_lectivo'] = str(item.get('anoConclusao') or valores['ano_lectivo'])
                 codigo = item.get('codigoAutenticidade') or _codigo_cert_registado(escola, aluno) or ''
             if tipo in ('DECLARACAO', 'CERTIFICADO'):
                 valores.update(_extras_de_notas(escola, item.get('mediaGlobal'), item.get('resultadoFinal'), codigo))

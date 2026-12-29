@@ -113,7 +113,7 @@ GUIAS = [
               'Se faltar uma disciplina o certificado fica Bloqueado e o sistema mostra quais faltam (a emissão individual, em lote e o registo são recusados). '
               'Só a Secretaria e a Direcção emitem a primeira via; fica gravada uma cópia das notas, e a 2.ª via sai igual. A anulação exige motivo. '
               'O número do livro de Termo de Exames impresso na declaração e no certificado é o do Termo de Exame do aluno nesse ano lectivo (o da folha é o mesmo): '
-              'emita primeiro o Termo; enquanto não for emitido, o documento sai com o espaço em branco para preencher à mão. '
+              'emita primeiro o Termo; enquanto não for emitido, o documento sai com o espaço em branco para preencher à mão. Mudar o ano activo da escola não altera o ano dos documentos: boletim, declaração e certificado mostram o ano em que o aluno concluiu, com as notas e o número do termo desse ano. '
               'Os nomes e as categorias de quem assina vêm das contas do Director e do Chefe da Secretaria (Definições, Direcção da Escola); sem registo ficam em branco, tal como o número da pauta. '
               'A naturalidade no certificado é a da ficha do aluno (Província e Distrito); se não estiver registada, fica em branco: preencha-a na ficha antes de emitir.'},
     {'id': 'pagar_propina', 'destino': 'aluno-pagamentos', 'rotulo': 'Abrir As Minhas Propinas',
