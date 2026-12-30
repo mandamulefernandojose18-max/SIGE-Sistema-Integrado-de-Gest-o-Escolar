@@ -53,8 +53,7 @@ chmod 700 /var/www/sige/duckdns/duck.sh
 ~/.acme.sh/acme.sh --issue --server letsencrypt -d ${FullDomain} -w /var/www/sige/frontend/dist --force
 ~/.acme.sh/acme.sh --install-cert -d ${FullDomain} --key-file /var/www/sige/certs/privkey.pem --fullchain-file /var/www/sige/certs/fullchain.pem --reloadcmd 'docker exec sige_frontend nginx -s reload'
 
-# Atualizar Nginx e recarregar
-sed -i 's/sigesass\.duckdns\.org/${FullDomain}/g' /var/www/sige/frontend/nginx.conf /var/www/sige/frontend/index.html || true
+# Recarregar o Nginx
 docker exec sige_frontend nginx -s reload
 "@
 

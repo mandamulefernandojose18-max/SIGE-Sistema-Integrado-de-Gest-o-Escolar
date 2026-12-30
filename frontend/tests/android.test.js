@@ -9,7 +9,7 @@ const vm = require('vm');
 const RAIZ = path.join(__dirname, '..');
 const ler = (nome) => fs.readFileSync(path.join(RAIZ, nome), 'utf8');
 const doAndroid = (nome) => ler(path.join('..', 'android', nome));
-const PACOTE = 'org.duckdns.sigesaas.app';
+const PACOTE = 'org.duckdns.sigeima.app';
 
 function armazem(inicial = {}) {
   const dados = { ...inicial };

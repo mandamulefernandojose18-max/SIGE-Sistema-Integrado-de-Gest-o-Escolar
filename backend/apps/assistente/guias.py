@@ -309,7 +309,7 @@ GUIAS = [
     {'id': 'nome_endereco', 'destino': 'dashboard', 'rotulo': 'Abrir o Início',
      'chaves': [' sigeima', ' novo nome', ' mudou de nome', ' novo endereco', ' endereco do sistema', ' sigesaas'],
      'texto': 'O sistema chama-se SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica. '
-              'O endereço oficial é https://sigeima.duckdns.org/. O endereço anterior continua a funcionar, por isso os códigos QR já impressos continuam válidos; '
+              'O endereço oficial é https://sigeima.duckdns.org/. O endereço anterior foi desligado: um documento com QR impresso antes da mudança verifica-se escrevendo o código no novo endereço, ou reimprime-se; '
               'para usar o novo endereço abra-o no navegador, inicie a sessão e volte a instalar a aplicação.'},
     {'id': 'justificar_falta', 'destino': 'presencas', 'rotulo': 'Abrir Presenças dos Alunos',
      'chaves': [' justificar falta', ' justificar uma falta', ' justificacao de falta', ' pedir justificacao', ' anular justificacao'],

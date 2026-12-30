@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT="$(readlink -f "${1:-$(dirname "$0")/certificado-sige.sh}")"
 T="$(mktemp -d)"
 PORTA=$((20000 + RANDOM % 20000))
-DOMINIO=sigesaas.duckdns.org
+DOMINIO=sigeima.duckdns.org
 trap 'kill "$(cat "$T/servidor.pid" 2>/dev/null)" 2>/dev/null || true; rm -rf "$T"' EXIT
 
 P="$T/sige"; A="$T/acme"; B="$T/bin"
@@ -47,7 +47,6 @@ url="${@: -1}"
 case "$url" in
   */health/) printf '200' ;;
   */acme-challenge/*) [ "${SEM_VALIDACAO:-}" = 1 ] && { printf 'nao'; exit 0; }
-     case "$url" in *sigesass.*) exit 0 ;; esac
      cat "$P/frontend/dist/.well-known/acme-challenge/${url##*/}" ;;
 esac
 EOF
@@ -104,7 +103,7 @@ preparar
 correr corrigir-renovacao > saida 2>&1
 confirmar "a correcção fica com um só certificado" [ "$(quantos)" -eq 1 ]
 confirmar "a correcção aponta a pasta servida" grep -qF "Le_Webroot='$P/frontend/dist'" "$A/${DOMINIO}_ecc/$DOMINIO.conf"
-confirmar "a correcção retira os outros nomes" grep -qF "Le_Alt='sigeima.duckdns.org'" "$A/${DOMINIO}_ecc/$DOMINIO.conf"
+confirmar "a correcção retira os outros nomes" grep -qF "Le_Alt='no'" "$A/${DOMINIO}_ecc/$DOMINIO.conf"
 confirmar "a correcção mantém o certificado" igual actual.crt "$P/certs/fullchain.pem"
 confirmar "o estado passa a configurado" grep -q 'Renovação automática: configurada' saida
 
@@ -117,7 +116,6 @@ printf 'kid\nsegredo-de-teste\n' | EMITIR=novo correr trocar > saida 2>&1 || tru
 confirmar "a troca instala o certificado novo" igual novo.crt "$P/certs/fullchain.pem"
 confirmar "a troca deixa um só certificado a renovar" [ "$(quantos)" -eq 1 ]
 confirmar "a troca guarda cópia do anterior" igual actual.crt "$(ls -d "$P"/certs/copia-*)/fullchain.pem"
-confirmar "o domínio antigo sem validação fica de fora" bash -c '! grep -q "issue.*sigesass" "$T/chamadas"'
 confirmar "o segredo não é escrito no ecrã" bash -c '! grep -q segredo-de-teste "$0"' saida
 
 for caso in sem_raiz outro_nome; do

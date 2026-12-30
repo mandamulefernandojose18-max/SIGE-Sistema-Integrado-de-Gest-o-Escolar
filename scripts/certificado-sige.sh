@@ -12,10 +12,7 @@ set -euo pipefail
 PROJECT_DIR="${PROJECT_DIR:-/var/www/sige}"
 ACME="${ACME:-/root/.acme.sh/acme.sh}"
 ACME_HOME="${ACME_HOME:-$(dirname "$ACME")}"
-# DOMINIO dá o nome à pasta do certificado no acme.sh; DOMINIO_NOVO é o endereço oficial (vai no mesmo certificado).
-DOMINIO="sigesaas.duckdns.org"
-DOMINIO_NOVO="sigeima.duckdns.org"
-DOMINIO_ANTIGO="sigesass.duckdns.org"
+DOMINIO="sigeima.duckdns.org"
 CERTS="${PROJECT_DIR}/certs"
 # Pasta que o Nginx serve: é aqui que a validação do certificado tem de ficar visível
 WEBROOT="${PROJECT_DIR}/frontend/dist"
@@ -94,19 +91,8 @@ estado() {
     fi
 }
 
-nomes_do_certificado() { # o domínio antigo só entra se a sua validação chegar a este servidor
-    local nomes="-d ${DOMINIO} -d ${DOMINIO_NOVO}"
-    if validacao_publica "$DOMINIO_ANTIGO"; then nomes="${nomes} -d ${DOMINIO_ANTIGO}"; fi
-    printf '%s' "$nomes"
-}
-
-validacao_publica() {
-    local nome="sige-publico-$$" pasta="${WEBROOT}/.well-known/acme-challenge" resposta
-    mkdir -p "$pasta"
-    printf 'ok-%s' "$nome" > "${pasta}/${nome}"
-    resposta="$(curl -s --max-time 20 "http://$1:${PORTA_HTTP}/.well-known/acme-challenge/${nome}" || true)"
-    rm -f "${pasta}/${nome}"
-    [ "$resposta" = "ok-${nome}" ]
+nomes_do_certificado() {
+    printf '%s' "-d ${DOMINIO}"
 }
 
 corrigir_renovacao() {
@@ -118,11 +104,9 @@ corrigir_renovacao() {
     [ "$(impressao "${pasta}/fullchain.cer")" = "$(impressao "${CERTS}/fullchain.pem")" ] \
         || falhar "O certificado guardado não é o que está em uso. Nada foi alterado."
     cp -p "$conf" "${conf}.copia-$(date +%Y%m%d%H%M%S)"
-    local antigo=""
-    if validacao_publica "$DOMINIO_ANTIGO"; then antigo="$DOMINIO_ANTIGO"; fi
     definir "$conf" Le_Webroot "$WEBROOT"
-    # Na próxima renovação o certificado leva apenas os domínios oficiais
-    definir "$conf" Le_Alt "${DOMINIO_NOVO}${antigo:+,${antigo}}"
+    # Na próxima renovação o certificado leva apenas o domínio oficial
+    definir "$conf" Le_Alt "no"
     "$ACME" --install-cert -d "$DOMINIO" --ecc --key-file "${CERTS}/privkey.pem" \
         --fullchain-file "${CERTS}/fullchain.pem" --reloadcmd "$RECARREGAR"
     retirar_outros "${DOMINIO} ecc"

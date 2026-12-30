@@ -16,7 +16,7 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
   - **Aplicação Web:** `https://sigeima.duckdns.org/`
   - **API REST (HTTPS):** `https://sigeima.duckdns.org/api/v1/`
   - **Documentação Swagger:** `https://sigeima.duckdns.org/api/docs/`
-- O endereço anterior (`sigesaas.duckdns.org`) continua servido (códigos QR impressos e aplicação instalada): não o retirar.
+- O endereço anterior (`sigesaas.duckdns.org`) está desligado: não voltar a servi-lo nem a usá-lo em código, documentos ou QR.
 - Os atalhos locais (`sige.url`, `sige.cmd` e atalho do Desktop) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
 
 ### 2. Regra de Orçamento (Budget Guardrail)

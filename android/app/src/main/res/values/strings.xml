@@ -3,6 +3,6 @@
     <string name="app_name" translatable="false">SIGEIMA</string>
     <string name="dominio" translatable="false">sigeima.duckdns.org</string>
     <string name="endereco_inicial" translatable="false">https://sigeima.duckdns.org/login?app=android</string>
-    <string name="autoridade_ficheiros" translatable="false">org.duckdns.sigesaas.app.fileprovider</string>
+    <string name="autoridade_ficheiros" translatable="false">org.duckdns.sigeima.app.fileprovider</string>
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://sigeima.duckdns.org\"}}]</string>
 </resources>

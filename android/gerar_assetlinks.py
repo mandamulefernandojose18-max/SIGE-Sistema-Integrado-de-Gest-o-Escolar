@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-PACOTE = 'org.duckdns.sigesaas.app'
+PACOTE = 'org.duckdns.sigeima.app'
 DESTINO = Path(__file__).resolve().parent.parent / 'frontend' / '.well-known' / 'assetlinks.json'
 FORMATO = re.compile(r'^([0-9A-F]{2}:){31}[0-9A-F]{2}$')
 

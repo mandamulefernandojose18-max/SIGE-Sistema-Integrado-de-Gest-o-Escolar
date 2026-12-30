@@ -36,7 +36,7 @@
   // ------------------------------------------------------------------ aplicação Android (Google Play)
   // O pacote em android/ abre o SIGEIMA com ?app=android. A marca fica só neste separador (sessionStorage):
   // o localStorage é partilhado com o Chrome e esconderia áreas também no navegador normal.
-  var PACOTE_ANDROID = 'org.duckdns.sigesaas.app';
+  var PACOTE_ANDROID = 'org.duckdns.sigeima.app';
   var CHAVE_ANDROID = 'sige_app_android';
 
   function detectarAppAndroid() {

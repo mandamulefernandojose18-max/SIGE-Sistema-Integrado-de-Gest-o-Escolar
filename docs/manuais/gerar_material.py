@@ -29,7 +29,7 @@ from conteudo_portais import DESCRICOES, ENTRAR, PORTAIS
 AQUI = Path(__file__).resolve().parent
 ECRAS = AQUI / 'ecras'
 SAIDA = AQUI.parents[1] / 'backend' / 'material_portais'   # só a API do Super Administrador os entrega
-LOGO = AQUI.parents[1] / 'frontend' / 'img' / 'logo-sige.png'
+LOGO = AQUI.parents[1] / 'frontend' / 'icons' / 'icon-512.png'
 URL = 'https://sigeima.duckdns.org/'
 URL_ENTRADA = URL + 'login'
 

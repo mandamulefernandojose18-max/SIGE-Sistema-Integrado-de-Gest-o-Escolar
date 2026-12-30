@@ -1145,8 +1145,8 @@ function limparTextoMensagem(msg) {
   if (msg === null || msg === undefined) return '';
   let str = String(msg);
   // Remove prefixos de diálogos do navegador como "sigeima.duckdns.org diz:" ou qualquer domínio
-  str = str.replace(/https?:\/\/sige(?:saas|ima)\.duckdns\.org(\/api\/v1)?\/?/gi, '')
-           .replace(/sige(?:saas|ima)\.duckdns\.org\s*(diz|says)?:?/gi, '')
+  str = str.replace(/https?:\/\/sigeima\.duckdns\.org(\/api\/v1)?\/?/gi, '')
+           .replace(/sigeima\.duckdns\.org\s*(diz|says)?:?/gi, '')
            .replace(/^https?:\/\/[^\s/$.?#].[^\s]*\s*(diz|says)?:?/gi, '')
            .replace(/https?:\/\/127\.0\.0\.1(:8000)?(\/api\/v1)?\/?/gi, '')
            .replace(/https?:\/\/localhost(:8000)?(\/api\/v1)?\/?/gi, '')

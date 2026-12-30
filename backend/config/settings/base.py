@@ -32,11 +32,10 @@ extra_hosts = [sys_host] if sys_host else []
 ALLOWED_HOSTS = sorted(set(
     [host.strip() for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host.strip() and host.strip() != '*']
     + extra_hosts
-    + ['sigeima.duckdns.org', 'sigesaas.duckdns.org', 'localhost', '127.0.0.1']
+    + ['sigeima.duckdns.org', 'localhost', '127.0.0.1']
 ))
 CSRF_TRUSTED_ORIGINS = [
     'https://sigeima.duckdns.org',
-    'https://sigesaas.duckdns.org',
     'http://localhost:5173',
     'http://127.0.0.1:5173',
 ]
@@ -229,7 +228,7 @@ CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     origin.strip() for origin in os.environ.get(
         'CORS_ALLOWED_ORIGINS',
-        'https://sigeima.duckdns.org,https://sigesaas.duckdns.org,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://localhost:80'
+        'https://sigeima.duckdns.org,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://localhost:80'
     ).split(',') if origin.strip()
 ]
 CORS_ALLOW_HEADERS = [

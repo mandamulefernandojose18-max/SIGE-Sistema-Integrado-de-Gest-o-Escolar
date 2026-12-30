@@ -1316,7 +1316,7 @@ def prompt_gateway_pagina(request):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>Gateway SMS, USSD e Pagamentos Móveis — SIGEIMA</title>
-  <link rel="icon" type="image/png" href="/img/logo-sige.png">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
   <meta name="theme-color" content="#1e3a8a">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -1433,7 +1433,7 @@ def prompt_gateway_pagina(request):
 <body>
   <aside id="sidebar">
     <div class="brand">
-      <img src="/img/logo-sige.png" alt="SIGEIMA" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px;">
+      <img src="/icons/icon-192.png" alt="SIGEIMA" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px;">
       <div>
         <span class="d-block" style="line-height: 1.1;">SIGEIMA</span>
         <small style="font-size: 0.7rem; color: #94a3b8; font-weight: 400;">Gestão Escolar</small>

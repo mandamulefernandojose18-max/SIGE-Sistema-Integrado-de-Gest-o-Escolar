@@ -167,8 +167,6 @@ done
 log_info "[3/5] === INICIANDO DEPLOY SEPARADO: WEB (FRONTEND HTTPS) ==="
 DUCKDNS_SUBDOMAIN="sigeima"
 SSL_DOMAIN="sigeima.duckdns.org"
-# Endereço anterior: continua servido (códigos QR impressos) e dá o nome à pasta do certificado no acme.sh.
-DOMINIO_ANTERIOR="sigesaas.duckdns.org"
 # O token do DuckDNS NUNCA fica no repositorio: vem do ambiente ou de ficheiros que so existem no servidor.
 DUCKDNS_DIR="${PROJECT_DIR}/duckdns"
 if [ -z "${DUCKDNS_TOKEN:-}" ] && [ -f "${DUCKDNS_DIR}/token" ]; then
@@ -181,10 +179,6 @@ fi
 DUCKDNS_RESPOSTA=""
 if [ -n "${DUCKDNS_TOKEN:-}" ]; then
     DUCKDNS_RESPOSTA=$(curl -s --max-time 20 "https://www.duckdns.org/update?domains=${DUCKDNS_SUBDOMAIN}&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" || true)
-    # Endereços anteriores: pedidos à parte para não invalidarem a resposta do domínio oficial.
-    for ANTERIOR in sigesaas sigesass; do
-        curl -s --max-time 20 "https://www.duckdns.org/update?domains=${ANTERIOR}&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null 2>&1 || true
-    done
 fi
 if [ "${DUCKDNS_RESPOSTA}" = "OK" ]; then
     log_success "DuckDNS: apontamento do dominio actualizado."
@@ -197,8 +191,8 @@ mkdir -p "${PROJECT_DIR}/certs"
 if [ ! -f "${PROJECT_DIR}/certs/fullchain.pem" ] || [ ! -f "${PROJECT_DIR}/certs/privkey.pem" ]; then
     log_info "Gerando certificado SSL para ${SSL_DOMAIN}..."
     if [ -f "/root/.acme.sh/acme.sh" ]; then
-        /root/.acme.sh/acme.sh --issue --server letsencrypt -d "${DOMINIO_ANTERIOR}" -d "${SSL_DOMAIN}" -w "${PROJECT_DIR}/frontend/dist" || true
-        /root/.acme.sh/acme.sh --install-cert -d "${DOMINIO_ANTERIOR}" \
+        /root/.acme.sh/acme.sh --issue --server letsencrypt -d "${SSL_DOMAIN}" -w "${PROJECT_DIR}/frontend/dist" || true
+        /root/.acme.sh/acme.sh --install-cert -d "${SSL_DOMAIN}" \
             --key-file "${PROJECT_DIR}/certs/privkey.pem" \
             --fullchain-file "${PROJECT_DIR}/certs/fullchain.pem" || true
     fi

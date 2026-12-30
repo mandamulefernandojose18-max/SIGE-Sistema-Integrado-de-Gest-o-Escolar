@@ -15,14 +15,14 @@ services:
       - DJANGO_SETTINGS_MODULE=${DJANGO_SETTINGS_MODULE:-config.settings.production}
       - SECRET_KEY=${SECRET_KEY:?defina SECRET_KEY (aleatoria) no .env da VM}
       - DEBUG=${DEBUG:-False}
-      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-sigeima.duckdns.org,sigesaas.duckdns.org,localhost,127.0.0.1}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-sigeima.duckdns.org,localhost,127.0.0.1}
       - DATABASE_URL=${DATABASE_URL:?defina DATABASE_URL no .env da VM}
       - POSTGRES_DB=${POSTGRES_DB:-sige_db}
       - POSTGRES_USER=${POSTGRES_USER:-sige_user}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD (aleatoria) no .env da VM}
       - POSTGRES_HOST=${POSTGRES_HOST:-postgres}
       - POSTGRES_PORT=${POSTGRES_PORT:-5432}
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-https://sigeima.duckdns.org,https://sigesaas.duckdns.org,http://localhost:5173,http://127.0.0.1:5173,http://localhost:80,http://localhost}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-https://sigeima.duckdns.org,http://localhost:5173,http://127.0.0.1:5173,http://localhost:80,http://localhost}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:?defina JWT_SECRET_KEY (aleatoria) no .env da VM}
       - JWT_ACCESS_LIFETIME_MINUTES=${JWT_ACCESS_LIFETIME_MINUTES:-30}
       - JWT_REFRESH_LIFETIME_DAYS=${JWT_REFRESH_LIFETIME_DAYS:-7}

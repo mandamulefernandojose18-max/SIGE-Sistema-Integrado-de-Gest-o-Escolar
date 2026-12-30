@@ -14,7 +14,7 @@ loja quando muda algo nesta pasta.
 
 ## Dados do pacote
 
-- Identificador: `org.duckdns.sigesaas.app` (**não pode mudar** depois da primeira publicação).
+- Identificador: `org.duckdns.sigeima.app` (**não pode mudar** depois da primeira publicação).
 - Endereço inicial: `https://sigeima.duckdns.org/login?app=android`.
 - `minSdk` 21 (Android 5.0), `targetSdk` 36 (Android 16). Sem permissões Android nem requisitos de equipamento.
 - Requer um navegador no telemóvel (normalmente o Chrome).

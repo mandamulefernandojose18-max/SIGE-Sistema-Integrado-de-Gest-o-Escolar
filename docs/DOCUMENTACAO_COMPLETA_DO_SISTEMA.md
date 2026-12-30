@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.19.0)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.21.0)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.20.0`  
+> **Versão do Sistema:** `2.21.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -20,12 +20,19 @@ Para consulta aprofundada por domínio técnico ou operacional:
 
 ---
 
+## Endereço anterior desligado (v2.21.0)
+
+O endereço anterior do sistema foi desligado: o sistema só responde em https://sigeima.duckdns.org/. Os códigos QR impressos antes desta mudança deixam de abrir (verifique o código no endereço novo ou reimprima o documento).
+Certificados e provas protegidas já registados foram actualizados para o endereço novo; a aplicação Android passou a ser `org.duckdns.sigeima.app`.
+
+**Logótipo:** o oficial está em `frontend/img/logo-sige.png` (emblema sem texto em `logo-sige-emblema.png`); os anteriores estão arquivados em `docs/logotipos/arquivo/`.
+
 ## Nome e endereço do sistema (v2.19.0)
 
 - **Nome:** SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica.
 - **Endereço oficial:** `https://sigeima.duckdns.org/` (API em `/api/v1/`, Swagger em `/api/docs/`).
-- **Endereço anterior:** `sigesaas.duckdns.org` continua servido pelo mesmo certificado, porque está nos códigos QR já impressos (certificados, folhas, provas, transferências) e na aplicação já instalada. Não desligar.
-- **Identificadores que se mantêm:** códigos `SIGE-AI-…`, pacote Android `org.duckdns.sigesaas.app`, pasta `/var/www/sige`, contentores e base de dados `sige_*`, pasta `SIGE-Backups` no Drive e nomes de ficheiros `sige-*`.
+- **Endereço anterior:** desligado na v2.21.0 (ligação recusada no Nginx, fora do certificado e sem registo DNS). O subdomínio continua reservado na conta DuckDNS para que ninguém o possa registar.
+- **Identificadores que se mantêm:** códigos `SIGE-AI-…`, pasta `/var/www/sige`, contentores e base de dados `sige_*`, pasta `SIGE-Backups` no Drive e nomes de ficheiros `sige-*`.
 - **Atalhos:** `sige` (`sige.url`, `sige.cmd`) abrem o endereço oficial.
 
 ## 📑 Índice Geral
@@ -2340,14 +2347,14 @@ Segue a matriz oficial (`common/permissions/matriz.py`); as funções centrais e
 
 | Telemóvel | Como se usa |
 | :--- | :--- |
-| Android | Aplicação `org.duckdns.sigesaas.app` (*Trusted Web Activity*), código em `android/` |
+| Android | Aplicação `org.duckdns.sigeima.app` (*Trusted Web Activity*), código em `android/` |
 | iPhone e iPad | Aplicação instalável pelo Safari (secção 24). Não há versão na App Store: a adesão anual da Apple ultrapassa o limite de US$ 6/mês |
 
 As duas usam o mesmo servidor, as mesmas contas, o mesmo RBAC e o mesmo isolamento entre escolas, e funcionam apenas online.
 
 ### 25.1 Comportamento dentro da aplicação Android
 
-- Reconhecida por `?app=android` no endereço inicial ou pela origem `android-app://org.duckdns.sigesaas.app`; a marca fica só em `sessionStorage`, pelo que o navegador normal não é afectado (`js/pwa.js`).
+- Reconhecida por `?app=android` no endereço inicial ou pela origem `android-app://org.duckdns.sigeima.app`; a marca fica só em `sessionStorage`, pelo que o navegador normal não é afectado (`js/pwa.js`).
 - «Assinatura do Sistema» fica escondida no menu e no ecrã de suspensão, e não abre por endereço nem pelo assistente (regras de pagamentos do Google Play). Gere-se no navegador.
 - O botão «Instalar aplicação» não aparece.
 

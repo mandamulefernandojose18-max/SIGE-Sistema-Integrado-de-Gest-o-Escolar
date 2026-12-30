@@ -6,7 +6,7 @@ Uso (precisa do Pillow, já presente no ambiente do backend):
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 AQUI = Path(__file__).resolve().parent
 FRONTEND = AQUI.parent / 'frontend'
@@ -26,25 +26,21 @@ def _gravar(imagem, destino):
 
 
 def main():
-    emblema = Image.open(pwa.ORIGEM).convert('RGBA').crop(pwa.EMBLEMA)
+    desenho = pwa.emblema()
     for nome, factor in DENSIDADES.items():
         pasta = RES / f'mipmap-{nome}'
-        lado = round(48 * factor)
-        _gravar(emblema.resize((lado, lado), Image.LANCZOS), pasta / 'ic_launcher.png')
+        _gravar(pwa._redondo(desenho, round(48 * factor)), pasta / 'ic_launcher.png')
         # Ícone adaptável: tela de 108dp, em que só o centro (66dp) é sempre visível
-        _gravar(pwa._opaco(emblema, round(108 * factor), 0.66), pasta / 'ic_launcher_foreground.png')
-        arranque = round(128 * factor)
-        _gravar(emblema.resize((arranque, arranque), Image.LANCZOS), RES / f'drawable-{nome}' / 'splash.png')
+        _gravar(pwa._opaco(desenho, round(108 * factor), 0.58), pasta / 'ic_launcher_foreground.png')
+        _gravar(pwa._redondo(desenho, round(128 * factor)), RES / f'drawable-{nome}' / 'splash.png')
 
     # Imagens exigidas pela ficha da loja (sem dados de escolas nem de alunos)
-    _gravar(pwa._opaco(emblema, 512, 0.84), LOJA / 'icone-512.png')
-    # Imagem de destaque: emblema centrado sobre o mesmo degradé
-    tela = pwa._fundo(1024, 262, 262, 500)
-    mascara = Image.new('L', (500, 500), 0)
-    ImageDraw.Draw(mascara).rounded_rectangle((22, 22, 478, 478), radius=80, fill=255)
-    tela.paste(emblema.resize((500, 500), Image.LANCZOS), (262, 262),
-               mascara.filter(ImageFilter.GaussianBlur(6)))
-    _gravar(tela.crop((0, 262, 1024, 762)).convert('RGB'), LOJA / 'imagem-destaque-1024x500.png')
+    _gravar(pwa._opaco(desenho, 512, 0.82), LOJA / 'icone-512.png')
+    destaque = Image.new('RGB', (1024, 500), pwa.FUNDO)
+    largura = 820
+    altura = round(largura * desenho.height / desenho.width)
+    destaque.paste(desenho.resize((largura, altura), Image.LANCZOS), ((1024 - largura) // 2, (500 - altura) // 2))
+    _gravar(destaque, LOJA / 'imagem-destaque-1024x500.png')
 
     for ficheiro in sorted(list(RES.rglob('*.png')) + list(LOJA.glob('*.png'))):
         print(f'{ficheiro.relative_to(AQUI)}: {ficheiro.stat().st_size} bytes')

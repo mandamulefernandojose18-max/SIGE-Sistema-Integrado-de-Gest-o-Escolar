@@ -12,12 +12,12 @@ def ficheiroChave = System.getenv('ANDROID_KEYSTORE_FILE')
 def senhaChave = System.getenv('ANDROID_KEYSTORE_PASSWORD')
 
 android {
-    namespace 'org.duckdns.sigesaas.app'
+    namespace 'org.duckdns.sigeima.app'
     compileSdk 36
 
     defaultConfig {
         // Identificador definitivo na Google Play: não pode mudar depois da primeira publicação
-        applicationId 'org.duckdns.sigesaas.app'
+        applicationId 'org.duckdns.sigeima.app'
         // Android 5.0: o mais antigo que as bibliotecas actuais e o Chrome permitem (ver README.md)
         minSdk 21
         targetSdk 36

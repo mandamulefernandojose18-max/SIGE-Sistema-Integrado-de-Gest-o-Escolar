@@ -53,7 +53,7 @@ ErrorDocument 504 /503.html
 
     # HTTPS obrigatório e domínio oficial (nunca expõe IP nem outros nomes)
     RewriteCond %{HTTPS} !=on [OR]
-    RewriteCond %{HTTP_HOST} !^sigesaas\.duckdns\.org$ [NC]
+    RewriteCond %{HTTP_HOST} !^sigeima\.duckdns\.org$ [NC]
     RewriteRule ^ https://sigeima.duckdns.org%{REQUEST_URI} [R=301,L]
 
     # Rotas limpas: /login e /<perfil>/<página> (painel)
