@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGE (v2.15.0)
+# 📘 Documentação Completa do Sistema — SIGE (v2.16.0)
 ### Sistema Integrado de Gestão Escolar — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.15.0`  
+> **Versão do Sistema:** `2.16.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -1022,8 +1022,17 @@ Página exclusiva da Direcção da Escola (Director da Escola, Director Pedagóg
 - **Monitoria e Alertas:** Estatísticas consolidadas de assiduidade acompanhadas pelo DAP e Direcção de Turma; consulta em tempo real pelo Aluno e Encarregado.
 
 ### Módulo 23: Horários Escolares Semanais (`#view-horarios`)
-- **Grelha Semanal Compacta:** Alocação de disciplinas, professores, salas e tempos lectivos de 2ª a 6ª feira.
-- **Visualização Filtrada:** Professores visualizam a sua agenda lectiva pessoal; cada aluno/turma visualiza o seu horário semanal oficial.
+- **Base da geração:** tempos por semana de cada disciplina (Plano Curricular), atribuição professor–disciplina–turma, turno e sala da turma.
+- **Turnos e aulas:** por ano lectivo e turno definem-se os dias (2ª a sábado), a hora de entrada, a duração da aula, os tempos por dia e os intervalos. Há valores iniciais editáveis (Manhã 07:00, Tarde 13:00, Noite 18:30).
+- **Disponibilidade:** dias ou tempos em que cada professor não pode leccionar.
+- **Verificar:** assinala disciplinas sem professor, cargas inválidas (acima de 12 tempos por semana), turmas com mais tempos do que vagas e professores acima da sua carga.
+- **Aulas duplas:** por omissão os tempos saem em blocos de dois tempos seguidos (3 = 2+1, 4 = 2+2, 5 = 2+2+1), um bloco por disciplina em cada dia. Em «Aulas duplas» a área pedagógica ou a Direcção escolhe, por classe e disciplina, duplas ou aulas simples. Só se não couber de outra forma a dupla é separada, e o relatório avisa. Mover à mão no rascunho move um tempo de cada vez.
+- **Gerar / Actualizar:** cria um rascunho sem choques de professor, turma ou sala (compara as horas reais, mesmo entre turnos). Actualizar mantém o que continua válido; aulas **fixadas** não se movem. O que não couber é listado. No rascunho move-se uma aula clicando nela e no destino.
+- **Aprovação:** só o Director (ou Administrador) publica; o horário aprovado continua em vigor até então. A homologação por turma faz o mesmo.
+- **Consulta e exportação:** Direcção e Secretaria (turma, professor e mapa geral, PDF e Excel); professor (o seu horário completo, PDF); aluno e encarregado (a turma, PDF). A Secretaria não gera nem altera. O Financeiro não tem acesso.
+- **Carga horária dos professores:** Direcção e área pedagógica exportam em PDF e Excel professor, disciplina, classe, turma, tempos por semana previstos e colocados no horário (aprovado ou rascunho, conforme a Versão), com total por professor.
+- **Avisos:** quando o horário em vigor muda, os portais afectados mostram a faixa «Horário actualizado» e um número no menu, até a página ser aberta. Rascunhos não avisam ninguém.
+- **API** (`/api/v1/turmas/horarios/`): `opcoes`, `configuracao`, `blocos`, `indisponibilidades`, `verificar`, `gerar`, `publicar`, `descartar`, `mover`, `fixar`, `grelha`, `exportar`, `novidades`, `visto`.
 
 ### Módulo 24: Planos de Aula e Sumários (`#view-sumarios`)
 - **Gestão Pedagógica Docente:** Submissão de planos quinzenais/mensais e registo diário de sumários de aula leccionados por disciplina e turma.
@@ -2754,3 +2763,13 @@ No Painel, os antigos gráficos de género e de receitas por mês dão lugar aos
 - **Onde:** botão «Fazer Auto-Inscrição Online» na página de entrada; na escola, a página **Inscrições Online**.
 - **O que muda:** o pedido é feito online e fica pendente. A Direcção define o prazo, a taxa e as multas; depois do fim o portal mostra «O período de inscrições expirou». O pagamento (online ou presencial) é confirmado pelas Finanças ou pela Direcção, e só então a Secretaria ou a Direcção aprovam, criando o aluno, a matrícula, o código de acesso e o recibo.
 - **Detalhe:** ver o Módulo 1 desta documentação.
+
+
+## Geração automática de horários (v2.16.0)
+
+- **Direcção e área pedagógica** (menu Horários): turnos e aulas, disponibilidade dos professores, aulas duplas (3 = 2+1, 4 = 2+2, 5 = 2+2+1), Verificar, Gerar, Actualizar, ajuste manual no rascunho e carga horária dos professores em PDF e Excel. Só o Director aprova e publica.
+- **Secretaria:** consulta e exporta os horários aprovados em PDF e Excel.
+- **Professor:** o seu horário; **aluno e encarregado:** o horário da turma; ambos em PDF.
+- **Aviso «Horário actualizado»** nos portais afectados quando o horário em vigor muda.
+
+Detalhe no «Módulo 23: Horários Escolares Semanais».

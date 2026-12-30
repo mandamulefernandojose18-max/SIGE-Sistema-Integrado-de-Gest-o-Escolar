@@ -146,7 +146,10 @@ class HorarioEscolarSerializer(IsolamentoEscolaMixin, serializers.ModelSerialize
         fields = [
             'id', 'escola', 'turma', 'turma_nome', 'disciplina', 'disciplina_nome',
             'professor', 'professor_nome', 'dia_semana', 'dia_semana_display',
-            'tempo', 'hora_inicio', 'hora_fim', 'sala', 'status_aprovacao',
+            'tempo', 'hora_inicio', 'hora_fim', 'sala', 'status_aprovacao', 'fixo',
             'elaborado_por', 'aprovado_por', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        # Aprovação e autoria são sempre do servidor; a escola vem do utilizador.
+        read_only_fields = ['id', 'created_at', 'updated_at', 'status_aprovacao', 'elaborado_por', 'aprovado_por']
+        extra_kwargs = {'escola': {'required': False}}
+        validators = []  # a unicidade depende do estado (rascunho/vigente): validada na vista

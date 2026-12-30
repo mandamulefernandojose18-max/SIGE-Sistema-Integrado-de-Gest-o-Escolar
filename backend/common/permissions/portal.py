@@ -47,6 +47,7 @@ ESCRITA_PORTAL = [re.compile(p) for p in (
     r'site/contacto/?',
     r'alunos/me/pagamentos/?',                       # comunica o pagamento; quem o confirma é a escola
     r'avisos-sector/?',                              # «Notificar»: só o que o servidor permite ao portal
+    r'(turmas|escola-admin/turmas)/horarios/visto/?',  # marca como visto o aviso de horário actualizado
     rf'alunos/presencas/({UUID}/)?pedir-justificacao/?',
 )]
 

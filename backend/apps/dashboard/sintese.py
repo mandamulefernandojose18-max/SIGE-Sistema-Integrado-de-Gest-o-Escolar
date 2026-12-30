@@ -258,10 +258,13 @@ def i_horarios(c):
     if c.e_professor:
         qs = qs.filter(professor_id=c.prof_id) if c.prof_id else qs.none()
     elif c.e_aluno:
-        qs = qs.filter(turma_id__in=c.turmas.values('id'), status_aprovacao='APROVADO')
-    saida = [v('Tempos lectivos', qs.count()), v('Turmas com horário', qs.values('turma_id').distinct().count())]
+        qs = qs.filter(turma_id__in=c.turmas.values('id'))
+    vigente = qs.filter(status_aprovacao='APROVADO')
+    saida = [v('Tempos lectivos', vigente.count()), v('Turmas com horário', vigente.values('turma_id').distinct().count())]
     if not (c.e_aluno or c.e_professor):
         saida.append(v('Por aprovar', qs.filter(status_aprovacao='RASCUNHO').count(), 'alerta'))
+    from apps.turmas.horarios_avisos import novidades
+    saida.append(v('Actualizações por ver', novidades(c.user, c.escola)['total'], 'alerta'))
     return saida
 
 

@@ -1126,13 +1126,16 @@ def executar_distribuicao_alunos(escola, turmas, grau_ano=None, area=None, crite
 from .models import HorarioEscolar
 from .serializers import HorarioEscolarSerializer
 from apps.accounts.audit import registrar_auditoria
+from .horarios_views import PERFIS_POR_ACCAO, AccoesHorario
+from rest_framework import serializers
+from . import horarios_avisos, horarios_servico
 
-class HorarioEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
+class HorarioEscolarViewSet(AccoesHorario, LixeiraDestroyMixin, viewsets.ModelViewSet):
     queryset = HorarioEscolar.objects.all()
     serializer_class = HorarioEscolarSerializer
     permission_classes = [permissions.IsAuthenticated, PorPerfil]
     perfis_escrita = PEDAGOGICA
-    perfis_por_accao = {'aprovar': EQUIPA}
+    perfis_por_accao = PERFIS_POR_ACCAO
 
     @so_do_portal(lambda qs, ids: qs.filter(turma_id__in=turmas_dos(ids)))
     def get_queryset(self):
@@ -1147,6 +1150,12 @@ class HorarioEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         elif role != 'SUPERADMIN':
             return HorarioEscolar.objects.none()
 
+        # O financeiro não vê horários; aluno, encarregado e professor só vêem o horário aprovado.
+        if role == 'FINANCEIRO':
+            return qs.none()
+        if role in ('ALUNO', 'ENCARREGADO', 'PROFESSOR', 'SECRETARIA', 'CHEFE_SECRETARIA'):
+            qs = qs.filter(status_aprovacao='APROVADO')
+
         turma_id = self.request.query_params.get('turma_id')
         if turma_id:
             qs = qs.filter(turma_id=turma_id)
@@ -1156,7 +1165,8 @@ class HorarioEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         professor_id = self.request.query_params.get('professor_id')
         if role == 'PROFESSOR':
             # O professor nunca escolhe de quem é o horário: ignora ?professor_id= e vê só o seu.
-            qs = qs.filter(professor_id=getattr(user, 'professor_id', None))
+            pid = getattr(user, 'professor_id', None)
+            qs = qs.filter(professor_id=pid) if pid else qs.none()
         elif professor_id:
             qs = qs.filter(professor_id=professor_id)
 
@@ -1167,8 +1177,53 @@ class HorarioEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         if role not in ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP'] and not getattr(self.request.user, 'is_superuser', False):
             raise PermissionDenied('Apenas o Director Pedagógico (DAP) ou Direcção podem elaborar horários.')
         escola = get_tenant_escola(self.request) or getattr(self.request.user, 'escola', None)
-        obj = serializer.save(escola=escola, elaborado_por=self.request.user)
+        d = serializer.validated_data
+        turma = d['turma']
+        horarios_servico.garantir_rascunho(escola, turma, self.request.user)
+        if HorarioEscolar.objects.filter(turma=turma, dia_semana=d['dia_semana'], tempo=d.get('tempo', 1),
+                                         status_aprovacao='RASCUNHO').exists():
+            raise serializers.ValidationError({'tempo': 'A turma já tem uma aula nesse dia e tempo.'})
+        novo = HorarioEscolar(escola=escola, status_aprovacao='RASCUNHO', **{k: v for k, v in d.items() if k != 'escola'})
+        outras = HorarioEscolar.objects.filter(escola=escola, turma__ano_letivo=turma.ano_letivo).exclude(turma=turma)
+        choques = horarios_servico.choques([novo] + list(outras.select_related('turma', 'professor')))
+        if choques:
+            raise serializers.ValidationError({'choques': choques[:5]})
+        # O que se cria à mão nasce em rascunho: só passa a vigente com a aprovação do Director.
+        obj = serializer.save(escola=escola, elaborado_por=self.request.user, status_aprovacao='RASCUNHO')
         registrar_auditoria(self.request.user, escola, 'HORARIO', 'CRIACAO', obj.id, f'Horário de {obj.turma.nome} - {obj.disciplina.nome} (Dia {obj.dia_semana})')
+
+    def _avisar_se_vigente(self, obj, professores):
+        if obj.status_aprovacao == 'APROVADO':
+            horarios_avisos.registar(obj.escola, obj.turma.ano_letivo, [obj.turma_id], professores, self.request.user)
+
+    def _no_rascunho(self, aula):
+        """Quem não é da Direcção nunca altera o horário aprovado: a alteração vai para a cópia em rascunho."""
+        user = self.request.user
+        if aula.status_aprovacao != 'APROVADO' or user.is_superuser or getattr(user, 'role', '') in DIRECCAO:
+            return aula
+        horarios_servico.garantir_rascunho(aula.escola, aula.turma, user)
+        copia = HorarioEscolar.objects.filter(turma=aula.turma, dia_semana=aula.dia_semana, tempo=aula.tempo,
+                                              status_aprovacao='RASCUNHO').first()
+        if not copia:
+            raise serializers.ValidationError({'aula': 'Essa aula já não existe no rascunho em preparação.'})
+        return copia
+
+    def perform_update(self, serializer):
+        serializer.instance = aula = self._no_rascunho(serializer.instance)
+        d = serializer.validated_data
+        turma = d.get('turma', aula.turma)
+        if HorarioEscolar.objects.filter(turma=turma, dia_semana=d.get('dia_semana', aula.dia_semana),
+                                         tempo=d.get('tempo', aula.tempo),
+                                         status_aprovacao=aula.status_aprovacao).exclude(pk=aula.pk).exists():
+            raise serializers.ValidationError({'tempo': 'A turma já tem uma aula nesse dia e tempo.'})
+        antigo = aula.professor_id
+        obj = serializer.save()
+        self._avisar_se_vigente(obj, [antigo, obj.professor_id])
+
+    def perform_destroy(self, instance):
+        instance = self._no_rascunho(instance)
+        super().perform_destroy(instance)
+        self._avisar_se_vigente(instance, [instance.professor_id])
 
     @action(detail=True, methods=['post'], url_path='aprovar')
     def aprovar(self, request, pk=None):
@@ -1176,8 +1231,8 @@ class HorarioEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         if role not in ['SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA'] and not getattr(request.user, 'is_superuser', False):
             return Response({'success': False, 'message': 'Competência exclusiva do Director da Escola.'}, status=403)
         obj = self.get_object()
-        obj.status_aprovacao = 'APROVADO'
-        obj.aprovado_por = request.user
-        obj.save()
+        # Aprova o horário da turma inteira (o rascunho substitui o vigente).
+        horarios_servico.publicar(obj.escola, [obj.turma_id], request.user)
+        obj = HorarioEscolar.objects.get(pk=obj.pk) if HorarioEscolar.objects.filter(pk=obj.pk).exists() else obj
         registrar_auditoria(request.user, obj.escola, 'HORARIO', 'APROVACAO', obj.id, f'Aprovação de horário de {obj.turma.nome} pelo Director')
         return Response({'success': True, 'message': 'Horário aprovado oficialmente com sucesso!', 'data': self.get_serializer(obj).data})

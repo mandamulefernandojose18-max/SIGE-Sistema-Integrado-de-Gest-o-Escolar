@@ -335,9 +335,7 @@ def homologar_horarios(escola, turma_id, user):
     if not qs:
         return 0
     desc = _d_horario(qs[0].turma, qs)
-    for h in qs:
-        h.status_aprovacao = 'APROVADO'
-        h.aprovado_por = user
-        h.save()
+    from apps.turmas.horarios_servico import publicar
+    publicar(escola, [qs[0].turma_id], user)  # o rascunho substitui o vigente e avisa os portais
     registar_decisao(escola, 'PEDAGOGICO', 'HORARIO', turma_id, desc, True, user)
     return len(qs)

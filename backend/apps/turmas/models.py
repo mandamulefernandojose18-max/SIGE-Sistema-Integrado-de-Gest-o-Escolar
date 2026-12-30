@@ -1,5 +1,6 @@
 import uuid
 from django.db import models
+from django.utils import timezone
 
 class Turma(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -177,6 +178,7 @@ class HorarioEscolar(models.Model):
     )
     elaborado_por = models.ForeignKey('accounts.Usuario', on_delete=models.SET_NULL, null=True, blank=True, related_name='horarios_elaborados')
     aprovado_por = models.ForeignKey('accounts.Usuario', on_delete=models.SET_NULL, null=True, blank=True, related_name='horarios_aprovados')
+    fixo = models.BooleanField(default=False, help_text='Aula fixada pela Direcção: a geração automática não a move')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -189,11 +191,85 @@ class HorarioEscolar(models.Model):
             models.Index(fields=['professor', 'dia_semana']),
         ]
         constraints = [
+            # Cada turma tem o horário vigente (APROVADO) e, ao lado, o rascunho em preparação.
             models.UniqueConstraint(
-                fields=['turma', 'dia_semana', 'tempo'],
-                name='unique_turma_dia_tempo'
+                fields=['turma', 'dia_semana', 'tempo', 'status_aprovacao'],
+                name='unique_turma_dia_tempo_versao'
             )
         ]
 
     def __str__(self):
         return f'{self.turma.nome} - Dia {self.dia_semana} Tempo {self.tempo}: {self.disciplina.nome}'
+
+
+class ConfiguracaoHorario(models.Model):
+    """Dias, hora de entrada, duração das aulas e intervalos de um turno num ano lectivo."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='configuracoes_horario')
+    ano_letivo = models.CharField(max_length=10)
+    turno = models.CharField(max_length=20, default='MANHA')
+    dias = models.JSONField(default=list)          # [1..6]
+    hora_inicio = models.TimeField()
+    duracao_minutos = models.PositiveIntegerField(default=45)
+    tempos_por_dia = models.PositiveIntegerField(default=7)
+    intervalos = models.JSONField(default=list)    # minutos depois de cada tempo: [5, 15, ...]
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'sige_horarios_configuracao'
+        constraints = [models.UniqueConstraint(fields=['escola', 'ano_letivo', 'turno'], name='unique_config_horario_turno')]
+
+
+class IndisponibilidadeProfessor(models.Model):
+    """Dia (ou tempo de um turno) em que o professor não pode leccionar."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='indisponibilidades')
+    professor = models.ForeignKey('professores.Professor', on_delete=models.CASCADE, related_name='indisponibilidades')
+    dia_semana = models.IntegerField(choices=HorarioEscolar.DIA_CHOICES)
+    turno = models.CharField(max_length=20, default='MANHA')
+    tempo = models.PositiveIntegerField(default=0)  # 0 = o turno todo nesse dia
+
+    class Meta:
+        db_table = 'sige_horarios_indisponibilidades'
+        constraints = [models.UniqueConstraint(fields=['professor', 'dia_semana', 'turno', 'tempo'], name='unique_indisponibilidade')]
+
+
+class RegraBlocosHorario(models.Model):
+    """Como se distribuem os tempos de uma disciplina: em duplas (por omissão) ou em aulas simples."""
+    DUPLA, SIMPLES = 'DUPLA', 'SIMPLES'
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='regras_blocos_horario')
+    ano_letivo = models.CharField(max_length=10)
+    classe = models.CharField(max_length=60, blank=True, default='')        # '' = todas
+    disciplina = models.CharField(max_length=150, blank=True, default='')   # nome em minúsculas; '' = todas
+    distribuicao = models.CharField(max_length=10, choices=[(DUPLA, 'Duplas'), (SIMPLES, 'Aulas simples')], default=DUPLA)
+
+    class Meta:
+        db_table = 'sige_horarios_blocos'
+        constraints = [models.UniqueConstraint(fields=['escola', 'ano_letivo', 'classe', 'disciplina'], name='unique_regra_blocos')]
+
+
+class PublicacaoHorario(models.Model):
+    """Cada vez que o horário vigente muda: serve para avisar os portais afectados."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='publicacoes_horario')
+    ano_letivo = models.CharField(max_length=10)
+    turmas = models.JSONField(default=list)        # ids das turmas que mudaram
+    professores = models.JSONField(default=list)   # ids dos professores com aulas antes ou depois da mudança
+    descricao = models.CharField(max_length=255, blank=True, default='')
+    publicado_por = models.CharField(max_length=255, blank=True, default='')
+    publicado_em = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'sige_horarios_publicacoes'
+        ordering = ['-publicado_em']
+        indexes = [models.Index(fields=['escola', 'publicado_em'])]
+
+
+class VistoHorario(models.Model):
+    """Até quando cada conta já viu as mudanças de horário."""
+    usuario = models.OneToOneField('accounts.Usuario', on_delete=models.CASCADE, primary_key=True, related_name='+')
+    visto_em = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'sige_horarios_vistos'

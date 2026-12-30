@@ -323,8 +323,17 @@ GUIAS = [
      'chaves': [' publicar comunicado', ' publicar um comunicado', ' publico um comunicado', ' criar comunicado', ' enviar circular', ' fazer um aviso'],
      'texto': 'Em Comunicados publicam-se circulares e avisos com público-alvo (todos, professores, alunos, encarregados ou secretaria), com publicação supervisionada pela Direcção e pelo DAP.'},
     {'id': 'horarios', 'destino': 'horarios', 'rotulo': 'Abrir Horários',
-     'chaves': [' criar horario', ' elaborar horario', ' aprovar horario', ' grelha de horario'],
-     'texto': 'Os Horários são uma grelha semanal (2.ª a sábado) de disciplina, professor, sala e tempo lectivo. O DAP elabora (rascunho) e o Director aprova; só os horários aprovados são vistos por professores e alunos.'},
+     'chaves': [' criar horario', ' elaborar horario', ' aprovar horario', ' grelha de horario', ' gerar horario', ' gerar horarios',
+                ' actualizar horario', ' publicar horario', ' exportar horario', ' imprimir horario', ' horario em pdf',
+                ' horario com aulas duplas', ' configurar aulas duplas', ' carga horaria dos professores', ' exportar carga horaria'],
+     'texto': 'Em Horários, o Director Pedagógico ou a Direcção: 1) em Turnos e aulas define dias, hora de entrada, duração, tempos por dia e intervalos; '
+              '2) em Disponibilidade marca quando cada professor não pode leccionar; 3) carrega em Verificar; 4) Gerar cria um rascunho sem choques e Actualizar mantém o que está válido '
+              '(as aulas fixadas com o alfinete não se movem; no rascunho move-se uma aula clicando nela e depois no destino); 5) o Director carrega em Aprovar e publicar. '
+              'A carga de cada disciplina é o número de tempos por semana definido no Plano Curricular. '
+              'Os tempos saem em aulas duplas (3 = 2+1, 4 = 2+2, 5 = 2+2+1), em dias diferentes; em Aulas duplas pode-se escolher aulas simples por classe e disciplina. '
+              'Carga horária PDF e Excel (Direcção e área pedagógica) lista cada professor com disciplina, classe, turma, tempos por semana, o que está no horário (aprovado ou rascunho, conforme a Versão) e o total. '
+              'A Secretaria consulta e exporta em PDF e Excel; o professor vê o seu horário completo '
+              'e o aluno o da sua turma, ambos em PDF. Quando o horário aprovado muda, os portais afectados recebem o aviso «Horário actualizado».'},
     {'id': 'sumarios', 'destino': 'sumarios', 'rotulo': 'Abrir Planos de Aula & Sumários',
      'chaves': [' plano de aula', ' planos de aula', ' sumario', ' sumarios'],
      'texto': 'Em Planos de Aula & Sumários o professor submete planos quinzenais ou mensais e regista o sumário diário de cada aula por disciplina e turma; a revisão e o parecer são do DAP. '

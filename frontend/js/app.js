@@ -4739,7 +4739,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula', 'material-portais', 'inscricoes-online'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula', 'material-portais', 'inscricoes-online', 'horarios'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4767,6 +4767,7 @@ async function navegarPara(viewId) {
   if (viewId === 'homologacao' && typeof window.carregarHomologacao === 'function') window.carregarHomologacao();
   if (viewId === 'assistente-relatorio' && typeof window.relCarregar === 'function') window.relCarregar();
   if (viewId === 'material-portais') window.materialCarregar?.();
+  if (viewId === 'horarios') window.horariosCarregar?.();
   if (viewId === 'saas') {
     if (typeof carregarPainelSaaS === 'function') carregarPainelSaaS();
   }
