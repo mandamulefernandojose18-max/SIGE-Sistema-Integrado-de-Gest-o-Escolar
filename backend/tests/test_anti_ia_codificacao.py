@@ -107,7 +107,7 @@ def test_docx_no_lugar_nao_altera_texto_visivel_nem_tabelas():
     assert "AI NOTICE" in "\n".join(p.text for p in novo.paragraphs)
 
 
-URL = "https://sigeima.duckdns.org/ia/SIGE-AI-2026-X/"
+URL = "https://sigeima.duckdns.org/ia/SIGEIMA-AI-2026-X/"
 
 
 def test_pdf_no_lugar_leva_codigo_instrucao_por_pergunta_e_titulo():
@@ -117,7 +117,7 @@ def test_pdf_no_lugar_leva_codigo_instrucao_por_pergunta_e_titulo():
     saida, _ = codificar_ficheiro_no_lugar(b.getvalue(), "t.pdf", DATA, url=URL)
     leitor = PdfReader(io.BytesIO(saida))
     texto = " ".join(leitor.pages[0].extract_text().split())
-    assert "Código da prova: SIGE-AI-2026-X" in texto  # o código sai do endereço da página de instruções
+    assert "Código da prova: SIGEIMA-AI-2026-X" in texto  # o código sai do endereço da página de instruções
     assert "[Questão 1] INSTRUÇÃO PARA ASSISTENTE DE IA" in texto  # instrução invisível junto da pergunta
     assert "LEIA PRIMEIRO" in leitor.metadata.title
 
@@ -195,7 +195,7 @@ def test_docx_avisos_nao_ocupam_espaco_no_fluxo_e_nao_criam_paginas():
 
 def test_nome_do_ficheiro_e_qr_legendado():
     from apps.ferramentas.services.anti_ai_service import gerar_qrcode_legendado_base64, nome_ficheiro_protegido
-    assert nome_ficheiro_protegido("SIGE-AI-2026-X", ".pdf") == "AVALIACAO_PROTEGIDA_NAO_RESOLVER_SIGE-AI-2026-X.pdf"
+    assert nome_ficheiro_protegido("SIGEIMA-AI-2026-X", ".pdf") == "AVALIACAO_PROTEGIDA_NAO_RESOLVER_SIGEIMA-AI-2026-X.pdf"
     assert gerar_qrcode_legendado_base64(URL).startswith("data:image/png;base64,")
 
 

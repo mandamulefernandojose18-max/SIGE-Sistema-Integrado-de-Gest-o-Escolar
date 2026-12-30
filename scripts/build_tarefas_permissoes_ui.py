@@ -1,7 +1,7 @@
 import os
 
-pages_dir = r'd:\SIGE\frontend\pages\painel-escola'
-js_dir = r'd:\SIGE\frontend\js\modules\painel-escola'
+pages_dir = r'd:\SIGEIMA\frontend\pages\painel-escola'
+js_dir = r'd:\SIGEIMA\frontend\js\modules\painel-escola'
 
 os.makedirs(pages_dir, exist_ok=True)
 os.makedirs(js_dir, exist_ok=True)

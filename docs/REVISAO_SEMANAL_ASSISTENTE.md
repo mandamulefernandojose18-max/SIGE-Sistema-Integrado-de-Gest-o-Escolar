@@ -24,7 +24,7 @@ Escreva a letra e uma nota na coluna **Decisão**. Perguntas com muitas repetiç
 - Novas palavras-chave ou guia: `backend/apps/assistente/guias.py` (guias) e `capacidades.py` / `capacidades_extra.py` (dados). As chaves são normalizadas (sem acentos, sem artigos, plural→singular, verbos no infinitivo): escreva-as no infinitivo e no singular.
 - Nova capacidade de dados: função `h_xxx(ctx)` só de leitura + entrada em `EXTRA` com `perfis` (quem), `destino` (módulo do painel) e `exemplos`. **O módulo tem de existir no painel do perfil** (`modulos.py`); caso contrário o assistente recusa por segurança.
 - Acrescentar a pergunta real (sem nomes de pessoas) a `backend/tests/test_assistente_cobertura.py` com a capacidade esperada, e correr `pytest tests/test_assistente_*.py`.
-- Actualizar `docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md` e publicar com `.\scripts\sige-git-deploy.ps1`.
+- Actualizar `docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md` e publicar com `.\scripts\sigeima-git-deploy.ps1`.
 
 ## 4. Privacidade e segurança
 - O relatório mostra **só o texto das perguntas** (cortado a 120 caracteres) e contagens; nunca as respostas nem dados de alunos.

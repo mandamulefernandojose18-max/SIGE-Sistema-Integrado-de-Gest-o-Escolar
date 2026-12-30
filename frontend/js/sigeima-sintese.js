@@ -27,7 +27,7 @@
     let el = vista.querySelector('.sige-sintese');
     if (!el) {
       el = document.createElement('div');
-      el.className = 'sige-sintese mt-4';
+      el.className = 'sigeima-sintese mt-4';
       (vista.querySelector('.sige-conteudo-modulo-dinamico') || vista).appendChild(el);
     }
     return el;

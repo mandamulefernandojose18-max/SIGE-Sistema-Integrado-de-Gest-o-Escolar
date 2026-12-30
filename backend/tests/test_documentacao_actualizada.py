@@ -39,6 +39,6 @@ def test_pdf_e_word_foram_gerados_depois_da_ultima_alteracao():
 
 
 def test_word_sem_enderecos_ip():
-    d = Document(str(manifesto.RAIZ / 'backend' / 'material_portais' / 'documentacao' / 'Documentacao_SIGE.docx'))
+    d = Document(str(manifesto.RAIZ / 'backend' / 'material_portais' / 'documentacao' / 'Documentacao_SIGEIMA.docx'))
     texto = '\n'.join([p.text for p in d.paragraphs] + [c.text for t in d.tables for r in t.rows for c in r.cells])
     assert not re.findall(r'(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])', texto)

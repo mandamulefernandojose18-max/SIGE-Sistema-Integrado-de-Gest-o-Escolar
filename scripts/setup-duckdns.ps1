@@ -3,7 +3,7 @@
     SIGEIMA - Configurador Automatico de Dominio DuckDNS + HTTPS Let's Encrypt na VM
 .DESCRIPTION
     Atualiza o IP da VM (variavel SIGE_VM_IP) no DuckDNS, emite certificado SSL Let's Encrypt oficial
-    para https://<subdominio>.duckdns.org e atualiza os atalhos 'sige'.
+    para https://<subdominio>.duckdns.org e atualiza os atalhos 'sigeima'.
 #>
 param(
     [Parameter(Mandatory=$true)]
@@ -60,17 +60,17 @@ docker exec sige_frontend nginx -s reload
 ssh -i $KeyPath -o StrictHostKeyChecking=accept-new "${VmUser}@${VmIp}" $remoteScript
 Write-Host "  OK: Certificado HTTPS Let's Encrypt ativo em https://${FullDomain}/ !" -ForegroundColor Green
 
-# 3. Atualizar Atalhos 'sige'
-Write-Host "[3/4] Atualizando atalhos 'sige' para https://${FullDomain}/ ..." -ForegroundColor Blue
+# 3. Atualizar Atalhos 'sigeima'
+Write-Host "[3/4] Atualizando atalhos 'sigeima' para https://${FullDomain}/ ..." -ForegroundColor Blue
 $webUrl = "https://${FullDomain}/"
 $shortcutLines = @(
     "[InternetShortcut]",
     "URL=$webUrl",
     "IconIndex=0"
 )
-Set-Content -Path "d:\SIGE\sige.url" -Value $shortcutLines -Encoding ASCII
-Set-Content -Path "$env:USERPROFILE\Desktop\sige.url" -Value $shortcutLines -Encoding ASCII -ErrorAction SilentlyContinue
-Set-Content -Path "d:\SIGE\sige.cmd" -Value "@start $webUrl" -Encoding ASCII
+Set-Content -Path "d:\SIGEIMA\sigeima.url" -Value $shortcutLines -Encoding ASCII
+Set-Content -Path "$env:USERPROFILE\Desktop\sigeima.url" -Value $shortcutLines -Encoding ASCII -ErrorAction SilentlyContinue
+Set-Content -Path "d:\SIGEIMA\sigeima.cmd" -Value "@start $webUrl" -Encoding ASCII
 
 # 4. Abrir navegador
 Write-Host "[4/4] Abrindo https://${FullDomain}/ no navegador..." -ForegroundColor Green

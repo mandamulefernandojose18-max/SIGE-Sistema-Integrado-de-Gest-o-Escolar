@@ -6,7 +6,7 @@ funcionar está configurado. Cada verificação devolve:
   estado       OK | PARCIAL | EM_FALTA | NAO_VERIFICADO
   obrigatoria  só as obrigatórias contam para «o sector está pronto»; as recomendadas aparecem como aviso
   quem/pela    quem pode resolver; para quem não pode, `aguarde` diz o que esperar e de quem (mesma regra de
-               frontend/js/sige-dependencias.js: «Aguarde o cadastro de ... pela Secretaria.»)
+               frontend/js/sigeima-dependencias.js: «Aguarde o cadastro de ... pela Secretaria.»)
   onde/passos  a página onde se resolve e as etapas numeradas
   bloqueado_por  etapas obrigatórias anteriores ainda incompletas (a ordem certa de trabalho)
 
@@ -31,7 +31,7 @@ SECTORES = OrderedDict([
     ('financas', 'Finanças'),
 ])
 
-# Quem escreve cada tipo de registo (espelha FONTES de sige-dependencias.js)
+# Quem escreve cada tipo de registo (espelha FONTES de sigeima-dependencias.js)
 QUEM_DIRECCAO = ('direccao',)
 QUEM_DIRECCAO_PED = ('direccao', 'pedagogico')
 QUEM_SECRETARIA = ('secretaria',)

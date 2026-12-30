@@ -1,8 +1,8 @@
 import os
 from PIL import Image
 
-src_path = r'd:\SIGE\frontend\img\logo-sige.jpg'
-dest_path = r'd:\SIGE\frontend\img\logo-sige.png'
+src_path = r'd:\SIGEIMA\frontend\img\logo-sigeima.jpg'
+dest_path = r'd:\SIGEIMA\frontend\img\logo-sigeima.png'
 
 if os.path.exists(src_path):
     img = Image.open(src_path).convert('RGBA')
@@ -36,4 +36,4 @@ if os.path.exists(src_path):
                     queue.append((nx, ny))
                     
     img.save(dest_path, 'PNG')
-    print('Transparent logo-sige.png created successfully! Outer white background removed while preserving white book inside the squircle.')
+    print('Transparent logo-sigeima.png created successfully! Outer white background removed while preserving white book inside the squircle.')

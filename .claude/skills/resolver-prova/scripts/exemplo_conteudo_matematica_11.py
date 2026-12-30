@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import sys
-sys.path.insert(0, r"D:\SIGE\.claude\skills\resolver-prova\scripts")
+sys.path.insert(0, r"D:\SIGEIMA\.claude\skills\resolver-prova\scripts")
 from build_resolucao import T, M, opcoes
 
 OUT = r"C:\Users\FERNAN~1\AppData\Local\Temp\claude\dfd663b723ca2c67\274f611a-7af3-4248-b6a6-8d3f9e2c9ba9\scratchpad\out"

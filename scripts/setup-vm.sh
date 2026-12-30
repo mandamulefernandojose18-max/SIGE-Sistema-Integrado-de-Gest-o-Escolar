@@ -254,7 +254,7 @@ echo -e "  🌐 Frontend (App):    ${CYAN}http://${VM_IP}:5173${NC}"
 echo -e "  🔌 Backend API:       ${CYAN}http://${VM_IP}:8000/api/v1/${NC}"
 echo -e "  📖 Swagger (Docs):    ${CYAN}http://${VM_IP}:8000/api/schema/swagger-ui/${NC}"
 echo -e "  🗄️  PgAdmin:           ${CYAN}http://${VM_IP}:5050${NC}"
-echo -e "     (admin@sige.com / sige_admin_pass)"
+echo -e "     (conta do Super Administrador; senha definida em SUPERADMIN_PASSWORD)"
 echo ""
 
 if [ "$BACKEND_OK" = false ]; then

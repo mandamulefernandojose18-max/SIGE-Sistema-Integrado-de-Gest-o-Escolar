@@ -28,7 +28,7 @@ resposta do aluno (certa → visto ✓; errada → círculo na certa, **sem** te
 1. Correr a auditoria na folha digitalizada de teste (16 folhas reais, só existe na máquina do professor):
 
 ```powershell
-cd D:\SIGE\backend
+cd D:\SIGEIMA\backend
 .\venv\Scripts\python.exe -W ignore -I scripts\auditar_questao_nula.py "D:\8 SIGEIMA Seguranca System\Testes AT Fisica 11a Classe-Turma 12.pdf"
 ```
 

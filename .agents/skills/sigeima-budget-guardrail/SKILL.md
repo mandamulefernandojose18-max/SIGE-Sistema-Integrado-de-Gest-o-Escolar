@@ -1,5 +1,5 @@
 ---
-name: sige-budget-guardrail
+name: sigeima-budget-guardrail
 description: >-
   Regra inquebrável de infraestrutura que proíbe terminantemente qualquer custo ou plano de Máquina Virtual (VM) ou serviços extras que ultrapassem 6 dólares americanos por mês ($6/mês). Ative sempre que qualquer ação de provisionamento, redimensionamento, upgrade, configuração de serviços em nuvem ou deploy na VM for executada.
 ---

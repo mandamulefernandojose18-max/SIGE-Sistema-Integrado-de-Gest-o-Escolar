@@ -11,7 +11,7 @@ import time
 from django.db import connection
 
 from ..models import EventoEscudo, ProvaEscudo
-from . import cofre, ia_sige
+from . import cofre, ia_sigeima
 
 log = logging.getLogger(__name__)
 LIMITE_24H = 5          # gerações por prova e por dia (controla o custo da IA)
@@ -55,7 +55,7 @@ def _guardar(codigo, mudancas=None, guiao_dados=None):
 
 def iniciar(codigo):
     """Põe a geração em marcha. Devolve (estado, mensagem de erro ou None)."""
-    if not ia_sige.disponivel():
+    if not ia_sigeima.disponivel():
         return None, "A IA do SIGEIMA ainda não está activada neste servidor (falta a chave da IA)."
     p = ProvaEscudo.objects.defer("pdf_cifrado", "gabarito_cifrado").get(codigo=codigo)
     atual = estado(p.config)
@@ -66,7 +66,7 @@ def iniciar(codigo):
     agora = time.time()
     geracoes = [t for t in (p.config.get("guiao") or {}).get("geracoes", []) if agora - t < 86400] + [agora]
     _guardar(codigo, {"estado": "gerando", "inicio": agora, "fim": None, "mensagem": "", "geracoes": geracoes,
-                      "modelo": ia_sige.modelo()})
+                      "modelo": ia_sigeima.modelo()})
     EventoEscudo.objects.create(prova=p, texto="Guião (resolução detalhada) pedido à IA do SIGEIMA.")
     if SINCRONO:
         _executar(codigo, fechar_ligacao=False)
@@ -79,11 +79,11 @@ def _executar(codigo, fechar_ligacao=True):
     try:
         p = ProvaEscudo.objects.get(codigo=codigo)
         pdf = cofre.decifrar(codigo, "prova", p.pdf_cifrado)
-        r = ia_sige.resolver_prova(pdf, p.titulo, p.disciplina, p.classe)
+        r = ia_sigeima.resolver_prova(pdf, p.titulo, p.disciplina, p.classe)
         _guardar(codigo, {"estado": "pronto", "fim": time.time(), "mensagem": "", "uso": r["uso"], "revisto": False,
                           "questoes": len(r["dados"]["questoes"])}, guiao_dados=r["dados"])
         EventoEscudo.objects.create(prova=p, texto=f"Guião gerado pela IA ({len(r['dados']['questoes'])} questões).")
-    except ia_sige.IAIndisponivel as e:
+    except ia_sigeima.IAIndisponivel as e:
         _guardar(codigo, {"estado": "erro", "fim": time.time(), "mensagem": str(e)})
     except Exception:  # noqa: BLE001 - o professor vê uma mensagem clara; o detalhe vai para o registo do servidor
         log.exception("Falha ao gerar o guião da prova %s", codigo)

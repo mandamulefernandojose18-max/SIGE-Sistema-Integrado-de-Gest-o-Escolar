@@ -1,5 +1,5 @@
 ---
-name: sige-vm-deploy
+name: sigeima-vm-deploy
 description: >-
   Guia operacional e automação completa para configurar, atualizar, gerenciar e realizar deploy do SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica) na VM da Google Cloud ou qualquer VPS Ubuntu/Debian. Ative esta skill sempre que o usuário pedir para configurar a VM, fazer deploy, checar o status da VM na nuvem, atualizar serviços na VM, rodar migrações remotas ou configurar chaves SSH e segredos de CI/CD.
 ---

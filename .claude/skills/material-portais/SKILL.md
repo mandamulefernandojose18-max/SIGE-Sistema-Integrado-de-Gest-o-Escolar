@@ -6,7 +6,7 @@ description: Usar SEMPRE, em TODA a actualização do SIGEIMA (funcionalidade, p
 # Documentação sempre actualizada
 
 Uma alteração só está pronta quando a documentação a descreve. `backend/tests/test_documentacao_actualizada.py`
-falha se ficar atrasada, e o `sige-git-deploy.ps1` não publica.
+falha se ficar atrasada, e o `sigeima-git-deploy.ps1` não publica.
 
 ## Em cada actualização (por esta ordem)
 

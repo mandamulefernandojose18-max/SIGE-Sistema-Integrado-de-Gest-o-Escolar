@@ -18,7 +18,7 @@ from common.utils.tenant import get_tenant_escola
 from . import prontidao
 from .models import AvisoSector
 
-# chave: (sectores que resolvem, o que falta, página onde se resolve). Espelha FONTES de sige-dependencias.js.
+# chave: (sectores que resolvem, o que falta, página onde se resolve). Espelha FONTES de sigeima-dependencias.js.
 ASSUNTOS = {
     'classes': (('direccao', 'pedagogico'), 'o cadastro das Classes', 'plano-curricular'),
     'disciplinas': (('direccao', 'pedagogico'), 'o cadastro das Disciplinas', 'plano-curricular'),

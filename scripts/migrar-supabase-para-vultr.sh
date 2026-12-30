@@ -17,8 +17,8 @@
 # ==============================================================================
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=sige-bd-comum.sh
-source "${SCRIPT_DIR}/sige-bd-comum.sh"
+# shellcheck source=sigeima-bd-comum.sh
+source "${SCRIPT_DIR}/sigeima-bd-comum.sh"
 
 MODO="${1:-}"
 [ "${MODO}" = "--ensaio" ] || [ "${MODO}" = "--executar" ] || bd_erro "Uso: $0 --ensaio | --executar"

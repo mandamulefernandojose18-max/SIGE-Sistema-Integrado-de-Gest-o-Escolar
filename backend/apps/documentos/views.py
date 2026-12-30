@@ -1956,7 +1956,7 @@ class CalendarioEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         
         csv_data = output.getvalue()
         resp = HttpResponse(csv_data.encode('utf-8-sig'), content_type='text/csv; charset=utf-8')
-        resp['Content-Disposition'] = 'attachment; filename="modelo_calendario_escolar_sige.csv"'
+        resp['Content-Disposition'] = 'attachment; filename="modelo_calendario_escolar_sigeimaima.csv"'
         return resp
 
     @action(detail=False, methods=['post'], url_path='importar_ficheiro')

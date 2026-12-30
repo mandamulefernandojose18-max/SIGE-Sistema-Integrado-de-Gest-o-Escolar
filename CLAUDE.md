@@ -17,7 +17,7 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
   - **API REST (HTTPS):** `https://sigeima.duckdns.org/api/v1/`
   - **Documentação Swagger:** `https://sigeima.duckdns.org/api/docs/`
 - O endereço anterior (`sigesaas.duckdns.org`) está desligado: não voltar a servi-lo nem a usá-lo em código, documentos ou QR.
-- Os atalhos locais (`sige.url`, `sige.cmd` e atalho do Desktop) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
+- Os atalhos locais (`sigeima.url`, `sigeima.cmd` e atalho do Desktop) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
 
 ### 2. Regra de Orçamento (Budget Guardrail)
 - Manter o custo total de infraestrutura e serviços estritamente dentro do limite de **US$ 6/mês**.
@@ -37,7 +37,7 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
   1. **Atualizar a documentação** correspondente na suite de manuais em `docs/` (`DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`, `README.md`, etc.) e **enriquecer o Assistente Virtual** (`backend/apps/assistente/guias.py` e `modulos.py`) com a funcionalidade nova.
   2. **Executar git commit semântico** com mensagem descritiva.
   3. **Executar git push** para o repositório remoto.
-  4. **Executar o deploy desacoplado** na VM de produção (`sigeima.duckdns.org`), validando o funcionamento dos serviços e os atalhos locais `sige`.
+  4. **Executar o deploy desacoplado** na VM de produção (`sigeima.duckdns.org`), validando o funcionamento dos serviços e os atalhos locais `sigeima`.
 
 ### 6. Dashboard de cada portal sempre actualizado
 - Cada portal resume **todas** as suas funcionalidades no seu Dashboard, com gráficos (`backend/apps/dashboard/graficos.py`).
@@ -58,7 +58,7 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
 ### Backend (Django)
 ```powershell
 # Ativar ambiente virtual
-cd d:\SIGE\backend
+cd d:\SIGEIMA\backend
 .\venv\Scripts\activate
 
 # Executar migrações
@@ -76,18 +76,18 @@ python manage.py test
 ### Pipeline de Deploy Automatizado (1 Comando)
 ```powershell
 # Executa commit semântico, push e deploy desacoplado na VM:
-.\scripts\sige-git-deploy.ps1 -Message "tipo: descricao das mudancas"
+.\scripts\sigeima-git-deploy.ps1 -Message "tipo: descricao das mudancas"
 
 # Com abertura automática do navegador:
-.\scripts\sige-git-deploy.ps1 -Message "tipo: descricao das mudancas" -OpenBrowser
+.\scripts\sigeima-git-deploy.ps1 -Message "tipo: descricao das mudancas" -OpenBrowser
 ```
 
 ### Atalho Rápido do Sistema
 ```powershell
 # Inicia a aplicação no navegador padrão
-.\sige.cmd
+.\sigeima.cmd
 # ou
-sige
+sigeima
 ```
 
 ## 🏛️ Padrões de Código e Convenções

@@ -57,7 +57,7 @@ def test_importar_com_analise_devolve_relatorio_sem_guardar_texto(duas_escolas):
     assert ProvaBlindada.objects.get(id=dados['id']).questoes == []
 
 
-def _prova(escola, criador=None, codigo='SIGE-AI-2026-ALERTA'):
+def _prova(escola, criador=None, codigo='SIGEIMA-AI-2026-ALERTA'):
     return ProvaBlindada.objects.create(
         escola=escola, criado_por=criador, titulo='P', disciplina='F', classe='11ª', codigo_autenticidade=codigo,
         data_bloqueio_ia=timezone.now() + timedelta(days=3), questoes=[], total_questoes=0, cotacao_total=20)

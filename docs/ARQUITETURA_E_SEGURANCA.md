@@ -254,7 +254,7 @@ Em estrita conformidade com os princípios de confiabilidade jurídica e auditor
 - `LoginView` (`throttle_scope = 'login'`, por omissão 10/min) e `VerificarCertificadoView` (`'verificacao'`, 30/min) usam `ScopedRateThrottle`; ajuste com `THROTTLE_LOGIN` e `THROTTLE_VERIFICACAO`.
 - Em produção, `SESSION_COOKIE_SECURE` e `CSRF_COOKIE_SECURE` assumem `True`, e `SECURE_HSTS_SECONDS` assume um ano.
 - O CI corre `makemigrations --check` e exige cobertura mínima de 55% (`--cov-fail-under`).
-- O hook `post-commit` já não faz push nem deploy automaticamente: só com `SIGE_AUTO_PUSH=1`. A publicação deliberada faz-se com `scripts/sige-git-deploy.ps1`.
+- O hook `post-commit` já não faz push nem deploy automaticamente: só com `SIGE_AUTO_PUSH=1`. A publicação deliberada faz-se com `scripts/sigeima-git-deploy.ps1`.
 - Testes novos: `test_config_seguranca.py` (hosts, CORS, throttling) e `test_isolamento_cadastros.py` (turmas, professores e alunos entre escolas).
 
 ## Correcções de autenticação e isolamento (auditoria multi-tenant)

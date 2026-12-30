@@ -1,7 +1,7 @@
 ---
-name: sige-docs-auto-sync-deploy
+name: sigeima-docs-auto-sync-deploy
 description: >-
-  Skill obrigatória e contínua do SIGEIMA: deve actuar SEMPRE em qualquer actualização feita no sistema, sincronizando imediatamente a documentação técnica e operacional em docs/, realizando git commit semântico, git push para o GitHub e executando o deploy desacoplado na VM de produção (sigeima.duckdns.org), validando a ligação da API na Web e atualizando os atalhos 'sige'.
+  Skill obrigatória e contínua do SIGEIMA: deve actuar SEMPRE em qualquer actualização feita no sistema, sincronizando imediatamente a documentação técnica e operacional em docs/, realizando git commit semântico, git push para o GitHub e executando o deploy desacoplado na VM de produção (sigeima.duckdns.org), validando a ligação da API na Web e atualizando os atalhos 'sigeima'.
 ---
 
 # 📚 SIGEIMA — Sincronização Contínua de Documentação, Commit, Push e Deploy
@@ -36,7 +36,7 @@ Esta skill estabelece a **obrigatoriedade de ciclo fechado** para qualquer alter
                 ├── Deploy isolado da API Django REST (migrações + estáticos)
                 ├── Deploy isolado da Web Nginx SPA
                 ├── Validação da Ligação Integrada (Web HTTPS -> API 200 OK)
-                └── Atualização dos atalhos oficiais 'sige' (sigeima.duckdns.org)
+                └── Atualização dos atalhos oficiais 'sigeima' (sigeima.duckdns.org)
 ```
 
 ---
@@ -61,7 +61,7 @@ Sempre que um ficheiro do sistema for modificado, o agente deve sincronizar os m
 A automação unificada do fluxo local ao deploy na nuvem é disparada diretamente por:
 
 ```powershell
-.\scripts\sige-git-deploy.ps1 -Message "tipo: descricao detalhada da actualizacao"
+.\scripts\sigeima-git-deploy.ps1 -Message "tipo: descricao detalhada da actualizacao"
 ```
 
 O script executa sequencialmente:
@@ -73,7 +73,7 @@ O script executa sequencialmente:
    cd /var/www/sige && git fetch origin $Branch && git checkout $Branch && git reset --hard origin/$Branch && chmod +x scripts/*.sh && bash scripts/deploy-separated.sh $Branch
    ```
 5. Validação da saúde da API (`:8000/health/`), da Web (`:5173/`) e do proxy HTTPS (`sigeima.duckdns.org/api/v1/health/`);
-6. Recriação dos atalhos `sige.url`, `sige.cmd` e atalho no Desktop apontando para `https://sigeima.duckdns.org/`.
+6. Recriação dos atalhos `sigeima.url`, `sigeima.cmd` e atalho no Desktop apontando para `https://sigeima.duckdns.org/`.
 
 ---
 

@@ -3,7 +3,7 @@
     backend\\venv\\Scripts\\python.exe android\\criar_chave.py
 
 A palavra-passe é escrita no ecrã por quem executa e não é guardada em lado nenhum. Os ficheiros ficam em
-%USERPROFILE%\\sige-android-chave, fora do repositório. Guarde uma cópia de segurança dessa pasta.
+%USERPROFILE%\\sigeima-android-chave, fora do repositório. Guarde uma cópia de segurança dessa pasta.
 Não precisa de Java: o formato PKCS12 é lido pelas ferramentas Android.
 """
 import base64
@@ -18,8 +18,8 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509.oid import NameOID
 
-ALIAS = 'sige-upload'
-DESTINO = Path.home() / 'sige-android-chave'
+ALIAS = 'sigeima-upload'
+DESTINO = Path.home() / 'sigeima-android-chave'
 REPOSITORIO = Path(__file__).resolve().parent.parent
 MINIMO = 12
 

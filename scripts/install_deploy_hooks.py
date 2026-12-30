@@ -28,7 +28,7 @@ if [ -z "$CURRENT_BRANCH" ]; then
 fi
 
 # Opt-in: o push (e o deploy que ele dispara) so ocorre com SIGE_AUTO_PUSH=1.
-# Use scripts/sige-git-deploy.ps1 para publicar de forma deliberada.
+# Use scripts/sigeima-git-deploy.ps1 para publicar de forma deliberada.
 if [ "$SIGE_AUTO_PUSH" != "1" ] || [ "$SIGE_NO_AUTO_PUSH" = "1" ]; then
     echo "[INFO] Commit local concluido. Auto-push desativado (defina SIGE_AUTO_PUSH=1 para ativar)."
     exit 0

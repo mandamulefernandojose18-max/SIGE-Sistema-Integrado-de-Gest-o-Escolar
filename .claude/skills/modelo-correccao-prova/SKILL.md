@@ -18,7 +18,7 @@ estilo. Antes de tocar em qualquer código de correcção, **abrir e olhar para 
 Renderizar a página em PNG com PyMuPDF (não há `pdftoppm` nesta máquina) e **ler a imagem**:
 
 ```powershell
-cd D:\SIGE\backend
+cd D:\SIGEIMA\backend
 .\venv\Scripts\python.exe -c "import fitz; d=fitz.open(r'..\docs\modelos\Modelo_de_correccao_da_prova.pdf'); d[0].get_pixmap(dpi=110).save(r'$env:TEMP\modelo.png')"
 ```
 
@@ -84,7 +84,7 @@ A correcção em lote **nunca** pode levar mais de **1 minuto** e **nunca** pode
 - [ ] Testes: `pytest tests/test_omr_leitura.py tests/test_correcao_automatica.py tests/test_correcao_provas.py`.
 - [ ] Excel/PDF das listas seguem `docs/REGRAS_EXCEL_E_PDF.md`.
 - [ ] Documentação (`docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`, `docs/REFERENCIA_COMPLETA_API.md`), commit semântico e deploy
-  (`.\scripts\sige-git-deploy.ps1 -Message "..."`), conforme o `CLAUDE.md`.
+  (`.\scripts\sigeima-git-deploy.ps1 -Message "..."`), conforme o `CLAUDE.md`.
 
 ## Regras acrescentadas em 22/11/2026 (obrigatórias)
 
@@ -97,7 +97,7 @@ A correcção em lote **nunca** pode levar mais de **1 minuto** e **nunca** pode
   Teste: `test_circulo_envolve_100_por_cento_a_alternativa`. Espessura: traço firme mas fino (1,6× / 1,7× o traço base).
 - **Sub-menu «Provas corrigidas»** na página: provas guardadas da turma/disciplina/trimestre (6 por página, altura constante)
   com PDF das provas, lista de notas em PDF e em Excel.
-- **Digitalizar com o scanner** (`frontend/downloads/sige-scanner.ps1`, WIA, alimentador automático, 200 dpi cor): o botão
+- **Digitalizar com o scanner** (`frontend/downloads/sigeima-scanner.ps1`, WIA, alimentador automático, 200 dpi cor): o botão
   liga ao assistente local (127.0.0.1:47811), digitaliza TODAS as folhas, devolve um PDF e inicia a correcção em lote,
   o lançamento e o PDF. A UI mostra os segundos da digitalização e da correcção.
 - **Folha não personalizada** (dados escritos à mão): lê-se por OCR **só a coluna «Nº»** (`ler_numero_manuscrito`), **nunca

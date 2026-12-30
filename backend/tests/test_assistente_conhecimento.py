@@ -13,7 +13,7 @@ from apps.accounts.models import Usuario
 from apps.alunos.models import Aluno
 from apps.assistente import conhecimento, extractor, ia
 from apps.assistente.modulos import MODULOS_POR_PERFIL
-from apps.escudo.services import ia_sige
+from apps.escudo.services import ia_sigeima
 from apps.tenants.models import Escola
 
 URL = '/api/v1/assistente/perguntar/'
@@ -200,7 +200,7 @@ def test_sem_chave_do_assistente_nao_ha_ia(monkeypatch):
 def test_chaves_do_assistente_nao_ligam_a_ia_das_provas(monkeypatch):
     """Os guiões de provas usam um modelo muito mais caro: não podem ligar por causa do assistente."""
     _ligar(monkeypatch, 'claude', 'gemini')
-    assert not ia_sige.disponivel()
+    assert not ia_sigeima.disponivel()
 
 
 def test_cada_ia_usa_a_sua_chave_e_o_seu_modelo(monkeypatch):

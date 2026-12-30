@@ -1,4 +1,4 @@
-"""Gera os ícones PWA do SIGEIMA a partir de img/logo-sige-emblema.png (o emblema, sem texto).
+"""Gera os ícones PWA do SIGEIMA a partir de img/logo-sigeima-emblema.png (o emblema, sem texto).
 
 Uso (precisa do Pillow, já presente no ambiente do backend):
     python frontend/scripts/gerar_icones_pwa.py
@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
-ORIGEM = RAIZ / 'img' / 'logo-sige-emblema.png'
+ORIGEM = RAIZ / 'img' / 'logo-sigeima-emblema.png'
 DESTINO = RAIZ / 'icons'
 FUNDO = (255, 255, 255)
 

@@ -31,7 +31,7 @@ android {
                 storeFile file(ficheiroChave)
                 storeType 'PKCS12'
                 storePassword senhaChave
-                keyAlias 'sige-upload'
+                keyAlias 'sigeima-upload'
                 keyPassword senhaChave
             }
         }

@@ -256,20 +256,21 @@ if [ "$INTEGRATED_OK" = false ]; then
 fi
 
 # ------------------------------------------------------------------------------
-# 5. CRIAR LINK PARA WEB CUJO NOME É 'sige' (HTTPS SEGURO)
+# 5. CRIAR LINK PARA WEB CUJO NOME É 'sigeima' (HTTPS SEGURO)
 # ------------------------------------------------------------------------------
-log_info "[5/5] === CRIANDO LINKS E ATALHOS SEGUROS 'sige' (HTTPS) ==="
+log_info "[5/5] === CRIANDO LINKS E ATALHOS SEGUROS 'sigeima' (HTTPS) ==="
 
-cat > /var/www/sige/sige.url << URLEOF
+cat > /var/www/sige/sigeima.url << URLEOF
 [InternetShortcut]
 URL=https://${SSL_DOMAIN}/
 URLEOF
 
-cat > /usr/local/bin/sige << CLISIGEOF
+rm -f /usr/local/bin/sige /var/www/sige/sige.url
+cat > /usr/local/bin/sigeima << CLISIGEOF
 #!/usr/bin/env bash
 echo "🔒 SIGEIMA Web Seguro (HTTPS): https://${SSL_DOMAIN}/"
 CLISIGEOF
-chmod +x /usr/local/bin/sige 2>/dev/null || true
+chmod +x /usr/local/bin/sigeima 2>/dev/null || true
 
 # Limpeza de imagens antigas para poupar espaço em disco na VM de $5
 docker image prune -f >/dev/null 2>&1 || true

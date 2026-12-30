@@ -19,7 +19,7 @@ import urllib.request
 
 from django.utils import timezone
 
-from apps.escudo.services import ia_sige
+from apps.escudo.services import ia_sigeima
 
 from . import capacidades as cap
 from . import conhecimento
@@ -30,7 +30,7 @@ TEMPO_MAXIMO = 20.0
 INTENCAO = 'ia'
 IAS = {
     'claude': {'nome': 'Claude Haiku', 'modelo': MODELO_CLAUDE, 'chave': 'SIGE_ASSISTENTE_IA_CHAVE_CLAUDE'},
-    'gemini': {'nome': 'Gemini', 'modelo': ia_sige.FORNECEDORES['gemini'][2], 'chave': 'SIGE_ASSISTENTE_IA_CHAVE_GEMINI'},
+    'gemini': {'nome': 'Gemini', 'modelo': ia_sigeima.FORNECEDORES['gemini'][2], 'chave': 'SIGE_ASSISTENTE_IA_CHAVE_GEMINI'},
 }
 
 SISTEMA = ('És o Assistente Virtual do SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica de Moçambique). Respondes em português de Moçambique, curto e directo '
@@ -128,7 +128,7 @@ def _claude(pedido):
 
 
 def _gemini(pedido):
-    url = ia_sige.FORNECEDORES['gemini'][1]
+    url = ia_sigeima.FORNECEDORES['gemini'][1]
     # o raciocínio do Gemini conta para max_tokens: um limite curto devolvia respostas vazias
     corpo = {'model': modelo('gemini'), 'max_tokens': 2000, 'temperature': 0.2,
              'messages': [{'role': 'system', 'content': SISTEMA}, {'role': 'user', 'content': pedido}]}

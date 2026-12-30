@@ -58,23 +58,23 @@ assinatura cruzada **termina em 28 de Janeiro de 2028**: antes dessa data é pre
 2. No servidor, executar e colar os dois valores quando forem pedidos:
 
    ```bash
-   cd /var/www/sige && bash scripts/certificado-sige.sh trocar
+   cd /var/www/sige && bash scripts/certificado-sigeima.sh trocar
    ```
 
 O script emite o certificado (RSA, só com os domínios oficiais), confirma a cadeia, guarda cópia do anterior, instala,
 verifica o site e repõe o anterior se algo falhar. No fim fica um único certificado a renovar-se sozinho.
 
-`bash scripts/certificado-sige.sh estado` mostra a situação sem alterar nada; `corrigir-renovacao` repara a renovação
-automática mantendo a entidade actual. Testes: `bash scripts/testar-certificado-sige.sh` (tudo simulado).
+`bash scripts/certificado-sigeima.sh estado` mostra a situação sem alterar nada; `corrigir-renovacao` repara a renovação
+automática mantendo a entidade actual. Testes: `bash scripts/testar-certificado-sigeima.sh` (tudo simulado).
 
 ## Construir
 
 O pacote é construído no GitHub (**Actions → SIGEIMA — Aplicação Android**), sem instalar ferramentas Android no
 computador. Corre em cada alteração desta pasta e pode ser iniciado à mão («Run workflow»). Resultados:
 
-- `sige-android-teste`: ficheiro `.apk` para instalar num telemóvel de teste. Como é assinado com uma chave de
+- `sigeima-android-teste`: ficheiro `.apk` para instalar num telemóvel de teste. Como é assinado com uma chave de
   teste, abre com a barra de endereço visível.
-- `sige-android-loja-assinado` (ou `...-sem-assinatura`): ficheiro `.aab` para a Google Play.
+- `sigeima-android-loja-assinado` (ou `...-sem-assinatura`): ficheiro `.aab` para a Google Play.
 
 ## Publicar (passos do dono da conta)
 
@@ -85,7 +85,7 @@ computador. Corre em cada alteração desta pasta e pode ser iniciado à mão (�
    ```
 
 2. No GitHub, criar os segredos `ANDROID_KEYSTORE_BASE64` e `ANDROID_KEYSTORE_PASSWORD`, e correr o fluxo
-   «SIGEIMA — Aplicação Android». Guardar uma cópia de segurança da pasta `sige-android-chave` e da palavra-passe.
+   «SIGEIMA — Aplicação Android». Guardar uma cópia de segurança da pasta `sigeima-android-chave` e da palavra-passe.
 3. Criar a conta na [Play Console](https://play.google.com/console) e a aplicação «SIGEIMA»; activar a assinatura de
    aplicações do Google Play e enviar o `.aab` para um teste.
 4. Em **Integridade da aplicação → Assinatura**, copiar a impressão digital SHA-256 e executar:
@@ -113,7 +113,7 @@ computador. Corre em cada alteração desta pasta e pode ser iniciado à mão (�
 
 ## Ficheiros
 
-- `gerar_recursos.py`: ícones, imagem de arranque e imagens da loja, a partir de `frontend/img/logo-sige.png`.
+- `gerar_recursos.py`: ícones, imagem de arranque e imagens da loja, a partir de `frontend/img/logo-sigeima.png`.
 - `criar_chave.py`: chave de envio, gravada fora do repositório.
 - `gerar_assetlinks.py`: `frontend/.well-known/assetlinks.json`.
 - Testes: `cd frontend && npm test` (`tests/android.test.js`).

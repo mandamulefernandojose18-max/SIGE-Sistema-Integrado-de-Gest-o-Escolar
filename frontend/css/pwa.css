@@ -28,7 +28,7 @@ button, a, [role="button"], .btn, .nav-link { touch-action: manipulation; }
 .sige-pwa-versao-botao:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- indicador de sincronização (ti-refresh)
- * js/sige-sincronizacao.js. No painel está na barra superior; nas outras páginas é criado flutuante.
+ * js/sigeima-sincronizacao.js. No painel está na barra superior; nas outras páginas é criado flutuante.
  * Oculto (atributo hidden) salvo durante a sincronização e enquanto mostra o resultado. */
 .sige-sync {
   display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px;

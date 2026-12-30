@@ -93,5 +93,5 @@ $chave = $null
 
 Start-Sleep -Seconds 15
 Write-Host "A confirmar no servidor..." -ForegroundColor Cyan
-Invocar-Remoto "docker exec sige_backend python manage.py shell -c ""from apps.escudo.services import ia_sige as i; print('IA do SIGEIMA:', i.provedor(), '| modelo:', i.modelo(), '| gratuito:', i.gratuito())"""
+Invocar-Remoto "docker exec sige_backend python manage.py shell -c ""from apps.escudo.services import ia_sigeima as i; print('IA do SIGEIMA:', i.provedor(), '| modelo:', i.modelo(), '| gratuito:', i.gratuito())"""
 Write-Host "Pronto. O Guiao ja pode ser gerado em Selos e copias > Gerar > Com Guiao." -ForegroundColor Green

@@ -1,10 +1,10 @@
 ---
-name: sige-commit-push-deploy
+name: sigeima-commit-push-deploy
 description: >-
-  Skill operacional completa para o fluxo de desenvolvimento e entrega do SIGEIMA: realiza git commit semântico, git push para o GitHub, executa o deploy desacoplado na VM (API primeiro, depois Web), valida a ligação da API na Web e cria o atalho/link web com o nome 'sige'. Ative sempre que o usuário pedir para commitar, dar push ou fazer deploy no SIGEIMA.
+  Skill operacional completa para o fluxo de desenvolvimento e entrega do SIGEIMA: realiza git commit semântico, git push para o GitHub, executa o deploy desacoplado na VM (API primeiro, depois Web), valida a ligação da API na Web e cria o atalho/link web com o nome 'sigeima'. Ative sempre que o usuário pedir para commitar, dar push ou fazer deploy no SIGEIMA.
 ---
 
-# 🚀 SIGEIMA — Pipeline de Commit, Push, Deploy Separado e Link 'sige'
+# 🚀 SIGEIMA — Pipeline de Commit, Push, Deploy Separado e Link 'sigeima'
 
 Esta skill guia e automatiza o ciclo completo de entrega contínua do **SIGEIMA**: desde as alterações locais até a entrada em produção na VM, com validação de saúde em cada camada e geração de link direto.
 
@@ -32,7 +32,7 @@ Esta skill guia e automatiza o ciclo completo de entrega contínua do **SIGEIMA*
      │
      ▼
 [Acesso do Usuário]
-     └── 6. Criação do Link 'sige' (Desktop, Projeto e CLI)
+     └── 6. Criação do Link 'sigeima' (Desktop, Projeto e CLI)
             └─► https://sigeima.duckdns.org/
 ```
 
@@ -43,12 +43,12 @@ Esta skill guia e automatiza o ciclo completo de entrega contínua do **SIGEIMA*
 Para executar todo o ciclo de uma só vez a partir do terminal PowerShell:
 
 ```powershell
-.\scripts\sige-git-deploy.ps1 -Message "feat: descricao das alteracoes implementadas"
+.\scripts\sigeima-git-deploy.ps1 -Message "feat: descricao das alteracoes implementadas"
 ```
 
 *Com abertura automática do navegador:*
 ```powershell
-.\scripts\sige-git-deploy.ps1 -Message "fix: correcao no modulo de notas" -OpenBrowser
+.\scripts\sigeima-git-deploy.ps1 -Message "fix: correcao no modulo de notas" -OpenBrowser
 ```
 
 ---
@@ -104,14 +104,14 @@ O Nginx da Web funciona como proxy reverso para `/api/` direcionando para `backe
 curl -sf http://localhost:5173/api/v1/health/
 ```
 
-### Passo 6: Criação do Link para Web com o nome 'sige'
-1. **Atalho Windows no Desktop (`sige.url`):**
+### Passo 6: Criação do Link para Web com o nome 'sigeima'
+1. **Atalho Windows no Desktop (`sigeima.url`):**
    ```powershell
-   Set-Content -Path "$env:USERPROFILE\Desktop\sige.url" -Value "[InternetShortcut]`nURL=https://sigeima.duckdns.org/"
+   Set-Content -Path "$env:USERPROFILE\Desktop\sigeima.url" -Value "[InternetShortcut]`nURL=https://sigeima.duckdns.org/"
    ```
-2. **Atalho Windows na Raiz do Projeto (`d:\SIGE\sige.url`):**
+2. **Atalho Windows na Raiz do Projeto (`d:\SIGEIMA\sigeima.url`):**
    ```powershell
-   Set-Content -Path "d:\SIGE\sige.url" -Value "[InternetShortcut]`nURL=https://sigeima.duckdns.org/"
+   Set-Content -Path "d:\SIGEIMA\sigeima.url" -Value "[InternetShortcut]`nURL=https://sigeima.duckdns.org/"
    ```
-3. **Comando Rápido no Terminal CLI (`sige`):**
-   O comando `.\sige` ou `sige` abre o navegador direto no sistema.
+3. **Comando Rápido no Terminal CLI (`sigeima`):**
+   O comando `.\sigeima` ou `sigeima` abre o navegador direto no sistema.

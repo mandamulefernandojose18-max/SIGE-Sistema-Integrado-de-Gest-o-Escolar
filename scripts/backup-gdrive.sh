@@ -24,8 +24,8 @@
 # ==============================================================================
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=sige-bd-comum.sh
-source "${SCRIPT_DIR}/sige-bd-comum.sh"
+# shellcheck source=sigeima-bd-comum.sh
+source "${SCRIPT_DIR}/sigeima-bd-comum.sh"
 
 export RCLONE_CONFIG="${RCLONE_CONFIG:-/root/.config/rclone/rclone.conf}"
 MODO="${1:-}"

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Testa scripts/certificado-sige.sh numa pasta temporária: acme.sh, docker e Nginx são simulados.
-# Não usa a rede, não toca em /var/www nem no certificado real.   Uso: bash testar-certificado-sige.sh <script>
+# Testa scripts/certificado-sigeima.sh numa pasta temporária: acme.sh, docker e Nginx são simulados.
+# Não usa a rede, não toca em /var/www nem no certificado real.   Uso: bash testar-certificado-sigeima.sh <script>
 set -euo pipefail
-SCRIPT="$(readlink -f "${1:-$(dirname "$0")/certificado-sige.sh}")"
+SCRIPT="$(readlink -f "${1:-$(dirname "$0")/certificado-sigeima.sh}")"
 T="$(mktemp -d)"
 PORTA=$((20000 + RANDOM % 20000))
 DOMINIO=sigeima.duckdns.org

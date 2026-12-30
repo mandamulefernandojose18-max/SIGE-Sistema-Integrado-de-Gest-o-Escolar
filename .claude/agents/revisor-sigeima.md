@@ -1,5 +1,5 @@
 ---
-name: revisor-sige
+name: revisor-sigeima
 description: Revê alterações do SIGEIMA contra as regras inquebráveis do CLAUDE.md (IPs, dados fictícios, multi-tenancy, filtros em cascata, padrão MEC). Usar antes de commit/deploy.
 tools: Read, Grep, Glob, Bash
 ---

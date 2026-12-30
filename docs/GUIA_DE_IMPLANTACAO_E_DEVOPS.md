@@ -15,7 +15,7 @@
   - **Portal Web:** `https://sigeima.duckdns.org/`
   - **API REST (HTTPS):** `https://sigeima.duckdns.org/api/v1/`
   - **Swagger UI:** `https://sigeima.duckdns.org/api/docs/`
-- Os atalhos de ambiente de trabalho locais (`sige.url`, `sige.cmd`) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
+- Os atalhos de ambiente de trabalho locais (`sigeima.url`, `sigeima.cmd`) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
 
 ### 1.2. Guardrail de Orçamento ($\le \text{US}\$ 6\text{/mês}$)
 A arquitetura do SIGEIMA foi desenhada para operar com altíssima eficiência de recursos, viabilizando execução sustentável:
@@ -58,7 +58,7 @@ python manage.py seed
 ```
 
 #### 2. Iniciar o Sistema Completo (Backend + Frontend):
-Na raiz do projeto (`d:\SIGE`):
+Na raiz do projeto (`d:\SIGEIMA`):
 ```powershell
 # Iniciar ambos os servidores simultaneamente via npm:
 npm start

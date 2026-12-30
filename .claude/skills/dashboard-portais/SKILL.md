@@ -12,7 +12,7 @@ Cada portal resume **todas** as suas funcionalidades. Uma funcionalidade sem lug
 | O quê | Ficheiro |
 |---|---|
 | Menus de cada portal (fonte das páginas) | `frontend/js/app.js` → `MENUS_POR_PAINEL` |
-| Cartões, «Merece atenção», impressão | `frontend/js/sige-sintese.js` |
+| Cartões, «Merece atenção», impressão | `frontend/js/sigeima-sintese.js` |
 | Página dos portais sem dashboard próprio | `frontend/pages/painel-escola/sintese.html` |
 | Indicadores reais por página | `backend/apps/dashboard/sintese.py` → `PORTAIS` e `INDICADORES` |
 | Gráficos por portal | `backend/apps/dashboard/graficos.py` |
@@ -34,7 +34,7 @@ Cada portal resume **todas** as suas funcionalidades. Uma funcionalidade sem lug
 6. Correr e deixar verde:
 
 ```powershell
-cd D:\SIGE\backend
+cd D:\SIGEIMA\backend
 .\venv\Scripts\python.exe -m pytest tests/test_sintese_portais.py -q
 ```
 

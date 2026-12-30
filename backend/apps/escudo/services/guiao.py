@@ -86,7 +86,7 @@ def _campo(p, instrucao):
 
 
 def construir_docx(guiao, titulo="", disciplina="", classe="", codigo=""):
-    """Devolve o .docx do Guião. `guiao` é o dicionário devolvido pela IA (ver `ia_sige.ESQUEMA`)."""
+    """Devolve o .docx do Guião. `guiao` é o dicionário devolvido pela IA (ver `ia_sigeima.ESQUEMA`)."""
     doc = Document()
     estilo = doc.styles["Normal"]
     estilo.font.name = FONTE

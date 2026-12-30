@@ -15,6 +15,6 @@ Sempre que qualquer actualização for realizada no SIGEIMA:
 3. **Git Push:**
    - Enviar as alterações para a branch ativa no GitHub (`git push origin <branch>`).
 4. **Deploy Desacoplado na VM de Produção:**
-   - Disparar o deploy isolado (API primeiro, depois Web) na VM (`sigeima.duckdns.org`) através de `scripts/sige-git-deploy.ps1` ou execução remota via SSH do `scripts/deploy-separated.sh`.
+   - Disparar o deploy isolado (API primeiro, depois Web) na VM (`sigeima.duckdns.org`) através de `scripts/sigeima-git-deploy.ps1` ou execução remota via SSH do `scripts/deploy-separated.sh`.
    - Validar que a API, a Web e a ligação integrada respondem com HTTP 200 OK.
-   - Garantir que os atalhos locais (`sige.url`, `sige.cmd` e atalho do Desktop) apontam para `https://sigeima.duckdns.org/`.
+   - Garantir que os atalhos locais (`sigeima.url`, `sigeima.cmd` e atalho do Desktop) apontam para `https://sigeima.duckdns.org/`.

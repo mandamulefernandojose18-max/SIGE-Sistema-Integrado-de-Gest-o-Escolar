@@ -12,7 +12,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.ferramentas.views import _autenticar_pedido
 
-from .services import alertas, catalogo, guiao, guiao_job, ia_sige, selos, tempo, variantes
+from .services import alertas, catalogo, guiao, guiao_job, ia_sigeima, selos, tempo, variantes
 from .services.armazem import ArmazemIndisponivel
 from .services.servico import FORMATOS_SAIDA, Servico, nome_seguro
 
@@ -585,9 +585,9 @@ def _dados_guiao(p):
     if g['pronto']:
         questoes = guiao_job.resumo_questoes(guiao_job.dados(p['id'], p['config']) or {})
     uso = g.get('uso') or {}
-    return {'disponivel': ia_sige.disponivel(), 'gratuito': ia_sige.gratuito(), 'provedor': ia_sige.provedor() or '', 'aviso_privacidade': ia_sige.aviso_privacidade(),
+    return {'disponivel': ia_sigeima.disponivel(), 'gratuito': ia_sigeima.gratuito(), 'provedor': ia_sigeima.provedor() or '', 'aviso_privacidade': ia_sigeima.aviso_privacidade(),
             'estado': g['estado'], 'mensagem': g.get('mensagem', ''), 'pronto': g['pronto'],
-            'inicio': g.get('inicio'), 'fim': g.get('fim'), 'revisto': bool(g.get('revisto')), 'modelo': g.get('modelo') or ia_sige.modelo(),
+            'inicio': g.get('inicio'), 'fim': g.get('fim'), 'revisto': bool(g.get('revisto')), 'modelo': g.get('modelo') or ia_sigeima.modelo(),
             'custo_usd': uso.get('custo_usd'), 'geracoes_24h': g['geracoes_24h'], 'limite_24h': g['limite_24h'],
             'questoes': questoes}
 

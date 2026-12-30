@@ -478,15 +478,15 @@ GUIAO_FALSO = {
 
 @pytest.fixture
 def ia_falsa(monkeypatch):
-    from apps.escudo.services import guiao_job, ia_sige
-    monkeypatch.setattr(ia_sige, 'disponivel', lambda: True)
+    from apps.escudo.services import guiao_job, ia_sigeima
+    monkeypatch.setattr(ia_sigeima, 'disponivel', lambda: True)
     monkeypatch.setattr(guiao_job, 'SINCRONO', True)
     chamadas = []
 
     def resolver(pdf, titulo='', disciplina='', classe=''):
         chamadas.append((pdf[:5], titulo))
         return {'dados': GUIAO_FALSO, 'uso': {'modelo': 'claude-opus-5-5', 'entrada': 3000, 'saida': 9000, 'custo_usd': 0.192}}
-    monkeypatch.setattr(ia_sige, 'resolver_prova', resolver)
+    monkeypatch.setattr(ia_sigeima, 'resolver_prova', resolver)
     return chamadas
 
 
@@ -531,8 +531,8 @@ def test_guiao_em_word_tem_equacoes_nativas_passos_e_opcao_correcta():
 
 
 def test_guiao_sem_chave_da_ia_diz_porque_nao_gera(duas_escolas, monkeypatch):
-    from apps.escudo.services import ia_sige
-    monkeypatch.setattr(ia_sige, 'disponivel', lambda: False)
+    from apps.escudo.services import ia_sigeima
+    monkeypatch.setattr(ia_sigeima, 'disponivel', lambda: False)
     c = _cliente(duas_escolas)
     pid = _pid(_criar(c))
     e = c.get(API + pid + '/guiao/').json()['data']
@@ -581,13 +581,13 @@ def test_guiao_fluxo_completo_gerar_rever_corrigir_e_sair_nos_dois_formatos(duas
 
 
 def test_guiao_erros_da_ia_e_limite_diario(duas_escolas, ia_falsa, monkeypatch):
-    from apps.escudo.services import guiao_job, ia_sige
+    from apps.escudo.services import guiao_job, ia_sigeima
     c = _cliente(duas_escolas)
     pid = _pid(_criar(c))
 
     def falha(*a, **k):
-        raise ia_sige.IAIndisponivel('A IA está com muitos pedidos neste momento. Tente de novo dentro de alguns minutos.')
-    monkeypatch.setattr(ia_sige, 'resolver_prova', falha)
+        raise ia_sigeima.IAIndisponivel('A IA está com muitos pedidos neste momento. Tente de novo dentro de alguns minutos.')
+    monkeypatch.setattr(ia_sigeima, 'resolver_prova', falha)
     c.post(API + pid + '/guiao/gerar/')
     e = c.get(API + pid + '/guiao/').json()['data']
     assert e['estado'] == 'erro' and 'muitos pedidos' in e['mensagem'] and e['pronto'] is False
@@ -625,40 +625,40 @@ def _limpar_chaves(monkeypatch):
 
 
 def test_ia_escolhe_o_fornecedor_gratuito_antes_do_pago(monkeypatch):
-    from apps.escudo.services import ia_sige
+    from apps.escudo.services import ia_sigeima
     _limpar_chaves(monkeypatch)
-    assert ia_sige.provedor() is None and not ia_sige.disponivel() and not ia_sige.gratuito()
+    assert ia_sigeima.provedor() is None and not ia_sigeima.disponivel() and not ia_sigeima.gratuito()
     monkeypatch.setenv('ANTHROPIC_API_KEY', 'sk-ant-xxxxxxxxxxxxxxxxxxxxxxxx')
-    assert ia_sige.provedor() == 'anthropic' and not ia_sige.gratuito() and ia_sige.modelo() == 'claude-opus-5-5'
+    assert ia_sigeima.provedor() == 'anthropic' and not ia_sigeima.gratuito() and ia_sigeima.modelo() == 'claude-opus-5-5'
     monkeypatch.setenv('GROQ_API_KEY', 'gsk_x')
-    assert ia_sige.provedor() == 'groq' and ia_sige.gratuito()  # nunca gasta dinheiro se houver um serviço gratuito
+    assert ia_sigeima.provedor() == 'groq' and ia_sigeima.gratuito()  # nunca gasta dinheiro se houver um serviço gratuito
     monkeypatch.setenv('GEMINI_API_KEY', 'AIzaxxxxxxxx')
-    assert ia_sige.provedor() == 'gemini' and ia_sige.gratuito() and 'Google' in ia_sige.aviso_privacidade()
+    assert ia_sigeima.provedor() == 'gemini' and ia_sigeima.gratuito() and 'Google' in ia_sigeima.aviso_privacidade()
     monkeypatch.setenv('SIGE_IA_PROVEDOR', 'anthropic')
-    assert ia_sige.provedor() == 'anthropic'  # a escolha explícita do administrador manda
+    assert ia_sigeima.provedor() == 'anthropic'  # a escolha explícita do administrador manda
     monkeypatch.setenv('SIGE_IA_PROVEDOR', 'groq')
     monkeypatch.setenv('SIGE_IA_MODELO', 'outro-modelo')
-    assert ia_sige.provedor() == 'groq' and ia_sige.modelo() == 'outro-modelo'
-    assert ia_sige.custo_estimado(1000, 1000) == 0.0
+    assert ia_sigeima.provedor() == 'groq' and ia_sigeima.modelo() == 'outro-modelo'
+    assert ia_sigeima.custo_estimado(1000, 1000) == 0.0
     _limpar_chaves(monkeypatch)
     monkeypatch.setenv('SIGE_IA_CHAVE', 'k')
-    assert ia_sige.provedor() is None  # serviço genérico precisa também de SIGE_IA_URL
+    assert ia_sigeima.provedor() is None  # serviço genérico precisa também de SIGE_IA_URL
     monkeypatch.setenv('SIGE_IA_URL', 'http://localhost:11434/v1')
-    assert ia_sige.provedor() == 'openai'
+    assert ia_sigeima.provedor() == 'openai'
 
 
 def test_ia_extrai_json_de_respostas_sujas_e_completa_campos():
-    from apps.escudo.services import ia_sige
-    assert ia_sige._extrair_json('```json\n{"questoes": []}\n```') == {'questoes': []}
-    assert ia_sige._extrair_json('Aqui está: {"questoes": [{"numero": 1}]} fim') == {'questoes': [{'numero': 1}]}
-    with pytest.raises(ia_sige.IAIndisponivel):
-        ia_sige._extrair_json('sem json nenhum')
-    norm = ia_sige._normalizar({'questoes': [{'numero': 1, 'passos': [{'descricao': 'a'}], 'opcao_correcta': 'b', 'tipo': 'xpto'}]})
+    from apps.escudo.services import ia_sigeima
+    assert ia_sigeima._extrair_json('```json\n{"questoes": []}\n```') == {'questoes': []}
+    assert ia_sigeima._extrair_json('Aqui está: {"questoes": [{"numero": 1}]} fim') == {'questoes': [{'numero': 1}]}
+    with pytest.raises(ia_sigeima.IAIndisponivel):
+        ia_sigeima._extrair_json('sem json nenhum')
+    norm = ia_sigeima._normalizar({'questoes': [{'numero': 1, 'passos': [{'descricao': 'a'}], 'opcao_correcta': 'b', 'tipo': 'xpto'}]})
     q = norm['questoes'][0]
     assert q['numero'] == '1' and q['opcao_correcta'] == 'B' and q['tipo'] == 'aberta' and q['confianca'] == 'media'
     assert q['passos'] == [{'descricao': 'a', 'equacao': ''}] and q['resposta_final'] == ''
-    with pytest.raises(ia_sige.IAIndisponivel):
-        ia_sige._normalizar({'questoes': []})
+    with pytest.raises(ia_sigeima.IAIndisponivel):
+        ia_sigeima._normalizar({'questoes': []})
 
 
 class _RespostaHttp:
@@ -688,7 +688,7 @@ def _pdf_de_paginas(n):
 
 def test_ia_gratuita_envia_paginas_como_imagens_em_lotes_e_junta_as_questoes(monkeypatch):
     import urllib.request
-    from apps.escudo.services import ia_sige
+    from apps.escudo.services import ia_sigeima
     _limpar_chaves(monkeypatch)
     monkeypatch.setenv('GROQ_API_KEY', 'gsk_teste')  # o Groq recebe 2 páginas por pedido
     pedidos = []
@@ -705,7 +705,7 @@ def test_ia_gratuita_envia_paginas_como_imagens_em_lotes_e_junta_as_questoes(mon
         return _RespostaHttp({'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps({'questoes': qs, 'observacoes_gerais': f'o{n}'})}}],
                               'usage': {'prompt_tokens': 100 * len(imagens), 'completion_tokens': 50}})
     monkeypatch.setattr(urllib.request, 'urlopen', falso)
-    r = ia_sige.resolver_prova(_pdf_de_paginas(3), 'Teste', 'Matemática', '11.ª Classe')
+    r = ia_sigeima.resolver_prova(_pdf_de_paginas(3), 'Teste', 'Matemática', '11.ª Classe')
     assert len(pedidos) == 2  # 3 páginas, 2 por pedido
     assert pedidos[0][0] == 'https://api.groq.com/openai/v1/chat/completions' and pedidos[0][1] == 'Bearer gsk_teste'
     msg = pedidos[0][2]['messages']
@@ -720,10 +720,10 @@ def test_ia_gratuita_envia_paginas_como_imagens_em_lotes_e_junta_as_questoes(mon
 def test_ia_gratuita_espera_e_repete_no_limite_e_explica_os_erros(monkeypatch):
     import urllib.error
     import urllib.request
-    from apps.escudo.services import ia_sige
+    from apps.escudo.services import ia_sigeima
     _limpar_chaves(monkeypatch)
     monkeypatch.setenv('GEMINI_API_KEY', 'AIzaTeste')
-    monkeypatch.setattr(ia_sige.time, 'sleep', lambda s: None)
+    monkeypatch.setattr(ia_sigeima.time, 'sleep', lambda s: None)
     estados = iter([429, 200])
     quest = {'questoes': [{'numero': '1', 'enunciado': 'E', 'tipo': 'aberta', 'passos': [], 'resposta_final': '', 'opcao_correcta': '',
                            'texto_opcao_correcta': '', 'justificacao_opcao': '', 'confianca': 'alta', 'observacao': ''}], 'observacoes_gerais': ''}
@@ -733,23 +733,23 @@ def test_ia_gratuita_espera_e_repete_no_limite_e_explica_os_erros(monkeypatch):
             raise urllib.error.HTTPError(req.full_url, 429, 'too many', {}, io.BytesIO(b'{}'))
         return _RespostaHttp({'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps(quest)}}]})
     monkeypatch.setattr(urllib.request, 'urlopen', com_limite)
-    r = ia_sige.resolver_prova(_pdf_de_paginas(1))
+    r = ia_sigeima.resolver_prova(_pdf_de_paginas(1))
     assert len(r['dados']['questoes']) == 1 and r['uso']['provedor'] == 'gemini'  # esperou e repetiu
 
     def recusada(req, timeout=None):
         raise urllib.error.HTTPError(req.full_url, 401, 'no', {}, io.BytesIO(b'{}'))
     monkeypatch.setattr(urllib.request, 'urlopen', recusada)
-    with pytest.raises(ia_sige.IAIndisponivel, match='chave da IA foi recusada'):
-        ia_sige.resolver_prova(_pdf_de_paginas(1))
+    with pytest.raises(ia_sigeima.IAIndisponivel, match='chave da IA foi recusada'):
+        ia_sigeima.resolver_prova(_pdf_de_paginas(1))
 
     def cortada(req, timeout=None):
         return _RespostaHttp({'choices': [{'finish_reason': 'length', 'message': {'content': '{'}}]})
     monkeypatch.setattr(urllib.request, 'urlopen', cortada)
-    with pytest.raises(ia_sige.IAIndisponivel, match='cortada'):
-        ia_sige.resolver_prova(_pdf_de_paginas(1))
+    with pytest.raises(ia_sigeima.IAIndisponivel, match='cortada'):
+        ia_sigeima.resolver_prova(_pdf_de_paginas(1))
     monkeypatch.delenv('GEMINI_API_KEY')
-    with pytest.raises(ia_sige.IAIndisponivel, match='activada'):
-        ia_sige.resolver_prova(_pdf_de_paginas(1))
+    with pytest.raises(ia_sigeima.IAIndisponivel, match='activada'):
+        ia_sigeima.resolver_prova(_pdf_de_paginas(1))
 
 def test_editar_prova_guardada_mantem_codigo_copias_e_leituras(duas_escolas):
     from apps.accounts.models import Usuario

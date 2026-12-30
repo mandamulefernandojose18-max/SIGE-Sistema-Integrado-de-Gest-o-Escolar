@@ -204,7 +204,7 @@
     var botao = elemento('button', 'sige-pwa-versao-botao', 'Actualizar agora');
     botao.type = 'button';
     botao.addEventListener('click', function () {
-      // Indicador de sincronização (js/sige-sincronizacao.js): «A actualizar» e, após recarregar, o resultado
+      // Indicador de sincronização (js/sigeima-sincronizacao.js): «A actualizar» e, após recarregar, o resultado
       aviso.remove();
       if (window.SIGE_SYNC && window.SIGE_SYNC.iniciarActualizacaoVersao) {
         window.SIGE_SYNC.iniciarActualizacaoVersao();

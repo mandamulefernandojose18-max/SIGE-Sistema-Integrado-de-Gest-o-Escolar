@@ -2,7 +2,7 @@
 o contexto escrito pelo professor vai como dado, nunca como instrução. O professor revê tudo antes de emitir."""
 import json
 
-from apps.escudo.services import ia_sige
+from apps.escudo.services import ia_sigeima
 
 from . import regras
 
@@ -31,7 +31,7 @@ linhas terminadas em dois pontos e põe as equações em $$…$$.
 
 
 def disponivel():
-    return ia_sige.disponivel()
+    return ia_sigeima.disponivel()
 
 
 def _pedido(plano, item):
@@ -53,36 +53,36 @@ def _anthropic(pedido):
     import anthropic
     cliente = anthropic.Anthropic(max_retries=2, timeout=900.0)
     try:
-        with cliente.messages.stream(model=ia_sige.modelo(), max_tokens=ia_sige.MAX_TOKENS, system=SISTEMA,
+        with cliente.messages.stream(model=ia_sigeima.modelo(), max_tokens=ia_sigeima.MAX_TOKENS, system=SISTEMA,
                                      thinking={'type': 'adaptive'},
                                      messages=[{'role': 'user', 'content': pedido}]) as fluxo:
             resposta = fluxo.get_final_message()
     except anthropic.APIError as e:
-        raise ia_sige.IAIndisponivel(f'A IA não respondeu ({type(e).__name__}). Tente de novo mais tarde.') from None
+        raise ia_sigeima.IAIndisponivel(f'A IA não respondeu ({type(e).__name__}). Tente de novo mais tarde.') from None
     if resposta.stop_reason in ('refusal', 'max_tokens'):
-        raise ia_sige.IAIndisponivel('A IA não conseguiu concluir o rascunho. Preencha manualmente ou simplifique o tema.')
+        raise ia_sigeima.IAIndisponivel('A IA não conseguiu concluir o rascunho. Preencha manualmente ou simplifique o tema.')
     return ''.join(b.text for b in resposta.content if b.type == 'text')
 
 
 def _openai(nome, pedido):
-    url = ia_sige.FORNECEDORES[nome][1]
+    url = ia_sigeima.FORNECEDORES[nome][1]
     if nome == 'openai':
         import os
         url = (os.environ.get('SIGE_IA_URL') or '').strip()
-    r = ia_sige._pedido_openai(url, ia_sige._chave(nome), {
-        'model': ia_sige.modelo(), 'temperature': 0.3, 'max_tokens': 32000,
+    r = ia_sigeima._pedido_openai(url, ia_sigeima._chave(nome), {
+        'model': ia_sigeima.modelo(), 'temperature': 0.3, 'max_tokens': 32000,
         'messages': [{'role': 'system', 'content': SISTEMA}, {'role': 'user', 'content': pedido}]})
     return ((r.get('choices') or [{}])[0].get('message') or {}).get('content') or ''
 
 
 def redigir(plano, item):
     """Conteúdo proposto (já saneado). Levanta IAIndisponivel com mensagem para o professor."""
-    nome = ia_sige.provedor()
+    nome = ia_sigeima.provedor()
     if not nome:
-        raise ia_sige.IAIndisponivel('A IA do SIGEIMA não está activada neste servidor: preencha o plano manualmente.')
+        raise ia_sigeima.IAIndisponivel('A IA do SIGEIMA não está activada neste servidor: preencha o plano manualmente.')
     pedido = _pedido(plano, item)
     texto = _anthropic(pedido) if nome == 'anthropic' else _openai(nome, pedido)
-    dados = ia_sige._extrair_json(texto)
+    dados = ia_sigeima._extrair_json(texto)
     # As funções didácticas e os minutos são os que o professor escolheu, não os do modelo
     actual = regras.sanear_conteudo(plano.conteudo, plano.duracao)
     escolhidos = actual['momentos']

@@ -211,7 +211,7 @@ async function downloadFicheiroBinarioDirecto(url, nomeArquivo) {
 
 function descarregarModeloCalendarioCSV() {
   const url = '/api/v1/documentos/calendario/modelo_csv/';
-  downloadFicheiroBinarioDirecto(url, 'modelo_calendario_escolar_sige.csv');
+  downloadFicheiroBinarioDirecto(url, 'modelo_calendario_escolar_sigeima.csv');
 }
 
 async function aprovarEventoCalendario(id) {

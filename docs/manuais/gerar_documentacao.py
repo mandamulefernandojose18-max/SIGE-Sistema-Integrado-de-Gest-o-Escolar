@@ -239,6 +239,6 @@ def anexo_paginas():
 if __name__ == '__main__':
     SAIDA.mkdir(parents=True, exist_ok=True)
     md = limpar(ORIGEM.read_text(encoding='utf-8').replace('\r\n', '\n') + anexo_paginas())
-    gerar_pdf(md, SAIDA / 'Documentacao_SIGE.pdf')
-    gerar_docx(md, SAIDA / 'Documentacao_SIGE.docx')
+    gerar_pdf(md, SAIDA / 'Documentacao_SIGEIMA.pdf')
+    gerar_docx(md, SAIDA / 'Documentacao_SIGEIMA.docx')
     print('Documentação gerada em', SAIDA)

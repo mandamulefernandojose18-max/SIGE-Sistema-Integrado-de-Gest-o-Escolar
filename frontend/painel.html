@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SIGEIMA">
   <meta name="application-name" content="SIGEIMA">
-  <meta name="sige-build" content="20261230_2700">
+  <meta name="sige-build" content="20261230_2600">
   <title>SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/icons/icon-192.png?v=2210">
@@ -39,8 +39,8 @@
   <meta name="theme-color" content="#1e3a8a">
   <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/css/sige-preferencias.css?v=20261230_2700">
-  <script src="/js/sige-preferencias-ecra.js?v=20261230_2700"></script>
+  <link rel="stylesheet" href="/css/sigeima-preferencias.css?v=20261230_2700">
+  <script src="/js/sigeima-preferencias-ecra.js?v=20261230_2700"></script>
   <script src="/js/seguranca-xss.js?v=20261230_2700"></script>
   <script src="/vendor/chartjs/chart.umd.min.js"></script>
   <style>
@@ -252,7 +252,7 @@
       max-width: 65vw;
       height: 500px;
       max-height: 65vh;
-      background-image: url('/img/logo-sige.png');
+      background-image: url('/img/logo-sigeima.png');
       background-repeat: no-repeat;
       background-position: center center;
       background-size: contain;
@@ -801,10 +801,10 @@
     /* Indicador de sincronização (ti-refresh): estilos em css/pwa.css */
   </style>
   <link rel="stylesheet" href="/css/pwa.css?v=20261230_2700">
-  <link rel="stylesheet" href="/css/sige-dependencias.css?v=20261230_2700">
-  <link rel="stylesheet" href="/css/sige-menu-icones.css?v=20261230_2700">
-  <link rel="stylesheet" href="/css/sige-menu-interacao.css?v=20261230_2700">
-  <link rel="stylesheet" href="/css/sige-tabelas-oficiais.css?v=20261230_2700">
+  <link rel="stylesheet" href="/css/sigeima-dependencias.css?v=20261230_2700">
+  <link rel="stylesheet" href="/css/sigeima-menu-icones.css?v=20261230_2700">
+  <link rel="stylesheet" href="/css/sigeima-menu-interacao.css?v=20261230_2700">
+  <link rel="stylesheet" href="/css/sigeima-tabelas-oficiais.css?v=20261230_2700">
 </head>
 <body>
 
@@ -1037,7 +1037,7 @@
           <i class="bi bi-broadcast-pin text-warning"></i><span class="d-none d-xxl-inline ms-1">Gateway SMS & Pagamentos</span>
         </button>
 
-        <!-- Indicador de Sincronização (ti-refresh): A actualizar / Concluído / Falhou / Sem ligação — js/sige-sincronizacao.js -->
+        <!-- Indicador de Sincronização (ti-refresh): A actualizar / Concluído / Falhou / Sem ligação — js/sigeima-sincronizacao.js -->
         <button type="button" id="sigeSyncIndicador" class="btn btn-sm sige-sync" hidden data-estado="concluido" title="Sincronizado com o servidor" aria-label="Sincronização: Concluído">
           <span class="sige-sync-icone ti ti-circle-check" aria-hidden="true"></span><span class="sige-sync-rotulo d-none d-xl-inline ms-1">Concluído</span>
         </button>
@@ -1067,7 +1067,7 @@
           <i class="bi bi-file-earmark-check"></i><span class="d-none d-xxl-inline ms-1">Comprovativo de Contrato SIGEIMA</span>
         </button>
 
-        <!-- Ajuste de Ecrã (escala) e alternância Claro/Escuro — js/sige-preferencias-ecra.js -->
+        <!-- Ajuste de Ecrã (escala) e alternância Claro/Escuro — js/sigeima-preferencias-ecra.js -->
         <div id="sigePreferenciasEcra" class="no-print"></div>
 
         <!-- SuperAdmin Tenant Selector -->
@@ -1230,7 +1230,7 @@
 </div>
 
 <!-- Exportação de documentos: jsPDF, Excel.js, docx.js e html2pdf são carregados a pedido (sigeCarregarLib) na primeira exportação -->
-<script src="/js/sige-document-export.js?v=20261230_2700"></script>
+<script src="/js/sigeima-document-export.js?v=20261230_2700"></script>
 <!-- BANNER FLUTUANTE DE ACTUALIZAÇÃO PENDENTE -->
 <div id="sigeBannerActualizacaoPendente" class="position-fixed bottom-0 start-50 translate-middle-x mb-4 shadow-lg p-3 rounded-4 bg-white border border-primary d-none" style="z-index: 10050; max-width: 92vw; width: 480px; box-shadow: 0 12px 36px rgba(0,0,0,0.25) !important;">
   <div class="d-flex align-items-center gap-3">
@@ -1269,19 +1269,19 @@
 <script src="/js/provas-anti-ia.js?v=20261230_2700"></script>
 <script src="/js/estatistica-inicio-ano.js?v=20261230_2700"></script>
 <script src="/js/ficha-pessoal.js?v=20261230_2700"></script>
-<script src="/js/sige-identificacao.js?v=20261230_2700"></script>
+<script src="/js/sigeima-identificacao.js?v=20261230_2700"></script>
 <script src="/js/rotas.js?v=20261230_2700"></script>
 <script src="/js/pwa.js?v=20261230_2700"></script>
-<script src="/js/sige-sincronizacao.js?v=20261230_2700"></script>
-<script src="/js/sige-modelos.js?v=20261230_2700"></script>
-  <script src="/js/sige-area-aluno.js?v=20261230_2700"></script>
+<script src="/js/sigeima-sincronizacao.js?v=20261230_2700"></script>
+<script src="/js/sigeima-modelos.js?v=20261230_2700"></script>
+  <script src="/js/sigeima-area-aluno.js?v=20261230_2700"></script>
   <script src="/js/app.js?v=20261230_2700"></script>
-<script src="/js/sige-sintese.js?v=20261230_2700"></script>
-  <script src="/js/sige-horarios-avisos.js?v=20261230_2700"></script>
-  <script src="/js/sige-avisos-sector.js?v=20261230_2700"></script>
+<script src="/js/sigeima-sintese.js?v=20261230_2700"></script>
+  <script src="/js/sigeima-horarios-avisos.js?v=20261230_2700"></script>
+  <script src="/js/sigeima-avisos-sector.js?v=20261230_2700"></script>
 <script src="/js/importar-ficheiro.js?v=20261230_2700"></script>
-<script src="/js/sige-dependencias.js?v=20261230_2700"></script>
-<script src="/js/sige-menu-icones.js?v=20261230_2700"></script>
-<script src="/js/sige-menu-interacao.js?v=20261230_2700"></script>
+<script src="/js/sigeima-dependencias.js?v=20261230_2700"></script>
+<script src="/js/sigeima-menu-icones.js?v=20261230_2700"></script>
+<script src="/js/sigeima-menu-interacao.js?v=20261230_2700"></script>
 </body>
 </html>

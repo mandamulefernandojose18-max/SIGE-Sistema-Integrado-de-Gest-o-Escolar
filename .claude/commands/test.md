@@ -7,7 +7,7 @@ description: Executa a bateria de testes automatizados do backend Django e verif
 Comandos para execução dos testes:
 
 ```powershell
-cd d:\SIGE\backend
+cd d:\SIGEIMA\backend
 .\venv\Scripts\activate
 pytest
 ```

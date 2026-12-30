@@ -1618,7 +1618,7 @@ async function apiFetch(endpoint, options = {}) {
         }
       }
       const erroApi = new Error(msg);
-      erroApi.status = res.status;   // usado pelo indicador de sincronização (js/sige-sincronizacao.js)
+      erroApi.status = res.status;   // usado pelo indicador de sincronização (js/sigeima-sincronizacao.js)
       erroApi.dados = json;          // detalhes do erro (ex.: o que falta num plano de aula antes de emitir)
       throw erroApi;
     }
@@ -4346,7 +4346,7 @@ async function carregarScriptModulo(painel, viewId) {
   // redefinia carregarDisciplinas() e deixava a página presa em "A carregar...", por isso não é carregado.
   if (viewId === 'disciplinas') return;
   if (viewId.startsWith('estatistica-inicio-') || viewId === 'director-classe') return;  // codigo partilhado em js/estatistica-inicio-ano.js
-  if (viewId === 'sintese') return;   // código partilhado em js/sige-sintese.js
+  if (viewId === 'sintese') return;   // código partilhado em js/sigeima-sintese.js
   // Material escolar: nos painéis de escola/professor a lógica vive no app.js (só o aluno tem módulo próprio)
   if (viewId === 'material-escolar' && painel !== 'painel-aluno') return;
   const buildParam = (typeof sigeCurrentBuild === 'function' && sigeCurrentBuild()) || Date.now();
@@ -5726,7 +5726,7 @@ async function carregarEscolaETurmas() {
         } else if (e.logo_url || e.logo_base64) {
           fundoVal = e.logo_url || e.logo_base64;
         } else {
-          fundoVal = 'img/logo-sige.png';
+          fundoVal = 'img/logo-sigeima.png';
         }
       }
       setInpVal('confEscolaFundoFinalValue', fundoVal);
@@ -6270,7 +6270,7 @@ function aplicarTemaEFundoInstituicao(escola, opcoes = {}) {
     } else if (escola.logo_url || escola.logo_base64) {
       imgFundo = escola.logo_url || escola.logo_base64;
     } else {
-      imgFundo = 'img/logo-sige.png';
+      imgFundo = 'img/logo-sigeima.png';
     }
   }
 
@@ -6727,7 +6727,7 @@ function obterGaleriaFundosEscola() {
   if (fundoAtual && fundoAtual !== 'SEM_IMAGEM') {
     const jaExiste = galeria.some(g => fundosSaoIguais(g.url, fundoAtual))
       || fundosSaoIguais(fundoAtual, 'img/emblema-mocambique.png')
-      || fundosSaoIguais(fundoAtual, 'img/logo-sige.png')
+      || fundosSaoIguais(fundoAtual, 'img/logo-sigeima.png')
       || fundosSaoIguais(fundoAtual, e.logo_url)
       || fundosSaoIguais(fundoAtual, e.logo_base64);
 
@@ -6777,7 +6777,7 @@ function obterGaleriaFundosEscola() {
   padroes.push({
     id: 'fundo_logo_sige',
     nome: 'Marca Oficial SIGEIMA',
-    url: 'img/logo-sige.png',
+    url: 'img/logo-sigeima.png',
     tipo: 'PADRAO_SIGE',
     descricao: 'Marca padrão institucional SIGEIMA'
   });
@@ -6830,7 +6830,7 @@ function renderizarGaleriaFundos() {
           isAtivo = true;
         } else if (item.id === 'fundo_logo_escola' && (fundosSaoIguais(fundoAtivoAtual, e.logo_url) || fundosSaoIguais(fundoAtivoAtual, e.logo_base64))) {
           isAtivo = true;
-        } else if (item.id === 'fundo_logo_sige' && (fundoAtivoAtual.includes('logo-sige') || fundosSaoIguais(fundoAtivoAtual, 'img/logo-sige.png'))) {
+        } else if (item.id === 'fundo_logo_sige' && (fundoAtivoAtual.includes('logo-sige') || fundosSaoIguais(fundoAtivoAtual, 'img/logo-sigeima.png'))) {
           isAtivo = true;
         }
       } else {
@@ -6917,7 +6917,7 @@ function atualizarVisualizacaoFundo(fundoSrc, modo = 'marca_dagua', opacidade = 
 
   if (modo === 'nenhum' || !fundoSrc || fundoSrc === 'SEM_IMAGEM') {
     if (imgPreview) {
-      imgPreview.src = 'img/logo-sige.png';
+      imgPreview.src = 'img/logo-sigeima.png';
       imgPreview.style.opacity = '0.2';
     }
     if (statusEl) statusEl.textContent = 'Sem Imagem de Fundo Activa';

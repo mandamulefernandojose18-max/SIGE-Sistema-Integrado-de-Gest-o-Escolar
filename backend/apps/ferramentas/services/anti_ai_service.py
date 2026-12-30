@@ -1016,7 +1016,7 @@ def processar_e_codificar_prova(
     """
     if not codigo_autenticidade:
         sufixo = hashlib.sha256(f"{titulo}-{disciplina}-{classe}-{datetime.now().isoformat()}".encode("utf-8")).hexdigest()[:8].upper()
-        codigo_autenticidade = f"SIGE-AI-{datetime.now().year}-{sufixo}"
+        codigo_autenticidade = f"SIGEIMA-AI-{datetime.now().year}-{sufixo}"
 
     chave_temporal = gerar_chave_temporal()
 

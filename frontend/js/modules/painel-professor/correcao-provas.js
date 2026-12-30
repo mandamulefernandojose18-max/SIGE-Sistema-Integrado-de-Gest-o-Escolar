@@ -1258,7 +1258,7 @@
     try { var e = await fetch(AGENTE + '/estado', { cache: 'no-store' }); if (!e.ok) throw new Error('x'); }
     catch (_) {
       prog.className = 'small mt-2 text-warning-emphasis';
-      prog.innerHTML = '<i class="bi bi-printer me-1"></i>Falta ligar o scanner a este computador: <a href="/downloads/sige-scanner.ps1" download>descarregue o assistente de scanner</a>, execute-o (botão direito → «Executar com o PowerShell»), deixe a janela aberta e carregue de novo em «Digitalizar com o scanner».';
+      prog.innerHTML = '<i class="bi bi-printer me-1"></i>Falta ligar o scanner a este computador: <a href="/downloads/sigeima-scanner.ps1" download>descarregue o assistente de scanner</a>, execute-o (botão direito → «Executar com o PowerShell»), deixe a janela aberta e carregue de novo em «Digitalizar com o scanner».';
       return;
     }
     var t0 = Date.now(), btn = $('cpAutoScanner'); btn.disabled = true;

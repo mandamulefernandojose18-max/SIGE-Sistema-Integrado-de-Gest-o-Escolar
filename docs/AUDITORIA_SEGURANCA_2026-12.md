@@ -85,7 +85,7 @@ A VM indica «reboot necessário» (kernel). Agendar um reinício numa janela de
 Com 10 pedidos falhados contra um identificador, de qualquer origem, a conta fica bloqueada 2 h (`bloqueio_login.MAX_FALHAS_GLOBAL`). Como o código é `escola.ordem`, um atacante pode bloquear a Direcção. **Proposta:** atraso progressivo e CAPTCHA/prova de trabalho após N falhas em vez de bloqueio total; notificar o utilizador por SMS/e-mail; permitir ao SuperAdmin desbloquear.
 
 ### 12. Deploy — Baixa-Média
-`scripts/sige-git-deploy.ps1:106` usa `StrictHostKeyChecking=no` (um intermediário poderia receber a chave e executar o deploy como *root*). O GitHub Actions faz deploy a cada *push* em `chore/**`. **Proposta:** guardar a impressão digital da VM em `known_hosts` e usar `StrictHostKeyChecking=yes`; utilizador `deploy` com `sudo` restrito; fixar `appleboy/ssh-action` por SHA; proteger a branch `main`.
+`scripts/sigeima-git-deploy.ps1:106` usa `StrictHostKeyChecking=no` (um intermediário poderia receber a chave e executar o deploy como *root*). O GitHub Actions faz deploy a cada *push* em `chore/**`. **Proposta:** guardar a impressão digital da VM em `known_hosts` e usar `StrictHostKeyChecking=yes`; utilizador `deploy` com `sudo` restrito; fixar `appleboy/ssh-action` por SHA; proteger a branch `main`.
 
 ### 13. Autenticação — Baixa
 `SIMPLE_JWT.SIGNING_KEY` cai para `SECRET_KEY` se `JWT_SECRET_KEY` faltar (o compose já a exige — manter); `ACCESS_TOKEN_LIFETIME` de 120 min (reduzir para 15–30 min); `AUTH_PASSWORD_VALIDATORS` só tem comprimento mínimo (acrescentar `CommonPasswordValidator` e `UserAttributeSimilarityValidator`); o TOTP existe mas é opcional — **tornar obrigatório** para SUPERADMIN, ADMIN_ESCOLA e DIRECTOR_ESCOLA.

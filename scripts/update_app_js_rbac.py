@@ -1,6 +1,6 @@
 import re
 
-path = r'd:\SIGE\frontend\js\app.js'
+path = r'd:\SIGEIMA\frontend\js\app.js'
 with open(path, 'r', encoding='utf-8') as f:
     code = f.read()
 

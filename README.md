@@ -101,7 +101,7 @@ python manage.py seed
 ```
 
 ### 2. Iniciar o Sistema Completo (Backend `:8000` + Frontend `:5173`)
-Na raiz do repositório (`d:\SIGE`):
+Na raiz do repositório (`d:\SIGEIMA`):
 ```powershell
 npm start
 # Ou utilizando o script direto no Windows:

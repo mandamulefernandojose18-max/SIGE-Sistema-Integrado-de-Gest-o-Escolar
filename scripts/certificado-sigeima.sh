@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SIGEIMA — certificado HTTPS do servidor: estado, correcção da renovação e troca para o Google Trust Services.
 #
-#   bash scripts/certificado-sige.sh estado               só lê: emissor, validade e se a renovação consegue validar
-#   bash scripts/certificado-sige.sh corrigir-renovacao   mantém a entidade actual e repara a renovação automática
-#   bash scripts/certificado-sige.sh trocar               troca para um certificado aceite desde o Android 5.0
+#   bash scripts/certificado-sigeima.sh estado               só lê: emissor, validade e se a renovação consegue validar
+#   bash scripts/certificado-sigeima.sh corrigir-renovacao   mantém a entidade actual e repara a renovação automática
+#   bash scripts/certificado-sigeima.sh trocar               troca para um certificado aceite desde o Android 5.0
 #
 # Correr no servidor, como root. A troca pede o «keyId» e o «b64MacKey» da conta Google Cloud (escritos no
 # terminal, nunca guardados no repositório). Se o certificado novo falhar uma verificação, fica o anterior.
@@ -183,5 +183,5 @@ case "${1:-}" in
     estado) estado ;;
     corrigir-renovacao) corrigir_renovacao ;;
     trocar) trocar ;;
-    *) dizer "Uso: bash scripts/certificado-sige.sh estado | corrigir-renovacao | trocar"; exit 2 ;;
+    *) dizer "Uso: bash scripts/certificado-sigeima.sh estado | corrigir-renovacao | trocar"; exit 2 ;;
 esac

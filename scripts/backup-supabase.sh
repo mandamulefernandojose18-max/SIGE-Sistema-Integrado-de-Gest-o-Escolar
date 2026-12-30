@@ -14,8 +14,8 @@
 # ==============================================================================
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=sige-bd-comum.sh
-source "${SCRIPT_DIR}/sige-bd-comum.sh"
+# shellcheck source=sigeima-bd-comum.sh
+source "${SCRIPT_DIR}/sigeima-bd-comum.sh"
 
 SO_LOCAL=false
 [ "${1:-}" = "--so-local" ] && SO_LOCAL=true

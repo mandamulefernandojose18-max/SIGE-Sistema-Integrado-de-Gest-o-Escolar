@@ -37,7 +37,7 @@ test('documento oficial, anexo e modelo CSV usam os endereços certos', async ()
   assert.deepEqual(descargas, [
     ['/api/v1/documentos/calendario/download_documento_oficial/?escola_id=escola-1', 'circular.pdf'],
     ['/api/v1/documentos/calendario/ev1/download_anexo/', 'anexo.docx'],
-    ['/api/v1/documentos/calendario/modelo_csv/', 'modelo_calendario_escolar_sige.csv']
+    ['/api/v1/documentos/calendario/modelo_csv/', 'modelo_calendario_escolar_sigeima.csv']
   ]);
   assert.equal(avisos.filter((t) => t === 'success').length, 3);
 });

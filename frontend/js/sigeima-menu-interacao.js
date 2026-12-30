@@ -1,4 +1,4 @@
-// SIGEIMA — Destaque animado do menu lateral (estilos em css/sige-menu-interacao.css).
+// SIGEIMA — Destaque animado do menu lateral (estilos em css/sigeima-menu-interacao.css).
 // Faz três coisas, sem alterar a estrutura do menu nem o app.js:
 //   1. etiqueta cada entrada com a família (cor) e com a indicação de levar ou não a seta «Entrar»;
 //   2. leva o holofote de luz atrás do cursor (--mx/--my);
@@ -106,7 +106,7 @@
 
   function iniciar() {
     etiquetar();
-    // O menu é redesenhado conforme o perfil e o plano, e os ícones são decorados por js/sige-menu-icones.js.
+    // O menu é redesenhado conforme o perfil e o plano, e os ícones são decorados por js/sigeima-menu-icones.js.
     new MutationObserver(agendarEtiquetas).observe(menu, {
       childList: true, subtree: true, attributes: true, attributeFilter: ['data-sige-ic']
     });

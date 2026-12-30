@@ -34,12 +34,12 @@ jobs:
           CHAVE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$CHAVE_BASE64" ]; then
-            echo "$CHAVE_BASE64" | base64 -d > "$RUNNER_TEMP/sige-upload.p12"
-            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/sige-upload.p12" >> "$GITHUB_ENV"
-            echo "NOME_PACOTE=sige-android-loja-assinado" >> "$GITHUB_ENV"
+            echo "$CHAVE_BASE64" | base64 -d > "$RUNNER_TEMP/sigeima-upload.p12"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/sigeima-upload.p12" >> "$GITHUB_ENV"
+            echo "NOME_PACOTE=sigeima-android-loja-assinado" >> "$GITHUB_ENV"
           else
             echo "::warning title=Pacote sem assinatura::Faltam os segredos ANDROID_KEYSTORE_BASE64 e ANDROID_KEYSTORE_PASSWORD. O .aab não pode ser enviado à Google Play."
-            echo "NOME_PACOTE=sige-android-loja-sem-assinatura" >> "$GITHUB_ENV"
+            echo "NOME_PACOTE=sigeima-android-loja-sem-assinatura" >> "$GITHUB_ENV"
           fi
 
       - name: Construir
@@ -51,12 +51,12 @@ jobs:
 
       - name: Apagar a chave
         if: always()
-        run: rm -f "$RUNNER_TEMP/sige-upload.p12"
+        run: rm -f "$RUNNER_TEMP/sigeima-upload.p12"
 
       - name: Guardar o APK de teste
         uses: actions/upload-artifact@v4
         with:
-          name: sige-android-teste
+          name: sigeima-android-teste
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 

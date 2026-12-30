@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SIGEIMA - Pipeline Completa: Git Commit, Git Push, Deploy Separado (API + Web) e Link 'sige'
+    SIGEIMA - Pipeline Completa: Git Commit, Git Push, Deploy Separado (API + Web) e Link 'sigeima'
 #>
 param(
     [Parameter(Position=0, Mandatory=$false)]
@@ -124,8 +124,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host "  OK: Deploy separado concluido com sucesso na VM!" -ForegroundColor Green
 
-# 4. CRIAR LINK PARA WEB CUJO NOME É 'sige' (HTTPS SEGURO DUCKDNS - IP OCULTO)
-Write-Host "[4/5] Criando atalho/link seguro HTTPS para a Web cujo nome e 'sige' (sigeima.duckdns.org)..." -ForegroundColor Blue
+# 4. CRIAR LINK PARA WEB CUJO NOME É 'sigeima' (HTTPS SEGURO DUCKDNS - IP OCULTO)
+Write-Host "[4/5] Criando atalho/link seguro HTTPS para a Web cujo nome e 'sigeima' (sigeima.duckdns.org)..." -ForegroundColor Blue
 $sslDomain = "sigeima.duckdns.org"
 $webUrl = "https://${sslDomain}/"
 
@@ -136,12 +136,12 @@ $shortcutLines = @(
 )
 
 # A. Raiz do projeto
-$localShortcut = "d:\SIGE\sige.url"
+$localShortcut = "d:\SIGEIMA\sigeima.url"
 Set-Content -Path $localShortcut -Value $shortcutLines -Encoding ASCII
 Write-Host "  OK: Link web HTTPS criado no projeto: $localShortcut" -ForegroundColor Green
 
 # B. Desktop
-$desktopShortcut = "$env:USERPROFILE\Desktop\sige.url"
+$desktopShortcut = "$env:USERPROFILE\Desktop\sigeima.url"
 try {
     Set-Content -Path $desktopShortcut -Value $shortcutLines -Encoding ASCII
     Write-Host "  OK: Link web HTTPS criado no Desktop: $desktopShortcut" -ForegroundColor Green
@@ -149,10 +149,10 @@ try {
     Write-Host "  AVISO: Nao foi possivel gravar no Desktop." -ForegroundColor Yellow
 }
 
-# C. Script utilitário 'sige.cmd'
+# C. Script utilitário 'sigeima.cmd'
 $cmdContent = "@start $webUrl"
-Set-Content -Path "d:\SIGE\sige.cmd" -Value $cmdContent -Encoding ASCII
-Write-Host "  OK: Atalho CLI 'sige' criado (digite .\sige para abrir)" -ForegroundColor Green
+Set-Content -Path "d:\SIGEIMA\sigeima.cmd" -Value $cmdContent -Encoding ASCII
+Write-Host "  OK: Atalho CLI 'sigeima' criado (digite .\sigeima para abrir)" -ForegroundColor Green
 
 # 5. RESUMO FINAL
 Write-Host ""

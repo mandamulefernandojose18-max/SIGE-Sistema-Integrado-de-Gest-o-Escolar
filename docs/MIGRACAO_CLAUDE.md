@@ -9,7 +9,7 @@ Este documento estabelece o protocolo oficial para desenvolvimento e manutençã
 A estrutura foi padronizada na raiz do repositório para fornecer contexto imediato e impor os guardrails inquebráveis do projeto:
 
 ```
-D:\SIGE\
+D:\SIGEIMA\
 ├── CLAUDE.md                    # Arquivo mestre lido automaticamente pelo Claude Code e Claude Projects
 ├── .claude/
 │   ├── settings.json            # Permissões de comandos PowerShell e regras de segurança do CLI
@@ -60,7 +60,7 @@ O Claude Code é a ferramenta de terminal oficial da Anthropic para desenvolvime
 
 3. **Iniciar na pasta do projeto SIGEIMA:**
    ```powershell
-   cd d:\SIGE
+   cd d:\SIGEIMA
    claude
    ```
 
@@ -97,7 +97,7 @@ Se utilizar o aplicativo de desktop do Claude (Claude Desktop):
          "args": [
            "-y",
            "@modelcontextprotocol/server-filesystem",
-           "D:\\SIGE"
+           "D:\\SIGEIMA"
          ]
        }
      }
@@ -127,5 +127,5 @@ Para quem utiliza a interface web em **claude.ai**:
 - [x] Diretório [`.claude/`](../.claude/) configurado com permissões e segurança (`settings.json`).
 - [x] Slash commands do Claude Code criados em [`.claude/commands/`](../.claude/commands/).
 - [x] Configuração MCP padronizada em [`.claude/mcp.json`](../.claude/mcp.json).
-- [x] Atalhos locais `sige.url` e `sige.cmd` intactos e apontando para `https://sigeima.duckdns.org/`.
+- [x] Atalhos locais `sigeima.url` e `sigeima.cmd` intactos e apontando para `https://sigeima.duckdns.org/`.
 - [x] Documentação sincronizada em `docs/MIGRACAO_CLAUDE.md` e indexada em `docs/README.md`.

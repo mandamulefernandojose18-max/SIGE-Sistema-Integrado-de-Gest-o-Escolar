@@ -16,7 +16,7 @@ from rest_framework.views import APIView
 from apps.accounts.audit import registrar_auditoria
 from apps.disciplinas.models import Disciplina, DisciplinaCatalogo
 from apps.disciplinas.plano import mesma_classe
-from apps.escudo.services.ia_sige import IAIndisponivel
+from apps.escudo.services.ia_sigeima import IAIndisponivel
 from apps.professores.models import AlocacaoDocente, Professor
 from common.permissions.perfis import DIRECCAO, PEDAGOGICA
 from common.utils.tenant import get_tenant_escola

@@ -6,7 +6,7 @@
   - **Aplicação Web:** `https://sigeima.duckdns.org/`
   - **API REST (HTTPS):** `https://sigeima.duckdns.org/api/v1/`
   - **Documentação Swagger:** `https://sigeima.duckdns.org/api/docs/`
-- Os atalhos locais (`sige.url`, `sige.cmd` e atalho do Desktop) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
+- Os atalhos locais (`sigeima.url`, `sigeima.cmd` e atalho do Desktop) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
 
 ## 💰 Regra de Orçamento (Guardrail)
 - Manter o custo total de infraestrutura e serviços estritamente dentro do limite de US$ 6/mês.
@@ -25,4 +25,4 @@
   1. **Atualizar a documentação** correspondente na suite de manuais em `docs/` (`DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`, `README.md`, etc.).
   2. **Executar git commit semântico** com mensagem descritiva.
   3. **Executar git push** para o repositório remoto.
-  4. **Executar o deploy desacoplado** na VM de produção (`sigeima.duckdns.org`), validando o funcionamento dos serviços e os atalhos locais `sige`.
+  4. **Executar o deploy desacoplado** na VM de produção (`sigeima.duckdns.org`), validando o funcionamento dos serviços e os atalhos locais `sigeima`.
