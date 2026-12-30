@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGE (v2.14.0)
+# 📘 Documentação Completa do Sistema — SIGE (v2.15.0)
 ### Sistema Integrado de Gestão Escolar — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.14.0`  
+> **Versão do Sistema:** `2.15.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -1176,7 +1176,7 @@ Todas as respostas seguem o envelope JSON padronizado por `common/responses/api_
 ### 9.1 Saúde, Esquema OpenAPI e Portal Público
 | Método | Endpoint | Permissão | Descrição |
 | :---: | :--- | :---: | :--- |
-| `GET` | `/health/` | Pública | Verifica o estado de saúde da API (`status: ok`, versão `2.14.0`). |
+| `GET` | `/health/` | Pública | Verifica o estado de saúde da API (`status: ok`, versão `2.15.0`). |
 | `GET` | `/api/docs/` e `/api/redoc/` | Pública | Interfaces interativas Swagger UI e ReDoc (esquema em `/api/schema/`). |
 | `GET` | `/api/v1/public/escolas` | Pública | Escolas com inscrições online e a situação do período. |
 | `GET` | `/api/v1/public/escolas/{id}/oferta` | Pública | Classes, taxa, multas e formas de pagamento da escola. |
@@ -2745,3 +2745,12 @@ No Painel, os antigos gráficos de género e de receitas por mês dão lugar aos
 - **A correcção automática de provas** é apenas de escolha múltipla (Folha de Resposta do sistema); nas perguntas abertas é o professor que atribui os pontos.
 - **Como se actualiza:** `node docs/manuais/capturar_ecras.js`, `gerar_material.py` e `gerar_documentacao.py`; os ficheiros ficam em `backend/material_portais/`.
 - **Sempre actualizada:** `docs/manuais/actualizar_documentacao.py` regera tudo com um comando, e o teste `test_documentacao_actualizada.py` impede publicar com a documentação atrasada (versão, menus, descrições, PDF e Word).
+
+---
+
+## Auto-inscrição online (v2.15.0)
+
+- **Para quem:** candidatos e encarregados (sem conta), Direcção, Secretaria e Finanças.
+- **Onde:** botão «Fazer Auto-Inscrição Online» na página de entrada; na escola, a página **Inscrições Online**.
+- **O que muda:** o pedido é feito online e fica pendente. A Direcção define o prazo, a taxa e as multas; depois do fim o portal mostra «O período de inscrições expirou». O pagamento (online ou presencial) é confirmado pelas Finanças ou pela Direcção, e só então a Secretaria ou a Direcção aprovam, criando o aluno, a matrícula, o código de acesso e o recibo.
+- **Detalhe:** ver o Módulo 1 desta documentação.

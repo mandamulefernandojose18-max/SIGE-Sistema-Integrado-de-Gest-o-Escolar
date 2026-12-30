@@ -66,6 +66,7 @@ DESCRICOES = {
     'sumarios': 'Sumários das aulas e planos quinzenais ou mensais.',
     'planos-de-aula': 'Preparar o plano de uma lição, em Word e PDF.',
     'alunos': 'Matrículas e dados dos alunos.',
+    'inscricoes-online': 'Pedidos de inscrição do portal público: prazo, taxa, pagamento e aprovação.',
     'percurso': 'Percurso do aluno ano a ano e renovação de matrícula.',
     'presencas': 'Presenças, faltas e justificações.',
     'transferencias': 'Transferências e anulações de matrícula.',

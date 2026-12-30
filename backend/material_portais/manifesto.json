@@ -1,6 +1,6 @@
 {
- "descricoes": "054c56e88f2bfaf0aa0d2172ca95421aeb1aacdb20650b1129a5974d3c626322",
- "documentacao": "9bc6bee8a7c00ebf7080a7025310911ff322f9f32fade89fac3427281ab447b3",
+ "descricoes": "3f7b4c98db7163d981ea1dac5f4d230a2d4619c31175db643a0cb88d416aecd7",
+ "documentacao": "0747132fab43b69027af93e0f14afca7e00c95c7292545b6b319ea220f47526b",
  "menus": {
   "painel-aluno": [
    "sintese",
@@ -47,6 +47,7 @@
    "sumarios",
    "planos-de-aula",
    "alunos",
+   "inscricoes-online",
    "percurso",
    "presencas",
    "transferencias",
@@ -92,6 +93,7 @@
    "sumarios",
    "planos-de-aula",
    "alunos",
+   "inscricoes-online",
    "percurso",
    "presencas",
    "transferencias",
@@ -116,6 +118,7 @@
    "impressao",
    "prompt-gateway",
    "alunos",
+   "inscricoes-online",
    "transferencias",
    "calendario",
    "assistente",
@@ -186,6 +189,7 @@
    "prontidao",
    "respostas-homologacao",
    "alunos",
+   "inscricoes-online",
    "percurso",
    "transferencias",
    "presencas",
@@ -220,5 +224,5 @@
    "material-portais"
   ]
  },
- "versao": "2.14.0"
+ "versao": "2.15.0"
 }
