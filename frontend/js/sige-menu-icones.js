@@ -19,6 +19,7 @@
     'usuarios-senhas': ['gestao', 'key-fill'],
     'auditoria': ['gestao', 'fingerprint'],
     'acessos': ['gestao', 'fingerprint'],
+    'material-portais': ['gestao', 'journal-arrow-down'],
     'perfil': ['gestao', 'person-gear'],
     'instalar': ['gestao', 'download'],
 

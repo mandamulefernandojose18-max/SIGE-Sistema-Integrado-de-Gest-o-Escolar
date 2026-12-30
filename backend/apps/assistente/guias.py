@@ -545,6 +545,10 @@ GUIAS = [
      'texto': 'Em Relatório do Assistente, o Super Administrador escolhe a IA que usa (Claude Haiku, Gemini ou nenhuma) e quais ficam disponíveis aos utilizadores. '
               'A IA só responde às perguntas que o assistente não percebe, até 30 por dia em todo o sistema. Com duas disponíveis, cada utilizador escolhe no ecrã do Assistente. '
               'O Super Administrador vê também o estado de cada IA no topo do ecrã do Assistente Virtual, com o botão Escolher a IA. As chaves são postas no servidor, nunca no sistema.'},
+    {'id': 'material_portais_guia', 'destino': 'material-portais', 'rotulo': 'Abrir Manuais & Documentação',
+     'chaves': [' manuais e documentacao', ' manual do sistema', ' manual do utilizador', ' documentacao do sistema', ' cartaz', ' cartazes', ' roteiro', ' material de formacao'],
+     'texto': 'Em Manuais & Documentação, o Super Administrador descarrega o roteiro rápido e o cartaz de cada portal e a documentação completa do sistema em PDF e Word. '
+              'Só o Super Administrador tem acesso: é ele que os entrega e explica aos utilizadores. A documentação completa é reservada e deve ser revista antes de ser entregue.'},
     {'id': 'assistente_guia', 'destino': 'assistente', 'rotulo': 'Abrir o Assistente',
      'chaves': [' o que sabes', ' o que podes', ' ajuda ', ' como funcionas', ' para que serves'],
      'texto': 'Sou o assistente do SIGE. Respondo (só em leitura) com dados reais da escola e com os guias dos módulos. Pergunte, por exemplo, por faltas, notas, propinas, horário, calendário, exames, transferências, '
@@ -609,6 +613,7 @@ NAVEGACAO = {
     'gestor-planos': ('o Gestor de plano SaaS', [' gestor de planos', ' gestor de plano']),
     'pagamentos-saas': ('Assinaturas & Pagamentos SaaS', [' pagamentos saas', ' comprovativos', ' faturas']),
     'acessos': ('os Acessos', [' acessos', ' sessoes']),
+    'material-portais': ('os Manuais & Documentação', [' manuais e documentacao', ' cartazes', ' roteiros']),
     'assistente-relatorio': ('o Relatório do Assistente', [' relatorio do assistente', ' relatorio']),
     'professor-perfil': ('o Meu Perfil Docente', [' perfil docente']),
 }

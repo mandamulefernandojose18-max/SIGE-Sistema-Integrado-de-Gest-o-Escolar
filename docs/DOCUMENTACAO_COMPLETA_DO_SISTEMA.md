@@ -1,4 +1,4 @@
-# 📘 Documentação Completa do Sistema — SIGE (v2.5.0)
+# 📘 Documentação Completa do Sistema — SIGE (v2.14.0)
 ### Sistema Integrado de Gestão Escolar — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
@@ -2729,3 +2729,13 @@ No Painel, os antigos gráficos de género e de receitas por mês dão lugar aos
 - **Permissões:** o docente só conta as suas turmas; o aluno e o encarregado só o próprio registo e as notas publicadas; páginas de cargo ou fora do plano não aparecem.
 - **API:** `GET /api/v1/dashboard/sintese/?ano_letivo=AAAA` (o encarregado indica `aluno_id`). Resposta: `{painel, ano_letivo, itens: {pagina: [{r, v, t, m}]}, falhas}`.
 - **Manutenção obrigatória:** skill `.claude/skills/dashboard-portais` e teste `backend/tests/test_sintese_portais.py`, que falha se um menu do `app.js` e `apps/dashboard/sintese.py` divergirem, bloqueando o deploy.
+
+---
+
+## Manuais, cartazes e documentação para os utilizadores (v2.14.0)
+
+- **Onde:** portal do Super Administrador, página **Manuais & Documentação**. Nenhum outro perfil a vê, e a API (`/api/v1/material-portais/`) recusa-os.
+- **O que se descarrega:** roteiro rápido e cartaz A3 de cada portal (PDF, com simulação em computador e telemóvel) e esta documentação em PDF e Word.
+- **Quem entrega:** só o Super Administrador, que exporta, fornece e explica os documentos aos utilizadores.
+- **A correcção automática de provas** é apenas de escolha múltipla (Folha de Resposta do sistema); nas perguntas abertas é o professor que atribui os pontos.
+- **Como se actualiza:** `node docs/manuais/capturar_ecras.js`, `gerar_material.py` e `gerar_documentacao.py`; os ficheiros ficam em `backend/material_portais/`.

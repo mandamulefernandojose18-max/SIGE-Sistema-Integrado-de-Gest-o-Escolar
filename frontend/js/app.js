@@ -618,6 +618,8 @@ async function sigeChecarVersaoServidor() {
       const data = await resp.json();
       const localBuild = sigeCurrentBuild();
       const remoteBuild = data.build;
+      const rodape = document.getElementById('sigeAppVersaoTexto');   // o rodapé segue o version.json
+      if (rodape && data.version) rodape.textContent = data.version;
 
       // Se o build do servidor for rigorosamente DIFERENTE do HTML actualmente carregado:
       if (remoteBuild && localBuild && remoteBuild !== localBuild) {
@@ -3393,6 +3395,14 @@ window.sigeEscolherEducando = function (id) {
   if (typeof navegarPara === 'function') navegarPara(viewId);
 };
 
+// Manuais, cartazes e documentação para entregar aos utilizadores: só o Super Admin (a API recusa os outros).
+['painel-superadmin'].forEach(p => {
+  const menu = MENUS_POR_PAINEL[p];
+  if (menu && !menu.some(m => m.id === 'material-portais')) {
+    menu.push({ id: 'material-portais', titulo: 'Manuais & Documentação', icone: 'bi-journal-arrow-down text-primary', categoria: 'Administração Geral SaaS' });
+  }
+});
+
 // Relatório do Assistente (onde falha): só Super Admin e Direcção; a API recusa os outros perfis.
 ['painel-superadmin', 'painel-direcao', 'painel-escola'].forEach(p => {
   const menu = MENUS_POR_PAINEL[p];
@@ -4549,7 +4559,7 @@ async function navegarPara(viewId) {
   let painel;
   if (isSuperAdmin) {
     if (viewId === 'sintese' && isSuperAdminInspecionando) viewId = 'dashboard';   // a escola inspeccionada tem o seu dashboard
-    if (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas'].includes(viewId)
+    if (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas', 'material-portais'].includes(viewId)
         || (['planos-de-aula', 'sintese'].includes(viewId) && !isSuperAdminInspecionando)) {   // escolhe a escola no próprio ecrã
       painel = 'painel-superadmin';
     } else if (['prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId)) {
@@ -4563,7 +4573,7 @@ async function navegarPara(viewId) {
     }
   } else {
     painel = isSuperAdminInspecionando 
-      ? (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas', 'prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId) ? 'painel-superadmin' : 'painel-escola')
+      ? (['saas', 'pagamentos-saas', 'gestor-planos', 'administradores-escolas', 'material-portais', 'prompt-gateway', 'usuarios-senhas', 'acessos'].includes(viewId) ? 'painel-superadmin' : 'painel-escola')
       : (MAPA_PAINEIS[role] || 'painel-escola');
   }
 
@@ -4719,7 +4729,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula', 'material-portais'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4746,6 +4756,7 @@ async function navegarPara(viewId) {
   if (viewId === 'assistente' && typeof window.assIniciar === 'function') window.assIniciar();
   if (viewId === 'homologacao' && typeof window.carregarHomologacao === 'function') window.carregarHomologacao();
   if (viewId === 'assistente-relatorio' && typeof window.relCarregar === 'function') window.relCarregar();
+  if (viewId === 'material-portais') window.materialCarregar?.();
   if (viewId === 'saas') {
     if (typeof carregarPainelSaaS === 'function') carregarPainelSaaS();
   }

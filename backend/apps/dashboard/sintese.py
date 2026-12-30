@@ -26,7 +26,7 @@ _GESTAO = (
 
 PORTAIS = {
     'painel-superadmin': ('saas gestor-planos administradores-escolas planos-de-aula pagamentos-saas prompt-gateway '
-                          'usuarios-senhas acessos assistente assistente-relatorio').split(),
+                          'usuarios-senhas acessos assistente assistente-relatorio material-portais').split(),
     'painel-direcao': _GESTAO.split(),
     'painel-escola': [v for v in _GESTAO.split()
                       if v not in ('funcionarios-secretaria', 'categorias-deficiencias', 'coordenadores-pedagogicos',
@@ -578,7 +578,13 @@ def i_acessos(c):
     return [v('Acessos hoje', contagem['n']), v('Utilizadores hoje', contagem['u'])]
 
 
+def i_material_portais(c):
+    from apps.documentos.views_material import ficheiros
+    return [v('Documentos disponíveis', len(ficheiros()))]
+
+
 INDICADORES = {
+    'material-portais': i_material_portais,
     'escola': i_escola, 'assinatura-escola': i_assinatura, 'usuarios-senhas': i_usuarios,
     'funcionarios-secretaria': i_funcionarios, 'categorias-deficiencias': i_categorias, 'auditoria': i_auditoria,
     'homologacao': i_homologacao, 'respostas-homologacao': i_respostas, 'prontidao': i_prontidao,
