@@ -80,7 +80,8 @@ def g_transferencias(c):
 
 
 def g_inscricoes(c):
-    return _por_estado('Inscrições online por estado', c.da_escola('alunos', 'PedidoInscricao', ano_letivo=c.ano), 'estado',
+    return _por_estado('Inscrições online por estado', c.da_escola('alunos', 'PedidoInscricao',
+                       ano_letivo=c.escola.ano_das_inscricoes if c.ano == c.escola.anos_das_inscricoes[0] else c.ano), 'estado',
                        [('PENDENTE', 'Pendentes', 'aviso'), ('APROVADO', 'Aprovadas', 'ok'), ('REJEITADO', 'Rejeitadas', 'mau')],
                        unidade='pedidos')
 

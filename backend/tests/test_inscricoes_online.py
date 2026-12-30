@@ -57,6 +57,59 @@ def _inscrever(cenario, **extra):
 
 
 @pytest.mark.django_db
+def test_inscricoes_para_o_ano_seguinte(cenario):
+    periodo = {'abertas': True, 'inicio': timezone.localdate().isoformat(),
+               'fim': (timezone.localdate() + datetime.timedelta(days=5)).isoformat(), 'taxa': '150'}
+    assert cenario['dir'].put(f'{ESC}/periodo/', {**periodo, 'ano': '2030'}, format='json').status_code == 400
+    r = cenario['dir'].put(f'{ESC}/periodo/', {**periodo, 'ano': '2027'}, format='json')
+    assert r.status_code == 200 and r.data['data']['ano'] == '2027' and r.data['data']['anos'] == ['2026', '2027']
+    oferta = cenario['anon'].get(f'{PUB}/escolas/{cenario["a"].id}/oferta/').data['data']
+    assert oferta['ano_letivo'] == '2027'
+    assert _inscrever(cenario).status_code == 201
+    assert PedidoInscricao.objects.get().ano_letivo == '2027'
+    lista = cenario['secr'].get(f'{ESC}/').data['data']
+    assert lista['ano_letivo'] == '2027' and lista['total'] == 1 and lista['anos'] == ['2027', '2026']
+    assert cenario['secr'].get(f'{ESC}/?ano=2026').data['data']['total'] == 0
+
+    # depois de o ano activo passar, o ano guardado continua válido e um ano já passado deixa de valer
+    Escola.objects.filter(pk=cenario['a'].pk).update(ano_letivo_ativo='2027')
+    assert Escola.objects.get(pk=cenario['a'].pk).ano_das_inscricoes == '2027'
+    Escola.objects.filter(pk=cenario['a'].pk).update(ano_letivo_ativo='2028')
+    assert Escola.objects.get(pk=cenario['a'].pk).ano_das_inscricoes == '2028'
+
+
+@pytest.mark.django_db
+def test_quem_so_entra_no_ano_seguinte_nao_ganha_matricula_no_actual(cenario):
+    from apps.percurso import motor
+    aluno = Aluno.objects.create(escola=cenario['a'], nome='Futuro', genero='M', data_nascimento='2012-01-01',
+                                 ano_ingresso='2027', classe='8ª Classe')
+    assert motor.matricula_do_ano(cenario['a'], aluno, '2026') is None
+
+
+@pytest.mark.django_db
+def test_boletim_com_o_estado_do_pagamento(cenario):
+    from apps.alunos.boletim_inscricao import nota_do_pagamento
+    referencia = _inscrever(cenario).data['data']['referencia']
+    cred = {'referencia': referencia, 'data_nascimento': '2012-05-06'}
+    r = cenario['anon'].post(f'{PUB}/inscricao-boletim/', cred, format='json')
+    assert r.status_code == 200 and r.content[:4] == b'%PDF' and referencia in r['Content-Disposition']
+    errado = {**cred, 'data_nascimento': '2012-05-07'}
+    assert cenario['anon'].post(f'{PUB}/inscricao-boletim/', errado, format='json').status_code == 404
+
+    Escola.objects.filter(pk=cenario['a'].pk).update(usar_emblema_nacional=False)
+    r = cenario['anon'].post(f'{PUB}/inscricao-boletim/', cred, format='json')
+    assert r.status_code == 409 and 'Secretaria' in r.data['message']
+
+    pedido = PedidoInscricao.objects.get()
+    assert nota_do_pagamento(pedido, pedido.valor_taxa, 0)[0] == 'PAGAMENTO POR EFECTUAR'
+    pedido.pagamento_metodo, pedido.pagamento_referencia = 'MPESA', 'TX1'
+    assert nota_do_pagamento(pedido, pedido.valor_taxa, 0)[0] == 'PAGAMENTO COMUNICADO, POR CONFIRMAR'
+    pedido.pagamento_confirmado_em, pedido.pagamento_data = timezone.now(), timezone.localdate()
+    titulo, texto, _ = nota_do_pagamento(pedido, pedido.valor_taxa, 0)
+    assert titulo == 'PAGAMENTO CONFIRMADO' and '150,00 MT' in texto and 'TX1' in texto
+
+
+@pytest.mark.django_db
 class TestPortalPublico:
     def test_escolas_e_oferta(self, cenario):
         escolas = cenario['anon'].get(f'{PUB}/escolas/').data['data']

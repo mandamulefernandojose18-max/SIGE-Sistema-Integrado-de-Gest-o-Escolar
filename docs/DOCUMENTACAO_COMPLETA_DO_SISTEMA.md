@@ -2,7 +2,7 @@
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.19.0`  
+> **Versão do Sistema:** `2.20.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -2807,4 +2807,17 @@ A previsão continua a partir do plano (transitam, repetem e novos ingressos). O
 - no 2.º Ciclo cada candidato fica na Secção / Área que pediu;
 - o valor de Novos definido pela Direcção em Ajustes prevalece.
 
-O ano do pedido é o ano lectivo activo da escola no momento da inscrição. Para alimentar a previsão do ano seguinte, os pedidos têm de estar registados com esse ano.
+O ano do pedido é o escolhido no período de inscrições (ver v2.20.0).
+
+## Ano lectivo das inscrições online (v2.20.0)
+
+No período de inscrições a Direcção escolhe o **ano lectivo** de destino: o activo ou o seguinte (`Escola.inscricoes_ano`; vazio = activo; um ano já passado deixa de valer).
+
+- o portal público mostra esse ano e cada pedido fica registado com ele;
+- a lista de pedidos abre nesse ano e tem filtro por ano; o Dashboard acompanha;
+- quem é aprovado para o ano seguinte fica sem turma até esse ano ser o activo e não recebe matrícula no ano em curso;
+- esses pedidos entram na previsão do Plano de Alunos do ano de destino.
+
+### Boletim de Inscrição (portal público)
+
+`POST /api/v1/public/inscricao-boletim/` (referência + data de nascimento, com limite de pedidos) devolve o PDF com os dados do pedido e a nota do pagamento: por efectuar (valor do dia, com multa), comunicado por confirmar, ou confirmado (valor, data, forma e referência). Não inclui matrícula nem código de acesso. Há botão depois de enviar o pedido e na consulta.

@@ -34,6 +34,30 @@
     return corpo.data;
   }
 
+  // ---- boletim -----------------------------------------------------------------------------------------
+  var feito = null;                 // referência e data de nascimento do pedido acabado de enviar
+
+  async function baixarBoletim(cred, botao, caixaErro) {
+    botao.disabled = true;
+    mostrar(caixaErro, '');
+    try {
+      var r = await fetch(API + 'inscricao-boletim/', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cred) });
+      if (!r.ok) throw new Error(mensagemDe(await r.json().catch(function () { return null; }), r.status));
+      var url = URL.createObjectURL(await r.blob());
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'boletim_inscricao_' + cred.referencia + '.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    } catch (e) {
+      mostrar(caixaErro, e.message);
+    } finally {
+      botao.disabled = false;
+    }
+  }
+
   // ---- cascata ---------------------------------------------------------------------------------------
   function encher(sel, valores, vazio, bloqueado) {
     sel.innerHTML = bloqueado ? opcao('', bloqueado) : opcao('', vazio) + valores.map(function (v) { return opcao(v[0], v[1]); }).join('');
@@ -150,6 +174,8 @@
     try {
       var r = await chamar('inscrever-aluno/', dados);
       $('inscReferencia').textContent = r.referencia;
+      feito = { referencia: r.referencia, data_nascimento: dados.data_nascimento };
+      mostrar($('inscBoletimErro'), '');
       form.classList.add('d-none');
       $('inscFeito').classList.remove('d-none');
       form.reset();
@@ -190,7 +216,11 @@
         + '<div class="small">Pagamento: <strong>' + esc(pagamento) + '</strong> · ' + esc(dinheiro(d.a_pagar))
         + (Number(d.multa_percentual) ? ' (inclui multa de ' + Number(d.multa_percentual) + '%)' : '') + '</div>'
         + (d.estado === 'APROVADO' ? '<div class="small fw-bold mt-2">Levante o código de acesso na Secretaria.</div>' : '')
+        + '<button type="button" class="btn btn-outline-primary btn-sm mt-2" id="inscCBoletim"><i class="bi bi-file-earmark-pdf me-1"></i>Boletim de Inscrição</button>'
+        + '<div class="alert alert-danger mt-2 mb-0 py-2 small d-none" id="inscCBoletimErro"></div>'
         + formularioPagamento(d);
+      var cred = credenciais();
+      $('inscCBoletim').addEventListener('click', function () { baixarBoletim(cred, this, $('inscCBoletimErro')); });
       var f = $('inscPagForm');
       if (f) f.addEventListener('submit', comunicar);
     } catch (e) {
@@ -219,6 +249,7 @@
   $('inscForma').addEventListener('change', mudouForma);
   $('inscForm').addEventListener('submit', enviar);
   $('inscConsultaForm').addEventListener('submit', consultar);
+  $('inscBoletim').addEventListener('click', function () { if (feito) baixarBoletim(feito, this, $('inscBoletimErro')); });
   $('inscOutra').addEventListener('click', function () {
     $('inscFeito').classList.add('d-none');
     $('inscForm').classList.remove('d-none');

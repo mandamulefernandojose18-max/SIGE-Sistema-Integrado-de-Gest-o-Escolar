@@ -2,7 +2,7 @@
 from django.urls import re_path
 
 from .inscricoes_online import (
-    EscolasAbertasView, EstadoInscricaoView, InscreverAlunoView, OfertaEscolaView, PagamentoInscricaoView,
+    BoletimInscricaoView, EscolasAbertasView, EstadoInscricaoView, InscreverAlunoView, OfertaEscolaView, PagamentoInscricaoView,
 )
 
 urlpatterns = [
@@ -11,4 +11,5 @@ urlpatterns = [
     re_path(r'^inscrever-aluno/?$', InscreverAlunoView.as_view(), name='publico_inscrever'),
     re_path(r'^inscricao-estado/?$', EstadoInscricaoView.as_view(), name='publico_inscricao_estado'),
     re_path(r'^inscricao-pagamento/?$', PagamentoInscricaoView.as_view(), name='publico_inscricao_pagamento'),
+    re_path(r'^inscricao-boletim/?$', BoletimInscricaoView.as_view(), name='publico_inscricao_boletim'),
 ]

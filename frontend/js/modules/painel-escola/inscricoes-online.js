@@ -40,6 +40,8 @@
     var s = SITUACOES[p.situacao] || SITUACOES.FECHADA;
     $('ioSituacao').className = 'badge ' + s[0];
     $('ioSituacao').textContent = s[1];
+    $('ioAnoPeriodo').innerHTML = p.anos.map(function (a) { return opcao(a, a); }).join('');
+    $('ioAnoPeriodo').value = p.ano;
     $('ioInicio').value = p.inicio;
     $('ioFim').value = p.fim;
     $('ioTaxa').value = p.taxa;
@@ -63,10 +65,12 @@
     btn.disabled = true;
     try {
       var r = await enviar(API + 'periodo/', {
-        abertas: $('ioAbertas').checked, inicio: $('ioInicio').value, fim: $('ioFim').value, taxa: $('ioTaxa').value, multas: ctx.multas,
+        ano: $('ioAnoPeriodo').value, abertas: $('ioAbertas').checked, inicio: $('ioInicio').value, fim: $('ioFim').value, taxa: $('ioTaxa').value, multas: ctx.multas,
       }, 'PUT');
       mostrarPeriodo(r.data);
       toast('Período de inscrições guardado.', 'success');
+      $('ioAno').value = '';
+      window.ioListar(1);
     } catch (e) { toast(e.message, 'danger'); } finally { btn.disabled = false; }
   };
 
@@ -77,13 +81,15 @@
     if (!$('ioLinhas')) return;
     ctx.pagina = pagina || ctx.pagina;
     var vez = ++ctx.pedido;
-    var url = API + '?estado=' + $('ioEstado').value + '&classe=' + encodeURIComponent($('ioClasse').value) + '&pagina=' + ctx.pagina;
+    var url = API + '?ano=' + $('ioAno').value + '&estado=' + $('ioEstado').value + '&classe=' + encodeURIComponent($('ioClasse').value) + '&pagina=' + ctx.pagina;
     $('ioLinhas').innerHTML = linhaVazia('A carregar...');
     try {
       var d = (await apiFetch(url, { noCache: true })).data;
       if (vez !== ctx.pedido) return;
       ctx.dados = d;
       ctx.pagina = d.pagina;
+      $('ioAno').innerHTML = d.anos.map(function (a) { return opcao(a, a); }).join('');
+      $('ioAno').value = d.ano_letivo;
       var classe = $('ioClasse').value;
       $('ioClasse').innerHTML = opcao('', 'Todas') + d.classes.map(function (c) { return opcao(c, c); }).join('');
       $('ioClasse').value = classe;

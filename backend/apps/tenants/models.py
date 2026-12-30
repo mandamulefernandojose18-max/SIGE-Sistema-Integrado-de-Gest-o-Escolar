@@ -297,6 +297,21 @@ class Escola(models.Model):
     inscricoes_taxa = models.DecimalField(max_digits=12, decimal_places=2, default=0)   # taxa da inscrição online (MZN)
     # Multas por atraso no pagamento da taxa: [{'a_partir_de': 'AAAA-MM-DD', 'percentagem': '10'}], definidas pela Direcção
     inscricoes_multas = models.JSONField(default=list, blank=True)
+    # Ano lectivo a que os pedidos se destinam (vazio = o activo): só pode ser o activo ou o seguinte
+    inscricoes_ano = models.CharField(max_length=4, blank=True, default='')
+
+    @property
+    def anos_das_inscricoes(self):
+        activo = str(self.ano_letivo_ativo or '')
+        if not (len(activo) == 4 and activo.isdigit()):
+            activo = str(timezone.localdate().year)
+        return [activo, str(int(activo) + 1)]
+
+    @property
+    def ano_das_inscricoes(self):
+        """Um ano guardado que já passou deixa de valer: os pedidos voltam ao ano activo."""
+        anos = self.anos_das_inscricoes
+        return self.inscricoes_ano if self.inscricoes_ano in anos else anos[0]
 
     # Calendarização Oficial de Prazos de Notas (Manual, Automática ou Sempre)
     modo_calendarizacao = models.CharField(max_length=20, default='MANUAL')  # MANUAL, AUTOMATICO, SEMPRE

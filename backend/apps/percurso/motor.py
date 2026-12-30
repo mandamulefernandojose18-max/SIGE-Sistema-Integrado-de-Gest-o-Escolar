@@ -53,6 +53,8 @@ def matricula_do_ano(escola, aluno, ano):
         return existente
     classe = aptidao.classe_do_aluno(aluno)
     turma = aluno.turma
+    if not turma and str(aluno.ano_ingresso or '') > ano:
+        return None                         # só entra num ano seguinte (inscrição antecipada)
     if ano != ano_activo(escola) or not classe or aluno.status != 'ATIVO' or (turma and str(turma.ano_letivo) != ano):
         return None
     return Matricula.objects.create(

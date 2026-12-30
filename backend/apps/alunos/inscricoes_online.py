@@ -6,12 +6,13 @@ Público (sem sessão, limitado por origem):
   POST /api/v1/public/inscrever-aluno/                regista um pedido (não cria aluno)
   POST /api/v1/public/inscricao-estado/               estado do pedido (referência + data de nascimento)
   POST /api/v1/public/inscricao-pagamento/            comunica o pagamento feito à distância
+  POST /api/v1/public/inscricao-boletim/              Boletim de Inscrição em PDF, com o estado do pagamento
 Escola (Secretaria e Direcção):
   GET  /api/v1/alunos/inscricoes-online/              pedidos do ano
   POST /api/v1/alunos/inscricoes-online/<id>/pagamento/ confirma (ou anula) o pagamento: Finanças e Direcção
   POST /api/v1/alunos/inscricoes-online/<id>/aprovar/ cria o aluno (matrícula, conta, turma) e o recibo
   POST /api/v1/alunos/inscricoes-online/<id>/rejeitar/
-  GET/PUT /api/v1/alunos/inscricoes-online/periodo/   datas, taxa, abrir ou fechar (a alteração é só da Direcção)
+  GET/PUT /api/v1/alunos/inscricoes-online/periodo/   ano lectivo, datas, taxa, abrir ou fechar (alterar: só a Direcção)
 
 Fora das datas definidas pela Direcção responde «O período de inscrições expirou». A matrícula só se confirma depois
 de o pagamento da taxa ser verificado, seja feito à distância ou na escola (a inscrição presencial continua a existir).
@@ -23,6 +24,7 @@ import uuid
 from decimal import Decimal, InvalidOperation
 
 from django.db import IntegrityError, transaction
+from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework import serializers
@@ -230,7 +232,7 @@ class OfertaEscolaView(_Publica):
             return _erro(recusa, 404 if escola is None else 400)
         fim = escola.inscricoes_fim
         return Response({'success': True, 'data': {
-            'ano_letivo': str(escola.ano_letivo_ativo or timezone.localdate().year),
+            'ano_letivo': escola.ano_das_inscricoes,
             'fim': timezone.localtime(fim).date().isoformat() if fim else '',
             'taxa': str(escola.inscricoes_taxa), 'multas': escola.inscricoes_multas, 'pagamento': _como_pagar(escola),
             'a_pagar_hoje': str(valor_com_multa(escola.inscricoes_taxa, escola.inscricoes_multas, timezone.localdate())[0]),
@@ -266,7 +268,7 @@ class InscreverAlunoView(_Publica):
                 pedido = PedidoInscricao.objects.create(
                     escola=escola, referencia=_nova_referencia(), valor_taxa=escola.inscricoes_taxa,
                     multas=escola.inscricoes_multas,
-                    ano_letivo=str(escola.ano_letivo_ativo or timezone.localdate().year), **d)
+                    ano_letivo=escola.ano_das_inscricoes, **d)
         except IntegrityError:
             return _erro('Já existe um pedido por decidir com este documento nesta escola.')
         return Response({'success': True, 'data': {'referencia': pedido.referencia}}, status=201)
@@ -347,6 +349,26 @@ class EstadoInscricaoView(_Publica):
         }})
 
 
+class BoletimInscricaoView(_Publica):
+    """O próprio candidato descarrega o boletim, com a referência e a data de nascimento."""
+    throttle_scope = 'verificacao'
+
+    def post(self, request):
+        from apps.documentos.services.pdf_service import DocumentoSemLogoError
+        from .boletim_inscricao import pdf_boletim_inscricao
+        pedido = _pedido_do_candidato(request.data)
+        if pedido is None:
+            return _erro('Não há nenhum pedido com essa referência e data de nascimento.', 404)
+        a_pagar, multa = _a_pagar(pedido)
+        try:
+            pdf = pdf_boletim_inscricao(pedido.escola, pedido, a_pagar, multa)
+        except DocumentoSemLogoError:
+            return _erro('A escola ainda não pode emitir o boletim. Peça-o na Secretaria.', 409)
+        resposta = HttpResponse(pdf, content_type='application/pdf')
+        resposta['Content-Disposition'] = f'attachment; filename="boletim_inscricao_{pedido.referencia}.pdf"'
+        return resposta
+
+
 # ------------------------------------------------------------------------------------------------ Escola
 class _DaEscola(APIView):
     permission_classes = [IsAuthenticated, PorPerfil]
@@ -378,7 +400,8 @@ class PedidosInscricaoView(_DaEscola):
         escola = get_tenant_escola(request)
         if not escola:
             return _erro('Nenhuma escola seleccionada.')
-        ano = request.query_params.get('ano') or str(escola.ano_letivo_ativo or timezone.localdate().year)
+        ano = request.query_params.get('ano') or escola.ano_das_inscricoes
+        anos = set(PedidoInscricao.objects.filter(escola=escola).values_list('ano_letivo', flat=True))
         do_ano = PedidoInscricao.objects.filter(escola=escola, ano_letivo=ano)
         contagem = {e: do_ano.filter(estado=e).count() for e, _ in PedidoInscricao.ESTADO_CHOICES}
         qs = do_ano.filter(estado=request.query_params.get('estado') or 'PENDENTE')
@@ -393,6 +416,7 @@ class PedidosInscricaoView(_DaEscola):
         inicio = (pagina - 1) * self.POR_PAGINA
         return Response({'success': True, 'data': {
             'ano_letivo': ano, 'contagem': contagem,
+            'anos': sorted(anos | {escola.ano_das_inscricoes, escola.anos_das_inscricoes[0]}, reverse=True),
             'pode_decidir': request.user.is_superuser or request.user.role in DIRECCAO | SECRETARIA,
             'pode_confirmar': request.user.is_superuser or request.user.role in DIRECCAO | FINANCAS,
             'formas': formas_da_escola(contas_da_escola(escola)), 'total': total, 'pagina': pagina, 'paginas': paginas,
@@ -564,7 +588,7 @@ class PeriodoInscricoesView(_DaEscola):
         return Response({'success': True, 'data': {
             'abertas': escola.inscricoes_abertas, 'inicio': dia(escola.inscricoes_inicio),
             'fim': dia(escola.inscricoes_fim), 'taxa': str(escola.inscricoes_taxa),
-            'multas': escola.inscricoes_multas,
+            'multas': escola.inscricoes_multas, 'ano': escola.ano_das_inscricoes, 'anos': escola.anos_das_inscricoes,
             'situacao': situacao_do_periodo(escola), 'a_receber': _recebe_pedidos(escola),
             'pode_alterar': request.user.is_superuser or request.user.role in DIRECCAO,
         }})
@@ -600,11 +624,15 @@ class PeriodoInscricoesView(_DaEscola):
             return _erro('Cadastre primeiro as formas de pagamento em Finanças → Contas de Pagamento.')
         if abertas and not plano.classes_configuradas(escola):
             return _erro('Cadastre primeiro as classes no Plano Curricular.')
+        ano = str(request.data.get('ano') or escola.ano_das_inscricoes)
+        if ano not in escola.anos_das_inscricoes:
+            return _erro('O ano lectivo das inscrições é o activo ou o seguinte.')
         no_dia = lambda d, hora: timezone.make_aware(datetime.datetime.combine(d, hora)) if d else None
         escola.inscricoes_abertas = abertas
         escola.inscricoes_inicio = no_dia(inicio, datetime.time.min)
         escola.inscricoes_fim = no_dia(fim, datetime.time(23, 59, 59))
         escola.inscricoes_taxa, escola.inscricoes_multas = taxa, multas
+        escola.inscricoes_ano = ano
         escola.save(update_fields=['inscricoes_abertas', 'inscricoes_inicio', 'inscricoes_fim', 'inscricoes_taxa',
-                                   'inscricoes_multas'])
+                                   'inscricoes_multas', 'inscricoes_ano'])
         return self._resposta(request, escola)

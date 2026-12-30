@@ -406,7 +406,7 @@ def i_alunos(c):
 
 
 def i_inscricoes_online(c):
-    qs = c.da_escola('alunos', 'PedidoInscricao', ano_letivo=c.ano)
+    qs = c.da_escola('alunos', 'PedidoInscricao', ano_letivo=c.escola.ano_das_inscricoes if c.ano == c.escola.anos_das_inscricoes[0] else c.ano)
     pendentes = qs.filter(estado='PENDENTE')
     return [v('Por decidir', pendentes.count(), 'alerta'),
             v('Pagamento por confirmar', pendentes.filter(pagamento_confirmado_em__isnull=True).count()),
