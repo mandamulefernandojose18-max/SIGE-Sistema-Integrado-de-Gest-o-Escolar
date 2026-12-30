@@ -2,9 +2,9 @@
 ### Sistema Integrado de Gestão Escolar — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.5.0`  
+> **Versão do Sistema:** `2.14.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
-> **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 16 (RLS) / SQLite3
+> **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
 ### 🧭 Guias Especializados Complementares
 Para consulta aprofundada por domínio técnico ou operacional:
@@ -78,7 +78,7 @@ flowchart TD
     end
 
     subgraph Persistencia ["Camada de Dados"]
-        DB[("PostgreSQL 16 (Produção + RLS) / SQLite3 (Dev)")]
+        DB[("PostgreSQL 17 (Produção + RLS) / SQLite3 (Dev)")]
     end
 
     LoginPublic --> Nginx
@@ -1179,7 +1179,7 @@ Todas as respostas seguem o envelope JSON padronizado por `common/responses/api_
 ### 9.1 Saúde, Esquema OpenAPI e Portal Público
 | Método | Endpoint | Permissão | Descrição |
 | :---: | :--- | :---: | :--- |
-| `GET` | `/health/` | Pública | Verifica o estado de saúde da API (`status: ok`, versão `2.5.0`). |
+| `GET` | `/health/` | Pública | Verifica o estado de saúde da API (`status: ok`, versão `2.14.0`). |
 | `GET` | `/api/docs/` e `/api/redoc/` | Pública | Interfaces interativas Swagger UI e ReDoc (esquema em `/api/schema/`). |
 | `GET` | `/api/v1/public/escolas` | Pública | Lista escolas ativas com inscrições públicas abertas dentro do prazo. |
 | `POST` | `/api/v1/public/inscrever-aluno` | Pública | Realiza a auto-inscrição pública de um novo estudante e devolve matrícula e código de acesso. |
@@ -1482,7 +1482,7 @@ O SIGE implementa um mecanismo de deteção de actualizações sem indicadores p
 1. **Verificação no Carregamento Inicial (2.5s):** Consulta `/version.json` 2.5 segundos após o `window.onload` para identificar se a página foi servida a partir de cache antigo (PWA/disco).
 2. **Ao Alternar ou Focar Abas (`visibilitychange`):** Dispara a checagem sempre que o utilizador regressa à aba do SIGE.
 3. **Polling Contínuo (60 segundos):** Durante a utilização activa, consulta silenciosamente o ficheiro estático `/version.json` a cada minuto.
-   - **Deploy e `version.json`:** `scripts/deploy-separated.sh` (e `deploy-vm.sh`) actualizam na VM apenas o `build` (hash do commit, igual ao carimbo `sige-build` das páginas), o `commit` e a `data`. A `version` e as `novidades` escritas no repositório são mantidas, por isso o número de versão e as notas mostradas ao utilizador são as do repositório (antes eram substituídas por «2.5.0» e por um texto genérico). O deploy copia ainda o `version.json` para `backend/versao_build.json` (ignorado pelo git) e a verificação de saúde `/api/v1/health` devolve essa versão e esse build reais; em desenvolvimento lê `frontend/version.json`.
+   - **Deploy e `version.json`:** `scripts/deploy-separated.sh` (e `deploy-vm.sh`) actualizam na VM apenas o `build` (hash do commit, igual ao carimbo `sige-build` das páginas), o `commit` e a `data`. A `version` e as `novidades` escritas no repositório são mantidas, por isso o número de versão e as notas mostradas ao utilizador são as do repositório (antes eram substituídas por «2.14.0» e por um texto genérico). O deploy copia ainda o `version.json` para `backend/versao_build.json` (ignorado pelo git) e a verificação de saúde `/api/v1/health` devolve essa versão e esse build reais; em desenvolvimento lê `frontend/version.json`.
 4. **Navegação Modular:** Validação oportunista ao alternar de tela ou módulo se tiverem passado mais de 30 segundos da última checagem.
 5. **Ciclo de Vida do Service Worker (`updatefound`):** O registo (`js/pwa.js`) leva o build no endereço e o deploy actualiza a constante `SW_VERSAO`, acionando o evento nativo de novo worker instalado.
 
@@ -2739,3 +2739,4 @@ No Painel, os antigos gráficos de género e de receitas por mês dão lugar aos
 - **Quem entrega:** só o Super Administrador, que exporta, fornece e explica os documentos aos utilizadores.
 - **A correcção automática de provas** é apenas de escolha múltipla (Folha de Resposta do sistema); nas perguntas abertas é o professor que atribui os pontos.
 - **Como se actualiza:** `node docs/manuais/capturar_ecras.js`, `gerar_material.py` e `gerar_documentacao.py`; os ficheiros ficam em `backend/material_portais/`.
+- **Sempre actualizada:** `docs/manuais/actualizar_documentacao.py` regera tudo com um comando, e o teste `test_documentacao_actualizada.py` impede publicar com a documentação atrasada (versão, menus, descrições, PDF e Word).

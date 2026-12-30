@@ -55,11 +55,11 @@ $pySige = Join-Path $PSScriptRoot "..\backend\venv\Scripts\python.exe"
 if (Test-Path $pySige) {
     Write-Host "  Verificando a Sintese dos portais..." -ForegroundColor Blue
     Push-Location (Join-Path $PSScriptRoot "..\backend")
-    & $pySige -m pytest tests/test_sintese_portais.py -q
+    & $pySige -m pytest tests/test_sintese_portais.py tests/test_documentacao_actualizada.py -q
     $resultadoSintese = $LASTEXITCODE
     Pop-Location
     if ($resultadoSintese -ne 0) {
-        Write-Host "  ERRO: a Sintese dos portais esta desactualizada. Ver .claude\skills\dashboard-portais\SKILL.md" -ForegroundColor Red
+        Write-Host "  ERRO: Sintese dos portais ou documentacao desactualizada. Ver as skills dashboard-portais e material-portais" -ForegroundColor Red
         exit 1
     }
 }

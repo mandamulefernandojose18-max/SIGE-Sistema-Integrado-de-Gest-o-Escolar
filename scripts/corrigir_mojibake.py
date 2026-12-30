@@ -83,7 +83,9 @@ def corrigir_texto(texto):
 
 def ficheiros():
     for base, dirs, nomes in os.walk(RAIZ):
-        dirs[:] = [d for d in dirs if d not in IGNORAR_DIRS]
+        # .claude/worktrees: copias de trabalho de outros ramos, nao fazem parte do que se publica
+        dirs[:] = [d for d in dirs if d not in IGNORAR_DIRS
+                   and not (d == 'worktrees' and os.path.basename(base) == '.claude')]
         for n in nomes:
             if os.path.splitext(n)[1].lower() in EXTENSOES:
                 p = os.path.join(base, n)

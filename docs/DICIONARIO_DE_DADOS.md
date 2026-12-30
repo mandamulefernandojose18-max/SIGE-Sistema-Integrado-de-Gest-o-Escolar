@@ -1,7 +1,7 @@
 # 🗄️ Dicionário de Dados e Modelos do Sistema — SIGE (v2.5.0)
 
 > **Documento de Especificação Técnica do Banco de Dados Relacional**  
-> **Motor:** PostgreSQL 16 (Produção com RLS) / SQLite3 (Desenvolvimento)  
+> **Motor:** PostgreSQL 17 (Produção com RLS) / SQLite3 (Desenvolvimento)  
 > **ORM:** Django 5.1 ORM (`models.Model`)  
 > **Padrão de Nomenclatura:** Tabelas com prefixo canónico `sige_*`, chaves primárias UUID v4, chaves estrangeiras explícitas e constraints compostas.
 

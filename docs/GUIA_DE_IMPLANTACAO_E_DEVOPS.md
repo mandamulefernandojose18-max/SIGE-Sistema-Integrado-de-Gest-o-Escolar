@@ -80,7 +80,7 @@ docker compose up -d --build
 ```
 
 ### Contentores Orquestrados:
-1. `sige_postgres`: Base de dados PostgreSQL 16 Alpine na porta `5432`.
+1. `sige_postgres`: Base de dados PostgreSQL 17 Alpine na porta `5432`.
 2. `sige_backend`: Aplicação Django WSGI / Gunicorn na porta `8000`.
 3. `sige_frontend`: Servidor Web Nginx Alpine servindo a SPA nas portas `80`, `443` e `5173`.
 4. `sige_pgadmin`: Interface administrativa para inspeção do banco na porta `5050`.

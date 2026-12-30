@@ -17,6 +17,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.platypus import PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle
 
+import manifesto
+from conteudo_portais import DESCRICOES
 from gerar_material import AZUL, CINZA, DOURADO, TEXTO, ZEBRA, estilo  # também regista a Times New Roman
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -222,9 +224,21 @@ def gerar_docx(md, destino):
     d.save(destino)
 
 
+def anexo_paginas():
+    """Anexo tirado dos menus reais: nenhuma página fica de fora da documentação."""
+    nomes = {'painel-superadmin': 'Super Administrador', 'painel-escola': 'Gestão da Escola', 'painel-direcao': 'Direcção',
+             'painel-pedagogico': 'Pedagógico', 'painel-secretaria': 'Secretaria', 'painel-professor': 'Professor',
+             'painel-aluno': 'Aluno e Encarregado', 'painel-financeiro': 'Financeiro'}
+    saida = ['', '## Anexo: páginas de cada portal', '']
+    for painel, paginas in manifesto.menus().items():
+        saida += [f'### Portal: {nomes.get(painel, painel)}', '', '| Página | Para que serve |', '|---|---|']
+        saida += [f'| {titulo} | {DESCRICOES.get(i, "")} |' for i, titulo in paginas] + ['']
+    return '\n'.join(saida)
+
+
 if __name__ == '__main__':
     SAIDA.mkdir(parents=True, exist_ok=True)
-    md = limpar(ORIGEM.read_text(encoding='utf-8'))
+    md = limpar(ORIGEM.read_text(encoding='utf-8').replace('\r\n', '\n') + anexo_paginas())
     gerar_pdf(md, SAIDA / 'Documentacao_SIGE.pdf')
     gerar_docx(md, SAIDA / 'Documentacao_SIGE.docx')
     print('Documentação gerada em', SAIDA)

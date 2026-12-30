@@ -1,41 +1,50 @@
 ---
 name: material-portais
-description: Usar SEMPRE que o utilizador pedir documentos, cartazes, manuais, roteiros ou material de divulgação/formação sobre o SIGE e os seus portais, ou quando um menu ou funcionalidade mudar e o material em docs/manuais/ tiver de ser actualizado. Gera roteiro rápido e cartaz A3 por portal, com simulação em computador e telemóvel.
+description: Usar SEMPRE, em TODA a actualização do SIGE (funcionalidade, página, menu, perfil, API, regra de negócio, modelo de dados, infra-estrutura ou nova versão), antes do commit e do deploy, e também quando pedirem manuais, cartazes, roteiros ou documentação. Actualiza toda a documentação (docs/, PDF, Word, roteiros, cartazes, Assistente). Regra inquebrável, verificada por teste que bloqueia o deploy.
 ---
 
-# Material explicativo dos portais
+# Documentação sempre actualizada
 
-Os PDF e o Word ficam em `backend/material_portais/` e **só o Super Administrador** os descarrega (página Manuais & Documentação, API `/api/v1/material-portais/`). Nunca os pôr no frontend público nem abri-los a outro perfil.
+Uma alteração só está pronta quando a documentação a descreve. `backend/tests/test_documentacao_actualizada.py`
+falha se ficar atrasada, e o `sige-git-deploy.ps1` não publica.
 
-## Ficheiros (`docs/manuais/`)
+## Em cada actualização (por esta ordem)
 
-| Ficheiro | Papel |
+1. **Ver o que mudou** (`git diff`), e procurar em `docs/` o que isso torna falso: `grep` pelo nome da página, do
+   endpoint, do modelo ou do valor antigo em **todos** os `.md`. Corrigir a frase antiga; não basta acrescentar no fim.
+2. **Manuais por tema**, quando afectados: `DOCUMENTACAO_COMPLETA_DO_SISTEMA.md` (sempre), `README.md`,
+   catálogo da API (endpoint), `DICIONARIO_DE_DADOS.md` (modelo/migração), `ARQUITETURA_E_SEGURANCA.md`
+   (permissões, multi-tenant), `GUIA_DE_IMPLANTACAO_E_DEVOPS.md` (infra/deploy).
+3. **Versão nova:** actualizar «Versão do Sistema» e o título, e escrever uma secção `## <o que é> (vX.Y.Z)` com o
+   que mudou, para quem e onde se encontra.
+4. **Página ou menu novo/mudado:** descrição em `docs/manuais/conteudo_portais.py` (`DESCRICOES`; destaques e
+   tarefas do portal se mudarem). Skill `dashboard-portais` para a Síntese.
+5. **Assistente Virtual:** `backend/apps/assistente/guias.py` e `modulos.py`.
+6. **Gerar tudo, um só comando:**
+   `backend\venv\Scripts\python.exe docs\manuais\actualizar_documentacao.py`
+   (`--so-documentacao` se só o texto mudou).
+7. **Conferir:** abrir os PDF afectados (nada cortado nem sobreposto) e correr
+   `pytest tests/test_documentacao_actualizada.py tests/test_sintese_portais.py`.
+8. **Comitar** `docs/` e `backend/material_portais/` **na mesma alteração** que o código.
+
+Nunca «resolver» o teste mudando só o manifesto à mão ou retirando o teste.
+
+## Regras do material
+
+- Só o **Super Administrador** descarrega (página Manuais & Documentação, API `/api/v1/material-portais/`). Nunca pôr
+  os ficheiros no frontend público nem abri-los a outro perfil.
+- A correcção automática de provas é **só de escolha múltipla**; dizê-lo sempre que se falar dela.
+- Sem dados fictícios: os ecrãs são captados do frontend real com uma API local vazia. Nunca endereços IP.
+- Pasta partilhada por vários chats: comitar só os próprios ficheiros. Os ecrãs captam o que está na pasta, por isso
+  gerar a partir de uma cópia limpa (`git worktree`) se houver trabalho alheio por publicar.
+
+## Ficheiros
+
+| Ficheiro | Para quê |
 |---|---|
-| `capturar_ecras.js` | Capta PC, telemóvel e menu de cada portal em `ecras/`, e a lista real de menus (`*_menu.json`). |
-| `conteudo_portais.py` | Todos os textos: entrada, tarefas, problemas, destaques do cartaz, descrição de cada menu. |
-| `gerar_material.py` | Desenha os PDF (`backend/material_portais/<portal>/`). |
-| `gerar_documentacao.py` | `docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md` em PDF e Word. |
-
-## Passos
-
-```powershell
-node docs\manuais\capturar_ecras.js
-```
-
-```powershell
-backend\venv\Scripts\python.exe docs\manuais\gerar_material.py
-```
-
-1. Capturar (aceita o nome de um portal como argumento, ex.: `professor`). Precisa do Edge e de Node 22+; os ficheiros de CDN precisam de Internet.
-2. Actualizar `conteudo_portais.py`. Um menu novo sem descrição em `DESCRICOES` faz o gerador parar com `KeyError`: escrever a descrição.
-3. Gerar (roteiros e cartazes; depois a documentação).
-4. **Ver as páginas** (converter com `pymupdf` em imagens) antes de entregar: sem texto cortado, sem títulos soltos no fundo da página, sem páginas quase vazias, cartaz sem vazios.
-
-## Regras
-
-- Os textos saem dos guias do Assistente (`backend/apps/assistente/guias.py`) e dos ecrãs em `frontend/`. Não inventar passos, botões nem regras; confirmar no código o que houver em dúvida.
-- **Correcção de provas:** dizer sempre que a correcção automática é **só de escolha múltipla** (na Folha de Resposta do sistema); nas perguntas abertas é o professor que atribui os pontos. Vale para cartaz, roteiro, tabela de menus e qualquer apresentação.
-- Simulação: só com o frontend real e a API local vazia do `capturar_ecras.js`. Nunca usar produção, contas reais, palavras-passe nem dados fictícios. Dizer no documento que é uma simulação sem registos.
-- PDF: cumprir `docs/REGRAS_EXCEL_E_PDF.md`. Endereço: apenas `https://sigesaas.duckdns.org/`; nunca IPs.
-- O Super Administrador fica em `superadmin_uso_interno/` e não se distribui às escolas.
-- O trabalho no material não muda o sistema: commit só dos ficheiros deste material (`git add docs/manuais backend/material_portais .claude/skills/material-portais`), nunca `git add .`, porque a pasta é partilhada com outros chats.
+| `docs/manuais/actualizar_documentacao.py` | O comando único. |
+| `docs/manuais/capturar_ecras.js` | Ecrãs de PC e telemóvel (`ecras/`, não se comitam). |
+| `docs/manuais/conteudo_portais.py` | Textos e descrições por portal. |
+| `docs/manuais/gerar_material.py` | Roteiros e cartazes (`backend/material_portais/<portal>/`). |
+| `docs/manuais/gerar_documentacao.py` | Documentação em PDF e Word, com anexo tirado dos menus reais. |
+| `docs/manuais/manifesto.py` | Estado (versão, texto, descrições, menus) que o teste compara. |

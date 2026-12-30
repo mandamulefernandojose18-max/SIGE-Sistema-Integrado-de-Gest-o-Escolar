@@ -42,7 +42,7 @@ flowchart TD
     end
 
     subgraph Persistencia ["Camada de Persistência Relacional"]
-        DB[("PostgreSQL 16 (Produção com RLS) / SQLite3 (Dev)")]
+        DB[("PostgreSQL 17 (Produção com RLS) / SQLite3 (Dev)")]
     end
 
     UI_Login --> Nginx
@@ -89,7 +89,7 @@ $$\text{nota.escola\_id} = \text{aluno.escola\_id} = \text{disciplina.escola\_id
 Se qualquer objeto pertencer a outra escola, uma exceção `CrossTenantViolation` é imediatamente lançada, abortando a transação.
 
 ### 2.4. Row-Level Security (RLS) no PostgreSQL
-Em produção com PostgreSQL 16 (`backend/supabase_schema_rls.sql`), a segurança é reforçada ao nível do próprio motor SQL:
+Em produção com PostgreSQL 17 (`backend/supabase_schema_rls.sql`), a segurança é reforçada ao nível do próprio motor SQL:
 - Habilita-se `ROW LEVEL SECURITY` em todas as tabelas `sige_*`.
 - Políticas SQL garantem que qualquer comando `SELECT`, `INSERT`, `UPDATE` ou `DELETE` filtre automaticamente por `escola_id = auth.user_escola_id()`, a menos que `auth.is_superadmin()` seja verdadeiro.
 
