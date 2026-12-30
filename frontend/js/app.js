@@ -2552,7 +2552,7 @@ const INFO_PAINEIS = {
     badgeText: 'FINANÇAS'
   },
   'painel-escola': {
-    titulo: 'Gestão Escolar Integrada',
+    titulo: 'Sistema Informático de Gestão Escolar Integrada e Monitoria Académica',
     subtitulo: 'Administração e Gestão da Escola',
     icone: 'bi-building',
     badgeClass: 'bg-primary',

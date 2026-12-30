@@ -17,7 +17,7 @@
     alvo.innerHTML =
       '<a class="salta" href="#conteudo">Saltar para o conteúdo</a>' +
       '<nav class="navbar navbar-expand-lg site-nav" aria-label="Navegação principal"><div class="container">' +
-      '<a class="navbar-brand" href="/"><img src="/img/logo-sigeima.png" alt="" width="36" height="36"><span>SIGEIMA</span></a>' +
+      '<a class="navbar-brand" href="/"><img src="/img/logo-sigeima.png" alt="" width="36" height="36"><span>SIGEIMA<small>Sistema Informático de Gestão Escolar Integrada e Monitoria Académica</small></span></a>' +
       '<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuSite" aria-controls="menuSite" aria-expanded="false" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>' +
       '<div class="collapse navbar-collapse" id="menuSite"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">' +
       PAGINAS.map(function (p) { return '<li class="nav-item"><a class="nav-link' + (p.id === atual ? ' active' : '') + '"' + (p.id === atual ? ' aria-current="page"' : '') + ' href="' + p.href + '">' + p.texto + '</a></li>'; }).join('') +

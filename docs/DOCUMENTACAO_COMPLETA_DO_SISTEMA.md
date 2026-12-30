@@ -26,6 +26,8 @@ Todos os ficheiros com o nome antigo passaram a «sigeima»: a documentação ex
 
 Mantêm-se os identificadores internos do servidor (pasta `/var/www/sige`, contentores, base de dados e volumes `sige_*`), as variáveis `SIGE_*`, os dados guardados no navegador `sige_*` e as migrações já aplicadas: renomeá-los arriscaria dados.
 
+O nome completo, «Sistema Informático de Gestão Escolar Integrada e Monitoria Académica», aparece por baixo da sigla na barra lateral, nas páginas públicas e nos documentos abertos no navegador. Voltou a usar-se o logótipo azul; o de fundo branco fica em `docs/logotipos/arquivo/sigeima-branco/`.
+
 ## Moeda escrita como MZN em todo o sistema (v2.21.2)
 
 Os valores em dinheiro passam a ser escritos em MZN (antes MT) em todo o sistema: inscrições online, despesas, Prompt Gateway, recibos, Boletim de Inscrição, documentos Word, PDF e Excel e mensagens do servidor. O MT das notas (Média Trimestral) não muda.

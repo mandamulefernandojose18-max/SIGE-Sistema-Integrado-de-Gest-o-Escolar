@@ -395,7 +395,7 @@ function gerarHtmlPaginaPrompt(conteudoTexto, utilizador) {
       <img src="/icons/icon-192.png" alt="SIGEIMA" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px;">
       <div>
         <span class="d-block" style="line-height: 1.1;">SIGEIMA</span>
-        <small style="font-size: 0.7rem; color: #94a3b8; font-weight: 400;">Gestão Escolar</small>
+        <small style="font-size: 0.7rem; color: #94a3b8; font-weight: 400; display: block; line-height: 1.25;">Sistema Informático de Gestão Escolar Integrada e Monitoria Académica</small>
       </div>
     </div>
     <nav class="nav flex-column pb-4 mt-2">
