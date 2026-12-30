@@ -4,5 +4,5 @@
     <color name="barra_estado">#1E3A8A</color>
     <color name="barra_navegacao">#0F172A</color>
     <color name="fundo_arranque">#051A18</color>
-    <color name="fundo_icone">#0B3C66</color>
+    <color name="fundo_icone">#FFFFFF</color>
 </resources>
