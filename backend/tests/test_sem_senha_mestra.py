@@ -30,7 +30,7 @@ def test_conta_continua_a_entrar_com_a_sua_propria_senha(admin_escola):
 def test_seed_nao_cria_superadmin_com_senha_fixa(db, monkeypatch):
     monkeypatch.delenv('SUPERADMIN_PASSWORD', raising=False)
     call_command('seed', stdout=StringIO())
-    sa = Usuario.objects.get(email='mandamulefj@sige.com')
+    sa = Usuario.objects.get(email='mandamulefj@sigeima.com')
     assert sa.role == 'SUPERADMIN'
     assert not sa.has_usable_password()
     assert not sa.check_password(SENHA_EXPOSTA)
@@ -39,7 +39,7 @@ def test_seed_nao_cria_superadmin_com_senha_fixa(db, monkeypatch):
 def test_seed_nao_repoe_senha_de_conta_existente(db, monkeypatch):
     monkeypatch.delenv('SUPERADMIN_PASSWORD', raising=False)
     call_command('seed', stdout=StringIO())
-    sa = Usuario.objects.get(email='mandamulefj@sige.com')
+    sa = Usuario.objects.get(email='mandamulefj@sigeima.com')
     sa.set_password('MinhaNovaSenhaForte1')
     sa.save()
     call_command('seed', stdout=StringIO())  # reinício do contentor
@@ -50,11 +50,11 @@ def test_seed_nao_repoe_senha_de_conta_existente(db, monkeypatch):
 def test_seed_usa_superadmin_password_do_ambiente_e_rejeita_curta(db, monkeypatch):
     monkeypatch.setenv('SUPERADMIN_PASSWORD', 'curta')
     call_command('seed', stdout=StringIO())
-    assert not Usuario.objects.get(email='mandamulefj@sige.com').has_usable_password()
+    assert not Usuario.objects.get(email='mandamulefj@sigeima.com').has_usable_password()
 
     monkeypatch.setenv('SUPERADMIN_PASSWORD', 'SenhaDoAmbiente-2026!')
     call_command('seed', stdout=StringIO())
-    assert Usuario.objects.get(email='mandamulefj@sige.com').check_password('SenhaDoAmbiente-2026!')
+    assert Usuario.objects.get(email='mandamulefj@sigeima.com').check_password('SenhaDoAmbiente-2026!')
 
 
 def test_auditoria_lista_e_neutraliza_contas_com_senha_exposta(db):

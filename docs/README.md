@@ -69,7 +69,7 @@ Ao executar o comando de semeadura de dados no ambiente de testes (`python manag
 
 | Perfil Institucional | Identificador de Acesso | Palavra-passe | Contexto |
 | :--- | :--- | :--- | :--- |
-| **SuperAdmin Master SaaS** | `mandamulefj.@sige.com` | `Admin@123` | Gestão Global da Plataforma SaaS |
+| **SuperAdmin Master SaaS** | `mandamulefj@sigeima.com` | (não publicada) | Gestão Global da Plataforma SaaS |
 | **Director da Escola** | `GD0808S0001` *(ou `director@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga |
 | **Director Adjunto Pedagógico (DAP)** | `DP0808S0001` *(ou `dap@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga |
 | **Chefe da Secretaria** | `SECR0808S0001` *(ou `secretaria@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga |

@@ -37,19 +37,18 @@ class Command(BaseCommand):
             senha_env = ''
 
         super_admins = [
-            {'email': 'mandamulefj@sige.com', 'nome': 'Eng. Fernando Mandamule'},
+            {'email': 'mandamulefj@sigeima.com', 'nome': 'Eng. Fernando Mandamule'},
             {'email': 'admin.master@sige.com', 'nome': 'Eng. Fernando Mandamule (Master)'},
         ]
         for sa in super_admins:
-            email_valido = sa['email'].replace('.@sige.com', '@sige.com')
-            try:
-                conta_antiga = Usuario.objects.filter(email='mandamulefj.@sige.com').first()
-                if conta_antiga and email_valido == 'mandamulefj@sige.com':
-                    conta_antiga.email = 'mandamulefj@sige.com'
-                    conta_antiga.username = 'mandamulefj@sige.com'
+            email_valido = sa['email']
+            # A conta principal mudou de endereço: renomeia a antiga (mantém a senha) em vez de criar outra.
+            if email_valido == 'mandamulefj@sigeima.com' and not Usuario.objects.filter(email=email_valido).exists():
+                conta_antiga = Usuario.objects.filter(email__in=['mandamulefj@sige.com', 'mandamulefj.@sige.com']).first()
+                if conta_antiga:
+                    conta_antiga.email = email_valido
+                    conta_antiga.username = email_valido
                     conta_antiga.save()
-            except Exception:
-                pass
 
             u = Usuario.objects.filter(email=email_valido).first()
             nova = u is None

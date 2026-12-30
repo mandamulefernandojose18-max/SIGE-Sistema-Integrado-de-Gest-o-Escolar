@@ -1392,7 +1392,7 @@ sige
 ### 11.2 Contas de Demonstração Criadas pelo Comando `seed`
 | Perfil / Papel | Identificador (E-mail ou Código Oficial) | Palavra-passe | Instituição / Contexto |
 | :--- | :--- | :--- | :--- |
-| **SuperAdmin Master SaaS** | `mandamulefj.@sige.com` | `Admin@123` | Gestão Global SaaS (todas as escolas) |
+| **SuperAdmin Master SaaS** | `mandamulefj@sigeima.com` | (não publicada) | Gestão Global SaaS (todas as escolas) |
 | **Director da Escola** | `GD0808S0001` *(ou `director@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga (`0808S0001`) |
 | **Director Adjunto Pedagógico (DAP)** | `DP0808S0001` *(ou `dap@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga (`0808S0001`) |
 | **Chefe da Secretaria** | `SECR0808S0001` *(ou `secretaria@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga (`0808S0001`) |

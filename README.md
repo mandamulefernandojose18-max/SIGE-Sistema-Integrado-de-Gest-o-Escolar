@@ -116,7 +116,7 @@ npm start
 
 | Perfil / Cargo | Identificador (Código Oficial ou E-mail) | Palavra-passe | Instituição / Escopo |
 | :--- | :--- | :--- | :--- |
-| **SuperAdmin (Master SaaS)** | `mandamulefj.@sige.com` | `Admin@123` | Governação Global SaaS (todas as escolas) |
+| **SuperAdmin (Master SaaS)** | `mandamulefj@sigeima.com` | (não publicada) | Governação Global SaaS (todas as escolas) |
 | **Director da Escola** | `GD0808S0001` *(ou `director@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga (`0808S0001`) |
 | **Director Adjunto Pedagógico** | `DP0808S0001` *(ou `dap@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga (`0808S0001`) |
 | **Chefe da Secretaria** | `SECR0808S0001` *(ou `secretaria@massinga.edu.mz`)* | `Massinga@2026` | Escola Secundária de Massinga (`0808S0001`) |

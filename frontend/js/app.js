@@ -19678,7 +19678,7 @@ async function descarregarExtratoEscolaSuperAdmin(escolaId) {
         <div class="row text-center pt-4 border-top small">
           <div class="col-6">
             <p class="mb-0 border-top pt-2 mx-4 fw-bold">O Engenheiro do Sistema (SuperAdmin)</p>
-            <small class="text-muted">mandamulefj.@sige.com</small>
+            <small class="text-muted">mandamulefj@sigeima.com</small>
           </div>
           <div class="col-6">
             <p class="mb-0 border-top pt-2 mx-4 fw-bold">A Direcção da Escola</p>

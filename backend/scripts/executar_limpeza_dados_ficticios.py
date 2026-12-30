@@ -93,7 +93,7 @@ with transaction.atomic():
         print(f"    - Utilizador 'mandamulefernandojose18@gmail.com': '{nome_antigo}' -> '{u_fernando.nome}'.")
 
     # SuperAdmins oficiais
-    for sa_email in ['mandamulefj@sige.com', 'admin.master@sige.com']:
+    for sa_email in ['mandamulefj@sigeima.com', 'admin.master@sige.com']:
         sa = Usuario.objects.filter(email=sa_email).first()
         if sa and sa.nome != 'Eng. Fernando Mandamule':
             sa.nome = 'Eng. Fernando Mandamule'
