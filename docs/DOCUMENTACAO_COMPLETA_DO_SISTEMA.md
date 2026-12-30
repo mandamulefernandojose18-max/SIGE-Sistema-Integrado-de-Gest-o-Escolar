@@ -2,7 +2,7 @@
 ### Sistema Integrado de Gestão Escolar — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.16.0`  
+> **Versão do Sistema:** `2.17.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -2773,3 +2773,18 @@ No Painel, os antigos gráficos de género e de receitas por mês dão lugar aos
 - **Aviso «Horário actualizado»** nos portais afectados quando o horário em vigor muda.
 
 Detalhe no «Módulo 23: Horários Escolares Semanais».
+
+## Plano de Alunos e Turmas (v2.17.0) — `#view-plano-alunos`
+
+Só a Direcção da escola (Administrador e Director). Prevê o ano lectivo seguinte ao «Ano de partida».
+
+**Cálculo por classe:** previstos = transitam da classe anterior + repetem + novos ingressos, descontado o abandono.
+- Aluno com resultado já lançado conta por esse resultado; os restantes pela taxa da classe e do género: resultados lançados dos últimos 3 anos, depois cadernetas do ano (média do aluno), depois média da escola; sem nada, 100 % com o aviso «Sem histórico». Mínimo de 5 alunos para a taxa ser usada.
+- Abandono: alunos do ano de partida que já não estão activos.
+- Novos ingressos: alunos cujo primeiro ano é o de partida (sem anos anteriores no sistema, só nas classes de entrada).
+- 2.º Ciclo: o aluno mantém a Secção / Área; quem vem da 9.ª ou é novo reparte-se pela distribuição actual ou pela definida em Ajustes.
+- Turmas = previstos ÷ alunos por turma (padrão 50), arredondado para cima, sem misturar áreas. Salas = turmas ÷ turnos. Professores = rácio actual professor/turma.
+
+**Ecrã:** Distribuição (classe, área, M, F, turmas e diferença face às actuais), Ajustes (aprovação, abandono, novos M/F, lotação e % por área), Cenários (Prudente, Esperado, Elevado: ∓10 % nos ingressos e ∓5 pontos na aprovação), Gráfico e Previsto × Real quando o ano planeado chega. Guardar, Aprovar (registado na auditoria), PDF e Excel.
+
+**API:** `GET|PUT /api/v1/percurso/plano-alunos/`, `POST .../calcular/`, `POST .../aprovar/`, `GET .../exportar/?formato=pdf|xlsx`. Tabela `sige_planos_alunos` (um plano por escola e ano). Código: `apps/percurso/plano_motor.py`, `plano_views.py`, `plano_export.py`. Testes: `tests/test_plano_alunos.py`.

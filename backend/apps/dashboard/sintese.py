@@ -20,7 +20,7 @@ _GESTAO = (
     'calendario turmas horarios professores coordenadores-pedagogicos atribuicoes-cargos regras-pedagogicas '
     'plano-curricular desbloqueio caderneta pautas exames calendario-exames provas-anti-ia folha-resposta '
     'estatisticas-aproveitamento estatistica-inicio-turma estatistica-inicio-classe estatistica-inicio-escola '
-    'material-escolar sumarios planos-de-aula alunos inscricoes-online percurso presencas transferencias certificados ocorrencias '
+    'material-escolar sumarios planos-de-aula alunos inscricoes-online percurso plano-alunos presencas transferencias certificados ocorrencias '
     'impressao pagamentos contas-pagamento despesas comunicados crm assistente assistente-relatorio prontidao'
 )
 
@@ -419,6 +419,13 @@ def i_percurso(c):
     return [v('Matrículas do ano', matriculas.count()), v('Sem resultado', len(pendentes(c.escola, c.ano)))]
 
 
+def i_plano_alunos(c):
+    p = c.da_escola('percurso', 'PlanoAlunos', ano_base=c.ano).first()
+    totais = (p.resultado or {}).get('totais', {}) if p else {}
+    return [v('Alunos previstos', totais.get('total', 0)), v('Turmas previstas', totais.get('turmas', 0)),
+            v('Por aprovar', 1 if p and p.estado == 'RASCUNHO' else 0, 'alerta')]
+
+
 def i_presencas(c):
     qs = c.da_escola('alunos', 'PresencaAluno', data__year=c.ano_civil)
     if c.e_professor:
@@ -608,7 +615,7 @@ INDICADORES = {
     'estatistica-pedagogica': i_estatistica, 'estatistica-inicio-turma': i_inicio_turma,
     'estatistica-inicio-classe': i_inicio_classe, 'estatistica-inicio-escola': i_inicio_escola,
     'material-escolar': i_material, 'sumarios': i_sumarios, 'planos-de-aula': i_planos_de_aula, 'alunos': i_alunos,
-    'inscricoes-online': i_inscricoes_online, 'percurso': i_percurso, 'presencas': i_presencas, 'transferencias': i_transferencias,
+    'inscricoes-online': i_inscricoes_online, 'percurso': i_percurso, 'plano-alunos': i_plano_alunos, 'presencas': i_presencas, 'transferencias': i_transferencias,
     'certificados': i_certificados, 'termos-exame': i_termos, 'guias-marcha': i_guias, 'ocorrencias': i_ocorrencias,
     'impressao': i_impressao, 'pagamentos': i_pagamentos, 'contas-pagamento': i_contas, 'despesas': i_despesas,
     'comunicados': i_comunicados, 'crm': i_crm, 'assistente': i_assistente, 'assistente-relatorio': i_relatorio_assistente,

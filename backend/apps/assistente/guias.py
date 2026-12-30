@@ -334,6 +334,15 @@ GUIAS = [
               'Carga horária PDF e Excel (Direcção e área pedagógica) lista cada professor com disciplina, classe, turma, tempos por semana, o que está no horário (aprovado ou rascunho, conforme a Versão) e o total. '
               'A Secretaria consulta e exporta em PDF e Excel; o professor vê o seu horário completo '
               'e o aluno o da sua turma, ambos em PDF. Quando o horário aprovado muda, os portais afectados recebem o aviso «Horário actualizado».'},
+    {'id': 'plano_alunos', 'destino': 'plano-alunos', 'rotulo': 'Abrir Plano de Alunos e Turmas',
+     'chaves': [' plano de alunos', ' previsao de alunos', ' prever alunos', ' prever o numero de alunos', ' alunos do proximo ano',
+                ' alunos para o ano seguinte', ' prever turmas', ' numero de turmas do proximo ano', ' plano de turmas'],
+     'texto': 'Em Plano de Alunos e Turmas (só a Direcção) prevê-se o ano seguinte por classe, género e, no 2.º Ciclo, por Secção / Área, com o número de turmas, salas e professores. '
+              'Em cada classe: transitam os aprovados da classe anterior, repetem os reprovados e entram os novos ingressos, descontado o abandono. Quem já tem resultado lançado conta por ele; '
+              'os restantes pela taxa da classe (resultados lançados dos últimos 3 anos; sem eles, as cadernetas; sem elas, a média da escola; sem nada, 100 %, assinalado «Sem histórico»). '
+              'Em Ajustes a Direcção muda a aprovação, o abandono, os novos ingressos, os alunos por turma e a repartição por área (campo vazio = valor calculado, mostrado a cinzento), '
+              'carrega em Calcular, depois em Guardar e Aprovar. Os cenários Prudente e Elevado variam os novos ingressos em 10 % e a aprovação em 5 pontos. '
+              'Turmas = previstos a dividir pelos alunos por turma, arredondado para cima, sem misturar áreas. Exporta em PDF e Excel, e no ano planeado mostra Previsto × Real.'},
     {'id': 'sumarios', 'destino': 'sumarios', 'rotulo': 'Abrir Planos de Aula & Sumários',
      'chaves': [' plano de aula', ' planos de aula', ' sumario', ' sumarios'],
      'texto': 'Em Planos de Aula & Sumários o professor submete planos quinzenais ou mensais e regista o sumário diário de cada aula por disciplina e turma; a revisão e o parecer são do DAP. '
@@ -601,6 +610,7 @@ NAVEGACAO = {
     'sumarios': ('Planos de Aula & Sumários', [' sumarios', ' planos de aula']),
     'planos-de-aula': ('Planos de Aula (Word e PDF)', [' plano de aula word', ' plano de aula pdf']),
     'percurso': ('Percurso & Matrícula por Ano', [' percurso', ' renovar matricula']),
+    'plano-alunos': ('Plano de Alunos e Turmas', [' plano de alunos', ' previsao de alunos']),
     'material-escolar': ('o Material Escolar', [' material escolar', ' manuais']),
     'estatisticas-aproveitamento': ('a Estatística de Aproveitamento', [' estatistica', ' estatisticas']),
     'atribuicoes-cargos': ('Cadastro de (DT, DC, Delegado) e suas Actividades', [' actividades dos cargos', ' atividades dos cargos', ' cadastro de dt', ' suas actividades']),

@@ -2785,6 +2785,16 @@ const MENUS_POR_PAINEL = {
   }
 });
 
+// Plano de Alunos e Turmas (previsao do ano seguinte): so a Direccao da escola.
+['painel-direcao', 'painel-escola'].forEach(p => {
+  const menu = MENUS_POR_PAINEL[p];
+  if (menu && !menu.some(m => m.id === 'plano-alunos')) {
+    const idx = menu.findIndex(m => m.id === 'turmas');
+    const categoria = idx >= 0 ? menu[idx].categoria : menu[menu.length - 1].categoria;
+    menu.splice(idx >= 0 ? idx + 1 : menu.length, 0, { id: 'plano-alunos', titulo: 'Plano de Alunos e Turmas', icone: 'bi-graph-up-arrow text-primary', categoria });
+  }
+});
+
 // CRM Escolar: Direcção, Pedagógico (DAP) e Secretaria (a API só aceita estes perfis).
 ['painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-escola'].forEach(p => {
   const menu = MENUS_POR_PAINEL[p];
@@ -4739,7 +4749,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula', 'material-portais', 'inscricoes-online', 'horarios'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula', 'material-portais', 'inscricoes-online', 'horarios', 'plano-alunos'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4768,6 +4778,7 @@ async function navegarPara(viewId) {
   if (viewId === 'assistente-relatorio' && typeof window.relCarregar === 'function') window.relCarregar();
   if (viewId === 'material-portais') window.materialCarregar?.();
   if (viewId === 'horarios') window.horariosCarregar?.();
+  if (viewId === 'plano-alunos') window.planoAlunosCarregar?.();
   if (viewId === 'saas') {
     if (typeof carregarPainelSaaS === 'function') carregarPainelSaaS();
   }

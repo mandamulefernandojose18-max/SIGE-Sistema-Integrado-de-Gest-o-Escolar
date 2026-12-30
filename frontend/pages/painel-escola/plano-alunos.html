@@ -1,0 +1,59 @@
+<section id="view-plano-alunos" class="modulo-view p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+    <h3 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Plano de Alunos e Turmas <span id="plaAnoDestino" class="text-primary"></span></h3>
+    <span><span id="plaEstado" class="badge text-bg-secondary"></span> <span id="plaActualizado" class="small text-muted"></span></span>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold text-muted mb-1" for="plaAno">Ano de partida</label>
+          <select id="plaAno" class="form-select form-select-sm"></select></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold text-muted mb-1" for="plaCiclo">Ciclo</label>
+          <select id="plaCiclo" class="form-select form-select-sm"><option value="">Todos</option><option value="1">1º Ciclo</option><option value="2">2º Ciclo</option></select></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold text-muted mb-1" for="plaLotacao">Alunos por turma</label>
+          <input id="plaLotacao" type="number" min="10" max="200" class="form-control form-control-sm"></div>
+        <div class="col-6 col-md-1"><label class="form-label small fw-semibold text-muted mb-1" for="plaTurnos">Turnos</label>
+          <select id="plaTurnos" class="form-select form-select-sm"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+        <div class="col-12 col-md-5 d-flex flex-wrap gap-2 justify-content-md-end">
+          <button type="button" class="btn btn-sm btn-primary" id="plaCalcular"><i class="bi bi-calculator me-1"></i>Calcular</button>
+          <button type="button" class="btn btn-sm btn-outline-primary" id="plaGuardar"><i class="bi bi-save me-1"></i>Guardar</button>
+          <button type="button" class="btn btn-sm btn-success" id="plaAprovar"><i class="bi bi-patch-check me-1"></i>Aprovar</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-pla-exportar="pdf"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+          <button type="button" class="btn btn-sm btn-outline-success" data-pla-exportar="xlsx"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="plaVazio" class="alert alert-light border text-center d-none"></div>
+
+  <div id="plaConteudo">
+    <div class="row g-2 mb-3" id="plaCartoes"></div>
+
+    <ul class="nav nav-tabs mb-2" role="tablist">
+      <li class="nav-item"><button class="nav-link active" type="button" data-pla-aba="distribuicao">Distribuição</button></li>
+      <li class="nav-item"><button class="nav-link" type="button" data-pla-aba="ajustes">Ajustes</button></li>
+      <li class="nav-item"><button class="nav-link" type="button" data-pla-aba="cenarios">Cenários</button></li>
+      <li class="nav-item"><button class="nav-link" type="button" data-pla-aba="grafico">Gráfico</button></li>
+      <li class="nav-item d-none" id="plaAbaReal"><button class="nav-link" type="button" data-pla-aba="real">Previsto × Real</button></li>
+    </ul>
+
+    <div data-pla-painel="distribuicao">
+      <div class="table-responsive card border-0 shadow-sm mb-3"><table class="table table-sm table-hover align-middle text-center small mb-0" id="plaTabela"></table></div>
+      <div id="plaSugestoes" class="d-flex flex-column gap-1" style="max-height:14rem;overflow:auto"></div>
+    </div>
+    <div data-pla-painel="ajustes" class="d-none">
+      <div class="table-responsive card border-0 shadow-sm"><table class="table table-sm align-middle text-center small mb-0" id="plaAjustes"></table></div>
+    </div>
+    <div data-pla-painel="cenarios" class="d-none">
+      <div class="table-responsive card border-0 shadow-sm"><table class="table table-sm align-middle text-center mb-0" id="plaCenarios"></table></div>
+    </div>
+    <div data-pla-painel="grafico" class="d-none">
+      <div class="card border-0 shadow-sm p-3"><div style="height:320px"><canvas id="plaGrafico"></canvas></div></div>
+    </div>
+    <div data-pla-painel="real" class="d-none">
+      <div class="table-responsive card border-0 shadow-sm"><table class="table table-sm align-middle text-center mb-0" id="plaReal"></table></div>
+    </div>
+  </div>
+</section>

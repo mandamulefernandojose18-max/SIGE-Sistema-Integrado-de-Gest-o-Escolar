@@ -79,6 +79,7 @@ MENUS_NUCLEO = {
     'homologacao', 'turmas', 'professores', 'cadastro-professores', 'regras-pedagogicas', 'plano-curricular', 'desbloqueio',
     'caderneta', 'pautas', 'alunos', 'certificados', 'impressao', 'aluno-perfil', 'professor-perfil', 'guias-marcha', 'prontidao',
     'inscricoes-online',
+    'plano-alunos',
     # Só do Super Admin (não se aplicam às escolas)
     'saas', 'gestor-planos', 'administradores-escolas', 'pagamentos-saas', 'acessos',
 }

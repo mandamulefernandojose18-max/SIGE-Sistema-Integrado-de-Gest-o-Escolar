@@ -84,3 +84,24 @@ class ResultadoClasse(models.Model):
     @property
     def positivo(self):
         return self.resultado in self.POSITIVOS
+
+
+class PlanoAlunos(models.Model):
+    """Plano de alunos e turmas do ano seguinte: os ajustes da Direcção e a previsão tal como foi guardada."""
+    ESTADOS = [('RASCUNHO', 'Rascunho'), ('APROVADO', 'Aprovado')]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='planos_alunos')
+    ano_base = models.CharField(max_length=10)
+    ano_destino = models.CharField(max_length=10)
+    parametros = models.JSONField(default=dict, blank=True)
+    resultado = models.JSONField(default=dict, blank=True)
+    estado = models.CharField(max_length=10, choices=ESTADOS, default='RASCUNHO')
+    criado_por = models.CharField(max_length=255, blank=True, default='')
+    aprovado_por = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'sige_planos_alunos'
+        constraints = [models.UniqueConstraint(fields=['escola', 'ano_destino'], name='unique_plano_alunos_ano')]

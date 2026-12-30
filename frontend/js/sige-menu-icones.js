@@ -27,6 +27,7 @@
     'area-pedagogica': ['pedagogico', 'mortarboard-fill'],
     'turmas': ['pedagogico', 'grid-3x3-gap-fill'],
     'horarios': ['pedagogico', 'clock-history'],
+    'plano-alunos': ['pedagogico', 'graph-up-arrow'],
     'calendario': ['pedagogico', 'calendar3'],
     'aluno-calendario': ['pedagogico', 'calendar-week-fill'],
     'professores': ['pedagogico', 'person-video3'],

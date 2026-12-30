@@ -1,8 +1,12 @@
 from django.urls import path
 
-from . import views
+from . import plano_views, views
 
 urlpatterns = [
+    path('plano-alunos/', plano_views.PlanoAlunosView.as_view(), name='plano_alunos'),
+    path('plano-alunos/calcular/', plano_views.PlanoCalcularView.as_view(), name='plano_alunos_calcular'),
+    path('plano-alunos/aprovar/', plano_views.PlanoAprovarView.as_view(), name='plano_alunos_aprovar'),
+    path('plano-alunos/exportar/', plano_views.PlanoExportarView.as_view(), name='plano_alunos_exportar'),
     path('config/', views.ConfigView.as_view(), name='percurso_config'),
     path('historico/', views.AlunoCodigoView.as_view(), name='percurso_historico'),
     path('pendentes/', views.PendentesView.as_view(), name='percurso_pendentes'),

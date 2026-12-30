@@ -17,7 +17,7 @@ _DIRECCAO = {
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
     'coordenadores-pedagogicos', 'regras-pedagogicas', 'homologacao', 'funcionarios-secretaria', 'categorias-deficiencias',
     'prontidao',
-    'percurso', 'planos-de-aula', 'inscricoes-online',
+    'percurso', 'planos-de-aula', 'inscricoes-online', 'plano-alunos',
 }
 _PEDAGOGICO = {
     'estatisticas-aproveitamento', 'calendario', 'turmas', 'horarios', 'professores', 'atribuicoes-cargos', 'plano-curricular',

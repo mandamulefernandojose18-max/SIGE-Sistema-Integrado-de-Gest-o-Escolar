@@ -41,6 +41,7 @@ DESCRICOES = {
     'homologacao': 'Aprovar ou rejeitar o que os sectores submetem.',
     'calendario': 'Eventos do ano lectivo: testes, exames, conselhos e feriados.',
     'turmas': 'Turmas, capacidade e listas de alunos.',
+    'plano-alunos': 'Previsão de alunos e turmas do ano seguinte, por classe, género e área.',
     'horarios': 'Horários das turmas e professores: geração automática, aprovação, PDF, Excel e carga horária, conforme o perfil.',
     'professores': 'Docentes e atribuição de turmas e disciplinas.',
     'cadastro-professores': 'Fichas de todos os professores.',

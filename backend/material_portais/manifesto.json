@@ -1,6 +1,6 @@
 {
- "descricoes": "ad729345a141ece5ef5cc301845ee4155835820f6238d3ba9a74cccf0ed3ec7e",
- "documentacao": "ebc27fdf7bc55ab62e3d7d9da7a8c7514752c72457898c6a7592bf4a987bc584",
+ "descricoes": "a6592b111deecc8d9a22181d721a262d2ed8f3d5cb9866efa578c9078ecd4da5",
+ "documentacao": "72490c6d5790f2ebfdbd1ecb925bcfeda8f1182ead6c66456cf6c9972949ac89",
  "menus": {
   "painel-aluno": [
    "sintese",
@@ -26,6 +26,7 @@
    "homologacao",
    "calendario",
    "turmas",
+   "plano-alunos",
    "horarios",
    "professores",
    "coordenadores-pedagogicos",
@@ -72,6 +73,7 @@
    "homologacao",
    "calendario",
    "turmas",
+   "plano-alunos",
    "horarios",
    "professores",
    "coordenadores-pedagogicos",
@@ -224,5 +226,5 @@
    "material-portais"
   ]
  },
- "versao": "2.16.0"
+ "versao": "2.17.0"
 }

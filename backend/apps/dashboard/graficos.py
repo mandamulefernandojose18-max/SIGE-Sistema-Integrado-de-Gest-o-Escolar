@@ -137,7 +137,15 @@ def g_acessos(c):
                     [('Acessos', [acessos.filter(created_at__date=d).count() for d in dias])], unidade='acessos')
 
 
-_GESTAO = [g_alunos_classe, g_genero, g_aproveitamento, g_presencas, g_financas_mes, g_receitas_despesas, g_inscricoes]
+def g_plano_alunos(c):
+    """Plano guardado a partir do ano: alunos actuais e previstos por classe."""
+    p = c.da_escola('percurso', 'PlanoAlunos', ano_base=c.ano).first()
+    linhas = (p.resultado or {}).get('classes', []) if p else []
+    return _grafico('barras', 'Previsão de alunos do ano seguinte', [li['classe'] for li in linhas],
+                    [('Actual', [li['actual'] for li in linhas]), ('Previsto', [li['total'] for li in linhas])], unidade='alunos')
+
+
+_GESTAO = [g_alunos_classe, g_genero, g_aproveitamento, g_presencas, g_financas_mes, g_receitas_despesas, g_inscricoes, g_plano_alunos]
 
 GRAFICOS = {
     'painel-superadmin': [g_escolas, g_faturas, g_acessos],
