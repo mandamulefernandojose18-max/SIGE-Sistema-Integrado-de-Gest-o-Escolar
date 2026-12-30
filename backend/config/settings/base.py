@@ -196,6 +196,8 @@ REST_FRAMEWORK = {
         'login': os.environ.get('THROTTLE_LOGIN', '10/min'),
         'verificacao': os.environ.get('THROTTLE_VERIFICACAO', '30/min'),
         'contacto': os.environ.get('THROTTLE_CONTACTO', '5/hour'),
+        # Auto-inscrição pública: folgado para uma sala de informática (uma só origem), apertado para um robô.
+        'inscricao': os.environ.get('THROTTLE_INSCRICAO', '20/hour'),
         # Limites gerais anti-abuso (DDoS aplicacional): por IP (anónimos) e por utilizador autenticado.
         'anon': os.environ.get('THROTTLE_ANON', '120/min'),
         'user': os.environ.get('THROTTLE_USER', '1500/min'),

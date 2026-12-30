@@ -80,6 +80,12 @@
         <a href="javascript:void(0)" id="linkEsqueciSenha" class="lg-link">Esqueci a senha</a>
       </div>
 
+      <div class="text-center">
+        <button type="button" class="lg-link btn btn-link p-0" id="btnAutoInscricao" data-bs-toggle="modal" data-bs-target="#modalInscricaoPublica">
+          <i class="bi bi-person-plus"></i> Fazer Auto-Inscrição Online
+        </button>
+      </div>
+
       <button type="button" class="lg-instalar d-none" data-pwa-instalar><i class="bi bi-download"></i> Instalar aplicação</button>
 
       <p class="lg-rodape">&copy; 2026 SIGE &bull; Sistema Integrado de Gest&atilde;o Escolar</p>
@@ -111,6 +117,77 @@
   </div>
 </div>
 
+<!-- Auto-inscrição pública (lógica em js/inscricao-publica.js) -->
+<div class="modal fade" id="modalInscricaoPublica" tabindex="-1" aria-labelledby="inscTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold" id="inscTitulo">Auto-Inscrição Online</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <ul class="nav nav-pills nav-fill mb-3">
+          <li class="nav-item"><button type="button" class="nav-link active" data-bs-toggle="pill" data-bs-target="#inscNova">Nova inscrição</button></li>
+          <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#inscConsulta">Consultar pedido</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="inscNova">
+            <form id="inscForm" autocomplete="on" novalidate>
+              <div class="row g-2">
+                <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscProvincia">Província</label><select id="inscProvincia" class="form-select form-select-sm"></select></div>
+                <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscDistrito">Distrito</label><select id="inscDistrito" class="form-select form-select-sm" disabled></select></div>
+                <div class="col-12"><label class="form-label small fw-bold mb-1" for="inscEscola">Escola</label><select id="inscEscola" class="form-select form-select-sm" disabled></select></div>
+              </div>
+              <div class="alert alert-warning mt-3 mb-0 d-none" id="inscAviso" role="alert"></div>
+              <fieldset id="inscDados" class="d-none" disabled>
+                <div class="alert alert-info mt-3 mb-2 py-2 small" id="inscResumo"></div>
+                <div class="row g-2">
+                  <div class="col-md-5"><label class="form-label small fw-bold mb-1" for="inscClasse">Classe</label><select id="inscClasse" name="classe" class="form-select form-select-sm" required></select></div>
+                  <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="inscArea">Secção / Área</label><select id="inscArea" name="area" class="form-select form-select-sm" disabled></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1" for="inscTurno">Turno</label><select id="inscTurno" name="turno" class="form-select form-select-sm"><option value="MANHA">Manhã</option><option value="TARDE">Tarde</option><option value="NOITE">Noite</option></select></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscNome">Nome</label><input id="inscNome" name="nome" class="form-control form-control-sm" maxlength="255" autocomplete="given-name" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscApelido">Apelido</label><input id="inscApelido" name="apelido" class="form-control form-control-sm" maxlength="100" autocomplete="family-name" required></div>
+                  <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="inscGenero">Género</label><select id="inscGenero" name="genero" class="form-select form-select-sm" required><option value="">-- Escolha --</option><option value="F">Feminino</option><option value="M">Masculino</option></select></div>
+                  <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="inscNascimento">Data de nascimento</label><input type="date" id="inscNascimento" name="data_nascimento" class="form-control form-control-sm" required></div>
+                  <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="inscTipoDoc">Documento</label><select id="inscTipoDoc" name="tipo_documento" class="form-select form-select-sm"><option>Bilhete de Identidade</option><option>Passaporte</option><option>DIRE</option><option>Cédula Pessoal</option><option>Certidão de Nascimento</option></select></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscNumDoc">Número do documento</label><input id="inscNumDoc" name="numero_documento" class="form-control form-control-sm text-uppercase" maxlength="40" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscNuit">NUIT (opcional)</label><input id="inscNuit" name="nuit" class="form-control form-control-sm" inputmode="numeric" maxlength="9"></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscPai">Nome do pai</label><input id="inscPai" name="pai" class="form-control form-control-sm" maxlength="255"></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscMae">Nome da mãe</label><input id="inscMae" name="mae" class="form-control form-control-sm" maxlength="255"></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscEnc">Encarregado de educação</label><input id="inscEnc" name="nome_responsavel" class="form-control form-control-sm" maxlength="255" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="inscTel">Contacto (+258)</label><input type="tel" id="inscTel" name="contato_responsavel" class="form-control form-control-sm" placeholder="+258 8X XXX XXXX" maxlength="25" autocomplete="tel" required></div>
+                  <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="inscForma">Pagamento</label><select id="inscForma" name="forma_pagamento" class="form-select form-select-sm"><option value="PRESENCIAL">Presencial, na escola</option></select></div>
+                  <div class="col-md-4 insc-online d-none"><label class="form-label small fw-bold mb-1" for="inscMetodo">Forma</label><select id="inscMetodo" name="pagamento_metodo" class="form-select form-select-sm"></select></div>
+                  <div class="col-md-4 insc-online d-none"><label class="form-label small fw-bold mb-1" for="inscTransaccao">Referência da transacção</label><input id="inscTransaccao" name="pagamento_referencia" class="form-control form-control-sm" maxlength="100"></div>
+                  <div class="col-12 insc-online d-none"><div class="border rounded p-2 small" id="inscContas"></div></div>
+                  <input type="text" name="site" class="d-none" tabindex="-1" autocomplete="off" aria-hidden="true">
+                </div>
+                <div class="d-grid mt-3"><button type="submit" class="btn btn-success fw-bold" id="inscEnviar">Enviar pedido</button></div>
+              </fieldset>
+              <div class="alert alert-danger mt-2 mb-0 d-none" id="inscErro" role="alert"></div>
+            </form>
+            <div class="text-center py-3 d-none" id="inscFeito">
+              <div class="text-success fs-1"><i class="bi bi-check-circle-fill"></i></div>
+              <div class="fw-bold">Pedido enviado</div>
+              <div class="small text-muted">Referência do pedido</div>
+              <div class="fs-3 fw-bold font-monospace user-select-all" id="inscReferencia"></div>
+              <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="inscOutra">Nova inscrição</button>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="inscConsulta">
+            <form id="inscConsultaForm" class="row g-2 align-items-end" novalidate>
+              <div class="col-md-5"><label class="form-label small fw-bold mb-1" for="inscCRef">Referência</label><input id="inscCRef" class="form-control form-control-sm text-uppercase font-monospace" maxlength="12" required></div>
+              <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="inscCNasc">Data de nascimento</label><input type="date" id="inscCNasc" class="form-control form-control-sm" required></div>
+              <div class="col-md-3 d-grid"><button type="submit" class="btn btn-primary btn-sm fw-bold">Consultar</button></div>
+            </form>
+            <div id="inscCResultado" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script src="/js/config.js?v=20261025_1835"></script>
 <script src="/js/rotas.js?v=20261223_1500"></script>
@@ -120,5 +197,6 @@
 <script src="/js/pwa.js?v=20261210_2300"></script>
 <script src="/js/sige-sincronizacao.js?v=20261210_2300"></script>
 <script src="/js/login.js?v=20261210_1600"></script>
+<script src="/js/inscricao-publica.js?v=20261230_1"></script>
 </body>
 </html>

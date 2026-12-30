@@ -17,7 +17,7 @@ _DIRECCAO = {
     'estatistica-inicio-turma', 'estatistica-inicio-classe', 'estatistica-inicio-escola',
     'coordenadores-pedagogicos', 'regras-pedagogicas', 'homologacao', 'funcionarios-secretaria', 'categorias-deficiencias',
     'prontidao',
-    'percurso', 'planos-de-aula',
+    'percurso', 'planos-de-aula', 'inscricoes-online',
 }
 _PEDAGOGICO = {
     'estatisticas-aproveitamento', 'calendario', 'turmas', 'horarios', 'professores', 'atribuicoes-cargos', 'plano-curricular',
@@ -32,7 +32,7 @@ _SECRETARIA = {
     'dashboard', 'alunos', 'transferencias', 'presencas', 'turmas', 'pautas', 'certificados', 'impressao', 'calendario', 'horarios',
     'professores', 'pagamentos', 'ocorrencias', 'comunicados', 'crm', 'cadastro-professores', 'termos-exame', 'guias-marcha', 'prontidao',
     'respostas-homologacao',
-    'percurso',
+    'percurso', 'inscricoes-online',
 }
 _PROFESSOR = {
     'caderneta', 'presencas', 'sumarios', 'ocorrencias', 'horarios', 'pautas', 'exames', 'provas-anti-ia', 'folha-resposta',
@@ -45,7 +45,7 @@ _ALUNO = {
     'sintese',
 }
 _FINANCEIRO = {'dashboard', 'prontidao', 'pagamentos', 'contas-pagamento', 'despesas', 'impressao', 'prompt-gateway', 'alunos', 'transferencias', 'calendario', 'comunicados',
-               'respostas-homologacao'}
+               'respostas-homologacao', 'inscricoes-online'}
 _SUPERADMIN = {'material-portais', 'saas', 'administradores-escolas', 'gestor-planos', 'pagamentos-saas', 'prompt-gateway', 'usuarios-senhas', 'acessos', 'assistente-relatorio', 'planos-de-aula', 'sintese'}
 
 MODULOS_POR_PERFIL = {

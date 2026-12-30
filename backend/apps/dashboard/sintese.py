@@ -20,7 +20,7 @@ _GESTAO = (
     'calendario turmas horarios professores coordenadores-pedagogicos atribuicoes-cargos regras-pedagogicas '
     'plano-curricular desbloqueio caderneta pautas exames calendario-exames provas-anti-ia folha-resposta '
     'estatisticas-aproveitamento estatistica-inicio-turma estatistica-inicio-classe estatistica-inicio-escola '
-    'material-escolar sumarios planos-de-aula alunos percurso presencas transferencias certificados ocorrencias '
+    'material-escolar sumarios planos-de-aula alunos inscricoes-online percurso presencas transferencias certificados ocorrencias '
     'impressao pagamentos contas-pagamento despesas comunicados crm assistente assistente-relatorio prontidao'
 )
 
@@ -40,7 +40,7 @@ PORTAIS = {
         'comunicados crm assistente funcionarios-secretaria categorias-deficiencias prontidao respostas-homologacao'
     ).split(),
     'painel-secretaria': (
-        'alunos percurso transferencias presencas turmas pautas certificados termos-exame guias-marcha impressao '
+        'alunos inscricoes-online percurso transferencias presencas turmas pautas certificados termos-exame guias-marcha impressao '
         'calendario horarios cadastro-professores professores pagamentos ocorrencias comunicados crm assistente '
         'prontidao respostas-homologacao'
     ).split(),
@@ -54,7 +54,7 @@ PORTAIS = {
         'assistente'
     ).split(),
     'painel-financeiro': (
-        'pagamentos contas-pagamento despesas impressao prompt-gateway alunos transferencias calendario comunicados '
+        'pagamentos contas-pagamento despesas impressao prompt-gateway alunos inscricoes-online transferencias calendario comunicados '
         'assistente prontidao respostas-homologacao'
     ).split(),
 }
@@ -402,6 +402,14 @@ def i_alunos(c):
     return saida + [v('Raparigas', activos.filter(genero='F').count())]
 
 
+def i_inscricoes_online(c):
+    qs = c.da_escola('alunos', 'PedidoInscricao', ano_letivo=c.ano)
+    pendentes = qs.filter(estado='PENDENTE')
+    return [v('Por decidir', pendentes.count(), 'alerta'),
+            v('Pagamento por confirmar', pendentes.filter(pagamento_confirmado_em__isnull=True).count()),
+            v('Aprovados', qs.filter(estado='APROVADO').count(), 'ok')]
+
+
 def i_percurso(c):
     from apps.percurso.motor import pendentes
     matriculas = c.da_escola('percurso', 'Matricula', ano_lectivo=c.ano, estado='ACTIVA')
@@ -597,7 +605,7 @@ INDICADORES = {
     'estatistica-pedagogica': i_estatistica, 'estatistica-inicio-turma': i_inicio_turma,
     'estatistica-inicio-classe': i_inicio_classe, 'estatistica-inicio-escola': i_inicio_escola,
     'material-escolar': i_material, 'sumarios': i_sumarios, 'planos-de-aula': i_planos_de_aula, 'alunos': i_alunos,
-    'percurso': i_percurso, 'presencas': i_presencas, 'transferencias': i_transferencias,
+    'inscricoes-online': i_inscricoes_online, 'percurso': i_percurso, 'presencas': i_presencas, 'transferencias': i_transferencias,
     'certificados': i_certificados, 'termos-exame': i_termos, 'guias-marcha': i_guias, 'ocorrencias': i_ocorrencias,
     'impressao': i_impressao, 'pagamentos': i_pagamentos, 'contas-pagamento': i_contas, 'despesas': i_despesas,
     'comunicados': i_comunicados, 'crm': i_crm, 'assistente': i_assistente, 'assistente-relatorio': i_relatorio_assistente,

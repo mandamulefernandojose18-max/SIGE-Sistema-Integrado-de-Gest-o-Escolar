@@ -1,4 +1,4 @@
-from django.urls import path, include
+from django.urls import path, re_path, include
 from common.routers import OptionalSlashRouter
 from .views_transferencias import TransferenciaAnulacaoViewSet, VerificarTransferenciaView
 from .views import (
@@ -22,8 +22,23 @@ from .views_estatistica_inicio_ano import (
     EstatisticaInicioAnoEscolaView, EstatisticaInicioAnoMinhasView, EstatisticaInicioAnoTurmaAlunosView,
 )
 
-urlpatterns = [
-    path('estatistica-inicio-ano/minhas', EstatisticaInicioAnoMinhasView.as_view(), name='est_inicio_ano_minhas'),
+from .inscricoes_online import (
+    AprovarPedidoView, PagamentoPedidoView, PedidosInscricaoView, PeriodoInscricoesView, RejeitarPedidoView,
+    TurmasDoPedidoView,
+)
+
+# Antes do router: «inscricoes-online» não pode ser tomado pelo identificador de um aluno.
+inscricoes_urls = [
+    re_path(r'^inscricoes-online/?$', PedidosInscricaoView.as_view(), name='inscricoes_online'),
+    re_path(r'^inscricoes-online/periodo/?$', PeriodoInscricoesView.as_view(), name='inscricoes_periodo'),
+    re_path(r'^inscricoes-online/(?P<pk>[0-9a-f-]{36})/turmas/?$', TurmasDoPedidoView.as_view()),
+    re_path(r'^inscricoes-online/(?P<pk>[0-9a-f-]{36})/pagamento/?$', PagamentoPedidoView.as_view()),
+    re_path(r'^inscricoes-online/(?P<pk>[0-9a-f-]{36})/aprovar/?$', AprovarPedidoView.as_view()),
+    re_path(r'^inscricoes-online/(?P<pk>[0-9a-f-]{36})/rejeitar/?$', RejeitarPedidoView.as_view()),
+]
+
+urlpatterns = inscricoes_urls + [
+    path('estatistica-inicio-ano/minhas',EstatisticaInicioAnoMinhasView.as_view(), name='est_inicio_ano_minhas'),
     # Antes da rota «turma/<id>/<formato>», senão «alunos» seria tomado por um formato.
     path('estatistica-inicio-ano/turma/<uuid:turma_id>/alunos', EstatisticaInicioAnoTurmaAlunosView.as_view(), name='est_inicio_ano_turma_alunos'),
     path('estatistica-inicio-ano/turma/<uuid:turma_id>/alunos/', EstatisticaInicioAnoTurmaAlunosView.as_view()),

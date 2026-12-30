@@ -61,6 +61,7 @@
     'folha-resposta': ['exames', 'ui-radios-grid'],
     'correcao-provas': ['exames', 'pencil-square'],
     'termos-exame': ['exames', 'journal-check'],
+    'inscricoes-online': ['gestao', 'person-plus-fill'],
 
     // Alunos e secretaria
     'alunos': ['alunos', 'people-fill'],

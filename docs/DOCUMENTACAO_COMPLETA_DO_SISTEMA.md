@@ -44,7 +44,7 @@ O **SIGE (Sistema Integrado de Gestão Escolar)** é uma plataforma corporativa 
 - **Gestão Multi-Escolar Isolada (Multi-Tenancy):** Múltiplas escolas operam na mesma infraestrutura em nuvem com isolamento absoluto de dados (`escola_id`), planos de subscrição em Meticais (`MZN`) e controlo automático de validade contratual.
 - **Conformidade Integral com o MEC:** Implementa nativamente o Plano Curricular Nacional (7ª à 12ª Classe, incluindo todas as secções/áreas do 2º Ciclo), fórmulas oficiais de cálculo de médias (`MAC`, `MT`, `MFD`), regras distintas de transição/aprovação para 7ª–11ª Classe e 12ª Classe, escala qualitativa (`E`, `MB`, `B`, `S`, `NS`) e anotações regulamentares (`D`, `T`, `VT`, `F`, `AM`, `PPF`, `PDF`).
 - **Geração Automática de Códigos Oficiais de Acesso:** Cada ator institucional (Director da Escola, DAP, Chefe da Secretaria, Director de Turma, Director de Classe, Professor e Estudante) recebe um código único estruturado segundo a codificação da escola, classe, turma, ano e área.
-- **Portal Público de Auto-Inscrição Online:** Permite que candidatos e encarregados realizem a inscrição/matrícula diretamente pela internet nas escolas com vagas abertas, gerando imediatamente o número de matrícula e as credenciais de acesso do estudante.
+- **Portal Público de Auto-Inscrição Online:** Permite que candidatos e encarregados peçam a inscrição pela internet dentro do prazo definido pela Direcção. A matrícula e as credenciais só são geradas depois de o pagamento ser confirmado e o pedido aprovado pela escola.
 - **Área Pedagógica Unificada e Despoluição Visual:** Centralização de Classes/Níveis & Exames, Disciplinas, Desbloqueio de Trimestre, Caderneta Pedagógica, Pautas & Actas Oficiais, Exames e Estatística de Aproveitamento numa página dedicada com abas dinâmicas, mantendo o menu lateral limpo (apenas expandido após clique em "Área Pedagógica").
 - **Cena escolar ilustrada e animada no login (v2.9.58):** `frontend/js/login-bg.js` injecta atrás do cartão de login (translúcido com desfoque) uma ilustração SVG vectorial nas cores da marca: sol com raios, nuvens, pássaros, avião de papel, objectos escolares a flutuar (livro, lápis, globo, capelo, lâmpada, bloco ABC), colinas, edifício escolar com relógio e bandeira a ondular, árvores a balançar, autocarro escolar em andamento e crianças a caminhar com mochilas. Paralaxe suave com o rato; respeita `prefers-reduced-motion`. Sem dados reais nem fictícios. **Camada de efeitos (`frontend/js/login-fx.js`, canvas por cima da ilustração):** estrelas cintilantes e constelações, estrelas cadentes, equações e fórmulas em cápsulas de vidro a subir, símbolos matemáticos gigantes translúcidos, símbolos em órbita à volta do sol e pó de estrelas que segue o rato (explosão ao clicar). Pausa com o separador inactivo ou após autenticação; estático com `prefers-reduced-motion`. **v2.9.58:** equações complexas (Euler, Schrödinger, Fourier, Bayes, Gauss…) que se escrevem sozinhas nas cápsulas; seis cartões de gráficos animados decorativos, sem valores nem rótulos (linha a desenhar-se, barras, ondas seno/cosseno, dispersão com recta de regressão, rosca e parábola com tangente móvel); mais pessoas animadas (crianças a acenar, a saltar e a driblar uma bola, professora a acenar com um livro, passageiros a mexer-se no autocarro, crianças a saltitar, piscar de olhos e respiração).
 - **Notas legíveis na Caderneta e nas Pautas/Actas (v2.9.52):** as notas (positivas a preto, negativas a vermelho) são apresentadas a `1rem` nos ecrãs da Caderneta e das Pautas/Actas, via as classes `.nota-positiva`/`.nota-negativa` (`frontend/index.html`), com o mesmo tamanho nos painéis da Escola e do Professor. Os documentos exportados (PDF/Word/Excel) mantêm Times New Roman 12.
@@ -478,16 +478,13 @@ Em cada trimestre (`1_TRIMESTRE`, `2_TRIMESTRE`, `3_TRIMESTRE`), cada disciplina
 ## 6. O Que Faz Cada Módulo do Sistema (19 Módulos e Fluxos Operacionais)
 
 ### Módulo 1: Portal Público de Auto-Inscrição de Alunos (`#modalInscricaoPublica`)
-Acessível diretamente a partir do ecrã inicial de Login, sem necessidade de autenticação prévia:
-1. **Seleção Geográfica e Institucional:** O candidato filtra por Província e Distrito e escolhe uma escola que esteja com `inscricoes_abertas = True` e dentro do período válido (`inscricoes_inicio` a `inscricoes_fim`).
-2. **Escolha Académica:** Seleciona a Classe pretendida (7ª à 12ª Classe), a Secção/Área (no caso da 11ª ou 12ª Classe) e o Turno preferencial (`MANHA`, `TARDE`, `NOITE`).
-3. **Validação Rigorosa de Dados Biográficos:**
-   - Nome completo, apelido, género e data de nascimento (valida idade compatível entre 10 e 25 anos).
-   - Documento de identificação (`BI`, `Passaporte`, `DIRE`, `Cédula`, `Certidão`) com validação de formato do BI moçambicano (12 dígitos + 1 letra maiúscula).
-   - `NUIT` opcional validado estritamente com até 9 dígitos numéricos, sem aceitar letras (`^\d{1,9}$`).
-   - Filiação (Nome do Pai e da Mãe), Nome do Encarregado de Educação e Contacto telefónico (estritamente numérico com código internacional, sem permitir letras).
-4. **Enturmação e Credenciais Instantâneas:**
-   - O sistema procura automaticamente uma turma disponível daquela classe/secção que ainda tenha vagas livres (`ocupacao < capacidade_maxima`), gera o número de matrícula sequencial (`{ano}{seq:03d}`), cria a conta `Usuario(role='ALUNO')` com a senha definida pelo candidato e exibe no ecrã o **Cartão Oficial de Confirmação de Matrícula** contendo o **Código de Acesso do Estudante**.
+Acessível no ecrã de entrada, em **Fazer Auto-Inscrição Online**, sem conta:
+1. **Escola:** filtros em cascata Província → Distrito → Escola. Depois da data de fim o portal mostra **«O período de inscrições expirou»**.
+2. **Escolha académica:** Classe, Secção / Área (quando existe) e Turno. O portal mostra o ano lectivo, o fim do prazo, a taxa e as multas.
+3. **Dados e validações:** nome, apelido, género, data de nascimento (5 a 80 anos), documento (BI com 12 dígitos e 1 letra), NUIT opcional (até 9 dígitos), filiação, encarregado e contacto móvel `+258`. Um documento só pode ter um pedido pendente por escola e ano.
+4. **Pagamento:** online (M-Pesa, e-Mola ou transferência para as contas da escola, com a referência da transacção) ou presencial. O candidato recebe uma **referência de pedido**; com ela e a data de nascimento consulta o estado e comunica o pagamento.
+5. **Confirmação na escola** (página **Inscrições Online**): as Finanças ou a Direcção confirmam o pagamento; a Secretaria ou a Direcção aprovam (com ou sem turma, respeitando a lotação e o limite do plano) ou rejeitam com motivo. Ao aprovar são criados o aluno, a matrícula, o código de acesso e o recibo (`MATRIC-AAAA`). A consulta pública nunca mostra a matrícula nem o código.
+6. **Parâmetros da Direcção:** início, fim, taxa (maior que zero), até 6 escalões de multa (percentagem a partir de uma data) e abrir ou fechar. A multa é calculada automaticamente pela data do pagamento, com os escalões em vigor quando o pedido foi feito.
 
 ### Módulo 2: Painel Master SaaS (`#view-saas` — Exclusivo `SUPERADMIN`)
 - **KPIs Financeiros e Operacionais do SaaS:** Calcula em tempo real o **MRR** (*Monthly Recurring Revenue*), **ARR** (*Annual Recurring Revenue*), **Taxa de Churn (%)**, total de escolas ativas vs. expiradas/suspensas e volume global de alunos e professores na plataforma.
@@ -1181,8 +1178,16 @@ Todas as respostas seguem o envelope JSON padronizado por `common/responses/api_
 | :---: | :--- | :---: | :--- |
 | `GET` | `/health/` | Pública | Verifica o estado de saúde da API (`status: ok`, versão `2.14.0`). |
 | `GET` | `/api/docs/` e `/api/redoc/` | Pública | Interfaces interativas Swagger UI e ReDoc (esquema em `/api/schema/`). |
-| `GET` | `/api/v1/public/escolas` | Pública | Lista escolas ativas com inscrições públicas abertas dentro do prazo. |
-| `POST` | `/api/v1/public/inscrever-aluno` | Pública | Realiza a auto-inscrição pública de um novo estudante e devolve matrícula e código de acesso. |
+| `GET` | `/api/v1/public/escolas` | Pública | Escolas com inscrições online e a situação do período. |
+| `GET` | `/api/v1/public/escolas/{id}/oferta` | Pública | Classes, taxa, multas e formas de pagamento da escola. |
+| `POST` | `/api/v1/public/inscrever-aluno` | Pública | Regista um pedido de inscrição e devolve a referência. |
+| `POST` | `/api/v1/public/inscricao-estado` | Pública | Estado do pedido (referência e data de nascimento). |
+| `POST` | `/api/v1/public/inscricao-pagamento` | Pública | Comunica a referência do pagamento. |
+| `GET` | `/api/v1/alunos/inscricoes-online` | Secretaria, Finanças, Direcção | Pedidos da escola, paginados. |
+| `GET`/`PUT` | `/api/v1/alunos/inscricoes-online/periodo` | Alteração só pela Direcção | Prazo, taxa, multas e abertura. |
+| `POST` | `/api/v1/alunos/inscricoes-online/{id}/pagamento` | Finanças, Direcção | Confirma ou anula o pagamento. |
+| `POST` | `/api/v1/alunos/inscricoes-online/{id}/aprovar` | Secretaria, Direcção | Aprova o pedido (turma opcional). |
+| `POST` | `/api/v1/alunos/inscricoes-online/{id}/rejeitar` | Secretaria, Direcção | Rejeita com motivo. |
 | `GET` | `/api/v1/public/verificar-certificado/<codigo>` | Pública | Valida um certificado pelo código `CERT-...` (QR Code) e devolve os dados oficiais. |
 
 ### 9.2 Autenticação, Geografia, Cofre de Senhas e Auditoria (`apps.accounts`)

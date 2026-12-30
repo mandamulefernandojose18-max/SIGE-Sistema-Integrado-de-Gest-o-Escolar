@@ -748,13 +748,13 @@ def _inscricoes(c):
     if not e.inscricoes_abertas:
         return _it('Inscrições online', OK, 'As inscrições online estão fechadas (nada a configurar).', obrigatoria=False,
                    quem=QUEM_DIRECCAO, pela='direccao', aguardar='a configuração das inscrições',
-                   onde=('escola', 'Definições & Logótipo'), passos=[])
+                   onde=('inscricoes-online', 'Inscrições Online'), passos=[])
     ok = bool(e.inscricoes_inicio and e.inscricoes_fim)
     return _it('Inscrições online', OK if ok else PARCIAL,
                'As inscrições online têm período definido.' if ok else 'As inscrições online estão abertas sem data de início e/ou de fim.',
                obrigatoria=False, quem=QUEM_DIRECCAO, pela='direccao', aguardar='a definição do período de inscrições',
-               onde=('escola', 'Definições & Logótipo'), total=1, falta=0 if ok else 1,
-               passos=['Abra «Definições & Logótipo».', 'Em Inscrições defina a data de início e de fim e guarde.'])
+               onde=('inscricoes-online', 'Inscrições Online'), total=1, falta=0 if ok else 1,
+               passos=['Abra «Inscrições Online».', 'Em Período de inscrições defina o início, o fim e a taxa e guarde.'])
 
 
 # =========================================================================================== Finanças

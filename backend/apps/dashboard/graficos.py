@@ -79,6 +79,12 @@ def g_transferencias(c):
                         ('CANCELADO', 'Canceladas', 'neutro')], unidade='pedidos')
 
 
+def g_inscricoes(c):
+    return _por_estado('Inscrições online por estado', c.da_escola('alunos', 'PedidoInscricao', ano_letivo=c.ano), 'estado',
+                       [('PENDENTE', 'Pendentes', 'aviso'), ('APROVADO', 'Aprovadas', 'ok'), ('REJEITADO', 'Rejeitadas', 'mau')],
+                       unidade='pedidos')
+
+
 def g_financas_mes(c):
     qs = c.pagamentos
     return _grafico('meses', 'Propinas por mês', MESES, [
@@ -131,17 +137,17 @@ def g_acessos(c):
                     [('Acessos', [acessos.filter(created_at__date=d).count() for d in dias])], unidade='acessos')
 
 
-_GESTAO = [g_alunos_classe, g_genero, g_aproveitamento, g_presencas, g_financas_mes, g_receitas_despesas]
+_GESTAO = [g_alunos_classe, g_genero, g_aproveitamento, g_presencas, g_financas_mes, g_receitas_despesas, g_inscricoes]
 
 GRAFICOS = {
     'painel-superadmin': [g_escolas, g_faturas, g_acessos],
     'painel-direcao': _GESTAO,
     'painel-escola': _GESTAO,
     'painel-pedagogico': [g_alunos_classe, g_genero, g_aproveitamento, g_presencas],
-    'painel-secretaria': [g_alunos_classe, g_genero, g_transferencias, g_presencas],
+    'painel-secretaria': [g_alunos_classe, g_genero, g_transferencias, g_presencas, g_inscricoes],
     'painel-professor': [g_genero, g_aproveitamento, g_presencas],
     'painel-aluno': [g_notas_disciplina, g_presencas, g_pagamentos_estado],
-    'painel-financeiro': [g_financas_mes, g_pagamentos_estado, g_receitas_despesas],
+    'painel-financeiro': [g_financas_mes, g_pagamentos_estado, g_receitas_despesas, g_inscricoes],
 }
 
 

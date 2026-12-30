@@ -54,7 +54,7 @@ O **SIGE (Sistema Integrado de Gestão Escolar)** é uma plataforma corporativa 
 
 | # | Módulo | Principais Funcionalidades |
 | :-: | :--- | :--- |
-| **1** | 🌐 **Portal Público de Auto-Inscrição** | Candidatura e matrícula online de novos alunos por Província/Distrito/Escola, validação de BI/NUIT/Contacto (`+258`), enturmação automática e emissão imediata do Cartão de Matrícula com Código de Acesso. |
+| **1** | 🌐 **Portal Público de Auto-Inscrição** | Pedido de inscrição online por Província/Distrito/Escola, com prazo, taxa e multas definidos pela Direcção, pagamento online ou presencial e matrícula confirmada só depois do pagamento. |
 | **2** | 🏢 **Painel Master SaaS (`SUPERADMIN`)** | Métricas de MRR, ARR e Churn Rate; criação de escolas com geração automática de contas diretivas; inspeção de escolas sem senha; renovação de contratos e emissão de comprovativo PDF. |
 | **3** | 🏫 **Administração da Escola** | Identidade visual (Logótipo Base64 e Emblema da República de Moçambique), Ano Letivo e Trimestre Ativo, titulares de cargos, prazos de inscrição pública e bloqueio/liberação de visualização de notas pelos alunos. |
 | **4** | 🏛️ **Gestão de Turmas & Lotação** | Controlo de capacidade máxima (padrão 50 alunos), barras de ocupação, numeração contínua (`Turma 1, 2, 3...`), criação em lote, **Formação/Distribuição Automática de Alunos** e **Homologação de DT/DC** pelo Director da Escola. |

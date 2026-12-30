@@ -395,6 +395,66 @@ class TransferenciaAnulacao(models.Model):
         return f'{prefixo}-{self.ano_guia}-{self.numero_sequencial:04d}'
 
 
+class PedidoInscricao(models.Model):
+    """Pedido de auto-inscrição enviado no portal público. Não é um aluno: a matrícula, o código de acesso e a conta só
+    nascem quando a Secretaria (ou a Direcção) o aprova."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='pedidos_inscricao')
+    referencia = models.CharField(max_length=12, unique=True)   # entregue ao candidato para consultar o estado
+    ano_letivo = models.CharField(max_length=10)
+    classe = models.CharField(max_length=50)
+    area = models.CharField(max_length=50, blank=True, default='')
+    TURNO_CHOICES = [('MANHA', 'Manhã'), ('TARDE', 'Tarde'), ('NOITE', 'Noite')]
+    turno = models.CharField(max_length=10, choices=TURNO_CHOICES, default='MANHA')
+
+    nome = models.CharField(max_length=255)
+    apelido = models.CharField(max_length=100)
+    genero = models.CharField(max_length=1)
+    data_nascimento = models.DateField()
+    tipo_documento = models.CharField(max_length=100)
+    numero_documento = models.CharField(max_length=40)
+    nuit = models.CharField(max_length=9, blank=True, default='')
+    pai = models.CharField(max_length=255, blank=True, default='')
+    mae = models.CharField(max_length=255, blank=True, default='')
+    nome_responsavel = models.CharField(max_length=255)
+    contato_responsavel = models.CharField(max_length=20)
+
+    # Pagamento da taxa: o candidato escolhe pagar à distância ou na escola; a matrícula só se confirma depois de
+    # as Finanças (ou a Direcção) verificarem o pagamento.
+    FORMA_CHOICES = [('ONLINE', 'Online'), ('PRESENCIAL', 'Presencial')]
+    forma_pagamento = models.CharField(max_length=10, choices=FORMA_CHOICES, default='PRESENCIAL')
+    valor_taxa = models.DecimalField(max_digits=12, decimal_places=2, default=0)   # o que vigorava ao pedir
+    pagamento_metodo = models.CharField(max_length=20, blank=True, default='')     # MPESA, EMOLA, TRANSFERENCIA, POS, NUMERARIO
+    pagamento_referencia = models.CharField(max_length=100, blank=True, default='')
+    multas = models.JSONField(default=list, blank=True)             # escalões em vigor quando o pedido foi feito
+    pagamento_data = models.DateField(null=True, blank=True)        # dia em que se pagou (decide a multa)
+    multa_percentual = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    valor_pago = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    pagamento_confirmado_em = models.DateTimeField(null=True, blank=True)
+    pagamento_confirmado_por = models.ForeignKey('accounts.Usuario', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+
+    ESTADO_CHOICES = [('PENDENTE', 'Pendente'), ('APROVADO', 'Aprovado'), ('REJEITADO', 'Rejeitado')]
+    estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default='PENDENTE')
+    motivo_rejeicao = models.CharField(max_length=255, blank=True, default='')
+    aluno = models.ForeignKey(Aluno, on_delete=models.SET_NULL, null=True, blank=True, related_name='pedidos_inscricao')
+    decidido_por = models.ForeignKey('accounts.Usuario', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    decidido_em = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'sige_pedidos_inscricao'
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['escola', 'ano_letivo', 'estado'])]
+        constraints = [
+            # Um só pedido por decidir por documento, escola e ano.
+            models.UniqueConstraint(fields=['escola', 'ano_letivo', 'numero_documento'],
+                                    condition=models.Q(estado='PENDENTE'), name='unique_pedido_pendente_documento'),
+        ]
+
+    def __str__(self):
+        return f'{self.referencia} - {self.nome} {self.apelido} ({self.estado})'
+
+
 def _caminho_anexo_transferencia(instance, filename):
     import os
     ext = os.path.splitext(filename)[1].lower()

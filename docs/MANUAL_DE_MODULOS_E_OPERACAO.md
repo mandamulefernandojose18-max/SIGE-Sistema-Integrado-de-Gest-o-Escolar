@@ -32,14 +32,15 @@
 ---
 
 ### Módulo 1: Portal Público de Auto-Inscrição (`#modalInscricaoPublica`)
-- **Quem usa:** Candidatos externos, estudantes e encarregados de educação (sem necessidade de login prévio).
-- **Como aceder:** Clique no botão *"Fazer Auto-Inscrição Online"* localizado na página inicial de login.
-- **Passo a Passo:**
-  1. Selecione a **Província** e o **Distrito** para carregar a lista de escolas ativas com período de inscrições aberto.
-  2. Selecione a **Escola**, a **Classe pretendida** (7ª à 12ª) e, no caso da 11ª ou 12ª classe, selecione a **Secção / Área Curricular**.
-  3. Preencha os dados biográficos completos: Nome, Apelido, Género, Data de Nascimento, Tipo de Documento e Número de BI (com validação estrita de 12 dígitos + 1 letra), Filiação e Contacto moçambicano (`+258 8X`).
-  4. Defina uma palavra-passe pessoal e confirme.
-- **Resultado Operacional:** O sistema enturma automaticamente o aluno numa turma com vagas livres, gera o número de matrícula sequencial (`2026001`), cria o utilizador `ALUNO` e exibe o **Cartão de Confirmação de Matrícula** com o seu código de acesso estruturado.
+- **Quem usa:** candidatos, estudantes e encarregados de educação, sem conta.
+- **Como aceder:** botão *"Fazer Auto-Inscrição Online"* na página de entrada.
+- **Candidato:**
+  1. Escolhe Província, Distrito, Escola e Classe (e Secção / Área, quando existe).
+  2. Preenche os dados e escolhe pagar online ou presencialmente.
+  3. Guarda a referência do pedido; em *Consultar pedido* vê o estado e comunica o pagamento.
+  4. Depois de aprovado, levanta o código de acesso na Secretaria.
+- **Escola (página Inscrições Online):** a Direcção define início, fim, taxa e multas e abre as inscrições; as Finanças ou a Direcção confirmam o pagamento; a Secretaria ou a Direcção aprovam ou rejeitam.
+- **Regra:** sem pagamento confirmado não há matrícula. Depois do fim do prazo o portal mostra *"O período de inscrições expirou"*.
 
 ---
 

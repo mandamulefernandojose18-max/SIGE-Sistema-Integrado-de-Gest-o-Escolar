@@ -66,8 +66,17 @@
 | :---: | :--- | :---: | :--- |
 | `GET` | `/health/` | Pública | Retorna o status de saúde da API (`status: ok`, versão `2.5.0`). |
 | `GET` | `/geografia/` | Pública | Retorna as 11 províncias e 161 distritos de Moçambique. |
-| `GET` | `/api/v1/public/escolas/` | Pública | Lista escolas com inscrições abertas para auto-inscrição online. |
-| `POST`| `/api/v1/public/inscrever-aluno/`| Pública | Realiza a auto-inscrição pública de um estudante e devolve a matrícula e código de acesso. |
+| `GET` | `/api/v1/public/escolas/` | Pública | Escolas com inscrições online e a situação do período. |
+| `GET` | `/api/v1/public/escolas/<id>/oferta/` | Pública | Classes, taxa, multas e formas de pagamento. |
+| `POST`| `/api/v1/public/inscrever-aluno/`| Pública | Regista um pedido de inscrição e devolve a referência (não cria matrícula). |
+| `POST`| `/api/v1/public/inscricao-estado/`| Pública | `referencia` e `data_nascimento`: estado do pedido. |
+| `POST`| `/api/v1/public/inscricao-pagamento/`| Pública | Comunica `pagamento_metodo` e `pagamento_referencia`. |
+| `GET` | `/api/v1/alunos/inscricoes-online/` | Secretaria, Finanças, Direcção | `?estado=&classe=&pagina=`. |
+| `GET`/`PUT` | `/api/v1/alunos/inscricoes-online/periodo/` | PUT só Direcção | `abertas, inicio, fim, taxa, multas`. |
+| `GET` | `/api/v1/alunos/inscricoes-online/<id>/turmas/` | Secretaria, Finanças, Direcção | Turmas compatíveis e vagas. |
+| `POST`| `/api/v1/alunos/inscricoes-online/<id>/pagamento/` | Finanças, Direcção | `metodo, referencia, data` ou `anular`. |
+| `POST`| `/api/v1/alunos/inscricoes-online/<id>/aprovar/` | Secretaria, Direcção | `turma_id` opcional. |
+| `POST`| `/api/v1/alunos/inscricoes-online/<id>/rejeitar/` | Secretaria, Direcção | `motivo`. |
 | `GET` | `/api/v1/certificados/verificar/<codigo>/` | Pública | Valida a autenticidade de um documento pelo código `CERT-...` lido pelo QR Code. |
 
 ---

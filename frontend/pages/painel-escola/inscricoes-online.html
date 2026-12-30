@@ -1,0 +1,56 @@
+<!-- ===================================================================== -->
+<!-- SIGE - INSCRIÇÕES ONLINE (Direcção, Secretaria e Finanças)             -->
+<!-- Lógica em js/modules/painel-escola/inscricoes-online.js                -->
+<!-- API /api/v1/alunos/inscricoes-online                                   -->
+<!-- ===================================================================== -->
+<section id="view-inscricoes-online" class="modulo-view" data-sige-filtro style="display: none;">
+  <div class="card p-3 mb-3 border-0 shadow-sm">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+      <h6 class="fw-bold mb-0"><i class="bi bi-calendar-range me-1 text-primary"></i> Período de inscrições</h6>
+      <span class="badge bg-secondary" id="ioSituacao"></span>
+    </div>
+    <fieldset id="ioPeriodo" disabled>
+      <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1" for="ioInicio">Início</label><input type="date" id="ioInicio" class="form-control form-control-sm"></div>
+        <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1" for="ioFim">Fim</label><input type="date" id="ioFim" class="form-control form-control-sm"></div>
+        <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1" for="ioTaxa">Taxa (MT)</label><input type="number" id="ioTaxa" class="form-control form-control-sm" min="0" step="0.01"></div>
+        <div class="col-6 col-md-3"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ioAbertas"><label class="form-check-label small fw-bold" for="ioAbertas">Inscrições abertas</label></div></div>
+      </div>
+      <div class="mt-2">
+        <div class="small fw-bold text-muted mb-1">Multas por atraso no pagamento</div>
+        <div id="ioMultas"></div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="ioNovaMulta" onclick="ioAcrescentarMulta()"><i class="bi bi-plus-lg"></i> Multa</button>
+      </div>
+      <div class="text-end"><button type="button" class="btn btn-primary btn-sm fw-bold" id="ioGuardar" onclick="ioGuardarPeriodo()"><i class="bi bi-save me-1"></i> Guardar</button></div>
+    </fieldset>
+  </div>
+
+  <div class="card p-3 border-0 shadow-sm">
+    <div class="row g-2 mb-2">
+      <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1" for="ioEstado">Estado</label><select id="ioEstado" class="form-select form-select-sm" onchange="ioListar(1)"><option value="PENDENTE">Pendentes</option><option value="APROVADO">Aprovados</option><option value="REJEITADO">Rejeitados</option></select></div>
+      <div class="col-6 col-md-3"><label class="form-label small fw-bold text-muted mb-1" for="ioClasse">Classe</label><select id="ioClasse" class="form-select form-select-sm" onchange="ioListar(1)"><option value="">Todas</option></select></div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle mb-2">
+        <thead class="table-light"><tr><th>Candidato</th><th>Classe</th><th>Pedido em</th><th>A pagar</th><th>Pagamento</th><th class="text-end">Acção</th></tr></thead>
+        <tbody id="ioLinhas"></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center small text-muted">
+      <span id="ioResumo"></span>
+      <span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="ioAnterior" onclick="ioPagina(-1)" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="ioSeguinte" onclick="ioPagina(1)" aria-label="Página seguinte"><i class="bi bi-chevron-right"></i></button>
+      </span>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalPedidoInscricao" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header"><h6 class="modal-title fw-bold" id="ioTitulo">Pedido de inscrição</h6><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+        <div class="modal-body" id="ioDetalhe"></div>
+      </div>
+    </div>
+  </div>
+</section>

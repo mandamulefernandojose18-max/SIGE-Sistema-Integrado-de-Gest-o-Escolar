@@ -119,6 +119,8 @@ Registo institucional de cada Tenant na plataforma.
 | `permitir_visualizacao_notas` | `BOOLEAN` | Não | Liberação de notas no portal do aluno. |
 | `inscricoes_abertas` | `BOOLEAN` | Não | Abertura do portal de auto-inscrição pública. |
 | `inscricoes_inicio` / `fim` | `DATE` | Sim | Janela temporal de inscrições online. |
+| `inscricoes_taxa` | `DECIMAL` | Não | Taxa de inscrição definida pela Direcção. |
+| `inscricoes_multas` | `JSON` | Não | Escalões de multa: `a_partir_de` e `percentagem`. |
 | `logo_base64` | `TEXT` | Sim | Imagem do logótipo institucional em Base64 para PDFs. |
 | `galeria_logos` | `JSON` | Não | Catálogo e galeria de logótipos institucionais disponíveis. |
 | `identidade_visual` | `JSON` | Não | Imagens importadas pela escola e, por tipo de documento, qual sai no cabeçalho e como marca de água. |
@@ -600,3 +602,15 @@ Armazenamento e auditoria de SMS de confirmação recebidos do M-Pesa ou e-Mola 
 | `sige_planos_aula_versoes` | Instantâneo de cada emissão, nome do professor, resumo SHA-256. | Versão única por plano. |
 
 Campos acrescentados: `sige_certificados` (instantâneo, ano de conclusão, numeração e anulação), catálogo de disciplinas (`codigo`, `classes`, `area_plano`, `tipo_plano`, `usa_matematica`, `figuras`, `activa`), `Escola.config_percurso` e `Escola.proteger_notas_turmas` (ligado de origem: turma com notas não se elimina).
+
+---
+
+## `sige_pedidos_inscricao` (modelo `PedidoInscricao`)
+
+Pedidos do portal público. Só passam a aluno depois do pagamento confirmado e da aprovação.
+
+- **Identificação:** `escola_id`, `referencia` (única), `ano_letivo`, `classe`, `area`, `turno`.
+- **Candidato:** nome, apelido, género, data de nascimento, documento, NUIT, filiação, encarregado e contacto.
+- **Pagamento:** `forma_pagamento`, `valor_taxa`, `multas` (escalões em vigor no pedido), `pagamento_metodo`, `pagamento_referencia`, `pagamento_data`, `multa_percentual`, `valor_pago`, confirmado em/por.
+- **Decisão:** `estado` (`PENDENTE`, `APROVADO`, `REJEITADO`), `motivo_rejeicao`, `aluno_id`, decidido em/por.
+

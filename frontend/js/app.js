@@ -2775,6 +2775,16 @@ const MENUS_POR_PAINEL = {
   menu.splice(idx >= 0 ? idx + 1 : menu.length, 0, { ...item, categoria });
 }));
 
+// Inscrições Online (portal público): Direcção, Secretaria e Finanças.
+['painel-direcao', 'painel-secretaria', 'painel-financeiro', 'painel-escola'].forEach(p => {
+  const menu = MENUS_POR_PAINEL[p];
+  if (menu && !menu.some(m => m.id === 'inscricoes-online')) {
+    const idx = menu.findIndex(m => m.id === 'alunos');
+    const categoria = idx >= 0 ? menu[idx].categoria : menu[menu.length - 1].categoria;
+    menu.splice(idx >= 0 ? idx + 1 : menu.length, 0, { id: 'inscricoes-online', titulo: 'Inscrições Online', icone: 'bi-person-plus-fill text-success', categoria });
+  }
+});
+
 // CRM Escolar: Direcção, Pedagógico (DAP) e Secretaria (a API só aceita estes perfis).
 ['painel-direcao', 'painel-pedagogico', 'painel-secretaria', 'painel-escola'].forEach(p => {
   const menu = MENUS_POR_PAINEL[p];
@@ -4729,7 +4739,7 @@ async function navegarPara(viewId) {
   // A escolha do ano lectivo numa página NÃO influencia as outras páginas.
   // Cada página só carrega e exibe dados após a escolha do ano lectivo NA PRÓPRIA PÁGINA.
   // CRM e Assistente não dependem de um ano lectivo escolhido na página (o CRM usa o ano lectivo activo da escola).
-  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula', 'material-portais'];
+  const VIEWS_SEM_FILTRO_ANO = ['minhas-atividades', 'crm', 'assistente', 'assistente-relatorio', 'homologacao', 'funcionarios-secretaria', 'cadastro-professores', 'categorias-deficiencias', 'guias-marcha', 'prontidao', 'respostas-homologacao', 'contas-pagamento', 'percurso', 'planos-de-aula', 'material-portais', 'inscricoes-online'];
   if (painel !== 'painel-superadmin' && !VIEWS_SEM_FILTRO_ANO.includes(viewId)) {
     // O ano lectivo nunca fica fixo: sempre que se entra numa página (também ao voltar a clicar na mesma),
     // a escolha anterior é limpa: o utilizador tem de escolher o ano e clicar em Buscar; nada carrega sozinho.
@@ -4801,6 +4811,7 @@ async function navegarPara(viewId) {
   if (viewId === 'respostas-homologacao' && typeof window.carregarRespostasHomologacao === 'function') window.carregarRespostasHomologacao();
   if (viewId === 'acessos') carregarLogsAcesso();
   if (viewId === 'prompt-gateway') carregarPromptGateway();
+  if (viewId === 'inscricoes-online' && typeof window.carregarInscricoesOnline === 'function') window.carregarInscricoesOnline();
 
   setTimeout(() => aplicarResponsividadeUniversalTabelas(viewEl || document), 50);
 }

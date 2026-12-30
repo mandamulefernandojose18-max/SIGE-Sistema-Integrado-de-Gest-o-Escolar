@@ -51,6 +51,15 @@ GUIAS = [
               'No campo "Repetente?", com "Não" o aluno frequenta todas as disciplinas da Classe e da Secção / Área; com "Sim", o sistema marca as disciplinas reprovadas no ano anterior (ou escolhe-se à mão). '
               'São opcionais os documentos de identificação (PDF, JPG ou PNG) e a fotografia meio corpo (corpo inteiro ou sem rosto visível é recusada). '
               'A idade aparece sozinha ao escolher a data de nascimento e sai no Boletim de Matrícula.'},
+    {'id': 'inscricoes_online', 'destino': 'inscricoes-online', 'rotulo': 'Abrir Inscrições Online',
+     'chaves': [' inscricao online', ' inscricoes online', ' auto inscricao', ' autoinscricao', ' periodo de inscricoes', ' periodo de inscricao',
+                ' prazo de inscricao', ' prazo de inscricoes', ' taxa de inscricao', ' multa', ' pedidos de inscricao', ' aprovar inscricao'],
+     'texto': 'O candidato ou o encarregado pede a inscrição na página de entrada, em «Fazer Auto-Inscrição Online», sem conta: escolhe Província, Distrito, Escola e Classe, '
+              'preenche os dados e escolhe pagar online (M-Pesa, e-Mola ou transferência, para as contas da escola) ou presencialmente. Recebe uma referência e consulta o pedido com ela e a data de nascimento. '
+              'Na página Inscrições Online a Direcção define o início, o fim, a taxa, as multas por atraso no pagamento (percentagem a partir de uma data) e abre ou fecha as inscrições; '
+              'depois do fim o portal mostra «O período de inscrições expirou». As Finanças ou a Direcção confirmam o pagamento; a multa é calculada sozinha pela data em que se pagou. '
+              'Só com o pagamento confirmado a Secretaria ou a Direcção aprovam: o sistema cria o aluno, a matrícula, o código de acesso e o recibo, e coloca-o na turma escolhida. '
+              'O candidato levanta o código de acesso na Secretaria. Para abrir é preciso ter classes, taxa maior que zero e as Contas de Pagamento configuradas.'},
     {'id': 'turmas', 'destino': 'turmas', 'rotulo': 'Abrir Turmas',
      'chaves': [' criar turma', ' criar uma turma', ' crio turma', ' crio uma turma', ' formacao automatica', ' lotacao', ' renumerar', ' capacidade da turma',
                 ' proteger notas', ' proteger as notas', ' desproteger notas', ' eliminar turma'],
@@ -561,6 +570,7 @@ NAVEGACAO = {
     'dashboard': ('o Painel', [' painel', ' dashboard', ' inicio']),
     'sintese': ('o Dashboard', [' sintese', ' resumo do portal']),
     'alunos': ('Alunos & Matrículas', [' alunos', ' matriculas']),
+    'inscricoes-online': ('as Inscrições Online', [' inscricoes online', ' pedidos de inscricao']),
     'turmas': ('Turmas', [' turmas']),
     'horarios': ('Horários', [' horario', ' horarios']),
     'professores': ('Atribuição & Docentes', [' professores', ' docentes']),

@@ -294,6 +294,9 @@ class Escola(models.Model):
     inscricoes_abertas = models.BooleanField(default=False)
     inscricoes_inicio = models.DateTimeField(null=True, blank=True)
     inscricoes_fim = models.DateTimeField(null=True, blank=True)
+    inscricoes_taxa = models.DecimalField(max_digits=12, decimal_places=2, default=0)   # taxa da inscrição online (MZN)
+    # Multas por atraso no pagamento da taxa: [{'a_partir_de': 'AAAA-MM-DD', 'percentagem': '10'}], definidas pela Direcção
+    inscricoes_multas = models.JSONField(default=list, blank=True)
 
     # Calendarização Oficial de Prazos de Notas (Manual, Automática ou Sempre)
     modo_calendarizacao = models.CharField(max_length=20, default='MANUAL')  # MANUAL, AUTOMATICO, SEMPRE

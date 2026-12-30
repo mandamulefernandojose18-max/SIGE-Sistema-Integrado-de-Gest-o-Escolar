@@ -78,6 +78,7 @@ MENUS_NUCLEO = {
     'dashboard', 'escola', 'assinatura-escola', 'usuarios-senhas', 'funcionarios-secretaria', 'categorias-deficiencias',
     'homologacao', 'turmas', 'professores', 'cadastro-professores', 'regras-pedagogicas', 'plano-curricular', 'desbloqueio',
     'caderneta', 'pautas', 'alunos', 'certificados', 'impressao', 'aluno-perfil', 'professor-perfil', 'guias-marcha', 'prontidao',
+    'inscricoes-online',
     # Só do Super Admin (não se aplicam às escolas)
     'saas', 'gestor-planos', 'administradores-escolas', 'pagamentos-saas', 'acessos',
 }
