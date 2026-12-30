@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.21.0)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.21.1)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.21.0`  
+> **Versão do Sistema:** `2.21.1`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -19,6 +19,10 @@ Para consulta aprofundada por domínio técnico ou operacional:
 > **Nota (frontend 2.5.11):** o botão do menu lateral em ecrãs < 992px alterna a classe `sidebar-mobile-open` no `body` (única classe usada pelo CSS), abrindo o menu e o fundo de sobreposição.
 
 ---
+
+## Valores em MZN no Gestor de Planos SaaS (v2.21.1)
+
+No Gestor de Planos SaaS os valores passam a ser mostrados em MZN (antes MT/Mts), nos cartões, no simulador de mensalidade e na exportação PDF e Excel. O texto explicativo passa a dizer «utilizadores activos» em vez de «pessoas activas». Destina-se ao Super Administrador (menu Gestor de plano SaaS).
 
 ## Endereço anterior desligado (v2.21.0)
 

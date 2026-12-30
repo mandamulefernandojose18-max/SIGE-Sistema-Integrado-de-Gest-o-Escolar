@@ -12,7 +12,7 @@
     financas: 'bi-cash-stack', auditoria: 'bi-shield-check', ia_anti_ia: 'bi-robot', gateway: 'bi-chat-dots' };
 
   function esc(s) { return (typeof escapeHtml === 'function') ? escapeHtml(String(s == null ? '' : s)) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  function mts(v) { return Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' Mts'; }
+  function mts(v) { return Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' MZN'; }
   function aviso(m, t) { if (typeof mostrarNotificacao === 'function') mostrarNotificacao(m, t || 'info'); else if (typeof mostrarToast === 'function') mostrarToast(m, t || 'info'); else alert(m); }
 
   async function carregar() {
@@ -75,9 +75,9 @@
       g.ini = Math.min(g.ini, ini); g.fim = Math.min(g.fim, fim);
     });
     var cols = Object.keys(porUnid).map(function (u) {
-      return '<div class="gp-hero-col"><h6>' + (u === 'formando' ? 'Centros de formação' : 'Escolas') + '</h6><b>' + fmt(porUnid[u].ini) + ' MT</b><span>por ' + UNID[u].sg + ' activo por ' + PER_SUF[per] + '</span></div>';
+      return '<div class="gp-hero-col"><h6>' + (u === 'formando' ? 'Centros de formação' : 'Escolas') + '</h6><b>' + fmt(porUnid[u].ini) + ' MZN</b><span>por ' + UNID[u].sg + ' activo por ' + PER_SUF[per] + '</span></div>';
     }).join('');
-    var ate = Object.keys(porUnid).map(function (u) { return fmt(porUnid[u].fim) + ' MT por ' + UNID[u].sg; }).join(' e ');
+    var ate = Object.keys(porUnid).map(function (u) { return fmt(porUnid[u].fim) + ' MZN por ' + UNID[u].sg; }).join(' e ');
     el.innerHTML = '<div class="gp-hero-topo">' + cols + '</div><div class="gp-hero-faixa"><strong>O preço unitário diminui à medida que o número de utilizadores aumenta.</strong><small>Tarifas que podem chegar a ' + esc(ate) + '.</small></div>';
     el.style.display = '';
   }
@@ -89,7 +89,7 @@
     var cab = per === 'mensal' ? ['Por ' + u.sg, 'Mínimo mensal'] : ['Por ' + u.sg + ' /' + PER_SUF[per], 'Mínimo ' + PER_ROT[per]];
     var linhas = t.map(function (e, i) {
       var x = e.periodos[per];
-      return '<tr' + (i === t.length - 1 ? ' class="gp-ultimo"' : '') + '><td>' + faixa(e) + '</td><td>' + fmt(x.preco_unidade) + ' MT</td><td>' + fmt(x.minimo) + ' MT</td></tr>';
+      return '<tr' + (i === t.length - 1 ? ' class="gp-ultimo"' : '') + '><td>' + faixa(e) + '</td><td>' + fmt(x.preco_unidade) + ' MZN</td><td>' + fmt(x.minimo) + ' MZN</td></tr>';
     }).join('');
     var d = (p.precos || {})[per] || {};
     var poupa = d.desconto_percentual > 0 ? '<span class="gp-meta"><i class="bi bi-piggy-bank"></i>Poupa ' + fmt(d.desconto_percentual) + '% no ' + PER_ROT[per] + '</span>' : '';
@@ -99,7 +99,7 @@
       '<div class="gp-esc-topo"><div><div class="gp-esc-eyebrow">' + esc(((window.SIGE_CONFIG && window.SIGE_CONFIG.NOME_SISTEMA) || 'SIGEIMA') + ' ' + String(p.codigo).replace(/[-_]+/g, ' ')) +
         '<span class="gp-pilula">' + (p.ativo ? 'Activo' : 'Inactivo') + '</span>' + (p.recomendado ? '<span class="gp-pilula gp-rec"><i class="bi bi-star-fill me-1"></i>Recomendado</span>' : '') + '</div>' +
         '<h3 class="gp-esc-nome">' + esc(p.nome) + '</h3>' + (p.descricao ? '<p class="gp-esc-desc">' + esc(p.descricao) + '</p>' : '') + '</div>' +
-        '<div class="gp-esc-inicial"><b>' + fmt(ini) + ' MT</b><span>valor inicial por ' + u.sg + (per !== 'mensal' ? ' /' + PER_SUF[per] : '') + '</span></div></div>' +
+        '<div class="gp-esc-inicial"><b>' + fmt(ini) + ' MZN</b><span>valor inicial por ' + u.sg + (per !== 'mensal' ? ' /' + PER_SUF[per] : '') + '</span></div></div>' +
       '<div class="gp-esc-corpo"><table class="gp-tab"><thead><tr><th>' + u.ativo.toUpperCase() + '</th><th>' + esc(cab[0]) + '</th><th>' + esc(cab[1]) + '</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
         '<div class="gp-esc-nota">Mensalidade = o maior valor entre a tarifa do escalão × ' + u.ativo + ' e o mínimo.</div></div>' +
       '<div class="gp-esc-rodape"><div class="gp-esc-meta">' + limites + poupa + '<span class="gp-meta"><i class="bi bi-check2-circle"></i>' + n + ' recurso(s)</span><span class="gp-meta"><i class="bi bi-buildings"></i>' + (p.total_escolas || 0) + ' escola(s)</span></div>' +
@@ -134,7 +134,7 @@
         '<div class="gp-nome">' + esc(p.nome) + '</div>' +
         (p.descricao ? '<p class="gp-desc">' + esc(p.descricao) + '</p>' : '') + '</div>' +
       '<div class="gp-conteudo">' +
-        '<div class="gp-caixa-preco"><div class="gp-preco">' + mts(pr.preco).replace(' Mts', '') + ' <small>Mts' + SUF[per] + '</small></div>' + equivale + '</div>' +
+        '<div class="gp-caixa-preco"><div class="gp-preco">' + mts(pr.preco).replace(' MZN', '') + ' <small>MZN' + SUF[per] + '</small></div>' + equivale + '</div>' +
         '<div class="gp-titulo-sec">Limites</div><div class="gp-grelha">' + limites + '</div>' +
         '<div class="gp-titulo-sec">Recursos inclusos</div>' +
         (perms ? '<div class="gp-recursos">' + perms + '</div>' : '<div class="gp-vazio">Núcleo oficial do MEC</div>') +
@@ -349,7 +349,7 @@
     });
     if (!vis.length) return aviso('Não há planos para exportar.', 'warning');
     var rot = {}; catalogo.forEach(function (c) { rot[c.chave] = c.rotulo; });
-    var cabecalhos = ['Plano', 'Estado', 'Escalões (activos: por unidade · mínimo mensal, Mts)', 'Máx. alunos', 'Máx. professores', 'Escolas', 'Permissões & recursos inclusos'];
+    var cabecalhos = ['Plano', 'Estado', 'Escalões (activos: por unidade · mínimo mensal, MZN)', 'Máx. alunos', 'Máx. professores', 'Escolas', 'Permissões & recursos inclusos'];
     var linhas = vis.map(function (p) {
       var escTxt = (p.escaloes || []).map(function (e) { return faixa(e) + ': ' + fmt(e.preco_unidade) + ' · ' + fmt(e.minimo_mensal); }).join('; ') || ('Preço fixo ' + fmt(p.preco_mensal));
       var sl = function (n) { return n >= SEM_LIMITE ? 'Sem limite' : n; };
@@ -424,15 +424,15 @@
     var e = d.escalao;
     res.innerHTML = '<div class="gp-resumo">' +
       '<div><small>Escalão</small><b>' + faixa(e) + ' ' + u.pl + '</b></div>' +
-      '<div><small>Tarifa por pessoa</small><b>' + fmt(e.preco_unidade) + ' MT</b></div>' +
-      '<div><small>Mínimo mensal</small><b>' + fmt(e.minimo_mensal) + ' MT</b></div>' +
-      '<div class="gp-prevista"><small>Mensalidade prevista</small><b>' + fmt(d.mensal) + ' MT</b></div>' +
+      '<div><small>Tarifa por pessoa</small><b>' + fmt(e.preco_unidade) + ' MZN</b></div>' +
+      '<div><small>Mínimo mensal</small><b>' + fmt(e.minimo_mensal) + ' MZN</b></div>' +
+      '<div class="gp-prevista"><small>Mensalidade prevista</small><b>' + fmt(d.mensal) + ' MZN</b></div>' +
       '<div><small>Acesso</small><b>' + esc(p.nome) + '</b></div></div>' +
       '<div class="gp-explica">' + (d.aplicado_minimo
-        ? 'Aplica-se o mínimo mensal: ' + fmt(d.alunos) + ' ' + u.pl + ' × ' + fmt(e.preco_unidade) + ' MT = ' + fmt(d.alunos * e.preco_unidade) + ' MT, abaixo do mínimo.'
-        : 'O valor resulta de ' + fmt(d.alunos) + ' ' + u.pl + ' multiplicados por ' + fmt(e.preco_unidade) + ' MT.') + '</div>';
+        ? 'Aplica-se o mínimo mensal: ' + fmt(d.alunos) + ' ' + u.pl + ' × ' + fmt(e.preco_unidade) + ' MZN = ' + fmt(d.alunos * e.preco_unidade) + ' MZN, abaixo do mínimo.'
+        : 'O valor resulta de ' + fmt(d.alunos) + ' ' + u.pl + ' multiplicados por ' + fmt(e.preco_unidade) + ' MZN.') + '</div>';
     var meses = d.periodos[per].meses;
-    orc.textContent = fmt(d.periodos[per].total) + ' MT para ' + meses + (meses === 1 ? ' mês' : ' meses');
+    orc.textContent = fmt(d.periodos[per].total) + ' MZN para ' + meses + (meses === 1 ? ' mês' : ' meses');
   };
 
   // Janela única de permissões do plano: um interruptor por permissão (Ativa / Bloqueada), decidido pelo SuperAdmin.

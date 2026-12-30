@@ -4364,7 +4364,7 @@
   "painel-superadmin/gestor-planos": {
    "seccoes": [
     "Gestor de Planos SaaS",
-    "Mts (Meticais)",
+    "MZN (Meticais)",
     "Quanto maior for o número de utilizadores da instituição, menor será o custo por utilizador.",
     "esc(p.nome)"
    ],
