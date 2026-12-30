@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Homologação pelo Director da Escola
+ * SIGEIMA - PAINEL-ESCOLA | Homologação pelo Director da Escola
  * Reúne o que vem do Sector Pedagógico (nomeações de Directores de Classe e de Turma, horários, calendário)
  * e da Secretaria (transferências e anulações de matrícula). Cada decisão chama o endpoint do próprio item.
  */

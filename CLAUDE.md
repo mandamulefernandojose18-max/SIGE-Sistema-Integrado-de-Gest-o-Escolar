@@ -1,6 +1,6 @@
-# CLAUDE.md — Diretrizes do Projeto SIGE para Claude
+# CLAUDE.md — Diretrizes do Projeto SIGEIMA para Claude
 
-Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de código e comandos operacionais do **SIGE (Sistema Integrado de Gestão Escolar)** para o Claude (Claude Code CLI, Claude Desktop e Claude Projects).
+Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de código e comandos operacionais do **SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)** para o Claude (Claude Code CLI, Claude Desktop e Claude Projects).
 
 ## 📑 Leitura Obrigatória Antes de Gerar Excel ou PDF
 
@@ -13,10 +13,11 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
 ### 1. Ocultação Total de Endereços IP
 - **NUNCA exibir, imprimir, sugerir ou expor endereços IP** (nem na forma bruta nem em subdomínios derivados de IP) em links, documentos, atalhos, mensagens ou documentação.
 - Todos os links oficiais e públicos devem usar exclusivamente:
-  - **Aplicação Web:** `https://sigesaas.duckdns.org/`
-  - **API REST (HTTPS):** `https://sigesaas.duckdns.org/api/v1/`
-  - **Documentação Swagger:** `https://sigesaas.duckdns.org/api/docs/`
-- Os atalhos locais (`sige.url`, `sige.cmd` e atalho do Desktop) devem apontar exclusivamente para `https://sigesaas.duckdns.org/`.
+  - **Aplicação Web:** `https://sigeima.duckdns.org/`
+  - **API REST (HTTPS):** `https://sigeima.duckdns.org/api/v1/`
+  - **Documentação Swagger:** `https://sigeima.duckdns.org/api/docs/`
+- O endereço anterior (`sigesaas.duckdns.org`) continua servido (códigos QR impressos e aplicação instalada): não o retirar.
+- Os atalhos locais (`sige.url`, `sige.cmd` e atalho do Desktop) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
 
 ### 2. Regra de Orçamento (Budget Guardrail)
 - Manter o custo total de infraestrutura e serviços estritamente dentro do limite de **US$ 6/mês**.
@@ -36,7 +37,7 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
   1. **Atualizar a documentação** correspondente na suite de manuais em `docs/` (`DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`, `README.md`, etc.) e **enriquecer o Assistente Virtual** (`backend/apps/assistente/guias.py` e `modulos.py`) com a funcionalidade nova.
   2. **Executar git commit semântico** com mensagem descritiva.
   3. **Executar git push** para o repositório remoto.
-  4. **Executar o deploy desacoplado** na VM de produção (`sigesaas.duckdns.org`), validando o funcionamento dos serviços e os atalhos locais `sige`.
+  4. **Executar o deploy desacoplado** na VM de produção (`sigeima.duckdns.org`), validando o funcionamento dos serviços e os atalhos locais `sige`.
 
 ### 6. Dashboard de cada portal sempre actualizado
 - Cada portal resume **todas** as suas funcionalidades no seu Dashboard, com gráficos (`backend/apps/dashboard/graficos.py`).
@@ -50,7 +51,7 @@ Este arquivo define o contexto arquitetural, regras inquebráveis, padrões de c
 - **Motores Documentais:** `ReportLab` (PDF vetorial oficial), `python-docx` (Word `.docx` em *Times New Roman*), `openpyxl` (Excel `.xlsx` em *Times New Roman*).
 - **Banco de Dados:** PostgreSQL 17 com Row-Level Security (RLS). **Principal: contentor `postgres` na VM Vultr**; **Supabase = backup** (cópia de 6 em 6 h por `scripts/backup-supabase.sh`). SQLite3 no desenvolvimento local rápido.
 - **Frontend:** Single-Page Application (SPA) e Progressive Web App (PWA) em HTML5, CSS3, Vanilla JavaScript (ES6+ modular), Bootstrap 5.3.3, Bootstrap Icons, Chart.js 4.4.4.
-- **Produção / DevOps:** VM Ubuntu, Nginx Alpine (SSL Let's Encrypt), Docker Compose desacoplado, DuckDNS (`sigesaas.duckdns.org`).
+- **Produção / DevOps:** VM Ubuntu, Nginx Alpine (SSL Let's Encrypt), Docker Compose desacoplado, DuckDNS (`sigeima.duckdns.org`).
 
 ## ⚡ Comandos Úteis do Projeto
 

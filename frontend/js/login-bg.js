@@ -1,4 +1,4 @@
-/* SIGE — Cena escolar ilustrada e animada do ecrã de login (SVG + CSS, sem dependências).
+/* SIGEIMA — Cena escolar ilustrada e animada do ecrã de login (SVG + CSS, sem dependências).
  * Ilustração vectorial plana nas cores da marca: sol com raios, nuvens, pássaros,
  * avião de papel, objectos escolares a flutuar (livro, lápis, globo, capelo, lâmpada,
  * bloco ABC), colinas, edifício escolar com relógio e bandeira a ondular, árvores a
@@ -185,7 +185,7 @@
     '<circle cx="800" cy="410" r="28" fill="#fff"/><circle cx="800" cy="410" r="28" fill="none" stroke="#df8704" stroke-width="5"/>' +
     '<g transform="translate(800 410)"><g class="lb-min"><path d="M0 0V-20" stroke="#18114f" stroke-width="3" stroke-linecap="round"/></g><g class="lb-hr"><path d="M0 0V-13" stroke="#18114f" stroke-width="4" stroke-linecap="round"/></g></g>' +
     cols +
-    '<rect x="722" y="540" width="156" height="34" rx="8" fill="#18114f"/><text x="800" y="565" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="4" fill="#df8704">SIGE</text>' +
+    '<rect x="722" y="540" width="156" height="34" rx="8" fill="#18114f"/><text x="800" y="565" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="4" fill="#df8704">SIGEIMA</text>' +
     '<path d="M768 692V632a32 32 0 0 1 64 0V692Z" fill="#18114f"/><circle cx="800" cy="650" r="3" fill="#df8704"/><path d="M800 620V692" stroke="#2f2791" stroke-width="2"/>' +
     '<rect x="586" y="692" width="428" height="10" rx="2" fill="#e7cd96"/><rect x="566" y="702" width="468" height="10" rx="2" fill="#d9bd80"/>' +
     '<path d="M800 336V286" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>' +

@@ -1,7 +1,7 @@
-# Arquitetura do Frontend — SIGE (SPA Vanilla + PWA)
+# Arquitetura do Frontend — SIGEIMA (SPA Vanilla + PWA)
 
 ## 1. Visão Geral da Arquitetura
-O frontend do **SIGE (Sistema Integrado de Gestão Escolar)** foi concebido como uma **Single-Page Application (SPA)** autónoma, leve e de alta performance, sem dependência de frameworks pesados no bundle final (React, Angular ou Vue).
+O frontend do **SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)** foi concebido como uma **Single-Page Application (SPA)** autónoma, leve e de alta performance, sem dependência de frameworks pesados no bundle final (React, Angular ou Vue).
 
 Utiliza:
 - **Linguagem Base:** JavaScript Moderno (Vanilla ES6+);
@@ -43,7 +43,7 @@ O sistema de navegação baseia-se na troca dinâmica de visibilidade de secçõ
    - Atualiza a barra de navegação ativa e o título do documento.
 
    - **Documentos separados:** `login.html` (+ `js/login.js`) contém apenas o início de sessão; `painel.html` (+ `js/app.js`) contém apenas o painel (cabeçalho, menu lateral, rodapé); `index.html` é só um ponto de entrada que segue para `/login`. `js/rotas.js` (partilhado) mapeia perfil → URL.
-   - **Rotas limpas por perfil (sem `#`):** `/login` e `/<perfil>/<página>`, ex.: `https://sigesaas.duckdns.org/saas/dashboard`, `/admin/dashboard`, `/direcao/…`, `/pedagogico/…`, `/secretaria/dashboard`, `/professor/dashboard`, `/aluno/dashboard`, `/encarregado/…`, `/financeiro/dashboard`. O Nginx (e `server.js` em desenvolvimento) devolve `painel.html` para estes caminhos. `navegarPara()` actualiza o caminho com a History API (`sincronizarRota`) e o listener `popstate` trata Voltar/Avançar.
+   - **Rotas limpas por perfil (sem `#`):** `/login` e `/<perfil>/<página>`, ex.: `https://sigeima.duckdns.org/saas/dashboard`, `/admin/dashboard`, `/direcao/…`, `/pedagogico/…`, `/secretaria/dashboard`, `/professor/dashboard`, `/aluno/dashboard`, `/encarregado/…`, `/financeiro/dashboard`. O Nginx (e `server.js` em desenvolvimento) devolve `painel.html` para estes caminhos. `navegarPara()` actualiza o caminho com a History API (`sincronizarRota`) e o listener `popstate` trata Voltar/Avançar.
    - **`/<perfil>/dashboard`:** é a página inicial do painel. Se o painel não tem um `dashboard` próprio (professor, aluno, DAP, SaaS), abre a sua página inicial (`VIEW_INICIAL_POR_ROLE` em `rotas.js`).
    - **Sessão:** o login entrega a sessão ao painel por uma passagem única em `sessionStorage` (`sige_handoff`, lida e apagada de imediato, validade 60 s). Continua sem sessão persistente: F5, acesso directo a `/<perfil>/<página>` ou logout voltam a `/login`. Um perfil que abra o caminho de outro perfil é redireccionado para o seu.
    - **Links de menu:** `<a href="/perfil/vista" onclick="navegarPara('vista'); return false;">`; `sigeAjustarHrefsMenu()` actualiza os `href` para o caminho real do perfil.

@@ -1,4 +1,4 @@
-// SIGE — Service Worker EXCLUSIVAMENTE ONLINE.
+// SIGEIMA — Service Worker EXCLUSIVAMENTE ONLINE.
 //
 // Regras (não alterar sem decisão explícita sobre modo offline):
 //   1. Nada é guardado em cache: nem páginas, nem scripts, nem respostas da API. O dispositivo nunca
@@ -49,7 +49,7 @@ function respostaSemLigacao() {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a27">
-<title>Sem ligação — SIGE</title>
+<title>Sem ligação — SIGEIMA</title>
 <style nonce="${nonce}">
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;
@@ -67,7 +67,7 @@ function respostaSemLigacao() {
 <main>
   <div class="selo" aria-hidden="true">!</div>
   <h1>Sem ligação à internet</h1>
-  <p>O SIGE funciona apenas online. Verifique os dados móveis ou o Wi-Fi e volte a tentar.</p>
+  <p>O SIGEIMA funciona apenas online. Verifique os dados móveis ou o Wi-Fi e volte a tentar.</p>
   <a href="">Tentar novamente</a>
 </main>
 <script nonce="${nonce}">addEventListener('online', function () { location.reload(); });</script>

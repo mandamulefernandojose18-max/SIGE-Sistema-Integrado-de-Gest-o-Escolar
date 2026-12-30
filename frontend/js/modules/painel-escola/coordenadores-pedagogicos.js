@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Coordenadores de Classes, Turmas e Disciplinas
+ * SIGEIMA - PAINEL-ESCOLA | Coordenadores de Classes, Turmas e Disciplinas
  * Directores de Classe, Directores de Turma e Delegados de Disciplina, nomeados pela Direcção Pedagógica.
  * Filtros em cascata (Classe -> Secção/Área -> Turma da Secção); lista de nomeações em caixa de altura fixa.
  */

@@ -1,7 +1,7 @@
 {
   "name": "sige-frontend",
   "version": "2.5.0",
-  "description": "SIGE — Interface Web SPA Autônoma",
+  "description": "SIGEIMA — Interface Web SPA Autônoma",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -17,7 +17,7 @@
     "pwa",
     "mocambique"
   ],
-  "author": "SIGE Core Engineering Team",
+  "author": "SIGEIMA Core Engineering Team",
   "license": "MIT",
   "devDependencies": {
     "esbuild": "^0.25.0"

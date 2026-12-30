@@ -1,6 +1,6 @@
 from apps.lixeira.services import enviar_para_lixeira
 """
-SIGE — API da Correcção Assistida de Provas Físicas.
+SIGEIMA — API da Correcção Assistida de Provas Físicas.
 
   GET/POST /api/v1/notas/provas-fisicas/                                      lista / cria prova (grelha de cotações)
   GET/DELETE /api/v1/notas/provas-fisicas/<id>/                               detalhe (alunos + estado) / elimina

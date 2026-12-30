@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Script de Deploy Automatizado para Máquina Virtual (VM)
+# SIGEIMA — Script de Deploy Automatizado para Máquina Virtual (VM)
 # Backend (Django REST Framework) + Frontend (Nginx/SPA) + PostgreSQL
 # ==============================================================================
 
@@ -37,7 +37,7 @@ log_error() {
 }
 
 echo -e "${CYAN}====================================================================${NC}"
-echo -e "${CYAN}   🚀 INICIANDO DEPLOY AUTOMATIZADO DO SIGE NA VM                  ${NC}"
+echo -e "${CYAN}   🚀 INICIANDO DEPLOY AUTOMATIZADO DO SIGEIMA NA VM                  ${NC}"
 echo -e "${CYAN}   Branch: ${DEPLOY_BRANCH} | Diretório: ${PROJECT_DIR}           ${NC}"
 echo -e "${CYAN}====================================================================${NC}"
 
@@ -98,7 +98,7 @@ PY
   "version": "2.5.0",
   "build": "${COMMIT_HASH}",
   "data": "$(date '+%Y-%m-%d %H:%M:%S')",
-  "nome": "SIGE SaaS",
+  "nome": "SIGEIMA SaaS",
   "commit": "${COMMIT_HASH}",
   "novidades": "Nova actualização do sistema disponível."
 }

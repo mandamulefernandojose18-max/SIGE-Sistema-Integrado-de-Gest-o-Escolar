@@ -21,7 +21,7 @@ from apps.accounts.models import Usuario
 from apps.certificados.models import Certificado
 
 print("=" * 75)
-print("SIGE — PURIFICAÇÃO E LIMPEZA INTEGRAL DE DADOS FICTÍCIOS")
+print("SIGEIMA — PURIFICAÇÃO E LIMPEZA INTEGRAL DE DADOS FICTÍCIOS")
 print("=" * 75)
 
 with transaction.atomic():
@@ -148,12 +148,12 @@ with transaction.atomic():
     certs = Certificado.objects.all()
     c_updated = 0
     for c in certs:
-        novo_qr = f"https://sigesaas.duckdns.org/verificar-certificado.html?codigo={c.codigo_autenticidade}"
+        novo_qr = f"https://sigeima.duckdns.org/verificar-certificado.html?codigo={c.codigo_autenticidade}"
         if c.qrcode_data != novo_qr:
             c.qrcode_data = novo_qr
             c.save(update_fields=['qrcode_data'])
             c_updated += 1
-    print(f"    - {c_updated} certificados garantidos com HTTPS e domínio oficial sigesaas.duckdns.org.")
+    print(f"    - {c_updated} certificados garantidos com HTTPS e domínio oficial sigeima.duckdns.org.")
 
 print("\n" + "=" * 75)
 print("SISTEMA TOTALMENTE PURIFICADO: PRONTO PARA RECEBER DADOS REAIS E FIÉIS!")

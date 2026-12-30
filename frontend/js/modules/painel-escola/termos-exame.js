@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - TERMOS DE EXAME
+// SIGEIMA - TERMOS DE EXAME
 // Página da Secretaria e emissão a partir da página dos Exames.
 // Filtros em cascata: Classe → Turma → Candidato. API: /api/v1/notas/termos-exame
 // =====================================================================

@@ -33,6 +33,6 @@ def decifrar(pid, tipo, bruto):
 
 
 class Cofre:
-    """Mesma interface do cofre do Escudo (cifrar/decifrar), sobre a chave-mestra do SIGE."""
+    """Mesma interface do cofre do Escudo (cifrar/decifrar), sobre a chave-mestra do SIGEIMA."""
     cifrar = staticmethod(cifrar)
     decifrar = staticmethod(decifrar)

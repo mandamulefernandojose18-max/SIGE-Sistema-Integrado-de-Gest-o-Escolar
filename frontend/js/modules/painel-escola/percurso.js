@@ -1,4 +1,4 @@
-// SIGE — Percurso do Aluno: certificado (aptidão), matrícula por ano, resultado da classe, pendentes, vagas e ciclos.
+// SIGEIMA — Percurso do Aluno: certificado (aptidão), matrícula por ano, resultado da classe, pendentes, vagas e ciclos.
 (function () {
   'use strict';
   const API = '/api/v1/percurso';

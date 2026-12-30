@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-SUPERADMIN | Gestão de Escolas & Planos SaaS
+ * SIGEIMA - PAINEL-SUPERADMIN | Gestão de Escolas & Planos SaaS
  * Ficheiro de código independente do menu: saas.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
@@ -518,9 +518,9 @@ function sairModoInspecaoSuperAdmin() {
   const bannerInspecao = document.getElementById('superAdminInspecaoBanner');
   if (bannerInspecao) bannerInspecao.style.setProperty('display', 'none', 'important');
 
-  // Restaurar badge da sidebar para SIGE Master
+  // Restaurar badge da sidebar para SIGEIMA Master
   const elNome = document.getElementById('sidebarEscolaNome');
-  if (elNome) elNome.textContent = 'SIGE';
+  if (elNome) elNome.textContent = 'SIGEIMA';
   const elStatus = document.getElementById('sidebarStatusBadge');
   if (elStatus) elStatus.textContent = 'ATIVA';
   const elProv = document.getElementById('sidebarProvinciaBadge');
@@ -750,7 +750,7 @@ async function modalCadastrarEscolaSuperAdmin() {
       'Manica', 'Tete', 'Zambézia', 'Nampula', 'Cabo Delgado', 'Niassa'
     ]).map(p => `<option value="${p}">${p}</option>`).join('');
 
-    abrirModal('Cadastrar Nova Escola no SIGE', `
+    abrirModal('Cadastrar Nova Escola no SIGEIMA', `
       <form id="formModalCadastrarEscola">
         <div class="alert alert-primary border-primary bg-primary bg-opacity-10 py-2 px-3 mb-3">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -1460,12 +1460,12 @@ async function descarregarExtratoEscolaSuperAdmin(escolaId) {
     const agora = new Date();
     const dataEmissao = agora.toLocaleDateString('pt-PT') + ' ' + agora.toLocaleTimeString('pt-PT');
 
-    abrirModal('Extrato Oficial de Contrato de Prestação de Serviços SIGE', `
+    abrirModal('Extrato Oficial de Contrato de Prestação de Serviços SIGEIMA', `
       <div id="printExtratoContrato" class="p-4 bg-white" style="font-family: 'Times New Roman', serif;">
         <div class="text-center border-bottom pb-3 mb-4">
           <img src="/img/emblema-mocambique.png" style="width: 50px; height: 50px; margin-bottom: 4px;" alt="Emblema Nacional">
           <h5 class="fw-bold mb-0 text-uppercase">REPÚBLICA DE MOÇAMBIQUE</h5>
-          <h6 class="fw-bold text-primary mb-1">SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR</h6>
+          <h6 class="fw-bold text-primary mb-1">SIGEIMA — SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA</h6>
           <small class="text-muted">EXTRATO OFICIAL DE LICENCIAMENTO E TERMO DE CONTRATO SAAS</small>
         </div>
 

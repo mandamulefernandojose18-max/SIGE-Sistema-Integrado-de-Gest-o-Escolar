@@ -1,5 +1,5 @@
 /**
- * SIGE | Mapa Estatístico de Início do Ano Lectivo (levantamento de 03/03)
+ * SIGEIMA | Mapa Estatístico de Início do Ano Lectivo (levantamento de 03/03)
  * Código partilhado pelas vistas: Estatística da Turma, da Classe, Geral da Escola,
  * Painel do Director de Turma e Painel do Director de Classe.
  * O servidor devolve as páginas já montadas (as mesmas tabelas do PDF e do Excel); aqui só se desenham.

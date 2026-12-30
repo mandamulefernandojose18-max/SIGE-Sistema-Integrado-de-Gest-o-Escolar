@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ALUNO | O Meu Perfil & Filiação
+ * SIGEIMA - PAINEL-ALUNO | O Meu Perfil & Filiação
  * Ficheiro de código independente do menu: aluno-perfil.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

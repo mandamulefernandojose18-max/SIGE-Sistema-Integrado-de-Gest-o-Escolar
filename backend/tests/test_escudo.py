@@ -89,7 +89,7 @@ def test_configurar_pagina_previa_e_gerar(duas_escolas):
     c = _cliente(duas_escolas)
     pid = _pid(_criar(c))
     cfg = c.get(API + pid + '/configurar/').json()['data']
-    assert cfg['paginas'] == 1 and cfg['marcas'] and cfg['largura_mm'] > 100 and cfg['url_base'].startswith('https://sigesaas.duckdns.org')
+    assert cfg['paginas'] == 1 and cfg['marcas'] and cfg['largura_mm'] > 100 and cfg['url_base'].startswith('https://sigeima.duckdns.org')
     assert c.get(API + pid + '/pagina/1.png').content[:4] == b'\x89PNG'
     assert c.get(API + pid + '/pagina/9.png').status_code == 400
 
@@ -380,7 +380,7 @@ def test_word_nao_muda_margens_nem_paginacao_e_faixas_cabem_nas_margens():
     d.save(b)
     marcas = [{'tipo': 'barras', 'paginas': 'todas', 'x': 0.5, 'y': 0.955, 'tamanho_mm': 55}]
     saida = word_selo.selar_docx(b.getvalue(), pid='ABCD1234', serial=1, libertacao='30/11/2026 08:00', titulo='T',
-                                 url_base='https://sigesaas.duckdns.org/ia', marcas=marcas)
+                                 url_base='https://sigeima.duckdns.org/ia', marcas=marcas)
     novo = docx.Document(io.BytesIO(saida)).sections[0]
     assert (novo.top_margin, novo.bottom_margin) == (32 * 12700, 40 * 12700)  # nada é alargado
     assert (novo.left_margin, novo.right_margin, novo.page_width, novo.page_height) == (sec.left_margin, sec.right_margin, sec.page_width, sec.page_height)
@@ -394,7 +394,7 @@ def test_faixa_de_aviso_do_pdf_continua_igual_e_a_do_word_adapta_se_as_margens()
     base = em_branco.tobytes()
 
     def altura_da_faixa(limite):
-        pdf = selos.selar(base, [], url_base='https://sigesaas.duckdns.org/ia', pid='ABCD1234', serial=1, libertacao='30/11/2026 08:00',
+        pdf = selos.selar(base, [], url_base='https://sigeima.duckdns.org/ia', pid='ABCD1234', serial=1, libertacao='30/11/2026 08:00',
                           aviso_foto=True, aviso_visivel=False, aviso_ia=False, limite_faixa=limite)
         with pymupdf.open(stream=pdf, filetype='pdf') as d:
             pix = d[0].get_pixmap(dpi=72, alpha=False)
@@ -415,7 +415,7 @@ def test_word_preserva_cabecalho_rodape_e_nao_activa_primeira_pagina_diferente()
     d.save(b)
     marcas = [{'tipo': 'barras', 'paginas': 'primeira', 'x': 0.5, 'y': 0.91, 'tamanho_mm': 50}]  # as marcas por omissão
     saida = word_selo.selar_docx(b.getvalue(), pid='ABCD1234', serial=1, libertacao='30/11/2026 08:00', titulo='T',
-                                 url_base='https://sigesaas.duckdns.org/ia', marcas=marcas)
+                                 url_base='https://sigeima.duckdns.org/ia', marcas=marcas)
     novo = docx.Document(io.BytesIO(saida))
     s0, s1 = novo.sections
     assert s0.different_first_page_header_footer is False and s1.different_first_page_header_footer is False
@@ -446,7 +446,7 @@ def test_word_com_paginacao_real_poe_qr_laterais_e_barras_pagina_a_pagina():
 
     def ancoras_de(qr_pagina):
         saida = word_selo.selar_docx(b.getvalue(), pid='ABCD1234', serial=1, libertacao='30/11/2026 08:00', titulo='T',
-                                     url_base='https://sigesaas.duckdns.org/ia', marcas=marcas, qr_pagina=qr_pagina,
+                                     url_base='https://sigeima.duckdns.org/ia', marcas=marcas, qr_pagina=qr_pagina,
                                      pdf_layout=pdf_layout, aviso_foto=False, qr_marca_agua=False)
         novo = docx.Document(io.BytesIO(saida))
         return [etree.tostring(p._p, encoding='unicode').count('<wp:anchor') for p in novo.paragraphs[:2]]
@@ -457,7 +457,7 @@ def test_word_com_paginacao_real_poe_qr_laterais_e_barras_pagina_a_pagina():
     assert selos.contar_qr_pagina(True) == 1 and selos.contar_qr_pagina('on') == 1 and selos.contar_qr_pagina(99) == selos.MAX_QR_PAGINA
     assert selos.contar_qr_pagina(None) == 0 and selos.contar_qr_pagina('x') == 0
 
-# ----------------------------------------------------------------- Guião (IA do SIGE)
+# ----------------------------------------------------------------- Guião (IA do SIGEIMA)
 GUIAO_FALSO = {
     'questoes': [
         {'numero': '1', 'enunciado': 'Resolva $x^2-5x+6=0$.', 'tipo': 'escolha_multipla',
@@ -617,7 +617,7 @@ def test_equacao_que_continua_a_anterior_leva_marca_para_nao_aparecer_um_placeho
     assert '\u200b' in latex_para_omml(r'=(2^{3}+2)-(0^{3}+0)=10')  # sem isto o LibreOffice desenha «¿» à esquerda do «=»
     assert '\u200b' not in latex_para_omml(r'x=\frac{1}{2}')
 
-# ----------------------------------------------------------------- IA do SIGE: fornecedores (gratuitos e pagos)
+# ----------------------------------------------------------------- IA do SIGEIMA: fornecedores (gratuitos e pagos)
 def _limpar_chaves(monkeypatch):
     for v in ('GEMINI_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY', 'SIGE_IA_CHAVE', 'SIGE_IA_URL', 'ANTHROPIC_API_KEY',
               'ANTHROPIC_AUTH_TOKEN', 'SIGE_IA_PROVEDOR', 'SIGE_IA_MODELO'):
@@ -788,7 +788,7 @@ def test_tamanho_do_qr_de_fundo_e_do_lateral():
     pequenos = selos.posicoes_qr_pagina(pag, [], 'ABCD1234', 1, 0, 2, set(), 12)
     grandes = selos.posicoes_qr_pagina(pag, [], 'ABCD1234', 1, 0, 2, set(), 40)
     assert len(pequenos) == len(grandes) == 2 and round(pequenos[0].width / selos.MM) == 12 and round(grandes[0].width / selos.MM) == 40
-    kw = dict(url_base='https://sigesaas.duckdns.org/ia', pid='ABCD1234', serial=1, libertacao='x', aviso_ia=False, aviso_visivel=False,
+    kw = dict(url_base='https://sigeima.duckdns.org/ia', pid='ABCD1234', serial=1, libertacao='x', aviso_ia=False, aviso_visivel=False,
               qr_marca_agua=True, zonas_marca_agua=[(100, 100, 300, 300)])
     def tinta(mm):
         with pymupdf.open(stream=selos.selar(pdf, [], tamanho_qr_fundo=mm, **kw), filetype='pdf') as d:
@@ -1028,7 +1028,7 @@ def test_armadilha_por_copia_no_pdf_e_no_word_e_verificacao_de_autoria(duas_esco
     d.add_paragraph('1. Pergunta?')
     b = io.BytesIO()
     d.save(b)
-    kw = dict(pid=pid, serial=1, libertacao='30/11/2026 08:00', titulo='T', url_base='https://sigesaas.duckdns.org/ia', marcas=[])
+    kw = dict(pid=pid, serial=1, libertacao='30/11/2026 08:00', titulo='T', url_base='https://sigeima.duckdns.org/ia', marcas=[])
     com = word_selo.selar_docx(b.getvalue(), armadilha=True, **kw)
     sem = word_selo.selar_docx(b.getvalue(), armadilha=False, **kw)
     assert p1.encode() in __import__('zipfile').ZipFile(io.BytesIO(com)).read('word/document.xml')
@@ -1107,7 +1107,7 @@ def test_qr_automatico_procura_espaco_livre_e_o_de_fundo_respeita_a_posicao():
     # QR de fundo: posições fixas e validação
     assert selos.limitar_posicao_qr_fundo('xx') == 'auto' and selos.limitar_posicao_qr_fundo('canto_inf_dir') == 'canto_inf_dir'
     base = livre.tobytes()
-    kw = dict(url_base='https://sigesaas.duckdns.org/ia', pid='ABCD1234', serial=1, libertacao='x', aviso_ia=False, aviso_visivel=False,
+    kw = dict(url_base='https://sigeima.duckdns.org/ia', pid='ABCD1234', serial=1, libertacao='x', aviso_ia=False, aviso_visivel=False,
               qr_marca_agua=True, zonas_marca_agua=[(100, 100, 300, 300)], tamanho_qr_fundo=60)
 
     def centro_tinta(pos):
@@ -1510,7 +1510,7 @@ def test_qr_de_pergunta_e_cinzento_e_leva_so_o_endereco(monkeypatch):
     chamadas = []
     original = selos._desenhar_qr
     monkeypatch.setattr(selos, '_desenhar_qr', lambda c, rect, alt, url, tom=0.0: (chamadas.append((url, tom)), original(c, rect, alt, url, tom))[1])
-    pdf = selos.selar(base, [], url_base='https://sigesaas.duckdns.org/ia', pid='ABCD2345', serial=1, libertacao='20/11/2026 as 08:00',
+    pdf = selos.selar(base, [], url_base='https://sigeima.duckdns.org/ia', pid='ABCD2345', serial=1, libertacao='20/11/2026 as 08:00',
                       qr_pergunta=True, ancoras=ancoras, aviso_visivel=False, aviso_ia=False)
     assert pdf[:4] == b'%PDF'
     por_pergunta = [(u, t) for u, t in chamadas if '/q' in u]
@@ -1535,7 +1535,7 @@ def _foto_simulada_da_folha(pid, serial, largura=3000, graus=4, ruido=4):
         y += 140
     base = doc.tobytes()
     doc.close()
-    pdf = selos.selar(base, [], url_base='https://sigesaas.duckdns.org/ia', pid=pid, serial=serial, libertacao='20/11/2026 as 08:00',
+    pdf = selos.selar(base, [], url_base='https://sigeima.duckdns.org/ia', pid=pid, serial=serial, libertacao='20/11/2026 as 08:00',
                       qr_pergunta=True, qr_pagina=3, ancoras=selos.detectar_perguntas(base), aviso_foto=True)
     with fitz.open(stream=pdf, filetype='pdf') as d:
         png = d[0].get_pixmap(dpi=200, alpha=False).tobytes('png')

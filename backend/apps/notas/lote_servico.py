@@ -1,5 +1,5 @@
 """
-SIGE — Correcção automática EM LOTE, super-rápida (orçamento: ≤ 60 s para o lote, qualquer que seja o nº de folhas).
+SIGEIMA — Correcção automática EM LOTE, super-rápida (orçamento: ≤ 60 s para o lote, qualquer que seja o nº de folhas).
 
 Como se cumpre:
   * o ficheiro envia-se UMA vez e o servidor trata TODAS as páginas num só trabalho (sem vaivém página a página);

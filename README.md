@@ -1,7 +1,7 @@
-# 🏫 SIGE — Sistema Integrado de Gestão Escolar (v2.5.0)
+# 🏫 SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica (v2.5.0)
 ### Plataforma SaaS Multi-Tenant Corporativa de Gestão Educacional (MEC — Moçambique)
 
-[![SIGE CI/CD Pipeline](https://github.com/empresa/sige/actions/workflows/ci.yml/badge.svg)](https://github.com/empresa/sige/actions/workflows/ci.yml)
+[![SIGEIMA CI/CD Pipeline](https://github.com/empresa/sige/actions/workflows/ci.yml/badge.svg)](https://github.com/empresa/sige/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-5.1-092E20.svg)](https://www.djangoproject.com/)
 [![DRF](https://img.shields.io/badge/DRF-3.15-A30000.svg)](https://www.django-rest-framework.org/)
@@ -12,10 +12,10 @@
 
 ## 📖 Visão Geral
 
-O **SIGE (Sistema Integrado de Gestão Escolar)** é uma plataforma corporativa **SaaS Multi-Tenant** projetada para centralizar, padronizar e automatizar integralmente as operações pedagógicas, curriculares, administrativas, financeiras e de certificação digital de instituições de ensino público e privado em **Moçambique**, em estrita conformidade com as normas do **MEC (Ministério da Educação e Cultura)**.
+O **SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)** é uma plataforma corporativa **SaaS Multi-Tenant** projetada para centralizar, padronizar e automatizar integralmente as operações pedagógicas, curriculares, administrativas, financeiras e de certificação digital de instituições de ensino público e privado em **Moçambique**, em estrita conformidade com as normas do **MEC (Ministério da Educação e Cultura)**.
 
 > 📘 **Central Oficial de Documentação:**  
-> Aceda à **[Central de Documentação do SIGE (`docs/README.md`)](docs/README.md)** ou explore diretamente os guias especializados:
+> Aceda à **[Central de Documentação do SIGEIMA (`docs/README.md`)](docs/README.md)** ou explore diretamente os guias especializados:
 > - 📘 **[Documento Mestre do Sistema](docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md)**: Panorama unificado de ponta a ponta.
 > - 🛡️ **[Arquitetura e Segurança](docs/ARQUITETURA_E_SEGURANCA.md)**: Multi-Tenancy, 6 Pilares de Integridade, RLS e JWT.
 > - ⚙️ **[Manual de Módulos e Operação](docs/MANUAL_DE_MODULOS_E_OPERACAO.md)**: Guia operacional passo a passo dos 18 módulos.
@@ -137,7 +137,7 @@ pytest -v
 
 ## 📚 Índice de Documentação Técnica do Repositório
 
-- 📘 **[Documentação Completa do Sistema](docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md):** Manual exaustivo de todos os módulos, fluxos, fórmulas, tabelas e rotas do SIGE.
+- 📘 **[Documentação Completa do Sistema](docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md):** Manual exaustivo de todos os módulos, fluxos, fórmulas, tabelas e rotas do SIGEIMA.
 - 🛡️ **[Regras de Integridade do Sistema](backend/docs/REGRAS_DE_INTEGRIDADE.md):** Os 6 Pilares de Integridade (Isolamento Multi-Tenant, Domínio MEC, Unicidade, Imutabilidade de Pautas, Finanças e Auditoria).
 - 📐 **[Arquitetura do Backend](backend/docs/ARCHITECTURE.md):** Padrões arquiteturais, cadeia de middlewares e RBAC no Django REST Framework.
 - 🇲🇿 **[Regras Oficiais do MEC](backend/docs/MEC_RULES.md):** Critérios de aprovação (7ª–11ª vs. 12ª Classe) e fórmulas pedagógicas de Moçambique.

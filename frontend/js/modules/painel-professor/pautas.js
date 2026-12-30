@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-PROFESSOR | Pautas & Actas das Minhas Turmas
+ * SIGEIMA - PAINEL-PROFESSOR | Pautas & Actas das Minhas Turmas
  * Ficheiro de código independente do menu: pautas.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

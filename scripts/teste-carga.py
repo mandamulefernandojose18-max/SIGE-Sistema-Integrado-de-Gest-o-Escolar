@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Teste de carga do SIGE (só leitura, sem dependências externas).
+Teste de carga do SIGEIMA (só leitura, sem dependências externas).
 
 Simula N utilizadores simultâneos a navegar (GET com tempo de reflexão) e mede, por degrau de
 carga, pedidos/s, latência (p50/p95/p99), taxa de erro e códigos HTTP.
@@ -23,7 +23,7 @@ Exemplos (PowerShell):
     python scripts/teste-carga.py --degraus 25,50,100,200,300,400 --duracao 60
 
 Contra o domínio público é preciso confirmar de forma explícita (e fazê-lo fora do horário de aulas):
-    python scripts/teste-carga.py --alvo https://sigesaas.duckdns.org --confirmo-producao
+    python scripts/teste-carga.py --alvo https://sigeima.duckdns.org --confirmo-producao
 """
 import argparse
 import http.client

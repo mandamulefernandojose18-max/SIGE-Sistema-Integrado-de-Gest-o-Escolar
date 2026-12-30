@@ -18,7 +18,7 @@ from .services.servico import FORMATOS_SAIDA, Servico, nome_seguro
 
 TIPO_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-URL_BASE_PUBLICA = "https://sigesaas.duckdns.org/ia"
+URL_BASE_PUBLICA = "https://sigeima.duckdns.org/ia"
 PAPEIS_GESTAO = {'SUPERADMIN', 'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA'}
 MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
 _svc = None
@@ -94,7 +94,7 @@ def _url_base(valor):
     valor = (valor or '').strip().rstrip('/') or URL_BASE_PUBLICA
     host = urlsplit(valor).hostname or ''
     if not re.match(r'^https?://', valor) or re.fullmatch(r'[\d.]+|[\da-fA-F:]+', host):
-        raise ValueError('Usa o endereço oficial do SIGE (nome de domínio, nunca um IP).')
+        raise ValueError('Usa o endereço oficial do SIGEIMA (nome de domínio, nunca um IP).')
     return valor
 
 
@@ -571,7 +571,7 @@ def armadilha(request, pid):
                                            'ativa': bool((p['config'] or {}).get('armadilha', True))}})
 
 
-# ----------------------------------------------------------------- Guião (resolução detalhada, IA do SIGE)
+# ----------------------------------------------------------------- Guião (resolução detalhada, IA do SIGEIMA)
 def _docx_do_guiao(p):
     dados = guiao_job.dados(p['id'], p['config'])
     if not dados:
@@ -758,11 +758,11 @@ def _aviso_local(pid, p):
 # Registo com consentimento: só depois de carregar no botão; o navegador pede ainda a câmara e a localização.
 _BLOCO_CAPTURA = (
     '<div class="ia" id="cap" style="background:#eef2ff"><strong>Registar esta leitura</strong>'
-    '<p>Ao carregar em «Registar», autorizas o SIGE a guardar, para o professor responsável: uma foto tua (câmara frontal), '
+    '<p>Ao carregar em «Registar», autorizas o SIGEIMA a guardar, para o professor responsável: uma foto tua (câmara frontal), '
     'a fotografia da prova (opcional), a localização e as referências, a imagem e o IMEI do teu telefone. Se recusares no navegador, nada é guardado.</p>'
     '<p><label>Foto da prova (opcional): <input type="file" id="cap-prova" accept="image/*" capture="environment"></label></p>'
     '<p><label>IMEI do telefone (obrigatório): <input type="text" id="cap-imei" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="15 dígitos"></label>'
-    '<br><small>O navegador não deixa o SIGE ler o IMEI sozinho. Marca *#06# no teclado do telefone e escreve os 15 dígitos.</small></p>'
+    '<br><small>O navegador não deixa o SIGEIMA ler o IMEI sozinho. Marca *#06# no teclado do telefone e escreve os 15 dígitos.</small></p>'
     '<button class="btn" id="cap-btn" type="button" style="border:0;cursor:pointer">Registar</button> <small id="cap-msg"></small></div>'
     "<script>(function(){var b=document.getElementById('cap-btn'),m=document.getElementById('cap-msg');if(!b)return;"
     "function jpg(c){return new Promise(function(r){c.toBlob(r,'image/jpeg',0.8);});}"

@@ -1,5 +1,5 @@
 /**
- * SIGE - Central de Impressão: extensões sobre a lógica base do js/app.js.
+ * SIGEIMA - Central de Impressão: extensões sobre a lógica base do js/app.js.
  * Filtro Classe/Geral → Turma → Destinatário, certificado só em classes com exame, caderneta por disciplina e
  * pré-visualização/impressão com o mesmo PDF oficial do servidor.
  *

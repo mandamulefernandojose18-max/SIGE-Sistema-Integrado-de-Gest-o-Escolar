@@ -6,12 +6,12 @@
 | `GET /provas-fisicas/gabaritos-guardados/<id>/pdf/` | PDF do gabarito / guião de correcção guardado (por versão: pares Pergunta/Resposta e chave em sequência). Só o dono; exige `?carimbo=sim\|nao`. |
 | `GET /provas-fisicas/<id>/folhas-corrigidas/[?aluno_id=]` | PDF com as folhas corrigidas (aluno ou turma), «Avaliacao corrigida - Disciplina - Tipo - Ano.pdf»; exige `?carimbo=sim\|nao`. 404 se não houver folhas. |
 | `DELETE /provas-fisicas/<id>/correcoes/<aluno_id>/` | Elimina só a prova corrigida (PDF/folha) do aluno; a correcção e a nota na caderneta não mudam. |
-# 🔌 Catálogo de Endpoints da API RESTful — SIGE (v2.5.0)
+# 🔌 Catálogo de Endpoints da API RESTful — SIGEIMA (v2.5.0)
 
 > **Especificação RESTful da API Backend**  
-> **URL Base em Produção:** `https://sigesaas.duckdns.org/api/v1/`  
-> **Swagger UI Interativo:** `https://sigesaas.duckdns.org/api/docs/`  
-> **ReDoc:** `https://sigesaas.duckdns.org/api/redoc/`  
+> **URL Base em Produção:** `https://sigeima.duckdns.org/api/v1/`  
+> **Swagger UI Interativo:** `https://sigeima.duckdns.org/api/docs/`  
+> **ReDoc:** `https://sigeima.duckdns.org/api/redoc/`  
 > **Autenticação:** HTTP Bearer Token JWT (`Authorization: Bearer <access_token>`)
 
 ---
@@ -389,7 +389,7 @@ Validações ligadas ao plano nas rotas existentes: `POST/PUT /disciplinas/` (cl
 | `GET` | `/api/v1/ferramentas/reconciliacao/lista/` | `SUPERADMIN` / Admin / Direção / Financeiro | `application/json`<br>`Cache-Control: no-store` | Lista de reconciliações de SMS recebidos com valor, referência, aluno e estado. |
 | `GET` | `/api/v1/ferramentas/pagamentos-moveis/transacoes/` | `SUPERADMIN` / Admin / Direção / Financeiro | `application/json`<br>`Cache-Control: no-store` | Lista do histórico de transações de carteira móvel e manuais com referência bancária, recibo emitido e status. |
 | `POST` | `/api/v1/ferramentas/ussd/simular/` | `SUPERADMIN` / Admin / Direção / Financeiro | `application/json`<br>`Cache-Control: no-store` | Simulador da máquina de estados do menu USSD. Parâmetros: `phoneNumber`, `text`, `sessionId`. Retorna `CON` (continuar) ou `END` (concluir sessão). |
-| `GET` | `/ferramentas/prompt-gateway` | `SUPERADMIN` / Admin / Direção / Financeiro | `Cache-Control: no-store`<br>`X-Robots-Tag: noindex`<br>HTML | Retorna a página Web completa da Central no layout oficial do SIGE com seleção instantânea dos 3 canais e 3 métodos. |
+| `GET` | `/ferramentas/prompt-gateway` | `SUPERADMIN` / Admin / Direção / Financeiro | `Cache-Control: no-store`<br>`X-Robots-Tag: noindex`<br>HTML | Retorna a página Web completa da Central no layout oficial do SIGEIMA com seleção instantânea dos 3 canais e 3 métodos. |
 | `GET` | `/ferramentas/prompt-gateway/descarregar` | `SUPERADMIN` / Admin / Direção / Financeiro | `Content-Type: text/plain; charset=utf-8`<br>`Content-Disposition: attachment; filename="prompt-gateway-sms-ussd.txt"`<br>`Cache-Control: no-store` | Devolve o ficheiro de conteúdo limpo para download direto pelo utilizador ou assistente de código. |
 | `GET` | `/api/v1/ferramentas/prompt-gateway/conteudo` | `SUPERADMIN` / Admin / Direção / Financeiro | `application/json`<br>`Cache-Control: no-store` | Retorna JSON `{ "success": true, "conteudo": "...", "titulo": "..." }` para consumo modular no SPA. |
 

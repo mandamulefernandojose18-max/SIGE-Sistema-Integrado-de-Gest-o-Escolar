@@ -1,10 +1,10 @@
 ---
-description: Executa o ciclo de deploy do SIGE (commit semântico, git push e deploy desacoplado na VM de produção).
+description: Executa o ciclo de deploy do SIGEIMA (commit semântico, git push e deploy desacoplado na VM de produção).
 ---
 
-# Fluxo de Deploy do SIGE
+# Fluxo de Deploy do SIGEIMA
 
-Para executar o deploy completo do SIGE respeitando todas as regras:
+Para executar o deploy completo do SIGEIMA respeitando todas as regras:
 
 1. Verifique os arquivos modificados com `git status`.
 2. Se houver alterações em funcionalidades, regras de negócio ou telas, certifique-se de que a documentação em `docs/` foi atualizada primeiro.
@@ -14,6 +14,6 @@ Para executar o deploy completo do SIGE respeitando todas as regras:
    ```
    Caso não seja fornecido argumento de mensagem, utilize uma mensagem semântica apropriada (ex: `fix: ajustes operacionais no sistema`).
 4. Valide a integridade dos serviços:
-   - Aplicação Web: `https://sigesaas.duckdns.org/`
-   - API REST: `https://sigesaas.duckdns.org/api/v1/`
+   - Aplicação Web: `https://sigeima.duckdns.org/`
+   - API REST: `https://sigeima.duckdns.org/api/v1/`
    - Atalho local: `sige`

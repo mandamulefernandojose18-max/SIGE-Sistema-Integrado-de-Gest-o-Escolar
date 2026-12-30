@@ -174,7 +174,7 @@ def lista_pdf(escola, titulo, dados_incluidos, excluidos=(), referencia='', todo
     from reportlab.pdfgen import canvas as rl_canvas
 
     class _CanvasPaginado(rl_canvas.Canvas):
-        """Rodapé em todas as páginas: «SIGE · …», «Pág. n/N» e «Emitida em dd/mm/aaaa hh:mm:ss»."""
+        """Rodapé em todas as páginas: «SIGEIMA · …», «Pág. n/N» e «Emitida em dd/mm/aaaa hh:mm:ss»."""
         def __init__(self, *a, **k):
             super().__init__(*a, **k)
             self._paginas = []
@@ -196,7 +196,7 @@ def lista_pdf(escola, titulo, dados_incluidos, excluidos=(), referencia='', todo
             self.setFont('Times-Roman', 9)
             self.setFillColor(CINZA)
             y = 0.9 * cm
-            self.drawString(2 * cm, y, 'SIGE · Lista de alunos')
+            self.drawString(2 * cm, y, 'SIGEIMA · Lista de alunos')
             self.drawCentredString(larg / 2, y, f'Pág. {self._pageNumber}/{total}')
             self.drawRightString(larg - 2 * cm, y, f'Emitida em {emitida}')
 
@@ -271,9 +271,9 @@ def lista_xlsx(escola, titulo, dados_incluidos, excluidos=(), referencia='', tod
             c = we.cell(row=k, column=i, value=v)
             c.font = Font(name=TNR, size=12, bold=(g == 'Total do âmbito'), color='C00000' if k == 5 else '000000')
             c.alignment = Alignment(horizontal='left' if i == 1 else 'center', vertical='center', wrap_text=True)
-    # rodapé de impressão: SIGE · Pág. n/N · Emitida em dd/mm/aaaa hh:mm:ss
+    # rodapé de impressão: SIGEIMA · Pág. n/N · Emitida em dd/mm/aaaa hh:mm:ss
     for folha in (ws, we):
-        folha.oddFooter.left.text = 'SIGE · Lista de alunos'
+        folha.oddFooter.left.text = 'SIGEIMA · Lista de alunos'
         folha.oddFooter.center.text = 'Pág. &P/&N'
         folha.oddFooter.right.text = f'Emitida em {hoje}'
         for lado in (folha.oddFooter.left, folha.oddFooter.center, folha.oddFooter.right):

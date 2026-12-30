@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cores iguais às do manifest.json do SIGE -->
+<!-- Cores iguais às do manifest.json do SIGEIMA -->
 <resources>
     <color name="barra_estado">#1E3A8A</color>
     <color name="barra_navegacao">#0F172A</color>

@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-SUPERADMIN | Administradores das instituições
+ * SIGEIMA - PAINEL-SUPERADMIN | Administradores das instituições
  * Cadastro, edição, desactivação e eliminação (API /api/v1/saas-admin/administradores).
  * A lista é paginada e filtrada no servidor (instituição, estado e pesquisa), por isso a altura é constante.
  */

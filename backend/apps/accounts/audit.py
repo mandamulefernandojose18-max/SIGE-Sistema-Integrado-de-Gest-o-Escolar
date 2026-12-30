@@ -5,7 +5,7 @@ logger = logging.getLogger('sige.audit')
 
 def registrar_auditoria(usuario=None, escola=None, entidade='', acao='', objeto_id='', descricao='', antes=None, depois=None, ip='127.0.0.1'):
     """
-    Regista um evento de auditoria no SIGE.
+    Regista um evento de auditoria no SIGEIMA.
     Obrigatório para alterações em notas, pagamentos, matrículas, transferências e despesas.
     """
     try:

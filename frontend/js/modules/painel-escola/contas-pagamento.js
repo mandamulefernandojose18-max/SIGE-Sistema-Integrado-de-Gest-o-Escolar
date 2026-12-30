@@ -1,5 +1,5 @@
 /**
- * SIGE - Finanças | Contas de Pagamento da Escola.
+ * SIGEIMA - Finanças | Contas de Pagamento da Escola.
  * Cada escola cadastra as suas; as do Super Admin só servem as assinaturas e nunca entram aqui.
  */
 function linhaBancoEscolaHtml(b = {}) {

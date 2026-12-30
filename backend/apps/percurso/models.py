@@ -8,7 +8,7 @@ from django.db import models
 
 
 class ResultadoDisciplina(models.Model):
-    """Aprovação ou reprovação que NÃO está nas cadernetas do SIGE (anos anteriores, transferência, dispensa, recurso).
+    """Aprovação ou reprovação que NÃO está nas cadernetas do SIGEIMA (anos anteriores, transferência, dispensa, recurso).
     As notas lançadas no sistema não são copiadas para aqui: são lidas directamente, para nunca ficarem desactualizadas."""
     SITUACOES = [('APROVADO', 'Aprovado'), ('REPROVADO', 'Reprovado'), ('DISPENSADO', 'Dispensado')]
     TIPOS = [('FREQUENCIA', 'Frequência'), ('EXAME', 'Exame'), ('RECURSO', 'Exame de recurso / época especial'),

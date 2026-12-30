@@ -1,4 +1,4 @@
-// SIGE — Secção / Área do aluno. O sistema nunca adivinha: preenche só quando há uma única resposta;
+// SIGEIMA — Secção / Área do aluno. O sistema nunca adivinha: preenche só quando há uma única resposta;
 // nos outros casos pede a escolha. Inclui a lista «Sem área / A confirmar» e o histórico com reposição.
 (function () {
   'use strict';

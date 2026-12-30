@@ -1,5 +1,5 @@
 /**
- * SIGE — Módulo Gateway SMS, USSD e Pagamentos Móveis
+ * SIGEIMA — Módulo Gateway SMS, USSD e Pagamentos Móveis
  * Central Operacional:
  * 1. Envio de Notificações (Android SIM da Escola, WhatsApp Escolar ou Sandbox)
  * 2. Processamento de Pagamentos (Manual com Comprovativo, STK Push PIN ou Reconciliação SMS)
@@ -268,11 +268,11 @@ function aoMudarModoSms(modo) {
 }
 
 const MODELOS_SMS = {
-  PROPINA: "Prezado Encarregado de {aluno}, lembramos que a propina de {mes} no valor de {valor} MZN tem vencimento próximo. Evite multas pagando via M-Pesa ou e-Mola. SIGE.",
-  RECIBO: "SIGE: Confirmamos a liquidação da propina de {aluno} referente a {mes}. Valor: {valor} MZN. Recibo disponível no portal do estudante. Obrigado!",
-  REUNIAO: "Convocatória: Convidamos o encarregado de {aluno} para a Reunião Geral de Pais e Encarregados de Educação neste Sábado às 08h30 na escola. Direcção SIGE.",
-  FALTA: "Aviso Escolar: O estudante {aluno} registou falta no dia de hoje. Agradecemos contacto com a Direcção Pedagógica ou Professor de Turma. SIGE.",
-  PAUTA: "Informação Escolar: As pautas de avaliação trimestral de {aluno} já estão homologadas e disponíveis para consulta no portal e via USSD *123#. SIGE."
+  PROPINA: "Prezado Encarregado de {aluno}, lembramos que a propina de {mes} no valor de {valor} MZN tem vencimento próximo. Evite multas pagando via M-Pesa ou e-Mola. SIGEIMA.",
+  RECIBO: "SIGEIMA: Confirmamos a liquidação da propina de {aluno} referente a {mes}. Valor: {valor} MZN. Recibo disponível no portal do estudante. Obrigado!",
+  REUNIAO: "Convocatória: Convidamos o encarregado de {aluno} para a Reunião Geral de Pais e Encarregados de Educação neste Sábado às 08h30 na escola. Direcção SIGEIMA.",
+  FALTA: "Aviso Escolar: O estudante {aluno} registou falta no dia de hoje. Agradecemos contacto com a Direcção Pedagógica ou Professor de Turma. SIGEIMA.",
+  PAUTA: "Informação Escolar: As pautas de avaliação trimestral de {aluno} já estão homologadas e disponíveis para consulta no portal e via USSD *123#. SIGEIMA."
 };
 
 function aplicarModeloSms(tipoModelo) {
@@ -824,7 +824,7 @@ function reiniciarSessaoUssd() {
 
   const ecra = document.getElementById('ussdLcdScreen');
   if (ecra) {
-    ecra.textContent = `CON Escola Secundária de Massinga (SIGE)
+    ecra.textContent = `CON Escola Secundária de Massinga (SIGEIMA)
 1. Consultar Notas do Estudante
 2. Propinas / Saldos Pendentes
 3. Pagar Propina (M-Pesa / e-Mola)

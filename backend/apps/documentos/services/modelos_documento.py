@@ -1,6 +1,6 @@
 """Modelos de documentos importados pela escola (Word ou PDF), com detecção automática dos campos.
 
-A escola escolhe, por documento, entre o modelo AUTOMÁTICO do SIGE e o seu próprio ficheiro. No ficheiro importado
+A escola escolhe, por documento, entre o modelo AUTOMÁTICO do SIGEIMA e o seu próprio ficheiro. No ficheiro importado
 os campos são reconhecidos por, pela ordem:
   1. marcadores  {{nome_completo}}  «Nome do aluno»  [[turma]]
   2. etiquetas seguidas de espaço em branco  «Nome: ______»  «Turma:»

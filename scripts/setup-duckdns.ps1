@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SIGE - Configurador Automatico de Dominio DuckDNS + HTTPS Let's Encrypt na VM
+    SIGEIMA - Configurador Automatico de Dominio DuckDNS + HTTPS Let's Encrypt na VM
 .DESCRIPTION
     Atualiza o IP da VM (variavel SIGE_VM_IP) no DuckDNS, emite certificado SSL Let's Encrypt oficial
     para https://<subdominio>.duckdns.org e atualiza os atalhos 'sige'.
@@ -10,7 +10,7 @@ param(
     [string]$Token,
 
     [Parameter(Mandatory=$false)]
-    [string]$Subdomain = "sigesaas",
+    [string]$Subdomain = "sigeima",
 
     [Parameter(Mandatory=$false)]
     [string]$VmIp = $env:SIGE_VM_IP,
@@ -27,7 +27,7 @@ $Subdomain = $Subdomain -replace '\.duckdns\.org$', ''
 $FullDomain = "${Subdomain}.duckdns.org"
 
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "   SIGE - CONFIGURACAO DUCKDNS + HTTPS ($FullDomain)            " -ForegroundColor Cyan
+Write-Host "   SIGEIMA - CONFIGURACAO DUCKDNS + HTTPS ($FullDomain)            " -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 
 # 1. Atualizar IP no DuckDNS via API

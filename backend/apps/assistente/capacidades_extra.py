@@ -206,7 +206,7 @@ def h_ajuda(ctx):
             guias_ex.append(c.exemplos[0])
         elif c.tipo == 'regra' and c.nome in ('faq_mt', 'faq_aprovacao'):
             regras.append(c.exemplos[0])
-    txt = 'Sou o assistente do SIGE e só respondo sobre o que pertence ao seu painel (só leitura). '
+    txt = 'Sou o assistente do SIGEIMA e só respondo sobre o que pertence ao seu painel (só leitura). '
     if dados:
         txt += 'Consultas: ' + '; '.join(dados[:14]) + '. '
     if guias_ex:

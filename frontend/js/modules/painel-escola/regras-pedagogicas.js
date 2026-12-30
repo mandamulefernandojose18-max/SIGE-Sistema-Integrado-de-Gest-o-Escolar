@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Definições de Regras Pedagógicas (Área Pedagógica)
+ * SIGEIMA - PAINEL-ESCOLA | Definições de Regras Pedagógicas (Área Pedagógica)
  * Sub-menus: Aprovação (classes com exame), Transição (classes sem exame), Admissão ao exame, Formação de júri por ciclo.
  * Cascata Tipo de regra -> Classe (ou Ciclo) -> formulário; altura constante para qualquer número de classes.
  */

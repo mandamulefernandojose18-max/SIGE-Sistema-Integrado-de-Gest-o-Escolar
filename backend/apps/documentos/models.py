@@ -43,7 +43,7 @@ class DocumentoSalvo(models.Model):
 
 
 class ModeloDocumento(models.Model):
-    """Modelo Word/PDF da própria escola para um documento. Sem modelo activo, o SIGE gera o automático."""
+    """Modelo Word/PDF da própria escola para um documento. Sem modelo activo, o SIGEIMA gera o automático."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     escola = models.ForeignKey('tenants.Escola', on_delete=models.CASCADE, related_name='modelos_documento')
     tipo = models.CharField(max_length=20)  # MATRICULA, FICHA, RECIBO, DECLARACAO, CERTIFICADO

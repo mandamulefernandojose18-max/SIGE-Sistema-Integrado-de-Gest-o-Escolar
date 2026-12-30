@@ -1,4 +1,4 @@
-/* SIGE — Lógica exclusiva da página de início de sessão (/login).
+/* SIGEIMA — Lógica exclusiva da página de início de sessão (/login).
  * Não contém nada do painel. Após autenticar, entrega a sessão ao painel (passagem única em
  * sessionStorage, apagada pelo painel ao ler) e navega para /<perfil>/dashboard.
  * Continua sem sessão persistente: atualizar o painel (F5) volta a pedir o login. */
@@ -144,7 +144,7 @@
       mostrarFeedback('danger', 'bi-x-circle-fill', bloqueado ? detalhe : aviso);
       el('loginEmail').focus();
     } catch (err) {
-      mostrarFeedback('warning', 'bi-wifi-off', 'Erro ao conectar ao servidor do SIGE: ' + (err && err.message ? err.message : 'Verifique a sua ligação de rede.'));
+      mostrarFeedback('warning', 'bi-wifi-off', 'Erro ao conectar ao servidor do SIGEIMA: ' + (err && err.message ? err.message : 'Verifique a sua ligação de rede.'));
     } finally {
       if (btn && !entrou) {
         btn.disabled = false;

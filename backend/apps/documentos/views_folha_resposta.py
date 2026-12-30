@@ -1,5 +1,5 @@
 """
-SIGE — API da Folha de Resposta Personalizada.
+SIGEIMA — API da Folha de Resposta Personalizada.
 
   GET  /api/v1/documentos/folha-resposta/contexto/   escola, ano, classes→turmas, tipos de avaliação
   GET  /api/v1/documentos/folha-resposta/alunos/     alunos activos de uma turma (filtro em cascata)
@@ -398,7 +398,7 @@ class FolhaRespostaExameView(APIView):
 
 class FolhaRespostaVerificarView(APIView):
     """
-    Verificação pública (QR da folha). Confirma que a folha foi emitida pelo SIGE sem expor dados pessoais:
+    Verificação pública (QR da folha). Confirma que a folha foi emitida pelo SIGEIMA sem expor dados pessoais:
     não devolve o nome do aluno, só classe/turma e o código mascarado.
     """
     permission_classes = [AllowAny]

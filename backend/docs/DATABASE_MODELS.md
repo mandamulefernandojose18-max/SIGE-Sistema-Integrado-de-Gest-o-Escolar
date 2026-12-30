@@ -1,4 +1,4 @@
-# Catálogo de Modelos de Dados — SIGE (Django ORM)
+# Catálogo de Modelos de Dados — SIGEIMA (Django ORM)
 
 > Gerado automaticamente via introspecção do Django ORM.
 

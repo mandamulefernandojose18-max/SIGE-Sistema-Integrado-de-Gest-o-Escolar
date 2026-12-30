@@ -1,4 +1,4 @@
-/* SIGE — campos que dependem de outros: estado bloqueado, destaque do campo-pai e balão de orientação. */
+/* SIGEIMA — campos que dependem de outros: estado bloqueado, destaque do campo-pai e balão de orientação. */
 .sige-dep-bloqueado {
   opacity: .62;
   cursor: not-allowed !important;

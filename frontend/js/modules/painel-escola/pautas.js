@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Pautas & Actas Oficiais
+ * SIGEIMA - PAINEL-ESCOLA | Pautas & Actas Oficiais
  * Ficheiro de código independente do menu: pautas.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

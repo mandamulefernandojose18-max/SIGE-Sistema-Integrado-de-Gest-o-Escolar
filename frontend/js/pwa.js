@@ -1,5 +1,5 @@
-/* SIGE — Aplicação instalável (PWA): registo do service worker, instalação e aviso de ligação.
- * Partilhado pela página inicial, pelo login e pelo painel. O SIGE funciona exclusivamente online:
+/* SIGEIMA — Aplicação instalável (PWA): registo do service worker, instalação e aviso de ligação.
+ * Partilhado pela página inicial, pelo login e pelo painel. O SIGEIMA funciona exclusivamente online:
  * este módulo não guarda dados nem repete pedidos.
  *
  * Qualquer elemento com o atributo data-pwa-instalar passa a ser um botão de instalação: começa
@@ -34,7 +34,7 @@
   }
 
   // ------------------------------------------------------------------ aplicação Android (Google Play)
-  // O pacote em android/ abre o SIGE com ?app=android. A marca fica só neste separador (sessionStorage):
+  // O pacote em android/ abre o SIGEIMA com ?app=android. A marca fica só neste separador (sessionStorage):
   // o localStorage é partilhado com o Chrome e esconderia áreas também no navegador normal.
   var PACOTE_ANDROID = 'org.duckdns.sigesaas.app';
   var CHAVE_ANDROID = 'sige_app_android';
@@ -82,27 +82,27 @@
   // ------------------------------------------------------------------ instalação
   var INSTRUCOES = {
     'ios': {
-      titulo: 'Instalar o SIGE no iPhone ou iPad',
+      titulo: 'Instalar o SIGEIMA no iPhone ou iPad',
       passos: [
         'Toque no botão Partilhar do navegador (quadrado com uma seta para cima).',
         'Escolha «Adicionar ao ecrã principal».',
-        'Confirme em «Adicionar». O ícone do SIGE fica no ecrã principal.'
+        'Confirme em «Adicionar». O ícone do SIGEIMA fica no ecrã principal.'
       ]
     },
     'safari-mac': {
-      titulo: 'Instalar o SIGE no Mac',
+      titulo: 'Instalar o SIGEIMA no Mac',
       passos: [
         'No Safari, abra o menu «Ficheiro».',
         'Escolha «Adicionar à Dock».',
-        'Confirme em «Adicionar». O SIGE passa a abrir numa janela própria.'
+        'Confirme em «Adicionar». O SIGEIMA passa a abrir numa janela própria.'
       ]
     },
     'outro': {
-      titulo: 'Instalar o SIGE',
+      titulo: 'Instalar o SIGEIMA',
       passos: [
         'No Chrome ou no Edge, abra o menu do navegador.',
         'Escolha «Instalar aplicação» ou «Adicionar ao ecrã principal».',
-        'Se a opção não aparecer, o SIGE já está instalado ou este navegador não permite instalar.'
+        'Se a opção não aparecer, o SIGEIMA já está instalado ou este navegador não permite instalar.'
       ]
     }
   };
@@ -177,7 +177,7 @@
     }
     if (aviso || !document.body) return;
     aviso = elemento('div', 'sige-pwa-aviso',
-      'Sem ligação à internet. O SIGE funciona apenas online: aguarde a ligação antes de gravar.');
+      'Sem ligação à internet. O SIGEIMA funciona apenas online: aguarde a ligação antes de gravar.');
     aviso.id = 'sigeAvisoLigacao';
     aviso.setAttribute('role', 'alert');
     document.body.appendChild(aviso);
@@ -200,7 +200,7 @@
     var aviso = elemento('div', 'sige-pwa-versao');
     aviso.id = 'sigeAvisoVersao';
     aviso.setAttribute('role', 'status');
-    var texto = elemento('span', '', 'Há uma nova versão do SIGE disponível.');
+    var texto = elemento('span', '', 'Há uma nova versão do SIGEIMA disponível.');
     var botao = elemento('button', 'sige-pwa-versao-botao', 'Actualizar agora');
     botao.type = 'button';
     botao.addEventListener('click', function () {
@@ -241,7 +241,7 @@
   }
 
   // ------------------------------------------------------------------ telemóveis antigos
-  // O SIGE precisa de Chrome 80 (Android) ou Safari 13.4 (iPhone). Abaixo disso o painel não arranca:
+  // O SIGEIMA precisa de Chrome 80 (Android) ou Safari 13.4 (iPhone). Abaixo disso o painel não arranca:
   // em vez de um ecrã parado, explica-se o que fazer. Este ficheiro mantém-se em JavaScript antigo.
   function navegadorAntigo() {
     try {
@@ -256,7 +256,7 @@
   function avisarNavegadorAntigo() {
     if (!navegadorAntigo() || !document.body || document.getElementById('sigeAvisoNavegador')) return;
     var aviso = elemento('div', 'sige-pwa-aviso',
-      'Este navegador é antigo e o SIGE pode não funcionar. Actualize o Chrome (Android) ou o iOS (iPhone).');
+      'Este navegador é antigo e o SIGEIMA pode não funcionar. Actualize o Chrome (Android) ou o iOS (iPhone).');
     aviso.id = 'sigeAvisoNavegador';
     aviso.setAttribute('role', 'alert');
     document.body.appendChild(aviso);

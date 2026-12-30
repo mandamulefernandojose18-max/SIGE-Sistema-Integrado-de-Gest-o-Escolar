@@ -1,4 +1,4 @@
-"""Garante que nenhum ficheiro do SIGE tem acentos corrompidos (mojibake: UTF-8 lido como ANSI)."""
+"""Garante que nenhum ficheiro do SIGEIMA tem acentos corrompidos (mojibake: UTF-8 lido como ANSI)."""
 import importlib.util
 import os
 

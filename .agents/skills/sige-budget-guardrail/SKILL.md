@@ -4,9 +4,9 @@ description: >-
   Regra inquebrável de infraestrutura que proíbe terminantemente qualquer custo ou plano de Máquina Virtual (VM) ou serviços extras que ultrapassem 6 dólares americanos por mês ($6/mês). Ative sempre que qualquer ação de provisionamento, redimensionamento, upgrade, configuração de serviços em nuvem ou deploy na VM for executada.
 ---
 
-# 🛑 SIGE — Budget Guardrail: Limite Estrito de $6/mês para a VM
+# 🛑 SIGEIMA — Budget Guardrail: Limite Estrito de $6/mês para a VM
 
-Esta skill estabelece uma **política inquebrável de orçamento** para qualquer infraestrutura, provisionamento, deploy ou manutenção da Máquina Virtual de produção do **SIGE** (Sistema Integrado de Gestão Escolar).
+Esta skill estabelece uma **política inquebrável de orçamento** para qualquer infraestrutura, provisionamento, deploy ou manutenção da Máquina Virtual de produção do **SIGEIMA** (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica).
 
 ---
 

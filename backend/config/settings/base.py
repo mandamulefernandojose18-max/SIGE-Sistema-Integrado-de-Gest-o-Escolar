@@ -32,9 +32,10 @@ extra_hosts = [sys_host] if sys_host else []
 ALLOWED_HOSTS = sorted(set(
     [host.strip() for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host.strip() and host.strip() != '*']
     + extra_hosts
-    + ['sigesaas.duckdns.org', 'localhost', '127.0.0.1']
+    + ['sigeima.duckdns.org', 'sigesaas.duckdns.org', 'localhost', '127.0.0.1']
 ))
 CSRF_TRUSTED_ORIGINS = [
+    'https://sigeima.duckdns.org',
     'https://sigesaas.duckdns.org',
     'http://localhost:5173',
     'http://127.0.0.1:5173',
@@ -58,7 +59,7 @@ INSTALLED_APPS = [
     'django_filters',
     'drf_spectacular',
 
-    # Apps locais do SIGE
+    # Apps locais do SIGEIMA
     'apps.accounts',
     'apps.tenants',
     'apps.alunos',
@@ -228,7 +229,7 @@ CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     origin.strip() for origin in os.environ.get(
         'CORS_ALLOWED_ORIGINS',
-        'https://sigesaas.duckdns.org,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://localhost:80'
+        'https://sigeima.duckdns.org,https://sigesaas.duckdns.org,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://localhost:80'
     ).split(',') if origin.strip()
 ]
 CORS_ALLOW_HEADERS = [
@@ -250,7 +251,7 @@ CORS_EXPOSE_HEADERS = [
 
 # OpenAPI / Swagger Documentation
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'SIGE API — Sistema Integrado de Gestão Escolar',
+    'TITLE': 'SIGEIMA API — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica',
     'DESCRIPTION': 'API RESTful corporativa SaaS Multi-Tenant conforme as normas do MEC.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
@@ -285,4 +286,4 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('true', '1',
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_TIMEOUT = 15
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or EMAIL_HOST_USER or 'SIGE <nao-responder@sigesaas.duckdns.org>'
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or EMAIL_HOST_USER or 'SIGEIMA <nao-responder@sigeima.duckdns.org>'

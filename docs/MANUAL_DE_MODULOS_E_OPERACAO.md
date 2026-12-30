@@ -1,4 +1,4 @@
-# ⚙️ Manual Operacional dos Módulos do Sistema — SIGE (v2.5.0)
+# ⚙️ Manual Operacional dos Módulos do Sistema — SIGEIMA (v2.5.0)
 
 > **Guia Passo a Passo de Utilização dos 19 Módulos Funcionais**  
 > **Público:** SuperAdmins, Administradores da Escola, Diretores, DAPs, Chefes de Secretaria, Financeiro, Professores e Alunos
@@ -45,7 +45,7 @@
 ---
 
 ### Módulo 2: Painel Master SaaS (`#view-saas`)
-- **Quem usa:** Exclusivo para o perfil `SUPERADMIN` (Diretoria Executiva do SIGE).
+- **Quem usa:** Exclusivo para o perfil `SUPERADMIN` (Diretoria Executiva do SIGEIMA).
 - **Métricas em Tempo Real:** Exibe MRR (*Monthly Recurring Revenue*), ARR (*Annual Recurring Revenue*), Churn Rate, Escolas Ativas vs. Vencidas e quantitativo total de alunos e professores na nuvem.
 - **Operações Principais:**
   - **Cadastrar Nova Escola:** Formulário completo com província, distrito, plano escolhido e data de adesão, **categoria da escola** (Primário; Básico/1.º Ciclo; 2.º Ciclo; 1.º e 2.º Ciclos), regime **Classes ou Níveis**, classes autorizadas (botões, só as da categoria) e, no 1.º e 2.º Ciclos, até 2 Directores Pedagógicos (um por ciclo) com as classes que coordenam. Gera imediatamente o código institucional da escola (`0808S0001`) e cria automaticamente as 4 contas diretivas (`ADMIN_ESCOLA`, `DIRECTOR_ESCOLA`, `DAP`, `CHEFE_SECRETARIA`).
@@ -61,9 +61,9 @@
   - **Identidade:** Nome da escola, NUIT, endereço, telefones de contacto e e-mail institucional.
   - **Período Letivo:** Seleção do **Ano Letivo Ativo** (ex: `2026`) e do **Trimestre Ativo** (`1_TRIMESTRE`, `2_TRIMESTRE`, `3_TRIMESTRE`).
   - **Identidade Visual & Logótipo Obrigatório:** Ativação do Emblema Oficial da República de Moçambique, gestão de galeria de logótipos e upload do Logótipo da Escola em formato Base64 ou URL (impresso automaticamente em pautas, cadernetas, boletins e certificados). **Regra Mandatória:** Nenhum documento pode ser descarregado sem o logótipo que a instituição escolheu para usar em documentos (Emblema Nacional ou Logótipo Próprio da Escola). O descarregamento é bloqueado tanto na API (HTTP 400) como no frontend caso não haja logótipo configurado.
-  - **Personalização de Temas e Espectro de Cores:** Cada instituição cadastrada pode escolher o seu esquema cromático institucional através de um **Espectro Visual de 32 Cores Rápidas** (clique direto em qualquer cor), de uma **Barra de Espectro Contínuo de Gradiente (360°)** com ajuste fino de matiz, do seletor livre com conta-gotas (`<input type="color">`), ou entre os 8 temas institucionais pré-definidos (Azul SIGE, Índigo Save, Verde Esmeralda, Bordeaux Rubi, Âmbar Dourado, Grafite Safira, Púrpura Real e Petróleo Ciano). Ao selecionar qualquer cor do espectro, o sistema calcula e aplica automaticamente uma **paleta harmónica** (cor primária, hover, barra lateral e destaques).
+  - **Personalização de Temas e Espectro de Cores:** Cada instituição cadastrada pode escolher o seu esquema cromático institucional através de um **Espectro Visual de 32 Cores Rápidas** (clique direto em qualquer cor), de uma **Barra de Espectro Contínuo de Gradiente (360°)** com ajuste fino de matiz, do seletor livre com conta-gotas (`<input type="color">`), ou entre os 8 temas institucionais pré-definidos (Azul SIGEIMA, Índigo Save, Verde Esmeralda, Bordeaux Rubi, Âmbar Dourado, Grafite Safira, Púrpura Real e Petróleo Ciano). Ao selecionar qualquer cor do espectro, o sistema calcula e aplica automaticamente uma **paleta harmónica** (cor primária, hover, barra lateral e destaques).
   - **Imagem de Fundo e Marca de Água:** Possibilidade de cada escola definir a sua imagem de fundo e marca d'água no sistema (usando o logótipo próprio, emblema nacional, imagens de campus ou upload próprio do computador/URL), configurando o modo de exibição (Marca de Água Central Sutil, Papel de Parede Total Wallpaper, Padrão de Textura Suave ou Sem Fundo Liso) e controle deslizante de opacidade com pré-visualização ao vivo em tempo real.
-  - **Isolamento Multi-Tenant Estrito de Identidade Visual e Definições:** A personalização de temas, espectro de cores, logótipo, imagens de fundo e definições diretivas é estritamente isolada por instituição e **jamais afeta, compromete ou reflete noutras instituições cadastradas**. Do mesmo modo, as configurações e logótipo oficial do Super Admin não influenciam nem alteram as instituições escolares. A tela pública de login e a visão Master SaaS do SuperAdmin operam sob a marca institucional neutra do SIGE (`img/logo-sige.png` e azul `#1e3a8a`), com reposição visual automática (`restaurarPadraoTemaEFundo()`) ao deslogar, inspecionar ou retornar à visão global.
+  - **Isolamento Multi-Tenant Estrito de Identidade Visual e Definições:** A personalização de temas, espectro de cores, logótipo, imagens de fundo e definições diretivas é estritamente isolada por instituição e **jamais afeta, compromete ou reflete noutras instituições cadastradas**. Do mesmo modo, as configurações e logótipo oficial do Super Admin não influenciam nem alteram as instituições escolares. A tela pública de login e a visão Master SaaS do SuperAdmin operam sob a marca institucional neutra do SIGEIMA (`img/logo-sige.png` e azul `#1e3a8a`), com reposição visual automática (`restaurarPadraoTemaEFundo()`) ao deslogar, inspecionar ou retornar à visão global.
   - **Sincronização Visual Perfeita e Fidelidade de Estado:** A seleção de qualquer matiz ou swatch no espectro de cores reflete instantaneamente nos cartões de temas (ativando o cartão "Personalizado" e desmarcando presets pré-definidos). Na galeria de fundos, o cartão ativo corresponde com precisão matemática ao modo e ficheiro em exibição (com "Sem Imagem" ativo apenas em modo de cor lisa e qualquer fundo personalizado exibido com cartão próprio e badge `[Activo]`).
   - **Assinaturas Institucionais:** Registo dos nomes do Diretor da Escola, do DAP e do Chefe da Secretaria para impressão nas linhas de homologação documental.
   - **Prazos de Inscrição:** Abertura e fecho das matrículas online para o público externo.
@@ -299,7 +299,7 @@ Ao passar o cursor numa página do menu lateral, a entrada acende com a cor da s
 - **Objetivo:** Central unificada e operacional com flexibilidade total para escolha instantânea do método operacional mais conveniente para a escola naquele momento:
 - **Funcionalidades Operacionais:**
   - **1. Disparo de Mensagens — 3 Canais Selecionáveis no Momento:**
-    - *Opção 1 (Android SIM Escola — Custo Zero):* Utiliza o telemóvel Android da secretaria ligado ao SIGE para disparar SMS reais com o saldo/pacote ilimitado da escola (Vodacom, Movitel ou Tmcel). Custo zero de plataformas intermediárias.
+    - *Opção 1 (Android SIM Escola — Custo Zero):* Utiliza o telemóvel Android da secretaria ligado ao SIGEIMA para disparar SMS reais com o saldo/pacote ilimitado da escola (Vodacom, Movitel ou Tmcel). Custo zero de plataformas intermediárias.
     - *Opção 2 (WhatsApp Escolar — 1-Clique Gratuito):* Gera link direto `wa.me` com o número formatado `+258...` e a mensagem codificada. Abre o WhatsApp Web ou aplicação no telemóvel para envio imediato e gratuito.
     - *Opção 3 (Sandbox / Simulação):* Modo de teste sem envio real para validação e auditoria.
     - Modos de seleção de destinatários: manual por telemóvel, por turma ou todos os alunos com propinas pendentes.
@@ -308,7 +308,7 @@ Ao passar o cursor numa página do menu lateral, a entrada acende com a cor da s
   - **2. Efetuar e Processar Pagamentos — 3 Modos Selecionáveis no Momento:**
     - *Opção 1 (Manual com Comprovativo — Custo Zero):* Liquidação de propinas mediante apresentação de talão de depósito bancário (Millennium BIM, BCI, Moza), mensagem de transferência M-Pesa/e-Mola do pai ou dinheiro em caixa. Altera imediatamente o estado para `PAGO`, gera recibo `REC-YYYYMM-XXXXXX` e baixa o saldo devedor.
     - *Opção 2 (STK Push PIN):* Disparo de solicitação OpenAPI que faz surgir a tela de confirmação de PIN no telemóvel do encarregado (M-Pesa 84/85 ou e-Mola 86/87/88).
-    - *Opção 3 (SMS Telemóvel / Reconciliação Automática):* Os SMS de confirmação recebidos no telemóvel da escola são encaminhados via webhook e reconciliados automaticamente pelo SIGE sem necessidade de intervenção humana.
+    - *Opção 3 (SMS Telemóvel / Reconciliação Automática):* Os SMS de confirmação recebidos no telemóvel da escola são encaminhados via webhook e reconciliados automaticamente pelo SIGEIMA sem necessidade de intervenção humana.
   - **3. Reconciliação Automática por SMS M-Pesa / e-Mola (Custo Zero de API):**
     - Painel dedicado com listagem de todos os SMS bancários recebidos, valores em Meticais, referências únicas e estudantes associados.
     - Caixa de teste interativa para simulação instantânea de recebimento de SMS do M-Pesa.

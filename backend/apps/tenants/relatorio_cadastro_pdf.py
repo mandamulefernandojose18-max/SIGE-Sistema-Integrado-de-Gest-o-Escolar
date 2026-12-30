@@ -1,7 +1,7 @@
 """Relatório de Cadastro de Escola (PDF confidencial, só para o Super Admin).
 
 Reúne, num só documento, todos os dados da instituição cadastrada e o acesso de cada conta da direcção
-(código de utilizador e senha). Regras de PDF do SIGE (docs/REGRAS_EXCEL_E_PDF.md): Times New Roman 12 pt,
+(código de utilizador e senha). Regras de PDF do SIGEIMA (docs/REGRAS_EXCEL_E_PDF.md): Times New Roman 12 pt,
 entrelinha 18 pt, tabelas com `Paragraph` (palavras nunca se sobrepõem), cabeçalho azul centrado repetido em
 cada página, moldura exterior grossa, linha dourada por baixo do cabeçalho, linhas interiores finas e zebra.
 
@@ -34,7 +34,7 @@ ZEBRA = colors.HexColor('#F1F5F9')
 VERMELHO = colors.HexColor('#B91C1C')
 LARGURA_UTIL = 26.7 * cm            # A4 horizontal (29,7 cm) com margens de 1,5 cm
 
-URL_SISTEMA = 'https://sigesaas.duckdns.org/'
+URL_SISTEMA = 'https://sigeima.duckdns.org/'
 
 # Perfis que entram neste relatório (a direcção e a secretaria; alunos e professores não pertencem ao cadastro).
 PERFIS = {
@@ -267,7 +267,7 @@ def _rodape(emitido_por):
         canvas.saveState()
         canvas.setFont('Times-Roman', 10)
         canvas.setFillColor(colors.HexColor('#475569'))
-        canvas.drawString(1.5 * cm, 0.9 * cm, f'SIGE — Relatório de Cadastro · {carimbo}')
+        canvas.drawString(1.5 * cm, 0.9 * cm, f'SIGEIMA — Relatório de Cadastro · {carimbo}')
         canvas.drawRightString(landscape(A4)[0] - 1.5 * cm, 0.9 * cm, f'Página {doc.page}')
         canvas.setStrokeColor(AZUL)
         canvas.setLineWidth(0.6)
@@ -281,13 +281,13 @@ def gerar_relatorio_cadastro_pdf(escola, senhas_definidas=None, emitido_por=''):
     est = _estilos()
     elementos = []
 
-    logo_bytes, _, _, _ = resolver_logo_documento_escola(None)      # Emblema Nacional (documento do SIGE)
+    logo_bytes, _, _, _ = resolver_logo_documento_escola(None)      # Emblema Nacional (documento do SIGEIMA)
     if logo_bytes:
         logo = RLImage(io.BytesIO(logo_bytes), width=1.6 * cm, height=1.6 * cm)
         logo.hAlign = 'CENTER'
         elementos += [logo, Spacer(1, 0.15 * cm)]
     elementos += [
-        Paragraph('SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR', est['sub']),
+        Paragraph('SIGEIMA — SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA', est['sub']),
         Paragraph('Relatório de Cadastro de Instituição de Ensino', est['titulo']),
         Paragraph('DOCUMENTO CONFIDENCIAL — contém as credenciais de acesso da direcção. '
                   'Entregue-o apenas à Direcção da escola.', est['aviso']),
@@ -316,7 +316,7 @@ def gerar_relatorio_cadastro_pdf(escola, senhas_definidas=None, emitido_por=''):
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf, pagesize=landscape(A4), leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.2 * cm,
-        bottomMargin=1.9 * cm, title=f'Relatório de Cadastro — {escola.nome}', author='SIGE',
+        bottomMargin=1.9 * cm, title=f'Relatório de Cadastro — {escola.nome}', author='SIGEIMA',
     )
     rodape = _rodape(emitido_por)
     doc.build(elementos, onFirstPage=rodape, onLaterPages=rodape)

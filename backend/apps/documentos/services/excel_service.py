@@ -1,5 +1,5 @@
 """
-Serviço de Exportação em Excel (XLSX) — SIGE (Sistema Integrado de Gestão Escolar)
+Serviço de Exportação em Excel (XLSX) — SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)
 Gera planilhas oficiais com OpenPyXL formatadas rigorosamente em Times New Roman,
 com colunas auto-ajustadas (sem corte de textos nem '###'), bordas completas,
 e controle de orientação de impressão (Landscape para Pauta e Portrait para Boletins/Declarações).
@@ -1639,7 +1639,7 @@ def gerar_acta_xlsx(turma, escola, periodo, ano_letivo, dados_alunos,
     # Rodapé informático
     current_row += 2
     ws.merge_cells(start_row=current_row, start_column=1, end_row=current_row, end_column=max_cols_total)
-    ws.cell(row=current_row, column=1, value=f"Documento processado informaticamente pelo SIGE em {datetime.date.today().strftime('%d/%m/%Y')} — Sistema Integrado de Gestão Escolar")
+    ws.cell(row=current_row, column=1, value=f"Documento processado informaticamente pelo SIGEIMA em {datetime.date.today().strftime('%d/%m/%Y')} — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica")
     aplicar_estilo_intervalo(ws, 1, current_row, max_cols_total, current_row, font=FONT_SMALL, border=None, alignment=ALIGN_RIGHT)
 
     # Larguras das colunas
@@ -2662,7 +2662,7 @@ def gerar_lista_tabela_xlsx(escola, titulo, subtitulo, cabecalhos, linhas, orien
     prov = _obter_campo_escola(escola, 'provincia', '')
     dist = _obter_campo_escola(escola, 'distrito', '')
     # Sem escola (Super Admin nos painéis do SaaS): nome do sistema, nunca o de outra instituição.
-    esc_nome = (_obter_campo_escola(escola, 'nome', '') or 'SIGE — Sistema Integrado de Gestão Escolar').upper()
+    esc_nome = (_obter_campo_escola(escola, 'nome', '') or 'SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica').upper()
     localidade = ' | '.join(p for p in (f"PROVÍNCIA DE {prov.upper()}" if prov else '',
                                         f"DISTRITO DE {dist.upper()}" if dist else '') if p)
 

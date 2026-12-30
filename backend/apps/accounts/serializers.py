@@ -221,7 +221,7 @@ class LoginSerializer(serializers.Serializer):
                 raise serializers.ValidationError('Acesso bloqueado: O seu utilizador não está vinculado a nenhuma instituição de ensino.')
 
         refresh = RefreshToken.for_user(user)
-        # Custom claims para conformidade com JWT do SIGE
+        # Custom claims para conformidade com JWT do SIGEIMA
         refresh['role'] = user.role
         refresh['nome'] = user.nome
         refresh['codigo_acesso'] = user.codigo_acesso

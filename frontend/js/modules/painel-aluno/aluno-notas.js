@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ALUNO | As Minhas Notas & Boletim
+ * SIGEIMA - PAINEL-ALUNO | As Minhas Notas & Boletim
  * Ficheiro de código independente do menu: aluno-notas.js
  * 3 Possibilidades de Visualização e Publicação: I, II, III Trimestres e Todos
  */

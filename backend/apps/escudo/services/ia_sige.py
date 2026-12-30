@@ -1,4 +1,4 @@
-"""IA do SIGE: resolve provas passo a passo (Guião / Resolução detalhada).
+"""IA do SIGEIMA: resolve provas passo a passo (Guião / Resolução detalhada).
 
 Fornecedores (o primeiro que tiver chave, por esta ordem, ou o escolhido em SIGE_IA_PROVEDOR):
   gemini      GRATUITO  Google AI Studio (GEMINI_API_KEY), sem cartão. Modelo: SIGE_IA_MODELO (predefinido gemini-3.8-flash).
@@ -75,7 +75,7 @@ ESQUEMA = {
     "additionalProperties": False,
 }
 
-SISTEMA = """És o assistente pedagógico do SIGE (Sistema Integrado de Gestão Escolar de Moçambique). Escreves em português de Moçambique, \
+SISTEMA = """És o assistente pedagógico do SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica de Moçambique). Escreves em português de Moçambique, \
 seguindo os programas do Ministério da Educação e Desenvolvimento Humano (MINEDH).
 O professor carregou uma prova. A tua tarefa é produzir o GUIÃO: a resolução detalhada de TODAS as questões, para o professor corrigir.
 
@@ -329,7 +329,7 @@ def resolver_prova(pdf, titulo="", disciplina="", classe=""):
     """
     nome = provedor()
     if not nome:
-        raise IAIndisponivel("A IA do SIGE ainda não está activada neste servidor (falta a chave da IA).")
+        raise IAIndisponivel("A IA do SIGEIMA ainda não está activada neste servidor (falta a chave da IA).")
     contexto = ", ".join(x for x in (titulo, disciplina, classe) if x)
     if nome == "anthropic":
         dados, entrada, saida = _resolver_anthropic(pdf, contexto)

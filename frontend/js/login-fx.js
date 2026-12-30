@@ -1,4 +1,4 @@
-/* SIGE — Camada de efeitos do login (canvas 2D por cima da ilustração SVG).
+/* SIGEIMA — Camada de efeitos do login (canvas 2D por cima da ilustração SVG).
  * Estrelas cintilantes e constelações, estrelas cadentes, equações em cápsulas de
  * vidro a subir, símbolos gigantes translúcidos, símbolos em órbita à volta do sol
  * e pó de estrelas que segue o rato (explosão ao clicar). Pausa com o separador

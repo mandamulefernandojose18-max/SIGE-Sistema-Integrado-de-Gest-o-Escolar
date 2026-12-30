@@ -1,5 +1,5 @@
 """
-Serviço de Geração de PDFs Oficiais com ReportLab — SIGE
+Serviço de Geração de PDFs Oficiais com ReportLab — SIGEIMA
 Gera PDFs com fidelidade absoluta às normas oficiais do MEC (Moçambique)
 e ao layout padrão oficial (Certificados, Declarações, Boletins e Pautas).
 Tipografia estritamente em Times-Roman, Times-Bold e Times-Italic,
@@ -41,7 +41,7 @@ from reportlab.platypus import (
 )
 from reportlab.lib.styles import getSampleStyleSheet as _orig_getSampleStyleSheet, ParagraphStyle
 
-# Padronização universal SIGE: Times New Roman, Tamanho 12, Espaçamento 1,5 (leading 18 pt)
+# Padronização universal SIGEIMA: Times New Roman, Tamanho 12, Espaçamento 1,5 (leading 18 pt)
 _orig_ps_init = ParagraphStyle.__init__
 def _sige_ps_init(self, name, parent=None, **kw):
     fn = kw.get('fontName', getattr(parent, 'fontName', 'Times-Roman'))
@@ -55,7 +55,7 @@ ParagraphStyle.__init__ = _sige_ps_init
 
 class Paragraph(_ReportLabParagraph):
     """
-    Parágrafo Padronizado do SIGE:
+    Parágrafo Padronizado do SIGEIMA:
     Substitui tags inline <font size="..."> para manter estritamente tamanho 12 pt.
     """
     def __init__(self, text, style, *args, **kwargs):
@@ -65,7 +65,7 @@ class Paragraph(_ReportLabParagraph):
 
 class TableStyle(_ReportLabTableStyle):
     """
-    TableStyle Padronizado do SIGE:
+    TableStyle Padronizado do SIGEIMA:
     Assegura que qualquer instrução FONTSIZE em tabelas utilize 12 pt e LEADING 18 pt.
     """
     def __init__(self, cmds=None):
@@ -365,7 +365,7 @@ def extrair_bytes_de_imagem(img_ref):
                     validar_url_publica(img_ref_str)
                 except UrlInsegura:
                     return None
-                req = urllib.request.Request(img_ref_str, headers={'User-Agent': 'SIGE-Document-Renderer/1.0'})
+                req = urllib.request.Request(img_ref_str, headers={'User-Agent': 'SIGEIMA-Document-Renderer/1.0'})
                 with urllib.request.build_opener(SemRedireccao).open(req, timeout=3) as resp:
                     raw = resp.read(10 * 1024 * 1024)
             elif os.path.exists(img_ref_str):
@@ -2028,7 +2028,7 @@ def construir_elementos_certificado(aluno, escola, ano_letivo, notas_disciplinas
 
     # QR Code e Autenticidade Digital
     cod = codigo_autenticidade or f"CERT-MZ-5001234567-{matricula}-{ano_letivo or 2026}"
-    domain_base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org').rstrip('/')
+    domain_base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigeima.duckdns.org').rstrip('/')
     qr_url = f"{domain_base}/verificar-certificado.html?codigo={cod}"
     qr_img = gerar_qr_code_image(qr_url)
     rl_qr = RLImage(qr_img, width=1.5 * cm, height=1.5 * cm)
@@ -2956,7 +2956,7 @@ def construir_elementos_matricula(aluno, escola):
         elements.append(tabela)
 
     processado = Paragraph(
-        f"Processado por Computador aos {datetime.datetime.now().strftime('%d/%m/%Y às %H:%M:%S')} &bull; Autenticação Digital SIGE",
+        f"Processado por Computador aos {datetime.datetime.now().strftime('%d/%m/%Y às %H:%M:%S')} &bull; Autenticação Digital SIGEIMA",
         ParagraphStyle('ProcessadoMatricula', alignment=1, fontSize=8, leading=10, fontName='Times-Italic', textColor=colors.HexColor('#64748b'))
     )
     # Por baixo do traço: o nome registado do Chefe da Secretaria e do Director (o do aluno não; sem registo, fica em branco).
@@ -3040,7 +3040,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
                                reservar_carimbo=False):
     """Elementos do recibo.
 
-    Por omissão segue a norma geral dos PDF do SIGE (12 pt, entrelinha 18). Quando o conteúdo não cabe numa só página
+    Por omissão segue a norma geral dos PDF do SIGEIMA (12 pt, entrelinha 18). Quando o conteúdo não cabe numa só página
     (descrição, nomes ou designação da escola compridos) usa-se o modo `denso` (o mesmo das pautas e actas: tamanhos
     pedidos, sem a padronização de 12 pt), com `escala` ≤ 1 a reduzir letras e espaços por degraus.
     """
@@ -3185,7 +3185,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         aviso_texto = (
             "<b>ATENÇÃO:</b> Esta guia de cobrança indica expressamente <b>NÃO PAGO</b>. "
             "O presente documento comprova a emissão da cobrança, mas <b>NÃO é recibo nem constitui quitação de dívida</b>: "
-            "o recibo só é emitido depois de o pagamento ser efectuado e confirmado no sistema oficial SIGE."
+            "o recibo só é emitido depois de o pagamento ser efectuado e confirmado no sistema oficial SIGEIMA."
         )
         aviso_bg = colors.HexColor('#fff1f2')
         aviso_border = colors.HexColor('#fda4af')
@@ -3193,7 +3193,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     else:
         aviso_texto = (
             "<b>COMPROVATIVO DE QUITAÇÃO:</b> Certifica-se para os devidos efeitos que o valor acima indicado "
-            "foi devidamente liquidado e confirmado no sistema oficial de pagamentos do SIGE."
+            "foi devidamente liquidado e confirmado no sistema oficial de pagamentos do SIGEIMA."
         )
         aviso_bg = colors.HexColor('#f0fdf4')
         aviso_border = colors.HexColor('#86efac')
@@ -3214,7 +3214,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
     # Autenticação digital e carimbo de tempo sincronizado
     carimbo_dt = datetime.datetime.now().strftime('%d/%m/%Y às %H:%M:%S')
     p_autenticacao = Paragraph(
-        f"Processado por Computador aos {carimbo_dt} &bull; Autenticação Digital SIGE",
+        f"Processado por Computador aos {carimbo_dt} &bull; Autenticação Digital SIGEIMA",
         ParagraphStyle('Autenticacao', parent=styles['Normal'], alignment=1, fontSize=fs(7), leading=fs(9), fontName='Times-Italic', textColor=colors.HexColor('#64748b'))
     )
     sig_data = [

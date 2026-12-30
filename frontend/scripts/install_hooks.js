@@ -9,7 +9,7 @@ const GIT_DIR = fs.existsSync(path.join(FRONTEND_DIR, '.git')) ? path.join(FRONT
 const HOOKS_DIR = path.join(GIT_DIR, 'hooks');
 
 const HOOK_CONTENT = `#!/bin/sh
-# Git Hook: Atualização automática de documentação do Frontend SIGE
+# Git Hook: Atualização automática de documentação do Frontend SIGEIMA
 echo "[HOOK] Verificando alteracoes em telas, componentes ou scripts do Frontend..."
 
 CHANGED_FILES=$(git diff --cached --name-only | grep -E '^(index\\.html|js/|css/)')

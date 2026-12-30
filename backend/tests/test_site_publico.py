@@ -14,7 +14,7 @@ class TestSitePublico:
 
     def test_info_publica_sem_autenticacao(self):
         r = self.c.get('/api/v1/site/info/')
-        assert r.status_code == 200 and r.data['dominio'] == 'https://sigesaas.duckdns.org/' and set(r.data['contacto']) == {'email', 'telefone', 'endereco'}
+        assert r.status_code == 200 and r.data['dominio'] == 'https://sigeima.duckdns.org/' and set(r.data['contacto']) == {'email', 'telefone', 'endereco'}
 
     def test_contacto_guarda_mensagem(self):
         r = self.c.post('/api/v1/site/contacto/', VALIDO, format='json')

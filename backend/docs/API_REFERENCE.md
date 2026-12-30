@@ -1,4 +1,4 @@
-# Referência Oficial de Endpoints da API — SIGE RESTful
+# Referência Oficial de Endpoints da API — SIGEIMA RESTful
 
 > Gerado automaticamente via introspecção das URLs e ViewSets do Django REST Framework.
 

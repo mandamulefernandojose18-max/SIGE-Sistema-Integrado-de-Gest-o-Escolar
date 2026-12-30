@@ -3,7 +3,7 @@
 alinea escolhida de cada pergunta.
 Uso: python -I marcar_grelha.py <prova.pdf> <saida.pdf> "B A D A ..."   (uma letra por pergunta, em ordem)
 Gera tambem <saida>.png a 200 dpi.
-Modelo de folha SIGE: duas colunas (perguntas 1-20 a esquerda, 21-40 a direita)."""
+Modelo de folha SIGEIMA: duas colunas (perguntas 1-20 a esquerda, 21-40 a direita)."""
 import sys, pymupdf
 
 SRC, OUT, CH = sys.argv[1], sys.argv[2], sys.argv[3].split()

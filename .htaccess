@@ -1,5 +1,5 @@
 # ==============================================================================
-# SIGE — .htaccess da RAIZ do repositório (rede de segurança para Apache).
+# SIGEIMA — .htaccess da RAIZ do repositório (rede de segurança para Apache).
 # Só a pasta frontend/ é conteúdo público. Tudo o resto (backend, scripts, docs, supabase, .env, .git, *.log,
 # *.xlsx de teste, binários) fica trancado. Em produção o Nginx já só serve frontend/ (ver frontend/nginx.conf).
 # ==============================================================================

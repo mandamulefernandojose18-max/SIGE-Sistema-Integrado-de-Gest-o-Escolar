@@ -61,7 +61,7 @@ def _rodape(emitido_por):
     def desenhar(canvas, doc):
         canvas.saveState()
         canvas.setFont('Times-Roman', 10)
-        canvas.drawString(1.5 * cm, 0.9 * cm, f'SIGE — Folha de acessos · {carimbo}')
+        canvas.drawString(1.5 * cm, 0.9 * cm, f'SIGEIMA — Folha de acessos · {carimbo}')
         canvas.drawRightString(A4[0] - 1.5 * cm, 0.9 * cm, f'Página {doc.page}')
         canvas.setStrokeColor(AZUL)
         canvas.setLineWidth(0.6)
@@ -115,7 +115,7 @@ def gerar_folha_acessos_pdf(turma, emitido_por=''):
 
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.2 * cm,
-                            bottomMargin=1.9 * cm, title=f'Folha de acessos — {turma.nome}', author='SIGE')
+                            bottomMargin=1.9 * cm, title=f'Folha de acessos — {turma.nome}', author='SIGEIMA')
     rodape = _rodape(emitido_por)
     doc.build(elementos, onFirstPage=rodape, onLaterPages=rodape)
     return buf.getvalue()

@@ -1,4 +1,4 @@
-# 🛡️ Regras de Integridade do Sistema SIGE
+# 🛡️ Regras de Integridade do Sistema SIGEIMA
 
 ### Plataforma SaaS Multi-Tenant de Gestão Escolar (MEC - Moçambique)
 
@@ -10,7 +10,7 @@
 
 ## 1. Visão Geral e Princípios Fundamentais
 
-O **SIGE (Sistema Integrado de Gestão Escolar)** processa dados acadêmicos, demográficos, financeiros e de certificação digital de múltiplas instituições de ensino independentes (Tenants). 
+O **SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)** processa dados acadêmicos, demográficos, financeiros e de certificação digital de múltiplas instituições de ensino independentes (Tenants). 
 
 Para garantir a **confiabilidade jurídica dos documentos emitidos** (boletins, pautas, atas e certificados), a **imutabilidade de registros homologados** e o **isolamento hermético entre escolas concorrentes**, o sistema adota o princípio de **Defesa em Profundidade (*Defense-in-Depth*)** estruturado em **6 Pilares de Integridade**:
 
@@ -44,7 +44,7 @@ flowchart TD
 
 ---
 
-## 2. Matriz dos 6 Pilares de Integridade do SIGE
+## 2. Matriz dos 6 Pilares de Integridade do SIGEIMA
 
 | Pilar | Dimensão | Mecanismos de Aplicação | Severidade de Violação |
 | :---: | :--- | :--- | :---: |
@@ -306,7 +306,7 @@ Toda emissão de pauta, boletim de notas, caderneta ou certificado arquiva uma t
 
 ## 9. Como Executar os Testes Automatizados de Integridade
 
-O SIGE dispõe de uma suíte especializada de testes de integridade em `backend/tests/test_integrity_rules.py`.
+O SIGEIMA dispõe de uma suíte especializada de testes de integridade em `backend/tests/test_integrity_rules.py`.
 
 ```bash
 # Ativar o ambiente virtual:

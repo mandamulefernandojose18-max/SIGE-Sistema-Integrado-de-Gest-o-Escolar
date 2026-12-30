@@ -66,7 +66,7 @@ def pesquisar_imagem(consulta: str):
         params = urllib.parse.urlencode({
             'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 5,
             'gsrsearch': f'{consulta} smartphone', 'prop': 'imageinfo', 'iiprop': 'url|mime', 'iiurlwidth': 400})
-        pedido = urllib.request.Request(f'{_API}?{params}', headers={'User-Agent': 'SIGE-Escudo/1.0'})
+        pedido = urllib.request.Request(f'{_API}?{params}', headers={'User-Agent': 'SIGEIMA-Escudo/1.0'})
         with urllib.request.urlopen(pedido, timeout=_TIMEOUT) as r:  # noqa: S310 (URL fixo https)
             paginas = (json.loads(r.read(200000)).get('query') or {}).get('pages') or {}
         for pag in sorted(paginas.values(), key=lambda p: p.get('index', 99)):
@@ -74,7 +74,7 @@ def pesquisar_imagem(consulta: str):
             url = info.get('thumburl') or info.get('url') or ''
             if info.get('mime') not in ('image/jpeg', 'image/png') or urllib.parse.urlparse(url).hostname != _HOST_IMAGENS:
                 continue
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'SIGE-Escudo/1.0'}), timeout=_TIMEOUT) as img:  # noqa: S310
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'SIGEIMA-Escudo/1.0'}), timeout=_TIMEOUT) as img:  # noqa: S310
                 dados = img.read(_MAX_IMAGEM + 1)
             if dados[:3] == b'\xff\xd8\xff' or dados[:4] == b'\x89PNG':
                 if len(dados) <= _MAX_IMAGEM:

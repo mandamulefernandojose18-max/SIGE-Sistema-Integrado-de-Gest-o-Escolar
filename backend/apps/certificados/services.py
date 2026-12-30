@@ -15,7 +15,7 @@ def obter_ou_criar_certificado_conclusao(escola, aluno, emitido_por='Secretaria'
     if cert:
         return cert
     codigo = f"CERT-{uuid.uuid4().hex[:10].upper()}"
-    base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org').rstrip('/')
+    base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigeima.duckdns.org').rstrip('/')
     return Certificado.objects.create(
         escola=escola,
         aluno=aluno,

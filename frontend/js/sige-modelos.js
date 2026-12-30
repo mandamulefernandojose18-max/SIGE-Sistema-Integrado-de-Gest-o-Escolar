@@ -1,4 +1,4 @@
-// SIGE - Modelos de documentos: «Automático» ou «Importado» (Word/PDF da escola).
+// SIGEIMA - Modelos de documentos: «Automático» ou «Importado» (Word/PDF da escola).
 // Qualquer página abre o componente com um botão data-sige-modelos="TIPO[,TIPO]".
 (function () {
   const NOMES = {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Consulta, descarga e ENSAIO de restauro dos backups do Google Drive.
+# SIGEIMA — Consulta, descarga e ENSAIO de restauro dos backups do Google Drive.
 #
 #   bash scripts/restaurar-backup-gdrive.sh listar
 #   bash scripts/restaurar-backup-gdrive.sh obter  <pasta/ficheiro>  [destino]   ex.: horario/sige_20261217_101500.dump

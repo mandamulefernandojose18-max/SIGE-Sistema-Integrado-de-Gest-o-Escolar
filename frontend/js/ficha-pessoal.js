@@ -1,5 +1,5 @@
 /**
- * SIGE - Ficha pessoal partilhada (funcionários da Secretaria e professores: mesma lógica de dados).
+ * SIGEIMA - Ficha pessoal partilhada (funcionários da Secretaria e professores: mesma lógica de dados).
  *
  * Obrigatórios: género, data de nascimento, naturalidade (província → distrito), filiação (pai e mãe), documento de
  * identificação (tipo e número), categoria, área de formação e NUIT.

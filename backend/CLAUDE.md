@@ -1,4 +1,4 @@
-# backend/ — Convenções Django (SIGE)
+# backend/ — Convenções Django (SIGEIMA)
 
 - Apps em `apps/` (accounts, alunos, notas, pautas, turmas, tenants, ...); utilitários em `common/`; settings em `config/settings/{base,development,production}.py`.
 - Em desenvolvimento usar `DJANGO_SETTINGS_MODULE=config.settings.development` (o `manage.py` assume `production` por omissão).

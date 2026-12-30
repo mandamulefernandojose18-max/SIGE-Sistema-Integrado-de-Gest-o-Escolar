@@ -1,5 +1,5 @@
 """
-SIGE — Instalador de Gatilhos e Git Hooks para Push e Deploy Automático na VM.
+SIGEIMA — Instalador de Gatilhos e Git Hooks para Push e Deploy Automático na VM.
 Permite ativar hooks locais (post-commit para auto-push, pre-push para validação)
 e gera o hook post-receive para o servidor/VM.
 """
@@ -14,7 +14,7 @@ GIT_DIR = ROOT_DIR / '.git'
 HOOKS_DIR = GIT_DIR / 'hooks'
 
 POST_COMMIT_HOOK_CONTENT = """#!/bin/sh
-# Git Hook: Post-Commit para Gatilho de Push e Deploy Automático SIGE
+# Git Hook: Post-Commit para Gatilho de Push e Deploy Automático SIGEIMA
 echo ""
 echo "================================================================="
 echo "[GATILHO AUTOMÁTICO] Commit detectado! Iniciando Git Push e Deploy..."
@@ -94,7 +94,7 @@ exit 0
 
 POST_RECEIVE_VM_TEMPLATE = """#!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Git Hook: post-receive para Servidor / VM
+# SIGEIMA — Git Hook: post-receive para Servidor / VM
 # Localização recomendada na VM: /var/repo/sige.git/hooks/post-receive
 # ==============================================================================
 set -eo pipefail
@@ -151,7 +151,7 @@ def generate_vm_template():
     print(f"[SUCESSO] Template post-receive da VM gerado em: {target_file}")
 
 def main():
-    parser = argparse.ArgumentParser(description="Instala gatilhos Git para Push e Deploy Automático do SIGE.")
+    parser = argparse.ArgumentParser(description="Instala gatilhos Git para Push e Deploy Automático do SIGEIMA.")
     parser.add_argument('--post-commit', action='store_true', help="Instala o hook post-commit para disparar git push automaticamente em cada commit.")
     parser.add_argument('--pre-push', action='store_true', help="Instala o hook pre-push para validar o código antes de enviar ao servidor.")
     parser.add_argument('--all', action='store_true', help="Instala todos os hooks locais recomendados (pre-push e post-commit).")

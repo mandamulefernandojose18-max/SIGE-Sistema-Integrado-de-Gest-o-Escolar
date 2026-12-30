@@ -1,5 +1,5 @@
 """
-SIGE — Correcção assistida de provas físicas.
+SIGEIMA — Correcção assistida de provas físicas.
 
 O professor digitaliza/fotografa a prova, atribui pontos por pergunta numa grelha de cotações e o sistema
 soma, converte para a escala 0–20 e (só depois da confirmação do professor) lança na caderneta pelo mesmo

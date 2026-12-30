@@ -46,7 +46,7 @@ def generate_and_apply_rls():
     sql_commands = []
 
     sql_commands.append("-- =====================================================")
-    sql_commands.append("-- SIGE: Políticas de Segurança e RLS para o Supabase")
+    sql_commands.append("-- SIGEIMA: Políticas de Segurança e RLS para o Supabase")
     sql_commands.append("-- =====================================================\n")
 
     # 1. Habilitar RLS em todas as tabelas

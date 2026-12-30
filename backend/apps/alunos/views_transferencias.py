@@ -33,7 +33,7 @@ ACOES_EDITAR = {'quitacao', 'cancelar', 'anexos'}
 ACOES_APROVAR = {'aprovar', 'aprovar_lote', 'rejeitar'}
 EXT_ANEXO = {'.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png'}
 PAGE_SIZE_MAX = 100
-URL_BASE_PUBLICA = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org')
+URL_BASE_PUBLICA = os.environ.get('SIGE_PUBLIC_URL', 'https://sigeima.duckdns.org')
 
 
 class PermissaoTransferencias(permissions.BasePermission):

@@ -1,5 +1,5 @@
 """
-SIGE — Folha de Resposta Personalizada (grelha de respostas de escolha múltipla).
+SIGEIMA — Folha de Resposta Personalizada (grelha de respostas de escolha múltipla).
 
 Gera, em PDF (ReportLab, vectorial) ou Excel (openpyxl), folhas de resposta já preenchidas com os dados
 reais do sistema: escola, logótipo/emblema, código da escola, ano lectivo, aluno (apelido, nome, classe,
@@ -380,7 +380,7 @@ def codigo_folha(escola, aluno, config, ano):
     return 'FR-' + hashlib.sha1(base.encode('utf-8')).hexdigest()[:10].upper()
 
 
-DOMINIO_OFICIAL = 'https://sigesaas.duckdns.org'
+DOMINIO_OFICIAL = 'https://sigeima.duckdns.org'
 
 
 def _b64(raw):
@@ -418,7 +418,7 @@ def validar_token_verificacao(token, assinatura):
 
 
 def _payload_qr(escola, aluno, config, ano, versao):
-    """O QR abre a página oficial de verificação da folha (domínio do SIGE)."""
+    """O QR abre a página oficial de verificação da folha (domínio do SIGEIMA)."""
     token, sig = gerar_token_verificacao(escola, aluno, config, ano, versao)
     return f'{DOMINIO_OFICIAL}/verificar-folha.html?d={token}&s={sig}'
 
@@ -739,7 +739,7 @@ def _rodape(c, cod_folha, pagina, total_paginas, hoje):
     # na folha fica apenas o código, bem visível.
     c.setFillColor(CINZA_TEXTO)
     c.setFont(FONTE, 8.2)
-    _texto_ajustado(c, f'SIGE · Folha de Respostas · Cód. {cod_folha}', MARGEM, 288.8, 112, FONTE, 8.2, 5.5)
+    _texto_ajustado(c, f'SIGEIMA · Folha de Respostas · Cód. {cod_folha}', MARGEM, 288.8, 112, FONTE, 8.2, 5.5)
     c.drawCentredString((PAG_L / 2) * mm, _y(288.8), f'Pág. {pagina}/{total_paginas}')
     c.drawRightString((PAG_L - MARGEM) * mm, _y(288.8), f'Emitida em {hoje}')
     c.setFillColor(PRETO)
@@ -914,7 +914,7 @@ def gerar_folhas_pdf(escola, alunos, config, ano_letivo=None):
     buf = io.BytesIO()
     c = rl_canvas.Canvas(buf, pagesize=(PAG_L * mm, PAG_A * mm))
     c.setTitle(f"Folha de Respostas — {config.get('identificacao') or config['disciplina']} — {ROTULO_TIPO[config['tipo']]}")
-    c.setAuthor('SIGE')
+    c.setAuthor('SIGEIMA')
     c.setSubject('Folha de respostas personalizada')
     paginas = paginas_grelha(config['n_perguntas'], DESLOC_CAIXAS)
     for idx, aluno in enumerate(alunos):
@@ -1352,7 +1352,7 @@ def gerar_folhas_xlsx(escola, alunos, config, ano_letivo=None):
 
 def _grelha_excel(ws, config, linha_ini, gabarito):
     """
-    Grelha no estilo das tabelas do SIGE: cabeçalho azul («Perg.» | «Alternativas»), uma letra por célula,
+    Grelha no estilo das tabelas do SIGEIMA: cabeçalho azul («Perg.» | «Alternativas»), uma letra por célula,
     todas as colunas com a mesma largura e SEM colunas em branco; moldura grossa azul, linha dupla dourada
     sob o cabeçalho, linhas ponteadas entre perguntas. Cada célula da letra é o quadradinho a pintar.
     """

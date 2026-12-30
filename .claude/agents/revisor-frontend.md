@@ -10,7 +10,7 @@ Revê o diff em `frontend/` contra as regras do projecto:
 2. Sem dados fictícios; sem registos reais, mostrar estado vazio explicativo.
 3. Layout responsivo em telemóvel; Bootstrap 5.3.3 usado correctamente.
 4. PWA: `service-worker.js` e `version.json` actualizados quando assets mudam.
-5. Sem IPs; URLs apenas `https://sigesaas.duckdns.org/`.
+5. Sem IPs; URLs apenas `https://sigeima.duckdns.org/`.
 6. JS modular, sem dependências pesadas; sem `innerHTML` com dados não escapados (XSS).
 7. Tipografia Times New Roman e negativas a vermelho em pautas.
 

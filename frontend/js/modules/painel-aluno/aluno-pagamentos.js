@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ALUNO | As Minhas Propinas & Mensalidades
+ * SIGEIMA - PAINEL-ALUNO | As Minhas Propinas & Mensalidades
  * Ficheiro de código independente do menu: aluno-pagamentos.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
@@ -158,7 +158,7 @@ function modalPagarSaldoCarteiraAluno(id, valor, descricao, mesRef) {
           </div>
         </div>
         <small class="text-muted d-block mt-2">
-          <i class="bi bi-shield-check me-1"></i>Primeiro faça a transferência no seu telemóvel e depois indique aqui a referência. O SIGE não retira dinheiro da sua carteira: a escola confirma o pagamento e só então emite o recibo.
+          <i class="bi bi-shield-check me-1"></i>Primeiro faça a transferência no seu telemóvel e depois indique aqui a referência. O SIGEIMA não retira dinheiro da sua carteira: a escola confirma o pagamento e só então emite o recibo.
         </small>
       </div>
 

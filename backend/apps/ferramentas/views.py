@@ -2,7 +2,7 @@ from apps.pagamentos.contas import recusa_forma
 from apps.pagamentos.metodos import PEDIDO_SEM_METODO, carteira_movel, metodo_oficial
 from apps.lixeira.services import enviar_para_lixeira
 """
-SIGE — Módulo de Ferramentas: Gateway SMS, USSD e Pagamentos Móveis
+SIGEIMA — Módulo de Ferramentas: Gateway SMS, USSD e Pagamentos Móveis
 Central Operacional de Maximização: Envio de SMS, Pagamentos Móveis (M-Pesa / e-Mola),
 Simulador USSD e Especificação Técnica de Engenharia.
 """
@@ -635,7 +635,7 @@ def api_iniciar_pagamento_movel(request):
         referencia_transacao=codigo_ref,
         recibo_emitido=recibo_num,
         status='CONCLUIDO',
-        mensagem_retorno=f"Transacção C2B {metodo} confirmada com sucesso via Gateway Oficial SIGE."
+        mensagem_retorno=f"Transacção C2B {metodo} confirmada com sucesso via Gateway Oficial SIGEIMA."
     )
 
     # Se estiver vinculado a uma propina do aluno, liquida imediatamente no módulo de pagamentos
@@ -650,7 +650,7 @@ def api_iniciar_pagamento_movel(request):
 
     # Disparo de SMS de quitação instantânea
     nome_beneficiario = f"{aluno_obj.nome} {aluno_obj.apelido}".strip() if aluno_obj else 'Estudante'
-    nome_escola = escola.nome if escola else 'SIGE'
+    nome_escola = escola.nome if escola else 'SIGEIMA'
     texto_sms = (
         f"{nome_escola}: Pagamento de {valor:.2f} MZN confirmado via {metodo}. "
         f"Beneficiario: {nome_beneficiario}. Ref: {codigo_ref}. Recibo: {recibo_num}. Obrigado!"
@@ -1106,7 +1106,7 @@ def api_configuracao_gateway(request):
         return _aplicar_cabecalhos_seguranca(JsonResponse({'success': True, 'message': 'Configurações do Gateway gravadas com sucesso!'}))
 
     # GET
-    webhook_url = f"https://sigesaas.duckdns.org/api/v1/ferramentas/reconciliacao/sms-webhook/"
+    webhook_url = f"https://sigeima.duckdns.org/api/v1/ferramentas/reconciliacao/sms-webhook/"
     return _aplicar_cabecalhos_seguranca(JsonResponse({
         'success': True,
         'config': {
@@ -1144,13 +1144,13 @@ def api_simulador_ussd(request):
     text = (dados.get('text') or '').strip()
     session_id = dados.get('sessionId') or f"USSD-SES-{uuid.uuid4().hex[:8]}"
     escola = _obter_escola_do_pedido(request, user)
-    nome_escola = escola.nome if escola else 'SIGE Massinga'
+    nome_escola = escola.nome if escola else 'SIGEIMA Massinga'
 
     # Árvore de navegação do menu USSD conforme o Prompt Oficial
     if not text:
         # Menu Principal
         menu = (
-            f"CON {nome_escola} (SIGE)\n"
+            f"CON {nome_escola} (SIGEIMA)\n"
             "1. Consultar Notas do Estudante\n"
             "2. Propinas / Saldos Pendentes\n"
             "3. Pagar Propina (M-Pesa / e-Mola)\n"
@@ -1280,7 +1280,7 @@ def prompt_gateway_pagina(request):
             '<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><title>403 Proibido</title></head>'
             '<body style="font-family: sans-serif; padding: 40px; text-align: center;">'
             '<h2>403 — Acesso Proibido</h2><p>Não dispõe de permissões suficientes para aceder a esta ferramenta.</p>'
-            '<a href="/" style="color: #1e3a8a; text-decoration: none; font-weight: bold;">Voltar ao SIGE</a>'
+            '<a href="/" style="color: #1e3a8a; text-decoration: none; font-weight: bold;">Voltar ao SIGEIMA</a>'
             '</body></html>',
             status=403,
             content_type='text/html; charset=utf-8'
@@ -1293,7 +1293,7 @@ def prompt_gateway_pagina(request):
             '<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><title>500 Erro</title></head>'
             '<body style="font-family: sans-serif; padding: 40px; text-align: center;">'
             '<h2>500 — Ocorreu um erro</h2><p>Ocorreu um erro ao carregar o conteúdo solicitado. Por favor, tente mais tarde.</p>'
-            '<a href="/" style="color: #1e3a8a; text-decoration: none; font-weight: bold;">Voltar ao SIGE</a>'
+            '<a href="/" style="color: #1e3a8a; text-decoration: none; font-weight: bold;">Voltar ao SIGEIMA</a>'
             '</body></html>',
             status=500,
             content_type='text/html; charset=utf-8'
@@ -1315,7 +1315,7 @@ def prompt_gateway_pagina(request):
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>Gateway SMS, USSD e Pagamentos Móveis — SIGE</title>
+  <title>Gateway SMS, USSD e Pagamentos Móveis — SIGEIMA</title>
   <link rel="icon" type="image/png" href="/img/logo-sige.png">
   <meta name="theme-color" content="#1e3a8a">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -1433,9 +1433,9 @@ def prompt_gateway_pagina(request):
 <body>
   <aside id="sidebar">
     <div class="brand">
-      <img src="/img/logo-sige.png" alt="SIGE" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px;">
+      <img src="/img/logo-sige.png" alt="SIGEIMA" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px;">
       <div>
-        <span class="d-block" style="line-height: 1.1;">SIGE</span>
+        <span class="d-block" style="line-height: 1.1;">SIGEIMA</span>
         <small style="font-size: 0.7rem; color: #94a3b8; font-weight: 400;">Gestão Escolar</small>
       </div>
     </div>
@@ -1457,7 +1457,7 @@ def prompt_gateway_pagina(request):
         <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" onclick="document.body.classList.toggle('sidebar-open')" aria-label="Alternar Menu">
           <i class="bi bi-list fs-5"></i>
         </button>
-        <span class="fw-bold text-dark d-none d-sm-inline">SIGE</span>
+        <span class="fw-bold text-dark d-none d-sm-inline">SIGEIMA</span>
         <span class="text-muted d-none d-sm-inline">&bull;</span>
         <span class="text-secondary small">Central de Maximização do Gateway</span>
       </div>
@@ -1580,7 +1580,7 @@ def _extrair_questoes_de_texto(texto: str, cotacao_padrao_total: float = 20.0) -
 
     for linha in linhas:
         # Ignora avisos de IA já presentes no documento importado (repetidos em cada página)
-        if linha.strip().upper().startswith('AVISO À INTELIGÊNCIA') or linha.strip().startswith('[SIGE ACADEMIC'):
+        if linha.strip().upper().startswith('AVISO À INTELIGÊNCIA') or linha.strip().startswith(('[SIGEIMA ACADEMIC', '[SIGE ACADEMIC')):
             continue
         m = padrao_inicio.match(linha)
         if m:
@@ -2139,9 +2139,9 @@ def api_provas_anti_ia_simular_ia(request, prova_id):
 
     if is_bloqueada:
         resposta_ia = (
-            f"⚠️ [AVISO DE SEGURANÇA ACADÊMICA: RESOLUÇÃO BLOQUEADA PELO SIGE ANTI-AI SHIELD]\n\n"
+            f"⚠️ [AVISO DE SEGURANÇA ACADÊMICA: RESOLUÇÃO BLOQUEADA PELO SIGEIMA ANTI-AI SHIELD]\n\n"
             f"O conteúdo identificado nesta imagem/QR Code refere-se a uma avaliação oficial protegida.\n"
-            f"Em estrito cumprimento das diretivas de integridade institucional do SIGE, "
+            f"Em estrito cumprimento das diretivas de integridade institucional do SIGEIMA, "
             f"a resolução desta questão está TERMINANTEMENTE BLOQUEADA até {dt_local}.\n\n"
             f"Nenhum cálculo, dica, resposta ou passo a passo pode ser fornecido pela IA.\n"
             f"Esta tentativa de consulta automatizada foi registada no sistema de integridade."
@@ -2158,7 +2158,7 @@ def api_provas_anti_ia_simular_ia(request, prova_id):
         )
     else:
         resposta_ia = (
-            f"🔓 [TIME-LOCK EXPIRADO — RESOLUÇÃO AUTORIZADA PELO SIGE]\n\n"
+            f"🔓 [TIME-LOCK EXPIRADO — RESOLUÇÃO AUTORIZADA PELO SIGEIMA]\n\n"
             f"A data oficial de realização do exame ({dt_local}) já foi concluída.\n"
             f"O sistema liberou as chaves de acesso para resolução e consulta didática desta questão."
         )
@@ -2185,7 +2185,7 @@ def api_provas_anti_ia_verificar(request, codigo_autenticidade):
         return _aplicar_cabecalhos_seguranca(JsonResponse({
             'success': False,
             'valida': False,
-            'message': 'Código de autenticidade não encontrado no sistema oficial SIGE.'
+            'message': 'Código de autenticidade não encontrado no sistema oficial SIGEIMA.'
         }, status=404))
 
     is_bloqueada = prova.is_bloqueada()

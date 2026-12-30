@@ -1,5 +1,5 @@
 /**
- * SIGE — «Notificar»: quem fica bloqueado por um cadastro de outro sector avisa-o; o sector vê logo ao entrar.
+ * SIGEIMA — «Notificar»: quem fica bloqueado por um cadastro de outro sector avisa-o; o sector vê logo ao entrar.
  * Qualquer elemento com data-sige-notificar="<assunto>" envia o aviso.
  */
 (function () {

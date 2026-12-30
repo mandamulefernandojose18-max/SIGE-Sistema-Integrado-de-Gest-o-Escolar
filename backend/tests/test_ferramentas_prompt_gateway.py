@@ -211,7 +211,7 @@ def test_api_enviar_sms_unitario(client, superadmin_user, escola_teste):
     payload = {
         'modo': 'MANUAL',
         'destinatarios': '841234567',
-        'mensagem': 'SIGE: Informamos que a reunião terá lugar amanhã.',
+        'mensagem': 'SIGEIMA: Informamos que a reunião terá lugar amanhã.',
         'tipo': 'AVISO'
     }
     resp = client.post('/api/v1/ferramentas/sms/enviar/', data=json.dumps(payload), content_type='application/json')
@@ -407,7 +407,7 @@ def test_api_enviar_whatsapp(client, superadmin_user, aluno_teste):
 
     payload = {
         'telefone': '841234567',
-        'mensagem': 'SIGE Massinga: Aviso de propinas do estudante.',
+        'mensagem': 'SIGEIMA Massinga: Aviso de propinas do estudante.',
         'aluno_id': str(aluno_teste.id),
         'tipo': 'PROPINA'
     }

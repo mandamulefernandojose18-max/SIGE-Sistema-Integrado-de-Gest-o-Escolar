@@ -3,7 +3,7 @@ name: controlo-questao-nula
 description: Usar SEMPRE que se alterar a leitura óptica das folhas (omr_servico.py: decidir, _pontuar, endireitar, alinhamento), o desenho da folha corrigida (anotar_folha, círculos, vistos, «Questão nula») ou ao rever qualquer correcção automática. Controla o ERRO GRAVE «Questão nula» onde o aluno assinalou UMA alternativa. Regra inquebrável, com auditoria obrigatória.
 ---
 
-# Controlo do erro grave: «Questão nula» indevida (SIGE)
+# Controlo do erro grave: «Questão nula» indevida (SIGEIMA)
 
 ## Regra inquebrável (decisão do professor)
 
@@ -29,7 +29,7 @@ resposta do aluno (certa → visto ✓; errada → círculo na certa, **sem** te
 
 ```powershell
 cd D:\SIGE\backend
-.\venv\Scripts\python.exe -W ignore -I scripts\auditar_questao_nula.py "D:\8 SIGE Seguranca System\Testes AT Fisica 11a Classe-Turma 12.pdf"
+.\venv\Scripts\python.exe -W ignore -I scripts\auditar_questao_nula.py "D:\8 SIGEIMA Seguranca System\Testes AT Fisica 11a Classe-Turma 12.pdf"
 ```
 
    Cada `N` tem de ter **≥ 2** alternativas com tinta forte e cada `-` tem de ter **todas** as alternativas ≈ 0. A saída

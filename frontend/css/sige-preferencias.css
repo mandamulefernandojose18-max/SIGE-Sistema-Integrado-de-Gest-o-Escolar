@@ -1,4 +1,4 @@
-/* SIGE — Ajuste de Ecrã e modo Claro/Escuro (js/sige-preferencias-ecra.js) */
+/* SIGEIMA — Ajuste de Ecrã e modo Claro/Escuro (js/sige-preferencias-ecra.js) */
 
 /* ---------- Escala: o CSS zoom também reduz vw/vh, compensar as larguras do layout ---------- */
 html[data-sige-zoom] #main-wrapper {

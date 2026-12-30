@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - PAINEL-ESCOLA | Módulo de Assinatura e Pagamentos SaaS
+// SIGEIMA - PAINEL-ESCOLA | Módulo de Assinatura e Pagamentos SaaS
 // =====================================================================
 
 var dadosMinhaAssinaturaCache = null;

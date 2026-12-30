@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Estatísticas de Aproveitamento
+ * SIGEIMA - PAINEL-ESCOLA | Estatísticas de Aproveitamento
  * Ficheiro de código independente do menu: estatisticas-aproveitamento.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

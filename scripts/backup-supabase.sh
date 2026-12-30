@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Backup da base principal (PostgreSQL da VM Vultr) para o Supabase.
+# SIGEIMA — Backup da base principal (PostgreSQL da VM Vultr) para o Supabase.
 #
 #   bash scripts/backup-supabase.sh            # cópia local + envio para o Supabase
 #   bash scripts/backup-supabase.sh --so-local # apenas a cópia local (usado antes das migrações do deploy)

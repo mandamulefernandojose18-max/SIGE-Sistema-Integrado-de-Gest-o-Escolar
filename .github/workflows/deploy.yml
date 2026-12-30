@@ -1,4 +1,4 @@
-name: SIGE — Deploy Automático na VM
+name: SIGEIMA — Deploy Automático na VM
 
 on:
   push:

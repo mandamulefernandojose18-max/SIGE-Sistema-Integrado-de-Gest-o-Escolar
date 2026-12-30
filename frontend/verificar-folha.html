@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verificação de Folha de Resposta — SIGE</title>
+  <title>Verificação de Folha de Resposta — SIGEIMA</title>
   <script>
-    if (window.location.hostname !== 'sigesaas.duckdns.org' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-      window.location.replace('https://sigesaas.duckdns.org' + window.location.pathname + window.location.search);
+    if (window.location.hostname !== 'sigeima.duckdns.org' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      window.location.replace('https://sigeima.duckdns.org' + window.location.pathname + window.location.search);
     }
   </script>
   <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
@@ -32,7 +32,7 @@
       <div class="table-responsive">
         <table class="table table-bordered table-sm mb-3"><tbody id="linhas"></tbody></table>
       </div>
-      <p class="small text-muted mb-0">Por privacidade, esta página não mostra o nome do aluno. O documento foi emitido pelo SIGE — Sistema Integrado de Gestão Escolar.</p>
+      <p class="small text-muted mb-0">Por privacidade, esta página não mostra o nome do aluno. O documento foi emitido pelo SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica.</p>
     </div>
     <p id="erro" class="d-none mb-0"></p>
   </div>
@@ -69,7 +69,7 @@
         linhas.push(['Aluno', 'Código ' + a.codigo_mascarado + (a.registado ? '' : ' (não encontrado no sistema)')]);
         if (a.classe) linhas.push(['Classe / Turma', a.classe + (a.turma ? ' · ' + a.turma : '')]);
       }
-      document.getElementById('descricao').textContent = 'Folha de resposta autêntica, emitida pelo SIGE.';
+      document.getElementById('descricao').textContent = 'Folha de resposta autêntica, emitida pelo SIGEIMA.';
       document.getElementById('titulo').textContent = 'Folha autêntica';
       document.getElementById('linhas').innerHTML = linhas.map(function (l) { return '<tr><th>' + esc(l[0]) + '</th><td>' + esc(l[1]) + '</td></tr>'; }).join('');
       document.getElementById('carregando').classList.add('d-none');

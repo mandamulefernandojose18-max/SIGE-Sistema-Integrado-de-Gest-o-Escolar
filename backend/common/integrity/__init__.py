@@ -1,5 +1,5 @@
 """
-Módulo de Integridade do Sistema SIGE
+Módulo de Integridade do Sistema SIGEIMA
 Centraliza validadores, regras de negócio e asserções de consistência e isolamento.
 """
 from .validators import (

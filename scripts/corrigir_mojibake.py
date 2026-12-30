@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detecta e corrige texto com codificação corrompida (mojibake) no SIGE.
+"""Detecta e corrige texto com codificação corrompida (mojibake) no SIGEIMA.
 
 Mojibake = texto UTF-8 lido como Windows-1252/Latin-1 e gravado de novo
 (ex.: «AvaliaÃ§Ã£o» em vez de «Avaliação», «â€¦» em vez de «…»).

@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - FOLHA DE RESPOSTA PERSONALIZADA
+// SIGEIMA - FOLHA DE RESPOSTA PERSONALIZADA
 // Filtros em cascata Classe → Turma → Aluno; exporta PDF/Excel (aluno, turma, classe, em branco).
 // API: /api/v1/documentos/folha-resposta/{contexto,alunos,gerar}
 // =====================================================================
@@ -150,7 +150,7 @@
     var t = turmasDaClasse().find(function (x) { return x.id === $('frTurma').value; });
     var txt = 'Escolha a classe e a turma.';
     if (e === 'branco') txt = 'Serão geradas ' + (parseInt($('frCopias').value, 10) || 0) + ' folhas com os dados da escola e da avaliação; os campos do aluno ficam em branco.';
-    else if (e === 'lista') txt = 'Será gerada uma folha por aluno da lista importada (o SIGE completa os dados pelo Código e aplica as exclusões).';
+    else if (e === 'lista') txt = 'Será gerada uma folha por aluno da lista importada (o SIGEIMA completa os dados pelo Código e aplica as exclusões).';
     else if (e === 'classe') txt = c ? 'Serão geradas ' + c.total_alunos + ' folhas (todos os alunos activos da ' + c.classe + ').' : 'Escolha a classe.';
     else if (e === 'turma') txt = t ? 'Serão geradas ' + t.alunos + ' folhas (alunos activos da turma ' + t.nome + ').' : 'Escolha a classe e a turma.';
     else txt = $('frAluno').value ? 'Será gerada 1 folha para o aluno escolhido.' : 'Escolha a classe, a turma e o aluno.';

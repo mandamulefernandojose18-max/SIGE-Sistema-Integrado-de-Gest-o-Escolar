@@ -1,6 +1,6 @@
 from apps.lixeira.services import enviar_para_lixeira
 """
-SIGE — Registo das correcções automáticas concluídas («Provas corrigidas»).
+SIGEIMA — Registo das correcções automáticas concluídas («Provas corrigidas»).
 
   GET    /api/v1/notas/provas-fisicas/registos/?turma_id=&disciplina_id=&periodo=   lista (data, duração, nº de folhas)
   POST   /api/v1/notas/provas-fisicas/<id>/registos/      {duracao_seg, n_folhas} → guarda o registo + listas PDF/Excel

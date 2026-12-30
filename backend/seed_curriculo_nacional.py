@@ -1,5 +1,5 @@
 """
-Este script de injeção automática em massa foi desativado em conformidade com as diretrizes do SIGE:
+Este script de injeção automática em massa foi desativado em conformidade com as diretrizes do SIGEIMA:
 NÃO É PERMITIDO INJETAR DISCIPLINAS AUTOMATICAMENTE EM TODAS AS ESCOLAS.
 Cada instituição de ensino possui suas próprias políticas e plano curricular.
 As disciplinas devem ser cadastradas exclusivamente pela instituição competente.

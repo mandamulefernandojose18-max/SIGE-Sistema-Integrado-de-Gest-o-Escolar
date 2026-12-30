@@ -471,10 +471,10 @@ function filtrarAlunosCaderneta() {
   });
 }
 
-// SIGE — Sistema Integrado de Gestão Escolar (SaaS Multi-Tenant Moçambique)
+// SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica (SaaS Multi-Tenant Moçambique)
 // Lógica Principal do Frontend SPA em Português de Moçambique
 
-// ==================== GESTÃO DE ACTUALIZAÇÕES PENDENTES DO SISTEMA (SIGE UPDATER) ====================
+// ==================== GESTÃO DE ACTUALIZAÇÕES PENDENTES DO SISTEMA (SIGEIMA UPDATER) ====================
 // Obtém o build estático injetado no HTML atualmente carregado na janela do navegador
 const sigeCurrentBuild = () => {
   const meta = typeof document !== 'undefined' ? document.querySelector('meta[name="sige-build"]') : null;
@@ -494,7 +494,7 @@ window.sigeNotificarActualizacaoPendente = function(detalhes = {}) {
   sigeUpdateState.pendente = true;
   sigeUpdateState.detalhes = detalhes;
 
-  console.log('[SIGE UPDATER] Nova versão detectada para actualização:', detalhes);
+  console.log('[SIGEIMA UPDATER] Nova versão detectada para actualização:', detalhes);
 
   const buildId = detalhes.novoBuild || detalhes.novaVersao || 'novo';
   
@@ -564,7 +564,7 @@ window.sigeAplicarActualizacao = async function() {
     const modalInst = new bootstrap.Modal(modalEl);
     modalInst.show();
   } else if (typeof mostrarNotificacao === 'function') {
-    mostrarNotificacao('A aplicar actualização do SIGE...', 'info');
+    mostrarNotificacao('A aplicar actualização do SIGEIMA...', 'info');
   }
 
   try {
@@ -1144,9 +1144,9 @@ window.escapeHtml = escapeHtml;
 function limparTextoMensagem(msg) {
   if (msg === null || msg === undefined) return '';
   let str = String(msg);
-  // Remove prefixos de diálogos do navegador como "sigesaas.duckdns.org diz:" ou qualquer domínio
-  str = str.replace(/https?:\/\/sigesaas\.duckdns\.org(\/api\/v1)?\/?/gi, '')
-           .replace(/sigesaas\.duckdns\.org\s*(diz|says)?:?/gi, '')
+  // Remove prefixos de diálogos do navegador como "sigeima.duckdns.org diz:" ou qualquer domínio
+  str = str.replace(/https?:\/\/sige(?:saas|ima)\.duckdns\.org(\/api\/v1)?\/?/gi, '')
+           .replace(/sige(?:saas|ima)\.duckdns\.org\s*(diz|says)?:?/gi, '')
            .replace(/^https?:\/\/[^\s/$.?#].[^\s]*\s*(diz|says)?:?/gi, '')
            .replace(/https?:\/\/127\.0\.0\.1(:8000)?(\/api\/v1)?\/?/gi, '')
            .replace(/https?:\/\/localhost(:8000)?(\/api\/v1)?\/?/gi, '')
@@ -1632,10 +1632,10 @@ async function apiFetch(endpoint, options = {}) {
       const isHttps = typeof window !== 'undefined' && window.location && window.location.protocol === 'https:';
 
       let fallbackUrl = null;
-      if (targetUrl.startsWith('https://sigesaas.duckdns.org') && isLocalHost) {
-        fallbackUrl = targetUrl.replace('https://sigesaas.duckdns.org', 'http://127.0.0.1:8000');
+      if (targetUrl.startsWith('https://sigeima.duckdns.org') && isLocalHost) {
+        fallbackUrl = targetUrl.replace('https://sigeima.duckdns.org', 'http://127.0.0.1:8000');
       } else if (targetUrl.startsWith('http://127.0.0.1:8000') && !isFile && !isHttps) {
-        fallbackUrl = targetUrl.replace('http://127.0.0.1:8000', 'https://sigesaas.duckdns.org');
+        fallbackUrl = targetUrl.replace('http://127.0.0.1:8000', 'https://sigeima.duckdns.org');
       } else if (targetUrl.startsWith('/api/v1') && isFile) {
         fallbackUrl = 'http://127.0.0.1:8000' + targetUrl;
       }
@@ -2312,7 +2312,7 @@ function fazerLogout(e) {
     }
   } catch (_) {}
 
-  // Limpar especificamente as chaves de sessão do SIGE em sessionStorage
+  // Limpar especificamente as chaves de sessão do SIGEIMA em sessionStorage
   try {
     for (let i = sessionStorage.length - 1; i >= 0; i--) {
       const k = sessionStorage.key(i);
@@ -2464,7 +2464,7 @@ async function iniciarApp() {
       atualizarBotaoToggleNotasDap(state.tenant.publicacao_notas_trimestre, state.tenant.permitir_visualizacao_notas !== false);
     }
   } else {
-    // Se for SuperAdmin na Visão Master SaaS (sem tenant activo), garantir tema institucional oficial do SIGE
+    // Se for SuperAdmin na Visão Master SaaS (sem tenant activo), garantir tema institucional oficial do SIGEIMA
     if (typeof restaurarPadraoTemaEFundo === 'function') {
       restaurarPadraoTemaEFundo();
     }
@@ -2884,8 +2884,8 @@ window.sigeAtualizarHomologacao = sigeAtualizarHomologacao;
 
 function sigeAvisoHomologacao(anterior) {
   const H = window._sigeHomolog;
-  // 1) título do separador do navegador: «(3) SIGE ...»
-  const base = (document.title || 'SIGE').replace(/^\(\d+\)\s*/, '');
+  // 1) título do separador do navegador: «(3) SIGEIMA ...»
+  const base = (document.title || 'SIGEIMA').replace(/^\(\d+\)\s*/, '');
   document.title = H.total ? `(${H.total}) ${base}` : base;
   // 2) faixa fixa no topo de todas as páginas enquanto houver pendentes
   let faixa = document.getElementById('sigeFaixaHomologacao');
@@ -3291,7 +3291,7 @@ function sigeAvisoRespostas(anterior) {
   const u = R.ultima;
   const detalhe = u ? `${u.titulo} — ${u.decisao === 'REJEITADO' ? 'rejeitado' : 'homologado/aprovado'} por ${u.decidido_por || 'Director'}${u.motivo ? `. Motivo: ${u.motivo}` : ''}` : '';
   // 1) título do separador do navegador
-  const base = (document.title || 'SIGE').replace(/^\(\d+\)\s*/, '');
+  const base = (document.title || 'SIGEIMA').replace(/^\(\d+\)\s*/, '');
   document.title = R.novas ? `(${R.novas}) ${base}` : base;
   // 2) faixa no topo de todas as páginas enquanto houver respostas por ver
   let faixa = document.getElementById('sigeFaixaRespostas');
@@ -4737,7 +4737,7 @@ async function navegarPara(viewId) {
       'painel-professor': 'Nível Docente',
       'painel-aluno': 'Nível Discente',
       'painel-financeiro': 'Nível Financeiro & Tesouraria'
-    }[painel] || 'SIGE';
+    }[painel] || 'SIGEIMA';
     document.getElementById('subPageTitle').textContent = nomeNivel;
   }
 
@@ -4859,7 +4859,7 @@ async function carregarDashboardGeral(anoParam = null, forcarBusca = false) {
       totalRecebido: data.propinasRecebidas || 0,
       totalPendente: data.propinasPendentes || 0,
     };
-    const esc = data.escola || { nome: 'SIGE', status: 'ATIVA', diasRestantesAssinatura: 365 };
+    const esc = data.escola || { nome: 'SIGEIMA', status: 'ATIVA', diasRestantesAssinatura: 365 };
 
     const elTotalAlunos = document.getElementById('statTotalAlunos');
     if (elTotalAlunos) elTotalAlunos.textContent = ind.totalAlunos ?? 0;
@@ -5182,7 +5182,7 @@ async function modalCadastrarEscolaSuperAdmin() {
 
   const optProvincias = (state.geografia.provincias || []).map(p => `<option value="${p}">${p}</option>`).join('');
 
-  abrirModal('Cadastrar Nova Escola no SIGE', `
+  abrirModal('Cadastrar Nova Escola no SIGEIMA', `
     <form id="formModalCadastrarEscola">
       <!-- Painel de Pré-visualização Automática dos Códigos Oficiais -->
       <div class="alert alert-primary border-primary bg-primary bg-opacity-10 py-2 px-3 mb-3">
@@ -5345,7 +5345,7 @@ async function modalCadastrarEscolaSuperAdmin() {
         const codSECR = escData.codigo_secretaria || '';
         const senhaPadrao = body.adminSenha || 'o código de acesso do Director';
 
-        const msg = `Escola cadastrada com sucesso no SIGE!\n\n` +
+        const msg = `Escola cadastrada com sucesso no SIGEIMA!\n\n` +
           `CÓDIGO ÚNICO DA ESCOLA: ${codEscola}\n\n` +
           `CÓDIGOS DE ACESSO DOS ÓRGÃOS DE DIRECÇÃO:\n` +
           `• Director da Escola (Admin Geral): ${codGD}\n` +
@@ -5551,11 +5551,11 @@ async function baixarComprovativoMinhaEscola() {
 }
 
 function exibirComprovativoContratoModal(c) {
-  abrirModal('Comprovativo Oficial de Contrato e Adesão ao SIGE', `
+  abrirModal('Comprovativo Oficial de Contrato e Adesão ao SIGEIMA', `
     <div class="printable-document p-4 bg-white border rounded">
       <div class="text-center border-bottom pb-3 mb-4">
-        <h5 class="fw-bold mb-1">SISTEMA INTEGRADO DE GESTÃO ESCOLAR</h5>
-        <h6 class="fw-semibold text-primary mb-1">SIGE — Gestão Integrada Escolar (SaaS)</h6>
+        <h5 class="fw-bold mb-1">SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA</h5>
+        <h6 class="fw-semibold text-primary mb-1">SIGEIMA — Gestão Integrada Escolar (SaaS)</h6>
         <p class="text-muted small mb-0">Comprovativo de Regularização de Licença e Adesão Institucional</p>
       </div>
 
@@ -5596,7 +5596,7 @@ function exibirComprovativoContratoModal(c) {
 
       <div class="d-flex justify-content-between text-center pt-4 border-top small">
         <div>
-          <p class="mb-0 border-top pt-2 px-3">SuperAdmin SIGE — Direcção de Tecnologia</p>
+          <p class="mb-0 border-top pt-2 px-3">SuperAdmin SIGEIMA — Direcção de Tecnologia</p>
         </div>
         <div>
           <p class="mb-0 border-top pt-2 px-3">O Representante da Instituição de Ensino</p>
@@ -6080,13 +6080,13 @@ function atualizarDistritosEscola(provincia, distritoSelecionado = '') {
 window.SIGE_TEMAS = {
   padrao_azul: {
     codigo: 'padrao_azul',
-    nome: 'Azul SIGE (Institucional)',
+    nome: 'Azul SIGEIMA (Institucional)',
     primaria: '#1e3a8a',
     hover: '#172554',
     sidebar: '#0f172a',
     sidebarAtiva: '#38bdf8',
     acento: '#f59e0b',
-    descricao: 'Clássico profissional padrão do SIGE'
+    descricao: 'Clássico profissional padrão do SIGEIMA'
   },
   indigo_save: {
     codigo: 'indigo_save',
@@ -6776,10 +6776,10 @@ function obterGaleriaFundosEscola() {
 
   padroes.push({
     id: 'fundo_logo_sige',
-    nome: 'Marca Oficial SIGE',
+    nome: 'Marca Oficial SIGEIMA',
     url: 'img/logo-sige.png',
     tipo: 'PADRAO_SIGE',
-    descricao: 'Marca padrão institucional SIGE'
+    descricao: 'Marca padrão institucional SIGEIMA'
   });
 
   padroes.push({
@@ -15148,7 +15148,7 @@ function verQrCodeGrande(qrSrc, codigo) {
       <img src="${qrSrc}" width="220" height="220" class="img-fluid border rounded p-2 mb-3 shadow-sm">
       <p class="font-monospace small text-muted">${codigo}</p>
       <div class="alert alert-info small mb-0">
-        Qualquer cidadão ou instituição pode ler este QR Code com a câmara do telemóvel para certificar a autenticidade deste documento emitido pelo SIGE.
+        Qualquer cidadão ou instituição pode ler este QR Code com a câmara do telemóvel para certificar a autenticidade deste documento emitido pelo SIGEIMA.
       </div>
     </div>
   `);
@@ -15972,13 +15972,13 @@ async function abrirModalReciboPagamento(pagamentoId) {
         ` : `
           <div class="alert alert-success py-2 px-3 small mb-3 border border-success">
             <i class="bi bi-shield-check text-success me-1"></i>
-            <strong>COMPROVATIVO DE QUITAÇÃO:</strong> Certifica-se que o valor indicado foi devidamente liquidado e confirmado no sistema oficial SIGE.
+            <strong>COMPROVATIVO DE QUITAÇÃO:</strong> Certifica-se que o valor indicado foi devidamente liquidado e confirmado no sistema oficial SIGEIMA.
           </div>
         `}
 
         <div class="alert alert-light border small text-muted text-center py-2 mb-3">
           <i class="bi bi-clock-history me-1 text-primary"></i>
-          Processado por Computador aos <strong>${carimboDataHora}</strong> | Autenticação Digital SIGE
+          Processado por Computador aos <strong>${carimboDataHora}</strong> | Autenticação Digital SIGEIMA
         </div>
 
         <div class="row text-center pt-3 border-top small">
@@ -17366,10 +17366,10 @@ function obterHtmlCertificadoOficial(d) {
   const codAuth = d.codigoAutenticidade || d.codigo_autenticidade || `CERT-MZ-5001234567-${matricula}-${anoLectivo}`;
   let qrRaw = d.qrcodeData || d.qrcode_data;
   if (qrRaw && typeof qrRaw === 'string') {
-    qrRaw = qrRaw.replace(/http:\/\/139\.84\.226\.46(:\d+)?/g, 'https://sigesaas.duckdns.org')
-                 .replace(/https:\/\/139\.84\.226\.46(:\d+)?/g, 'https://sigesaas.duckdns.org');
+    qrRaw = qrRaw.replace(/http:\/\/139\.84\.226\.46(:\d+)?/g, 'https://sigeima.duckdns.org')
+                 .replace(/https:\/\/139\.84\.226\.46(:\d+)?/g, 'https://sigeima.duckdns.org');
   }
-  const baseUrlCert = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? window.location.origin : 'https://sigesaas.duckdns.org';
+  const baseUrlCert = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? window.location.origin : 'https://sigeima.duckdns.org';
   const qrSrc = qrRaw || `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(baseUrlCert + '/verificar-certificado.html?codigo=' + codAuth)}`;
 
   return `
@@ -17517,7 +17517,7 @@ function renderizarRecibo(d) {
     <!-- Carimbo com Data e Hora Oficial -->
     <div class="alert alert-light border small text-muted text-center py-2 mb-4">
       <i class="bi bi-clock-history me-1 text-primary"></i>
-      Processado por Computador aos <strong>${carimboDataHora}</strong> | Autenticação SIGE
+      Processado por Computador aos <strong>${carimboDataHora}</strong> | Autenticação SIGEIMA
     </div>
 
     <div class="row text-center pt-3 border-top small">
@@ -17673,7 +17673,7 @@ function renderizarFichaAluno(d) {
 
       <!-- CARIMBO DE EMISSÃO -->
       <div style="margin-top: 15px; font-size: 8pt; text-align: center; color: #555; border-top: 1px dashed #ccc; padding-top: 4px;">
-        Registo Informatizado emitido aos <strong>${carimboDataHora}</strong> | Sistema Integrado de Gestão Escolar (SIGE)
+        Registo Informatizado emitido aos <strong>${carimboDataHora}</strong> | Sistema Informático de Gestão Escolar Integrada e Monitoria Académica (SIGEIMA)
       </div>
     </div>
   `;
@@ -17698,7 +17698,7 @@ function renderizarLoteImpressao(lista) {
         <h6 class="fw-bold mb-1" style="font-size: 13pt;">REPÚBLICA DE MOÇAMBIQUE</h6>
         <div class="fw-semibold text-muted small" style="font-size: 10pt;">MINISTÉRIO DA EDUCAÇÃO E CULTURA</div>
         <div class="fw-bold fs-5 text-uppercase mt-1" style="font-size: 12pt;">${docs[0]?.escola?.nome || 'ESCOLA SECUNDÁRIA'}</div>
-        <div class="small text-muted" style="font-size: 9pt;">SISTEMA INTEGRADO DE GESTÃO ESCOLAR (SIGE)</div>
+        <div class="small text-muted" style="font-size: 9pt;">SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA (SIGEIMA)</div>
       </div>
 
       <div class="text-center my-3 pb-2 border-bottom">
@@ -17766,7 +17766,7 @@ function renderizarLoteImpressao(lista) {
       </div>
 
       <div style="margin-top: 40px; font-size: 8pt; text-align: center; color: #555; border-top: 1px dashed #ccc; padding-top: 4px;">
-        Processado por Computador pelo SIGE aos <strong>${carimboDataHora}</strong> | Mapa Oficial da Relação Nominal dos Emitidos
+        Processado por Computador pelo SIGEIMA aos <strong>${carimboDataHora}</strong> | Mapa Oficial da Relação Nominal dos Emitidos
       </div>
     </div>
   `;
@@ -17810,7 +17810,7 @@ function renderizarLoteImpressao(lista) {
             <small class="text-muted">Aluno: ${item.aluno?.nome} | Matrícula: ${item.aluno?.matricula}</small>
           </div>
           <div class="p-3 small">
-            ${item.conteudoHtml || '<p>Documento oficial emitido em lote pelo SIGE.</p>'}
+            ${item.conteudoHtml || '<p>Documento oficial emitido em lote pelo SIGEIMA.</p>'}
           </div>
         </div>
       `;
@@ -19635,12 +19635,12 @@ async function descarregarExtratoEscolaSuperAdmin(escolaId) {
     const agora = new Date();
     const dataEmissao = agora.toLocaleDateString('pt-PT') + ' ' + agora.toLocaleTimeString('pt-PT');
 
-    abrirModal('Extrato Oficial de Contrato de Prestação de Serviços SIGE', `
+    abrirModal('Extrato Oficial de Contrato de Prestação de Serviços SIGEIMA', `
       <div id="printExtratoContrato" class="p-4 bg-white" style="font-family: 'Times New Roman', serif;">
         <div class="text-center border-bottom pb-3 mb-4">
           <img src="/img/emblema-mocambique.png" style="width: 50px; height: 50px; margin-bottom: 4px;" alt="Emblema Nacional">
           <h5 class="fw-bold mb-0 text-uppercase">REPÚBLICA DE MOÇAMBIQUE</h5>
-          <h6 class="fw-bold text-primary mb-1">SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR</h6>
+          <h6 class="fw-bold text-primary mb-1">SIGEIMA — SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA</h6>
           <small class="text-muted">EXTRATO OFICIAL DE LICENCIAMENTO E TERMO DE CONTRATO SAAS</small>
         </div>
 
@@ -20492,7 +20492,7 @@ async function exportarRelatorioSaasPdf() {
   if (window.SigeExport && table) {
     await window.SigeExport.exportarTabelaHtml(table, 'pdf', {
       titulo: 'Relatório SaaS — Rede de Instituições & Tenants',
-      subtitulo: 'SIGE Cloud Multi-tenant',
+      subtitulo: 'SIGEIMA Cloud Multi-tenant',
       orientacao: 'landscape',
       nomeFicheiro: 'Relatorio_Escolas_SaaS_2026.pdf'
     });
@@ -20504,7 +20504,7 @@ async function exportarRelatorioSaasExcel() {
   if (window.SigeExport && table) {
     await window.SigeExport.exportarTabelaHtml(table, 'excel', {
       titulo: 'Relatório SaaS — Rede de Instituições & Tenants',
-      subtitulo: 'SIGE Cloud Multi-tenant',
+      subtitulo: 'SIGEIMA Cloud Multi-tenant',
       nomeFicheiro: 'Relatorio_Escolas_SaaS_2026.xlsx'
     });
   }
@@ -20515,7 +20515,7 @@ async function exportarRelatorioSaasWord() {
   if (window.SigeExport && table) {
     await window.SigeExport.exportarTabelaHtml(table, 'word', {
       titulo: 'Relatório SaaS — Rede de Instituições & Tenants',
-      subtitulo: 'SIGE Cloud Multi-tenant',
+      subtitulo: 'SIGEIMA Cloud Multi-tenant',
       orientacao: 'landscape',
       nomeFicheiro: 'Relatorio_Escolas_SaaS_2026.docx'
     });
@@ -21160,7 +21160,7 @@ async function eliminarMaterialEscolar(id, titulo) {
 const PLANO_CURRICULAR_MINEDH_FRONTEND = PLANO_CURRICULAR_MEC_FRONTEND;
 
 ﻿// =====================================================================
-// SIGE - Módulo Exames | Pautas Oficiais de Exame (MEC / Moçambique)
+// SIGEIMA - Módulo Exames | Pautas Oficiais de Exame (MEC / Moçambique)
 // Modelagem e Cálculo Estrito: Dados reais das pautas de frequência,
 // lançamento de notas de 1ª e 2ª época, janela de parâmetros (pesos e nota mínima),
 // e integração com Certificados e Declarações.
@@ -21531,7 +21531,7 @@ function renderizarTabelaExamesHtml(d) {
       const temE2 = e2Val !== '' && !isNaN(Number(e2Val));
       const numE2 = temE2 ? Number(e2Val) : null;
 
-      // Regra Oficial SIGE: NUNCA pintar fundos, valores livres com notas negativas a vermelho e positivas a preto
+      // Regra Oficial SIGEIMA: NUNCA pintar fundos, valores livres com notas negativas a vermelho e positivas a preto
       const corTextoE1 = temE1 ? (numE1 >= 9.5 ? 'color: #000000; font-weight: bold;' : 'color: #dc2626; font-weight: bold;') : 'color: #000000;';
       const corTextoE2 = temE2 ? (numE2 >= 9.5 ? 'color: #000000; font-weight: bold;' : 'color: #dc2626; font-weight: bold;') : 'color: #000000;';
 
@@ -23462,7 +23462,7 @@ window.aoClicarBuscarExamesPorAno = async function() {
 };
 
 // =====================================================================
-// SIGE - Funções de Bloqueio Visual e Sincronização por Ano Lectivo
+// SIGEIMA - Funções de Bloqueio Visual e Sincronização por Ano Lectivo
 // =====================================================================
 function aplicarBloqueioVisualAnoNaoSelecionado(viewEl, viewId) {
   if (!viewEl) return;

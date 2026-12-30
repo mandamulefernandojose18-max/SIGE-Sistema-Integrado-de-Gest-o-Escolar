@@ -1,5 +1,5 @@
 """
-Validadores de Domínio e Normas Oficiais — SIGE / MEC (Moçambique)
+Validadores de Domínio e Normas Oficiais — SIGEIMA / MEC (Moçambique)
 """
 import re
 from .exceptions import InvalidDomainValueViolation
@@ -130,6 +130,6 @@ def validar_unicidade_codigo_sistema(codigo, exclude_aluno_id=None, exclude_prof
         exclude_turma_id=exclude_turma_id,
     ):
         raise InvalidDomainValueViolation(
-            f"O código '{codigo}' viola a regra de unicidade global do SIGE. "
+            f"O código '{codigo}' viola a regra de unicidade global do SIGEIMA. "
             "Não pode haver coincidência entre códigos de alunos e de qualquer funcionário."
         )

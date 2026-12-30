@@ -1,4 +1,4 @@
-/* SIGE — Importar de ficheiro (alternativa ao preenchimento manual, em todas as páginas e sub-menus).
+/* SIGEIMA — Importar de ficheiro (alternativa ao preenchimento manual, em todas as páginas e sub-menus).
  *
  * Em cada página (barra no topo) e em cada janela/formulário (botão no cabeçalho) aparece "Importar de ficheiro".
  * O utilizador carrega um ficheiro .xlsx ou .csv; a primeira linha são os títulos das colunas e as restantes

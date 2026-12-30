@@ -316,8 +316,8 @@ class TestMultiTenancy:
         # Configurar Escola A com identidade visual e definições personalizadas
         self.escola_a.tema_codigo = 'verde_esmeralda'
         self.escola_a.tema_cor_primaria = '#065f46'
-        self.escola_a.logo_url = 'https://sigesaas.duckdns.org/media/logos/alfa.png'
-        self.escola_a.imagem_fundo_url = 'https://sigesaas.duckdns.org/media/fundos/alfa_fundo.png'
+        self.escola_a.logo_url = 'https://sigeima.duckdns.org/media/logos/alfa.png'
+        self.escola_a.imagem_fundo_url = 'https://sigeima.duckdns.org/media/fundos/alfa_fundo.png'
         self.escola_a.imagem_fundo_modo = 'cobertura_total'
         self.escola_a.director_nome = 'Director Alfa 2026'
         self.escola_a.save()
@@ -341,8 +341,8 @@ class TestMultiTenancy:
             'tema_codigo': 'purpura_real',
             'tema_cor_primaria': '#7e22ce',
             'tema_cor_sidebar': '#2e1065',
-            'logo_url': 'https://sigesaas.duckdns.org/media/logos/alfa_novo.png',
-            'imagem_fundo_url': 'https://sigesaas.duckdns.org/media/fundos/alfa_wallpaper.png',
+            'logo_url': 'https://sigeima.duckdns.org/media/logos/alfa_novo.png',
+            'imagem_fundo_url': 'https://sigeima.duckdns.org/media/fundos/alfa_wallpaper.png',
             'imagem_fundo_modo': 'padrao_textura',
             'director_nome': 'Novo Director Alfa'
         }, format='json')
@@ -384,20 +384,20 @@ class TestMultiTenancy:
 
         res_put_a = self.client.put('/api/v1/escola-admin/info', {
             'usar_emblema_nacional': False,
-            'logo_url': 'https://sigesaas.duckdns.org/media/logos/alfa_docs.png',
+            'logo_url': 'https://sigeima.duckdns.org/media/logos/alfa_docs.png',
             'modo_uso_logo': 'DOCUMENTOS',
-            'marca_dagua_url': 'https://sigesaas.duckdns.org/media/logos/alfa_marca_dagua_especifica.png',
+            'marca_dagua_url': 'https://sigeima.duckdns.org/media/logos/alfa_marca_dagua_especifica.png',
             'marca_dagua_modo': 'ESPECIFICA',
             'galeria_logos': [
-                {'id': 'logo_1', 'nome': 'Logótipo Alfa', 'url': 'https://sigesaas.duckdns.org/media/logos/alfa_docs.png', 'destino': 'DOCUMENTOS'},
-                {'id': 'md_1', 'nome': 'Marca d\'Água Alfa', 'url': 'https://sigesaas.duckdns.org/media/logos/alfa_marca_dagua_especifica.png', 'destino': 'APENAS_MARCA_DAGUA'}
+                {'id': 'logo_1', 'nome': 'Logótipo Alfa', 'url': 'https://sigeima.duckdns.org/media/logos/alfa_docs.png', 'destino': 'DOCUMENTOS'},
+                {'id': 'md_1', 'nome': 'Marca d\'Água Alfa', 'url': 'https://sigeima.duckdns.org/media/logos/alfa_marca_dagua_especifica.png', 'destino': 'APENAS_MARCA_DAGUA'}
             ]
         }, format='json')
         assert res_put_a.status_code == 200
         dados_a = res_put_a.data['data']
         assert dados_a['modo_uso_logo'] == 'DOCUMENTOS'
         assert dados_a['marca_dagua_modo'] == 'ESPECIFICA'
-        assert dados_a['marca_dagua_url'] == 'https://sigesaas.duckdns.org/media/logos/alfa_marca_dagua_especifica.png'
+        assert dados_a['marca_dagua_url'] == 'https://sigeima.duckdns.org/media/logos/alfa_marca_dagua_especifica.png'
         assert len(dados_a['galeria_logos']) == 2
 
         # 2. Escola B configura: Logótipo para Documentos E Marca de Água simultaneamente
@@ -406,18 +406,18 @@ class TestMultiTenancy:
 
         res_put_b = self.client.put('/api/v1/escola-admin/info', {
             'usar_emblema_nacional': False,
-            'logo_url': 'https://sigesaas.duckdns.org/media/logos/beta_ambos.png',
+            'logo_url': 'https://sigeima.duckdns.org/media/logos/beta_ambos.png',
             'modo_uso_logo': 'DOCUMENTOS_E_MARCA_DAGUA',
             'marca_dagua_modo': 'MESMO_LOGO',
             'galeria_logos': [
-                {'id': 'logo_beta', 'nome': 'Logótipo Beta', 'url': 'https://sigesaas.duckdns.org/media/logos/beta_ambos.png', 'destino': 'DOCUMENTOS_E_MARCA_DAGUA'}
+                {'id': 'logo_beta', 'nome': 'Logótipo Beta', 'url': 'https://sigeima.duckdns.org/media/logos/beta_ambos.png', 'destino': 'DOCUMENTOS_E_MARCA_DAGUA'}
             ]
         }, format='json')
         assert res_put_b.status_code == 200
         dados_b = res_put_b.data['data']
         assert dados_b['modo_uso_logo'] == 'DOCUMENTOS_E_MARCA_DAGUA'
         assert dados_b['marca_dagua_modo'] == 'MESMO_LOGO'
-        assert dados_b['logo_url'] == 'https://sigesaas.duckdns.org/media/logos/beta_ambos.png'
+        assert dados_b['logo_url'] == 'https://sigeima.duckdns.org/media/logos/beta_ambos.png'
         assert len(dados_b['galeria_logos']) == 1
 
         # 3. Validar isolamento estrito: Escola B NUNCA tem as imagens nem opções da Escola A

@@ -1,5 +1,5 @@
 """
-Script de Inicialização do Backend SIGE em Modo de Produção (WSGI / Waitress).
+Script de Inicialização do Backend SIGEIMA em Modo de Produção (WSGI / Waitress).
 Executa migrações, checagens e inicializa o servidor de produção multi-thread.
 """
 import os
@@ -26,7 +26,7 @@ from config.wsgi import application
 
 def main():
     print("=" * 65)
-    print("   SIGE - INICIANDO BACKEND EM MODO PRODUCAO (WSGI / Waitress)    ")
+    print("   SIGEIMA - INICIANDO BACKEND EM MODO PRODUCAO (WSGI / Waitress)    ")
     print("=" * 65)
     from django.conf import settings
     print(f"[*] DJANGO_SETTINGS_MODULE : {os.environ.get('DJANGO_SETTINGS_MODULE')}")

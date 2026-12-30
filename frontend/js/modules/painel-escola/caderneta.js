@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Caderneta do Professor
+ * SIGEIMA - PAINEL-ESCOLA | Caderneta do Professor
  * Ficheiro de código independente do menu: caderneta.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

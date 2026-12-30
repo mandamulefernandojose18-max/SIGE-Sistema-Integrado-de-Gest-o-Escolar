@@ -1,5 +1,5 @@
 """
-Módulo de Conversão Numérica para Extenso em Português (Moçambique) — SIGE
+Módulo de Conversão Numérica para Extenso em Português (Moçambique) — SIGEIMA
 Converte quantias monetárias em Meticais (MT) e Centavos para a forma por extenso
 rigorosamente em conformidade com as normas gramaticais de Moçambique.
 """

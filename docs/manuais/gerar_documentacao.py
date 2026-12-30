@@ -109,20 +109,20 @@ def gerar_pdf(md, destino):
         c.saveState()
         c.setFillColor(TEXTO)
         c.setFont('TNR', 10)
-        c.drawString(18 * mm, 10 * mm, f'SIGE · {TITULO} · versão {VERSAO} · Reservado')
+        c.drawString(18 * mm, 10 * mm, f'SIGEIMA · {TITULO} · versão {VERSAO} · Reservado')
         c.drawRightString(largura - 18 * mm, 10 * mm, f'Página {doc.page}')
         c.restoreState()
 
     doc = SimpleDocTemplate(str(destino), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
-                            topMargin=16 * mm, bottomMargin=18 * mm, title=f'SIGE: {TITULO}', author='SIGE')
+                            topMargin=16 * mm, bottomMargin=18 * mm, title=f'SIGEIMA: {TITULO}', author='SIGEIMA')
     util = doc.width
     corpo = estilo('dc', spaceAfter=5)
     titulos = {f'h{n}': estilo(f'dh{n}', t, t + 5, 'TNR-B', AZUL, spaceBefore=10, spaceAfter=6, keepWithNext=1)
                for n, t in ((1, 18), (2, 16), (3, 14), (4, 12))}
     h = [Spacer(1, 70 * mm),
-         Paragraph('SIGE', estilo('c1', 40, 46, 'TNR-B', AZUL, alignment=1)),
+         Paragraph('SIGEIMA', estilo('c1', 40, 46, 'TNR-B', AZUL, alignment=1)),
          Paragraph(TITULO, estilo('c2', 20, 28, 'TNR-B', alignment=1)),
-         Paragraph(f'Sistema Integrado de Gestão Escolar · versão {VERSAO}', estilo('c3', alignment=1)),
+         Paragraph(f'Sistema Informático de Gestão Escolar Integrada e Monitoria Académica · versão {VERSAO}', estilo('c3', alignment=1)),
          Spacer(1, 20 * mm), Paragraph(RESERVADO, estilo('c4', fonte='TNR-I', alignment=1)), PageBreak()]
     for tipo, dado in blocos(md):
         if tipo.startswith('h'):
@@ -185,8 +185,8 @@ def gerar_docx(md, destino):
             if tam:
                 r.font.size = Pt(tam)
 
-    for texto, estilo_w in (('SIGE', 'Title'), (TITULO, 'Title'),
-                            (f'Sistema Integrado de Gestão Escolar · versão {VERSAO}', 'Normal'), (RESERVADO, 'Normal')):
+    for texto, estilo_w in (('SIGEIMA', 'Title'), (TITULO, 'Title'),
+                            (f'Sistema Informático de Gestão Escolar Integrada e Monitoria Académica · versão {VERSAO}', 'Normal'), (RESERVADO, 'Normal')):
         d.add_paragraph(texto, style=estilo_w).alignment = WD_ALIGN_PARAGRAPH.CENTER
     d.add_page_break()
     for tipo, dado in blocos(md):
@@ -218,7 +218,7 @@ def gerar_docx(md, destino):
             t.rows[0]._tr.get_or_add_trPr().append(marca)
             d.add_paragraph()
     rod = sec.footer.paragraphs[0]
-    rod.text = f'SIGE · {TITULO} · versão {VERSAO} · Reservado'
+    rod.text = f'SIGEIMA · {TITULO} · versão {VERSAO} · Reservado'
     rod.runs[0].font.color.rgb = RGBColor(0x11, 0x18, 0x27)
     rod.runs[0].font.size = Pt(10)
     d.save(destino)

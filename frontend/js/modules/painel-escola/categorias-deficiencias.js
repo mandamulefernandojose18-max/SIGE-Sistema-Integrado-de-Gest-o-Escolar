@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Categorias e Deficiências (catálogos das fichas pessoais, geridos pela Direcção).
+ * SIGEIMA - PAINEL-ESCOLA | Categorias e Deficiências (catálogos das fichas pessoais, geridos pela Direcção).
  * Nada se apaga: desactiva-se. As listas dos formulários só mostram o que está activo.
  */
 let cdCategorias = [];

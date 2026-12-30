@@ -2,7 +2,7 @@ from apps.tenants.models import Escola
 
 def get_tenant_escola(request):
     """
-    Função central e inquebrável de isolamento Multi-Tenant do SIGE:
+    Função central e inquebrável de isolamento Multi-Tenant do SIGEIMA:
     NENHUM cadastro, documento, nota, turma, publicação ou dado de uma escola
     pode reflectir noutra instituição ou escola.
     

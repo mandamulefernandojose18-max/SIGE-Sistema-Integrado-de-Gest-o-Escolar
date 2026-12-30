@@ -102,7 +102,7 @@ def _pct(v):
 
 
 class _NumeradoCanvas(rl_canvas.Canvas):
-    """Rodapé em todas as páginas: «Documento emitido pelo SIGE · Página x de y»."""
+    """Rodapé em todas as páginas: «Documento emitido pelo SIGEIMA · Página x de y»."""
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
@@ -127,7 +127,7 @@ class _NumeradoCanvas(rl_canvas.Canvas):
         self.line(1.5 * cm, 1.05 * cm, larg - 1.5 * cm, 1.05 * cm)
         self.setFont('Times-Roman', 9)
         self.setFillColor(colors.HexColor('#475569'))
-        self.drawString(1.5 * cm, 0.6 * cm, 'Documento emitido pelo SIGE — Sistema Integrado de Gestão Escolar')
+        self.drawString(1.5 * cm, 0.6 * cm, 'Documento emitido pelo SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica')
         self.drawRightString(larg - 1.5 * cm, 0.6 * cm, f'Página {self._pageNumber} de {total}')
 
 

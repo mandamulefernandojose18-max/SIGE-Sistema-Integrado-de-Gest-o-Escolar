@@ -1,4 +1,4 @@
-# SIGE Frontend — Interface Web SPA Autônoma
+# SIGEIMA Frontend — Interface Web SPA Autônoma
 
 Aplicação Web Single-Page Application (SPA / PWA) oficial para gestão escolar em Moçambique (MEC).
 

@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ALUNO | As Minhas Faltas
+ * SIGEIMA - PAINEL-ALUNO | As Minhas Faltas
  * Visualização no ecrã (por disciplina e registos) + exportação PDF/XLSX, sempre a partir das presenças reais.
  */
 function _anoFaltasSelecionado() {

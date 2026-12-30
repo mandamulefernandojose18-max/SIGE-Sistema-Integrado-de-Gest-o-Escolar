@@ -40,4 +40,4 @@ Pedido típico: «Resolva passo a passo, de forma robusta; sinalize na grelha de
 5. Abrir 3–4 páginas do PDF (PyMuPDF → PNG → Read) para confirmar: fracções/radicais legíveis, nada cortado, grelha marcada, sem «**» nem «__» visíveis.
 6. Informar o caminho completo do PDF e do Word, a chave de respostas e as gralhas encontradas.
 
-Não usar dados fictícios do SIGE nem mexer no sistema: esta skill só produz documentos.
+Não usar dados fictícios do SIGEIMA nem mexer no sistema: esta skill só produz documentos.

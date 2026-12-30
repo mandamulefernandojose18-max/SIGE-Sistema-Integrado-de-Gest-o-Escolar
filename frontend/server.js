@@ -1,5 +1,5 @@
 /**
- * SIGE Front-End - Servidor de Desenvolvimento e Produção SPA
+ * SIGEIMA Front-End - Servidor de Desenvolvimento e Produção SPA
  * Servidor HTTP nativo e autônomo com Proxy Reverso para API Backend
  * Lê todas as credenciais, hostname, hospedagem e portas a partir do .env
  */
@@ -218,7 +218,7 @@ function gerarHtmlPaginaPrompt(conteudoTexto, utilizador) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>Prompt: Gateway SMS, USSD e Pagamentos Móveis — SIGE</title>
+  <title>Prompt: Gateway SMS, USSD e Pagamentos Móveis — SIGEIMA</title>
   <link rel="icon" type="image/png" href="/img/logo-sige.png">
   <meta name="theme-color" content="#1e3a8a">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -392,9 +392,9 @@ function gerarHtmlPaginaPrompt(conteudoTexto, utilizador) {
   <!-- Sidebar Oficial -->
   <aside id="sidebar">
     <div class="brand">
-      <img src="/img/logo-sige.png" alt="SIGE" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px;">
+      <img src="/img/logo-sige.png" alt="SIGEIMA" style="width: 34px; height: 34px; object-fit: contain; border-radius: 6px;">
       <div>
-        <span class="d-block" style="line-height: 1.1;">SIGE</span>
+        <span class="d-block" style="line-height: 1.1;">SIGEIMA</span>
         <small style="font-size: 0.7rem; color: #94a3b8; font-weight: 400;">Gestão Escolar</small>
       </div>
     </div>
@@ -417,7 +417,7 @@ function gerarHtmlPaginaPrompt(conteudoTexto, utilizador) {
         <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" onclick="document.body.classList.toggle('sidebar-open')" aria-label="Alternar Menu">
           <i class="bi bi-list fs-5"></i>
         </button>
-        <span class="fw-bold text-dark d-none d-sm-inline">SIGE</span>
+        <span class="fw-bold text-dark d-none d-sm-inline">SIGEIMA</span>
         <span class="text-muted d-none d-sm-inline">&bull;</span>
         <span class="text-secondary small">Ferramentas & Integrações</span>
       </div>
@@ -489,7 +489,7 @@ const server = http.createServer((req, res) => {
 
   // Endpoint de configuração dinâmica gerada a partir do .env
   if (pathname === '/js/config.js') {
-    const configJs = `// SIGE - Configurações carregadas do .env (Hostname, Hospedagem e Portas)
+    const configJs = `// SIGEIMA - Configurações carregadas do .env (Hostname, Hospedagem e Portas)
 window.SIGE_CONFIG = {
   SYSTEM_HOSTNAME: "${SYSTEM_HOSTNAME}",
   FRONTEND_PORT: "${PORT}",
@@ -572,7 +572,7 @@ window.SIGE_CONFIG = {
       return res.end(cachePromptConteudo);
     }
 
-    // Rota da Página Principal dentro do Layout Oficial do SIGE
+    // Rota da Página Principal dentro do Layout Oficial do SIGEIMA
     if (pathname === '/ferramentas/prompt-gateway') {
       const htmlPagina = gerarHtmlPaginaPrompt(cachePromptConteudo, auth.user);
       res.writeHead(200, {
@@ -602,7 +602,7 @@ window.SIGE_CONFIG = {
         console.error('[PROXY BACKEND RES ERROR]', err.message);
         if (!res.headersSent) {
           res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ success: false, message: 'Erro na resposta do backend SIGE.' }));
+          res.end(JSON.stringify({ success: false, message: 'Erro na resposta do backend SIGEIMA.' }));
         } else {
           res.destroy();
         }
@@ -625,7 +625,7 @@ window.SIGE_CONFIG = {
         res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ 
           success: false, 
-          message: 'Erro ao conectar ao servidor do SIGE (Backend Django em ' + BACKEND_HOST + ':' + BACKEND_PORT + ').' 
+          message: 'Erro ao conectar ao servidor do SIGEIMA (Backend Django em ' + BACKEND_HOST + ':' + BACKEND_PORT + ').' 
         }));
       } else {
         res.destroy();
@@ -691,7 +691,7 @@ window.SIGE_CONFIG = {
 if (require.main === module) {
   server.listen(PORT, '0.0.0.0', () => {
     console.log('====================================================');
-    console.log(`  SIGE Frontend rodando em: http://${SYSTEM_HOSTNAME}:${PORT}`);
+    console.log(`  SIGEIMA Frontend rodando em: http://${SYSTEM_HOSTNAME}:${PORT}`);
     console.log(`  Hospedagem Backend -> http://${BACKEND_HOST}:${BACKEND_PORT}`);
     console.log(`  Credenciais e Configurações carregadas do ficheiro .env`);
     console.log('====================================================');

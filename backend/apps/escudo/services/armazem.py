@@ -1,4 +1,4 @@
-"""Armazém do Escudo sobre a base de dados do SIGE (PostgreSQL/SQLite): provas cifradas, leituras e registo."""
+"""Armazém do Escudo sobre a base de dados do SIGEIMA (PostgreSQL/SQLite): provas cifradas, leituras e registo."""
 import hashlib
 from datetime import timedelta
 
@@ -27,7 +27,7 @@ def _dict(p, leituras=None):
 
 
 class Armazem:
-    nome = "Base de dados do SIGE"
+    nome = "Base de dados do SIGEIMA"
     detalhe = "PDFs cifrados com AES-256-GCM antes de serem guardados"
     max_bytes = 10 * 1024 * 1024
     cofre = Cofre()

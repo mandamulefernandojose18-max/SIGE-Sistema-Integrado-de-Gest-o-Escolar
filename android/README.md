@@ -1,27 +1,27 @@
-# SIGE — Aplicação móvel (Android e iPhone)
+# SIGEIMA — Aplicação móvel (Android e iPhone)
 
 | Telemóvel | Como se usa | Custo |
 | :--- | :--- | :--- |
 | Android | Aplicação desta pasta, publicada na Google Play (*Trusted Web Activity*) | US$ 25, uma só vez |
 | iPhone e iPad | Safari → Partilhar → «Adicionar ao ecrã principal» (aplicação instalável) | Nenhum |
 
-Não há aplicação do SIGE na App Store: a adesão ao programa da Apple (US$ 99 por ano) ultrapassa o limite de
+Não há aplicação do SIGEIMA na App Store: a adesão ao programa da Apple (US$ 99 por ano) ultrapassa o limite de
 US$ 6/mês do projecto, e a compilação para iOS exige um Mac.
 
-As duas formas abrem `https://sigesaas.duckdns.org/`, com o mesmo servidor, as mesmas contas e os mesmos dados.
-Funcionam **apenas online**. As alterações ao SIGE chegam pelo deploy normal; só é preciso enviar um novo pacote à
+As duas formas abrem `https://sigeima.duckdns.org/`, com o mesmo servidor, as mesmas contas e os mesmos dados.
+Funcionam **apenas online**. As alterações ao SIGEIMA chegam pelo deploy normal; só é preciso enviar um novo pacote à
 loja quando muda algo nesta pasta.
 
 ## Dados do pacote
 
 - Identificador: `org.duckdns.sigesaas.app` (**não pode mudar** depois da primeira publicação).
-- Endereço inicial: `https://sigesaas.duckdns.org/login?app=android`.
+- Endereço inicial: `https://sigeima.duckdns.org/login?app=android`.
 - `minSdk` 21 (Android 5.0), `targetSdk` 36 (Android 16). Sem permissões Android nem requisitos de equipamento.
 - Requer um navegador no telemóvel (normalmente o Chrome).
 
 ## Compatibilidade
 
-Nenhuma aplicação abrange todas as versões que já existiram. Os limites do SIGE são:
+Nenhuma aplicação abrange todas as versões que já existiram. Os limites do SIGEIMA são:
 
 | Telemóvel | Situação |
 | :--- | :--- |
@@ -35,7 +35,7 @@ Os mínimos de navegador vêm da linguagem usada pelo painel; abaixo deles `js/p
 actualizar. A exportação de modelos Word feita no navegador pode falhar antes do Safari 16.4. Estes mínimos foram
 deduzidos do código e das ferramentas, não testados em aparelhos antigos.
 
-Dentro da aplicação Android o SIGE esconde «Assinatura do Sistema» e o botão «Instalar aplicação»
+Dentro da aplicação Android o SIGEIMA esconde «Assinatura do Sistema» e o botão «Instalar aplicação»
 (`frontend/js/pwa.js`, `frontend/css/pwa.css`, `navegarPara()` em `frontend/js/app.js`). A assinatura continua a
 gerir-se no navegador.
 
@@ -69,7 +69,7 @@ automática mantendo a entidade actual. Testes: `bash scripts/testar-certificado
 
 ## Construir
 
-O pacote é construído no GitHub (**Actions → SIGE — Aplicação Android**), sem instalar ferramentas Android no
+O pacote é construído no GitHub (**Actions → SIGEIMA — Aplicação Android**), sem instalar ferramentas Android no
 computador. Corre em cada alteração desta pasta e pode ser iniciado à mão («Run workflow»). Resultados:
 
 - `sige-android-teste`: ficheiro `.apk` para instalar num telemóvel de teste. Como é assinado com uma chave de
@@ -85,8 +85,8 @@ computador. Corre em cada alteração desta pasta e pode ser iniciado à mão (�
    ```
 
 2. No GitHub, criar os segredos `ANDROID_KEYSTORE_BASE64` e `ANDROID_KEYSTORE_PASSWORD`, e correr o fluxo
-   «SIGE — Aplicação Android». Guardar uma cópia de segurança da pasta `sige-android-chave` e da palavra-passe.
-3. Criar a conta na [Play Console](https://play.google.com/console) e a aplicação «SIGE»; activar a assinatura de
+   «SIGEIMA — Aplicação Android». Guardar uma cópia de segurança da pasta `sige-android-chave` e da palavra-passe.
+3. Criar a conta na [Play Console](https://play.google.com/console) e a aplicação «SIGEIMA»; activar a assinatura de
    aplicações do Google Play e enviar o `.aab` para um teste.
 4. Em **Integridade da aplicação → Assinatura**, copiar a impressão digital SHA-256 e executar:
 
@@ -101,12 +101,12 @@ computador. Corre em cada alteração desta pasta e pode ser iniciado à mão (�
 
 - Imagens: `loja/icone-512.png` e `loja/imagem-destaque-1024x500.png`. Faltam pelo menos duas capturas de ecrã de
   telemóvel, **sem nomes nem notas de pessoas reais**.
-- Nome: SIGE. Descrição curta: «Gestão escolar para Moçambique: notas, pautas, turmas e pagamentos.»
+- Nome: SIGEIMA. Descrição curta: «Gestão escolar para Moçambique: notas, pautas, turmas e pagamentos.»
 - Descrição completa:
-  > O SIGE é o Sistema Integrado de Gestão Escolar usado pelas escolas em Moçambique. Cada utilizador entra com a
+  > O SIGEIMA é o Sistema Informático de Gestão Escolar Integrada e Monitoria Académica usado pelas escolas em Moçambique. Cada utilizador entra com a
   > conta atribuída pela sua escola e vê apenas o que o seu perfil permite: cadernetas e notas, pautas, turmas,
   > horários, calendário escolar, documentos e pagamentos. A aplicação precisa de ligação à internet.
-- Política de privacidade: `https://sigesaas.duckdns.org/privacidade.html`.
+- Política de privacidade: `https://sigeima.duckdns.org/privacidade.html`.
 - Acesso para revisão: conta própria com poucas permissões e sem dados reais nem fictícios (apenas ecrãs vazios).
 - Segurança dos dados, classificação de conteúdo e público-alvo: declarar as idades reais dos utilizadores
   (abaixo dos 13 anos aplicam-se as regras para famílias).

@@ -1,6 +1,6 @@
-# 🤖 Guia Completo de Migração e Operação com Claude no SIGE
+# 🤖 Guia Completo de Migração e Operação com Claude no SIGEIMA
 
-Este documento estabelece o protocolo oficial para desenvolvimento e manutenção do **SIGE (Sistema Integrado de Gestão Escolar)** utilizando o ecossistema **Claude** (Claude Code CLI, Claude Desktop com MCP e Claude Projects na Web).
+Este documento estabelece o protocolo oficial para desenvolvimento e manutenção do **SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)** utilizando o ecossistema **Claude** (Claude Code CLI, Claude Desktop com MCP e Claude Projects na Web).
 
 ---
 
@@ -25,13 +25,13 @@ D:\SIGE\
 
 ## 🛡️ 2. Regras Inquebráveis Incorporadas no Claude
 
-Qualquer instância do Claude operando no SIGE respeitará automaticamente:
+Qualquer instância do Claude operando no SIGEIMA respeitará automaticamente:
 
 1. **Ocultação Total de Endereços IP:**
    - Proibição de exibição de IPs em links, logs ou documentação.
-   - Domínio oficial exclusivo: `https://sigesaas.duckdns.org/`
-   - API oficial: `https://sigesaas.duckdns.org/api/v1/`
-   - Documentação da API: `https://sigesaas.duckdns.org/api/docs/`
+   - Domínio oficial exclusivo: `https://sigeima.duckdns.org/`
+   - API oficial: `https://sigeima.duckdns.org/api/v1/`
+   - Documentação da API: `https://sigeima.duckdns.org/api/docs/`
 2. **Guardrail de Orçamento:**
    - Custo total de infraestrutura limitado a no máximo **US$ 6/mês**.
 3. **Zero Fake Data:**
@@ -58,7 +58,7 @@ O Claude Code é a ferramenta de terminal oficial da Anthropic para desenvolvime
    ```
    *(Ou defina a variável de ambiente `$env:ANTHROPIC_API_KEY="sua_chave"`)*
 
-3. **Iniciar na pasta do projeto SIGE:**
+3. **Iniciar na pasta do projeto SIGEIMA:**
    ```powershell
    cd d:\SIGE
    claude
@@ -111,7 +111,7 @@ Se utilizar o aplicativo de desktop do Claude (Claude Desktop):
 
 Para quem utiliza a interface web em **claude.ai**:
 
-1. Crie um novo projeto chamado **SIGE**.
+1. Crie um novo projeto chamado **SIGEIMA**.
 2. No campo **Project Instructions**, copie e cole integralmente o conteúdo de [`CLAUDE.md`](../CLAUDE.md).
 3. Adicione aos **Project Files** os documentos de referência:
    - `CLAUDE.md`
@@ -127,5 +127,5 @@ Para quem utiliza a interface web em **claude.ai**:
 - [x] Diretório [`.claude/`](../.claude/) configurado com permissões e segurança (`settings.json`).
 - [x] Slash commands do Claude Code criados em [`.claude/commands/`](../.claude/commands/).
 - [x] Configuração MCP padronizada em [`.claude/mcp.json`](../.claude/mcp.json).
-- [x] Atalhos locais `sige.url` e `sige.cmd` intactos e apontando para `https://sigesaas.duckdns.org/`.
+- [x] Atalhos locais `sige.url` e `sige.cmd` intactos e apontando para `https://sigeima.duckdns.org/`.
 - [x] Documentação sincronizada em `docs/MIGRACAO_CLAUDE.md` e indexada em `docs/README.md`.

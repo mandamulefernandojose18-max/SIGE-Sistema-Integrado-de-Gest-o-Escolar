@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Dashboard Geral da Escola
+ * SIGEIMA - PAINEL-ESCOLA | Dashboard Geral da Escola
  * Ficheiro de código independente do menu: dashboard.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
@@ -17,7 +17,7 @@ async function carregarDashboardGeral() {
       totalRecebido: data.propinasRecebidas || 0,
       totalPendente: data.propinasPendentes || 0,
     };
-    const esc = data.escola || { nome: 'SIGE', status: 'ATIVA', diasRestantesAssinatura: 365 };
+    const esc = data.escola || { nome: 'SIGEIMA', status: 'ATIVA', diasRestantesAssinatura: 365 };
 
     const elTotalAlunos = document.getElementById('statTotalAlunos');
     if (elTotalAlunos) elTotalAlunos.textContent = ind.totalAlunos ?? 0;

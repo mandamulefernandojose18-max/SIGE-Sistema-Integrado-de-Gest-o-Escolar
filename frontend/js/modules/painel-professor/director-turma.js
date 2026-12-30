@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-PROFESSOR | Conselho de Avaliação / DT
+ * SIGEIMA - PAINEL-PROFESSOR | Conselho de Avaliação / DT
  * Ficheiro de código independente do menu: director-turma.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */
@@ -337,12 +337,12 @@ async function descarregarExtratoEscolaSuperAdmin(escolaId) {
     const agora = new Date();
     const dataEmissao = agora.toLocaleDateString('pt-PT') + ' ' + agora.toLocaleTimeString('pt-PT');
 
-    abrirModal('Extrato Oficial de Contrato de Prestação de Serviços SIGE', `
+    abrirModal('Extrato Oficial de Contrato de Prestação de Serviços SIGEIMA', `
       <div id="printExtratoContrato" class="p-4 bg-white" style="font-family: 'Times New Roman', serif;">
         <div class="text-center border-bottom pb-3 mb-4">
           <img src="/img/emblema-mocambique.png" style="width: 50px; height: 50px; margin-bottom: 4px;" alt="Emblema Nacional">
           <h5 class="fw-bold mb-0 text-uppercase">REPÚBLICA DE MOÇAMBIQUE</h5>
-          <h6 class="fw-bold text-primary mb-1">SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR</h6>
+          <h6 class="fw-bold text-primary mb-1">SIGEIMA — SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA</h6>
           <small class="text-muted">EXTRATO OFICIAL DE LICENCIAMENTO E TERMO DE CONTRATO SAAS</small>
         </div>
 

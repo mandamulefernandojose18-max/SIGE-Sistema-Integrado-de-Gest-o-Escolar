@@ -1,4 +1,4 @@
-"""Carimbo digital/electrónico da escola (SIGE).
+"""Carimbo digital/electrónico da escola (SIGEIMA).
 
 Três níveis, escolhidos pela escola em Configurações:
   A  IMAGEM      carimbo visual (imagem carregada pela escola ou carimbo gerado pelo sistema)
@@ -9,7 +9,7 @@ Regra de negócio: o carimbo NUNCA é aplicado por omissão. Cada emissão tem d
 ou `?carimbo=nao` (o frontend pergunta ao utilizador antes de cada descarregamento); sem resposta a
 API devolve 409 `requer_decisao_carimbo`.
 
-Limite honesto do nível C: é uma assinatura do SIGE sobre o registo do documento (verificável na página
+Limite honesto do nível C: é uma assinatura do SIGEIMA sobre o registo do documento (verificável na página
 pública), não um certificado digital qualificado de uma entidade certificadora acreditada.
 """
 import base64
@@ -160,7 +160,7 @@ def registrar_documento(escola, tipo, referencia, descricao, emitido_por, nivel)
 # Desenho vectorial do carimbo
 # ----------------------------------------------------------------------------------------------
 def _url_base():
-    return os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org').rstrip('/')
+    return os.environ.get('SIGE_PUBLIC_URL', 'https://sigeima.duckdns.org').rstrip('/')
 
 
 def dimensoes_carimbo_pt(nivel):

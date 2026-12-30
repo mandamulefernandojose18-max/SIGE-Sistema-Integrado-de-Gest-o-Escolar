@@ -1,4 +1,4 @@
-# Regras de Qualidade de Ficheiros Excel e PDF do SIGE
+# Regras de Qualidade de Ficheiros Excel e PDF do SIGEIMA
 
 > **LEIA PRIMEIRO, SEMPRE.** Antes de criar ou alterar qualquer exportação Excel (`.xlsx`) ou PDF, consulte este documento.
 > Está referenciado em `CLAUDE.md` (raiz e `backend/`) como leitura obrigatória. Qualquer nova exportação que não cumpra estas regras não pode ser entregue.
@@ -18,7 +18,7 @@ Ponto único de aplicação: **`guardar_xlsx_seguro(wb)`** em `backend/apps/docu
 | 7 | Sem grelha de fundo; impressão centrada; cabeçalho da tabela repetido em cada página impressa; zebra nas linhas de dados | `embelezar_workbook`, `_melhorar_tabela` |
 | 8 | Logótipo oficial da escola centrado sobre o cabeçalho | `_centrar_logo` |
 
-Só são aceites exceções com `guardar_xlsx_seguro(wb, embelezar=False)` para ficheiros **de terceiros** (provas carregadas pelo professor no Escudo Anti-IA), nunca para documentos emitidos pelo SIGE.
+Só são aceites exceções com `guardar_xlsx_seguro(wb, embelezar=False)` para ficheiros **de terceiros** (provas carregadas pelo professor no Escudo Anti-IA), nunca para documentos emitidos pelo SIGEIMA.
 
 ### 1.1 Estilos de linha das tabelas (caixa «Estilo» do Excel)
 
@@ -40,7 +40,7 @@ Formulários desenhados célula a célula (ex.: folha de resposta) marcam a folh
 
 ## 2. PDF — regras obrigatórias
 
-Ponto único de aplicação: `backend/apps/documentos/services/pdf_service.py` (estilos globais Times New Roman 12 pt, entrelinha 18 pt = espaçamento 1,5; `TableStyle` e `Paragraph` do SIGE forçam 12/18 pt).
+Ponto único de aplicação: `backend/apps/documentos/services/pdf_service.py` (estilos globais Times New Roman 12 pt, entrelinha 18 pt = espaçamento 1,5; `TableStyle` e `Paragraph` do SIGEIMA forçam 12/18 pt).
 
 | # | Regra |
 |---|---|

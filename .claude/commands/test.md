@@ -2,7 +2,7 @@
 description: Executa a bateria de testes automatizados do backend Django e verifica integridade dos endpoints.
 ---
 
-# Testes Automatizados do SIGE
+# Testes Automatizados do SIGEIMA
 
 Comandos para execução dos testes:
 

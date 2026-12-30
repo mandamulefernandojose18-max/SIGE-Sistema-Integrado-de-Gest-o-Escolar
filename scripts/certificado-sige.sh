@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SIGE — certificado HTTPS do servidor: estado, correcção da renovação e troca para o Google Trust Services.
+# SIGEIMA — certificado HTTPS do servidor: estado, correcção da renovação e troca para o Google Trust Services.
 #
 #   bash scripts/certificado-sige.sh estado               só lê: emissor, validade e se a renovação consegue validar
 #   bash scripts/certificado-sige.sh corrigir-renovacao   mantém a entidade actual e repara a renovação automática
@@ -12,7 +12,9 @@ set -euo pipefail
 PROJECT_DIR="${PROJECT_DIR:-/var/www/sige}"
 ACME="${ACME:-/root/.acme.sh/acme.sh}"
 ACME_HOME="${ACME_HOME:-$(dirname "$ACME")}"
+# DOMINIO dá o nome à pasta do certificado no acme.sh; DOMINIO_NOVO é o endereço oficial (vai no mesmo certificado).
 DOMINIO="sigesaas.duckdns.org"
+DOMINIO_NOVO="sigeima.duckdns.org"
 DOMINIO_ANTIGO="sigesass.duckdns.org"
 CERTS="${PROJECT_DIR}/certs"
 # Pasta que o Nginx serve: é aqui que a validação do certificado tem de ficar visível
@@ -46,7 +48,7 @@ validacao_visivel() {
     [ "$resposta" = "ok-${nome}" ]
 }
 
-# Certificados do acme.sh que copiam para a pasta do SIGE: "<nome> <ecc|rsa> <ficheiro .conf>"
+# Certificados do acme.sh que copiam para a pasta do SIGEIMA: "<nome> <ecc|rsa> <ficheiro .conf>"
 instalados_em_certs() {
     local conf pasta nome tipo
     for conf in "$ACME_HOME"/*/*.conf; do
@@ -84,7 +86,7 @@ estado() {
         total=$((total + 1))
         grep -qF "Le_Webroot='${WEBROOT}'" "$conf" || errados=$((errados + 1))
     done <<< "$(instalados_em_certs)"
-    dizer "Certificados que escrevem na pasta do SIGE: ${total} (com a pasta de validação errada: ${errados})."
+    dizer "Certificados que escrevem na pasta do SIGEIMA: ${total} (com a pasta de validação errada: ${errados})."
     if [ "$total" = 1 ] && [ "$errados" = 0 ]; then
         dizer "Renovação automática: configurada."
     else
@@ -93,7 +95,7 @@ estado() {
 }
 
 nomes_do_certificado() { # o domínio antigo só entra se a sua validação chegar a este servidor
-    local nomes="-d ${DOMINIO}"
+    local nomes="-d ${DOMINIO} -d ${DOMINIO_NOVO}"
     if validacao_publica "$DOMINIO_ANTIGO"; then nomes="${nomes} -d ${DOMINIO_ANTIGO}"; fi
     printf '%s' "$nomes"
 }
@@ -120,7 +122,7 @@ corrigir_renovacao() {
     if validacao_publica "$DOMINIO_ANTIGO"; then antigo="$DOMINIO_ANTIGO"; fi
     definir "$conf" Le_Webroot "$WEBROOT"
     # Na próxima renovação o certificado leva apenas os domínios oficiais
-    definir "$conf" Le_Alt "${antigo:-no}"
+    definir "$conf" Le_Alt "${DOMINIO_NOVO}${antigo:+,${antigo}}"
     "$ACME" --install-cert -d "$DOMINIO" --ecc --key-file "${CERTS}/privkey.pem" \
         --fullchain-file "${CERTS}/fullchain.pem" --reloadcmd "$RECARREGAR"
     retirar_outros "${DOMINIO} ecc"

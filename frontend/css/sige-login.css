@@ -1,4 +1,4 @@
-/* SIGE — ecrã de entrada (v3). A animação de fundo vem de login-bg.js / login-fx.js. */
+/* SIGEIMA — ecrã de entrada (v3). A animação de fundo vem de login-bg.js / login-fx.js. */
 :root { --lg-gold: #f59e0b; --lg-gold-d: #d97706; --lg-accent: #5eead4; }
 body { margin: 0; background: #051a18; font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 #loginSenha::-ms-reveal, #loginSenha::-ms-clear { display: none; }

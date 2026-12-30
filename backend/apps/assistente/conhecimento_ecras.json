@@ -720,6 +720,12 @@
     "Secretaria & Expediente"
    ]
   },
+  "inscricoes-online": {
+   "*": [
+    "Inscrições Online",
+    ""
+   ]
+  },
   "material-escolar": {
    "painel-direcao": [
     "Material Didático & Escolar",
@@ -744,6 +750,12 @@
    "*": [
     "Material Didático & Escolar",
     "Área Pedagógica"
+   ]
+  },
+  "material-portais": {
+   "*": [
+    "Manuais & Documentação",
+    "Administração Geral SaaS"
    ]
   },
   "minhas-atividades": {
@@ -843,6 +855,12 @@
   "percurso": {
    "*": [
     "Percurso & Matrícula por Ano",
+    ""
+   ]
+  },
+  "plano-alunos": {
+   "*": [
+    "Plano de Alunos e Turmas",
     ""
    ]
   },
@@ -1006,7 +1024,7 @@
   },
   "sintese": {
    "*": [
-    "Síntese do Portal",
+    "Dashboard",
     ""
    ]
   },
@@ -1939,7 +1957,7 @@
     "Pauta Geral",
     "Acta Oficial do Conselho de Avaliação",
     "REPÚBLICA DE MOÇAMBIQUE",
-    "SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR"
+    "SIGEIMA — SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA"
    ],
    "abas": [
     "Pauta Geral da Turma",
@@ -2029,7 +2047,7 @@
     "Importar",
     "Repor as cores de título",
     "Sem marca de água em nenhum documento",
-    "Azul Real SIGE (#1e3a8a)",
+    "Azul Real SIGEIMA (#1e3a8a)",
     "Azul Elétrico (#2563eb)",
     "Azul Safira (#0284c7)",
     "Azul Céu (#0ea5e9)",
@@ -2408,18 +2426,48 @@
   },
   "painel-escola/horarios": {
    "seccoes": [
-    "Horários Lectivos da Turma"
+    "Horários Lectivos"
    ],
    "campos": [
-    "Selecionar Turma"
+    "Turno",
+    "Classe",
+    "Hora de entrada",
+    "Duração da aula (min)",
+    "Tempos por dia",
+    "Intervalos após cada tempo (min)",
+    "Disciplina",
+    "Distribuição",
+    "Professor",
+    "Ver por",
+    "Secção / Área",
+    "Turma",
+    "Versão"
+   ],
+   "botoes": [
+    "Verificar",
+    "Gerar",
+    "Actualizar",
+    "Aprovar e publicar",
+    "Descartar rascunho",
+    "Turnos e aulas",
+    "Aulas duplas",
+    "Disponibilidade",
+    "Guardar turno",
+    "Guardar distribuição",
+    "Guardar disponibilidade",
+    "PDF",
+    "Excel",
+    "Mapa geral PDF",
+    "Mapa geral Excel",
+    "Carga horária PDF",
+    "Carga horária Excel"
    ],
    "colunas": [
-    "Tempo / Hora",
-    "Segunda-feira",
-    "Terça-feira",
-    "Quarta-feira",
-    "Quinta-feira",
-    "Sexta-feira"
+    "Tempo",
+    "Classe",
+    "Disciplina",
+    "Distribuição",
+    "Não pode leccionar"
    ]
   },
   "painel-escola/impressao": {
@@ -2448,6 +2496,44 @@
     "Excel (.xlsx)",
     "Pacote ZIP (.zip)",
     "Modelos"
+   ]
+  },
+  "painel-escola/inscricoes-online": {
+   "seccoes": [
+    "Período de inscrições"
+   ],
+   "campos": [
+    "Início",
+    "Fim",
+    "Taxa (MT)",
+    "Inscrições abertas",
+    "Estado",
+    "Classe",
+    "Forma",
+    "Data do pagamento",
+    "Referência",
+    "Turma",
+    "Motivo da rejeição"
+   ],
+   "botoes": [
+    "Multa",
+    "Guardar",
+    "Ver",
+    "Anular confirmação",
+    "Confirmar pagamento",
+    "Aprovar matrícula",
+    "Rejeitar"
+   ],
+   "colunas": [
+    "Candidato",
+    "Classe",
+    "Pedido em",
+    "A pagar",
+    "Pagamento",
+    "Acção"
+   ],
+   "janelas": [
+    "Pedido de inscrição"
    ]
   },
   "painel-escola/lixeira": {
@@ -2685,6 +2771,56 @@
     "Gravar"
    ]
   },
+  "painel-escola/plano-alunos": {
+   "seccoes": [
+    "Plano de Alunos e Turmas"
+   ],
+   "abas": [
+    "Distribuição",
+    "Ajustes",
+    "Cenários",
+    "Gráfico",
+    "Previsto × Real"
+   ],
+   "campos": [
+    "Ano de partida",
+    "Ciclo",
+    "Alunos por turma",
+    "Turnos"
+   ],
+   "botoes": [
+    "Calcular",
+    "Guardar",
+    "Aprovar",
+    "PDF",
+    "Excel"
+   ],
+   "colunas": [
+    "Classe",
+    "Secção / Área",
+    "Actual",
+    "Transitam",
+    "Repetem",
+    "Novos",
+    "Previsto",
+    "Turmas",
+    "Por turma",
+    "Turmas actuais",
+    "Dif.",
+    "Aprovação %",
+    "Abandono %",
+    "Novos M",
+    "Novos F",
+    "Repartição por área",
+    "Cenário",
+    "Masculino",
+    "Feminino",
+    "Alunos",
+    "Salas",
+    "Real",
+    "Diferença"
+   ]
+  },
   "painel-escola/plano-curricular": {
    "seccoes": [
     "Plano Curricular"
@@ -2707,7 +2843,7 @@
     "Secção",
     "Área",
     "Categoria",
-    "Carga das novas (h/sem)",
+    "Preencher as vazias com (h/sem)",
     "Área / Secção",
     "Filtrar disciplinas",
     "esc(rotulo)"
@@ -2717,6 +2853,7 @@
     "Cadastrar",
     "Cancelar",
     "Cadastrar a lista",
+    "Aplicar",
     "Guardar Área / Secção",
     "Outra área (nome livre)",
     "Guardar Área",
@@ -2943,7 +3080,7 @@
     "Transações e Recibos Emitidos",
     "Reconciliação Automática por SMS M-Pesa / e-Mola",
     "SMS Recebidos e Reconciliados",
-    "Como Funciona o Canal USSD no SIGE",
+    "Como Funciona o Canal USSD no SIGEIMA",
     "Definições Operacionais do Gateway"
    ],
    "abas": [
@@ -3253,6 +3390,7 @@
     "Motivo",
     "Aluno (pesquise por nome ou código)",
     "Data de nascimento",
+    "Idade",
     "Género",
     "Escola de destino",
     "Pormenores do motivo",
@@ -3532,7 +3670,7 @@
     "Transações e Recibos Emitidos",
     "Reconciliação Automática por SMS M-Pesa / e-Mola",
     "SMS Recebidos e Reconciliados",
-    "Como Funciona o Canal USSD no SIGE",
+    "Como Funciona o Canal USSD no SIGEIMA",
     "Definições Operacionais do Gateway"
    ],
    "abas": [
@@ -3749,7 +3887,7 @@
     "Pauta Geral",
     "Acta Oficial do Conselho de Avaliação",
     "REPÚBLICA DE MOÇAMBIQUE",
-    "SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR"
+    "SIGEIMA — SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA"
    ],
    "abas": [
     "Pauta Geral da Turma",
@@ -4288,6 +4426,15 @@
     "Preços e mínimos mensais; o último escalão vai «até ∞» (infinito). O preço de cada período (trimestral, semestral, anual) aplica o desconto definido abaixo."
    ]
   },
+  "painel-superadmin/material-portais": {
+   "seccoes": [
+    "Manuais & Documentação"
+   ],
+   "colunas": [
+    "Material",
+    "Descarregar"
+   ]
+  },
   "painel-superadmin/pagamentos-saas": {
    "seccoes": [
     "Fila de Comprovativos Enviados pelas Instituições",
@@ -4427,7 +4574,7 @@
     "Transações e Recibos Emitidos",
     "Reconciliação Automática por SMS M-Pesa / e-Mola",
     "SMS Recebidos e Reconciliados",
-    "Como Funciona o Canal USSD no SIGE",
+    "Como Funciona o Canal USSD no SIGEIMA",
     "Definições Operacionais do Gateway"
    ],
    "abas": [
@@ -4510,7 +4657,7 @@
     "Supervisão de Pagamentos",
     "Gestão de Escolas (Tenants)",
     "REPÚBLICA DE MOÇAMBIQUE",
-    "SIGE — SISTEMA INTEGRADO DE GESTÃO ESCOLAR"
+    "SIGEIMA — SISTEMA INFORMÁTICO DE GESTÃO ESCOLAR INTEGRADA E MONITORIA ACADÉMICA"
    ],
    "abas": [
     "Dados",

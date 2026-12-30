@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-PROFESSOR | Meu Perfil Docente
+ * SIGEIMA - PAINEL-PROFESSOR | Meu Perfil Docente
  * Ficheiro de código independente do menu: professor-perfil.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

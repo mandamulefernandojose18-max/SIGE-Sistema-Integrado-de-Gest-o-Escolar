@@ -1,4 +1,4 @@
-# Todos os ficheiros do SIGE em UTF-8 (evita acentos corrompidos, ex. "Avaliação" lido como ANSI).
+# Todos os ficheiros do SIGEIMA em UTF-8 (evita acentos corrompidos, ex. "Avaliação" lido como ANSI).
 root = true
 
 [*]

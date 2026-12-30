@@ -1,12 +1,12 @@
-﻿# SIGE - Assistente de scanner (Windows / WIA)
-# Liga o botão «Digitalizar com o scanner» do SIGE ao scanner deste computador.
+﻿# SIGEIMA - Assistente de scanner (Windows / WIA)
+# Liga o botão «Digitalizar com o scanner» do SIGEIMA ao scanner deste computador.
 # Como usar: botão direito neste ficheiro > «Executar com o PowerShell» e deixe a janela aberta enquanto corrige provas.
-# Só aceita pedidos vindos de https://sigesaas.duckdns.org (e do próprio computador). Não envia nada para a internet:
-# devolve o PDF digitalizado à página do SIGE que o pediu.
+# Só aceita pedidos vindos de https://sigeima.duckdns.org (e do próprio computador). Não envia nada para a internet:
+# devolve o PDF digitalizado à página do SIGEIMA que o pediu.
 param([int]$Porta = 47811, [switch]$Teste)
 
 $ErrorActionPreference = 'Stop'
-$Origens = @('https://sigesaas.duckdns.org', 'http://localhost:8000', 'http://127.0.0.1:8000')
+$Origens = @('https://sigeima.duckdns.org', 'http://localhost:8000', 'http://127.0.0.1:8000')
 $FmtJpeg = '{B96B3CAE-0728-11D3-9D7B-0000F81EF32E}'
 
 function Ajustar($props, $id, $valor) {
@@ -95,7 +95,7 @@ if ($Teste) { return }
 $ouvinte = New-Object System.Net.HttpListener
 $ouvinte.Prefixes.Add("http://127.0.0.1:$Porta/")
 $ouvinte.Start()
-Write-Host "SIGE scanner pronto (127.0.0.1:$Porta). Deixe esta janela aberta. Ctrl+C para sair."
+Write-Host "SIGEIMA scanner pronto (127.0.0.1:$Porta). Deixe esta janela aberta. Ctrl+C para sair."
 while ($ouvinte.IsListening) {
     $ctx = $ouvinte.GetContext()
     try {

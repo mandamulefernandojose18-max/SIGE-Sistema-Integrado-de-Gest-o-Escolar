@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Script de Bootstrap da VM Google Cloud
+# SIGEIMA — Script de Bootstrap da VM Google Cloud
 # Cola este script INTEIRO no terminal SSH da VM no browser do Google Cloud
 # ==============================================================================
 set -eo pipefail
@@ -15,7 +15,7 @@ SSH_PUB_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAh3Nykbg+9QJxlonqSwu6GBUA8WHhp
 DEPLOY_USER="${USER:-$(whoami)}"
 
 echo "=================================================================="
-echo " SIGE — Bootstrap Automático da VM Google Cloud"
+echo " SIGEIMA — Bootstrap Automático da VM Google Cloud"
 echo " IP detectado: ${VM_IP}"
 echo " Utilizador:   ${DEPLOY_USER}"
 echo "=================================================================="
@@ -53,7 +53,7 @@ chmod 600 ~/.ssh/authorized_keys
 # --------------------------------------------------------------------------
 # 3. Clonar ou actualizar o repositório
 # --------------------------------------------------------------------------
-echo "[3/8] Clonando/actualizando repositório SIGE..."
+echo "[3/8] Clonando/actualizando repositório SIGEIMA..."
 sudo mkdir -p "$DEPLOY_DIR"
 sudo chown "$DEPLOY_USER:$DEPLOY_USER" "$DEPLOY_DIR"
 
@@ -75,7 +75,7 @@ ENV_FILE="${DEPLOY_DIR}/.env"
 if [ ! -f "$ENV_FILE" ]; then
 PG_SENHA="$(openssl rand -hex 24)"
 cat > "$ENV_FILE" << ENVEOF
-# SIGE — Produção Google Cloud VM — gerado automaticamente
+# SIGEIMA — Produção Google Cloud VM — gerado automaticamente
 DJANGO_SETTINGS_MODULE=config.settings.production
 SECRET_KEY=$(openssl rand -hex 32)
 DEBUG=False
@@ -105,7 +105,7 @@ fi
 echo "[5/8] Configurando serviço systemd para arranque automático..."
 sudo tee /etc/systemd/system/sige.service > /dev/null << SVCEOF
 [Unit]
-Description=SIGE — Sistema Integrado de Gestão Escolar
+Description=SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica
 After=docker.service network-online.target
 Requires=docker.service
 Wants=network-online.target
@@ -180,7 +180,7 @@ done
 
 echo ""
 echo "=================================================================="
-echo "  ✅ SIGE EM PRODUÇÃO NA VM GOOGLE CLOUD!"
+echo "  ✅ SIGEIMA EM PRODUÇÃO NA VM GOOGLE CLOUD!"
 echo "=================================================================="
 echo ""
 echo "  🌐 Frontend (App):    http://${VM_IP}:5173"

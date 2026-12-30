@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Cadastro de Todos os Professores (Secretaria)
+ * SIGEIMA - PAINEL-ESCOLA | Cadastro de Todos os Professores (Secretaria)
  * Ficha pessoal completa, partilhada com os funcionários da Secretaria (js/ficha-pessoal.js).
  * Para o professor a «categoria» é a carreira docente.
  */

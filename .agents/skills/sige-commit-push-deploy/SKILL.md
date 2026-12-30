@@ -1,12 +1,12 @@
 ---
 name: sige-commit-push-deploy
 description: >-
-  Skill operacional completa para o fluxo de desenvolvimento e entrega do SIGE: realiza git commit semântico, git push para o GitHub, executa o deploy desacoplado na VM (API primeiro, depois Web), valida a ligação da API na Web e cria o atalho/link web com o nome 'sige'. Ative sempre que o usuário pedir para commitar, dar push ou fazer deploy no SIGE.
+  Skill operacional completa para o fluxo de desenvolvimento e entrega do SIGEIMA: realiza git commit semântico, git push para o GitHub, executa o deploy desacoplado na VM (API primeiro, depois Web), valida a ligação da API na Web e cria o atalho/link web com o nome 'sige'. Ative sempre que o usuário pedir para commitar, dar push ou fazer deploy no SIGEIMA.
 ---
 
-# 🚀 SIGE — Pipeline de Commit, Push, Deploy Separado e Link 'sige'
+# 🚀 SIGEIMA — Pipeline de Commit, Push, Deploy Separado e Link 'sige'
 
-Esta skill guia e automatiza o ciclo completo de entrega contínua do **SIGE**: desde as alterações locais até a entrada em produção na VM, com validação de saúde em cada camada e geração de link direto.
+Esta skill guia e automatiza o ciclo completo de entrega contínua do **SIGEIMA**: desde as alterações locais até a entrada em produção na VM, com validação de saúde em cada camada e geração de link direto.
 
 ---
 
@@ -19,7 +19,7 @@ Esta skill guia e automatiza o ciclo completo de entrega contínua do **SIGE**: 
      ├── 2. git push (origem GitHub)
      │
      ▼
-[VM de Produção (sigesaas.duckdns.org)]
+[VM de Produção (sigeima.duckdns.org)]
      │
      ├── 3. Deploy Isolado da API (Django REST + PostgreSQL + Migrations)
      │      └─► Health check: http://localhost:8000/health/ (200 OK)
@@ -33,7 +33,7 @@ Esta skill guia e automatiza o ciclo completo de entrega contínua do **SIGE**: 
      ▼
 [Acesso do Usuário]
      └── 6. Criação do Link 'sige' (Desktop, Projeto e CLI)
-            └─► https://sigesaas.duckdns.org/
+            └─► https://sigeima.duckdns.org/
 ```
 
 ---
@@ -107,11 +107,11 @@ curl -sf http://localhost:5173/api/v1/health/
 ### Passo 6: Criação do Link para Web com o nome 'sige'
 1. **Atalho Windows no Desktop (`sige.url`):**
    ```powershell
-   Set-Content -Path "$env:USERPROFILE\Desktop\sige.url" -Value "[InternetShortcut]`nURL=https://sigesaas.duckdns.org/"
+   Set-Content -Path "$env:USERPROFILE\Desktop\sige.url" -Value "[InternetShortcut]`nURL=https://sigeima.duckdns.org/"
    ```
 2. **Atalho Windows na Raiz do Projeto (`d:\SIGE\sige.url`):**
    ```powershell
-   Set-Content -Path "d:\SIGE\sige.url" -Value "[InternetShortcut]`nURL=https://sigesaas.duckdns.org/"
+   Set-Content -Path "d:\SIGE\sige.url" -Value "[InternetShortcut]`nURL=https://sigeima.duckdns.org/"
    ```
 3. **Comando Rápido no Terminal CLI (`sige`):**
    O comando `.\sige` ou `sige` abre o navegador direto no sistema.

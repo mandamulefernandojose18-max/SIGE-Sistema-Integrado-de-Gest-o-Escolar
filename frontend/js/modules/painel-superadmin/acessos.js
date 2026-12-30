@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-SUPERADMIN | Auditoria de Acessos SaaS
+ * SIGEIMA - PAINEL-SUPERADMIN | Auditoria de Acessos SaaS
  * Ficheiro de código independente do menu: acessos.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  * Dados reais de /api/v1/saas-admin/logs-acesso, paginados no servidor (altura constante para n registos).

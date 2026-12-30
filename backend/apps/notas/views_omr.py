@@ -1,6 +1,6 @@
 from apps.lixeira.services import enviar_para_lixeira
 """
-SIGE — API da Correcção Automática (gabarito importado + leitura óptica das folhas).
+SIGEIMA — API da Correcção Automática (gabarito importado + leitura óptica das folhas).
 
   POST /api/v1/notas/provas-fisicas/gabarito/importar/     {ficheiro | texto} → proposta de chave (nada é gravado)
   POST /api/v1/notas/provas-fisicas/<id>/leitura-omr/      {ficheiro, pagina_ini} → respostas lidas, dúvidas e aluno

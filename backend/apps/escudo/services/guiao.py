@@ -110,7 +110,7 @@ def construir_docx(guiao, titulo="", disciplina="", classe="", codigo=""):
         _fonte(p.add_run(linha), 11)
     p = _par(doc, 4, 10)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    _fonte(p.add_run("Documento reservado ao professor. Não distribuir aos alunos. Gerado pela IA do SIGE: confira antes de usar."),
+    _fonte(p.add_run("Documento reservado ao professor. Não distribuir aos alunos. Gerado pela IA do SIGEIMA: confira antes de usar."),
            9.5, italico=True, cor=(0x8A, 0x1C, 0x1C))
 
     for q in guiao.get("questoes", []):

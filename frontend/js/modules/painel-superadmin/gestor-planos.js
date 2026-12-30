@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-SUPERADMIN | Gestor de plano SaaS
+ * SIGEIMA - PAINEL-SUPERADMIN | Gestor de plano SaaS
  * Dados reais de /api/v1/saas-admin/pacotes. Os planos nunca são eliminados (regra do sistema):
  * em vez de apagar, o plano é desativado.
  */
@@ -96,7 +96,7 @@
     var limites = '<span class="gp-meta"><i class="bi bi-people"></i>' + (p.limite_alunos >= SEM_LIMITE ? 'sem limite de ' + u.pl : 'até ' + fmt(p.limite_alunos) + ' ' + u.pl) + '</span><span class="gp-meta"><i class="bi bi-person-workspace"></i>' + (p.limite_professores >= SEM_LIMITE ? 'sem limite de professores' : 'até ' + fmt(p.limite_professores) + ' professores') + '</span>';
     var n = (p.funcionalidades || []).length;
     return '<div class="col-12 col-lg-6"><div class="gp-esc' + (laranja ? ' gp-tom-laranja' : '') + (p.ativo ? '' : ' gp-inactivo') + '">' +
-      '<div class="gp-esc-topo"><div><div class="gp-esc-eyebrow">' + esc(((window.SIGE_CONFIG && window.SIGE_CONFIG.NOME_SISTEMA) || 'SIGE') + ' ' + String(p.codigo).replace(/[-_]+/g, ' ')) +
+      '<div class="gp-esc-topo"><div><div class="gp-esc-eyebrow">' + esc(((window.SIGE_CONFIG && window.SIGE_CONFIG.NOME_SISTEMA) || 'SIGEIMA') + ' ' + String(p.codigo).replace(/[-_]+/g, ' ')) +
         '<span class="gp-pilula">' + (p.ativo ? 'Activo' : 'Inactivo') + '</span>' + (p.recomendado ? '<span class="gp-pilula gp-rec"><i class="bi bi-star-fill me-1"></i>Recomendado</span>' : '') + '</div>' +
         '<h3 class="gp-esc-nome">' + esc(p.nome) + '</h3>' + (p.descricao ? '<p class="gp-esc-desc">' + esc(p.descricao) + '</p>' : '') + '</div>' +
         '<div class="gp-esc-inicial"><b>' + fmt(ini) + ' MT</b><span>valor inicial por ' + u.sg + (per !== 'mensal' ? ' /' + PER_SUF[per] : '') + '</span></div></div>' +
@@ -356,7 +356,7 @@
       return [p.nome, p.ativo ? 'Ativo' : 'Inativo', escTxt, sl(p.limite_alunos), sl(p.limite_professores), p.total_escolas || 0,
         (p.funcionalidades || []).map(function (k) { return rot[k] || k; }).join('; ') || 'Núcleo oficial do MEC'];
     });
-    var base = { titulo: 'Gestor de Planos SaaS', subtitulo: 'Planos de pagamento do SIGE (valores em Meticais)', cabecalhos: cabecalhos, linhas: linhas, orientacao: 'landscape' };
+    var base = { titulo: 'Gestor de Planos SaaS', subtitulo: 'Planos de pagamento do SIGEIMA (valores em Meticais)', cabecalhos: cabecalhos, linhas: linhas, orientacao: 'landscape' };
     try {
       if (formato === 'pdf') await window.SigeExport.exportarPdf(Object.assign({ nomeFicheiro: 'Gestor_de_Planos_SaaS.pdf' }, base));
       else await window.SigeExport.exportarExcel(Object.assign({ nomeFicheiro: 'Gestor_de_Planos_SaaS.xlsx' }, base));

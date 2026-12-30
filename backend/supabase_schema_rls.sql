@@ -1,5 +1,5 @@
 -- =====================================================
--- SIGE: Políticas de Segurança e RLS para o Supabase
+-- SIGEIMA: Políticas de Segurança e RLS para o Supabase
 -- =====================================================
 
 ALTER TABLE public.sige_alunos ENABLE ROW LEVEL SECURITY;

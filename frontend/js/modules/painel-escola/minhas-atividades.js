@@ -1,5 +1,5 @@
 /**
- * SIGE | As Minhas Actividades de Cargo (visão do professor com cargo atribuído).
+ * SIGEIMA | As Minhas Actividades de Cargo (visão do professor com cargo atribuído).
  * Só mostra o que a Direcção Pedagógica atribuiu; sem atribuições mostra o estado vazio.
  */
 let maPagina = 1;

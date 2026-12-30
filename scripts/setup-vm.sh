@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Script de Setup Inicial da VM Google Cloud
-# Executa UMA VEZ para preparar a VM para receber o SIGE em produção
+# SIGEIMA — Script de Setup Inicial da VM Google Cloud
+# Executa UMA VEZ para preparar a VM para receber o SIGEIMA em produção
 # Uso: bash scripts/setup-vm.sh <IP_EXTERNO_DA_VM> <URL_DO_REPO_GITHUB>
 # Exemplo: bash scripts/setup-vm.sh 34.90.123.45 https://github.com/usuario/SIGE.git
 # ==============================================================================
@@ -27,7 +27,7 @@ log_warn()    { echo -e "${YELLOW}[AVISO]${NC} $1"; }
 log_error()   { echo -e "${RED}[ERRO]${NC} $1"; exit 1; }
 
 echo -e "${CYAN}==========================================================${NC}"
-echo -e "${CYAN}   🚀 SIGE — SETUP INICIAL DA VM GOOGLE CLOUD            ${NC}"
+echo -e "${CYAN}   🚀 SIGEIMA — SETUP INICIAL DA VM GOOGLE CLOUD            ${NC}"
 echo -e "${CYAN}==========================================================${NC}"
 
 # Validações iniciais
@@ -102,7 +102,7 @@ else
     PG_SENHA="$(openssl rand -hex 24)"
     cat > "$ENV_FILE" << ENVEOF
 # ============================================================
-# SIGE — Variáveis de Ambiente de PRODUÇÃO (VM Google Cloud)
+# SIGEIMA — Variáveis de Ambiente de PRODUÇÃO (VM Google Cloud)
 # Gerado automaticamente por setup-vm.sh
 # ============================================================
 
@@ -146,8 +146,8 @@ log_info "Configurando serviço systemd para arranque automático..."
 
 sudo tee /etc/systemd/system/sige.service > /dev/null << 'SVCEOF'
 [Unit]
-Description=SIGE — Sistema Integrado de Gestão Escolar
-Documentation=https://github.com/mandamulefernandojose18-max/SIGE
+Description=SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica
+Documentation=https://github.com/mandamulefernandojose18-max/SIGEIMA
 After=docker.service network-online.target
 Requires=docker.service
 Wants=network-online.target
@@ -247,7 +247,7 @@ done
 # ==============================================================================
 echo ""
 echo -e "${GREEN}==========================================================${NC}"
-echo -e "${GREEN}   ✅ SIGE EM PRODUÇÃO NA VM GOOGLE CLOUD!               ${NC}"
+echo -e "${GREEN}   ✅ SIGEIMA EM PRODUÇÃO NA VM GOOGLE CLOUD!               ${NC}"
 echo -e "${GREEN}==========================================================${NC}"
 echo ""
 echo -e "  🌐 Frontend (App):    ${CYAN}http://${VM_IP}:5173${NC}"

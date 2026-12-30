@@ -1,4 +1,4 @@
-"""Gera os ícones PWA do SIGE a partir de img/logo-sige.png (só o emblema, sem a legenda).
+"""Gera os ícones PWA do SIGEIMA a partir de img/logo-sige.png (só o emblema, sem a legenda).
 
 Uso (precisa do Pillow, já presente no ambiente do backend):
     python frontend/scripts/gerar_icones_pwa.py

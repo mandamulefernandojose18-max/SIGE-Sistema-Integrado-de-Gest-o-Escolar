@@ -28,7 +28,7 @@ def health_check(request):
     versao, build = _versao_do_sistema()
     return JsonResponse({
         'status': 'ok',
-        'service': 'SIGE — Sistema Integrado de Gestão Escolar (Django REST Framework SaaS)',
+        'service': 'SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica (Django REST Framework SaaS)',
         'version': versao,
         'build': build
     })

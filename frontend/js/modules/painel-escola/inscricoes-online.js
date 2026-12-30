@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - INSCRIÇÕES ONLINE
+// SIGEIMA - INSCRIÇÕES ONLINE
 // Pedidos do portal público: período (Direcção), pagamento (Finanças/Direcção) e decisão (Secretaria/Direcção).
 // API: /api/v1/alunos/inscricoes-online
 // =====================================================================

@@ -1,4 +1,4 @@
-// SIGE — descargas do calendário escolar: passam pelo descarregamento central, com a sessão actual.
+// SIGEIMA — descargas do calendário escolar: passam pelo descarregamento central, com a sessão actual.
 // Uso: node --test tests/calendario.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');

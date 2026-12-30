@@ -1,7 +1,7 @@
-# Arquitetura do Backend — SIGE (Django REST Framework)
+# Arquitetura do Backend — SIGEIMA (Django REST Framework)
 
 ## 1. Visão Geral da Arquitetura
-O backend do **SIGE (Sistema Integrado de Gestão Escolar)** é construído em **Python 3.12** e **Django 5.1** com **Django REST Framework (DRF)**, seguindo os princípios de alta coesão, baixo acoplamento e conformidade estrita com o padrão **RESTful**.
+O backend do **SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)** é construído em **Python 3.12** e **Django 5.1** com **Django REST Framework (DRF)**, seguindo os princípios de alta coesão, baixo acoplamento e conformidade estrita com o padrão **RESTful**.
 
 ```mermaid
 flowchart TD

@@ -1,11 +1,11 @@
-/* SIGE — Filtro global anti-XSS (defesa em profundidade).
+/* SIGEIMA — Filtro global anti-XSS (defesa em profundidade).
  * Todo HTML atribuído via innerHTML / outerHTML / insertAdjacentHTML passa por um parser inerte (<template>),
  * que remove vectores de execução antes de o HTML chegar ao DOM real:
  *  - <script>, <object>, <embed>, <base>, <meta http-equiv>, <link rel=import>;
  *  - atributos srcdoc e manipuladores de eventos que dispararam sozinhos (onerror, onload, onfocus, onmouseover...);
  *  - URLs javascript:/vbscript:/data:text/html em href, src, action, formaction, xlink:href.
  * Os manipuladores de clique/alteração usados pela própria aplicação (onclick, onchange, oninput, onsubmit, onkey*)
- * mantêm-se, porque o SIGE gera os seus botões com templates próprios. A defesa principal continua a ser escapar
+ * mantêm-se, porque o SIGEIMA gera os seus botões com templates próprios. A defesa principal continua a ser escapar
  * os dados com escapeHtml(); este filtro cobre o que escapar falhar. */
 (function () {
   'use strict';

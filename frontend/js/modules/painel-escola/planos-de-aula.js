@@ -1,4 +1,4 @@
-// SIGE — Planos de Aula: o professor cria, revê, emite e descarrega; a Direcção consulta e gere o catálogo.
+// SIGEIMA — Planos de Aula: o professor cria, revê, emite e descarrega; a Direcção consulta e gere o catálogo.
 (function () {
   'use strict';
   const API = '/api/v1/planos-aula';

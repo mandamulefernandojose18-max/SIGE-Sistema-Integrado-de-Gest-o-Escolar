@@ -30,7 +30,7 @@ AQUI = Path(__file__).resolve().parent
 ECRAS = AQUI / 'ecras'
 SAIDA = AQUI.parents[1] / 'backend' / 'material_portais'   # só a API do Super Administrador os entrega
 LOGO = AQUI.parents[1] / 'frontend' / 'img' / 'logo-sige.png'
-URL = 'https://sigesaas.duckdns.org/'
+URL = 'https://sigeima.duckdns.org/'
 URL_ENTRADA = URL + 'login'
 
 for _nome, _ficheiro in (('TNR', 'times.ttf'), ('TNR-B', 'timesbd.ttf'),
@@ -230,7 +230,7 @@ def roteiro(chave, p, destino):
             c.setFont('TNR-B', 22)
             c.drawString(46 * mm, altura - 17 * mm, p['titulo'])
             c.setFont('TNR', 13)
-            c.drawString(46 * mm, altura - 25 * mm, 'Roteiro rápido do SIGE: para começar no primeiro dia')
+            c.drawString(46 * mm, altura - 25 * mm, 'Roteiro rápido do SIGEIMA: para começar no primeiro dia')
         c.setFillColor(TEXTO)
         c.setFont('TNR', 10)
         c.drawString(18 * mm, 10 * mm, URL)
@@ -239,7 +239,7 @@ def roteiro(chave, p, destino):
 
     doc = SimpleDocTemplate(str(destino), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
                             topMargin=16 * mm, bottomMargin=18 * mm,
-                            title=f"SIGE: Roteiro rápido, {p['titulo']}", author='SIGE')
+                            title=f"SIGEIMA: Roteiro rápido, {p['titulo']}", author='SIGEIMA')
     util = doc.width
     h = [Spacer(1, 26 * mm)]
     entrar = ENTRAR[p['entrar']]
@@ -253,7 +253,7 @@ def roteiro(chave, p, destino):
     h.append(tabela(['Problema', 'O que fazer'], p['problemas'] + [
         ['Tenho outra dúvida', 'Pergunte ao Assistente Virtual, no menu.']], [util * 0.38, util * 0.62]))
     h.append(Spacer(1, 6 * mm))
-    fim = Table([[Qr(28 * mm), Paragraph(f'<b>Abrir o SIGE</b><br/>Aponte a câmara do telefone para o código<br/>'
+    fim = Table([[Qr(28 * mm), Paragraph(f'<b>Abrir o SIGEIMA</b><br/>Aponte a câmara do telefone para o código<br/>'
                                          f'ou escreva {URL}', CORPO)]], colWidths=[34 * mm, util - 34 * mm])
     fim.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'MIDDLE')]))
     h.append(KeepTogether(fim))
@@ -271,8 +271,8 @@ def roteiro(chave, p, destino):
 def cartaz(chave, p, destino):
     largura, altura = A3
     c = canvas.Canvas(str(destino), pagesize=A3)
-    c.setTitle(f"SIGE: Cartaz, {p['titulo']}")
-    c.setAuthor('SIGE')
+    c.setTitle(f"SIGEIMA: Cartaz, {p['titulo']}")
+    c.setAuthor('SIGEIMA')
     margem = 16 * mm
 
     topo = 62 * mm

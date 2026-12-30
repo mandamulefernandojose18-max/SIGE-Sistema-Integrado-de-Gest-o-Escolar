@@ -1,5 +1,5 @@
 /**
- * SIGE - Decisões do Director (homologação / aprovação), SEPARADAS por sector.
+ * SIGEIMA - Decisões do Director (homologação / aprovação), SEPARADAS por sector.
  *  - Direcção (Director da Escola): vê quantos e quais decidiu em cada sector (Pedagógico, Secretaria e Finanças).
  *  - Sector que submeteu (DAP, Secretaria, Finanças): vê só as respostas às suas submissões; ao abrir a página
  *    as respostas novas ficam vistas e o aviso (faixa, número no menu, separador) desaparece.

@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Cofre de Credenciais da Escola
+ * SIGEIMA - PAINEL-ESCOLA | Cofre de Credenciais da Escola
  * Ficheiro de código independente do menu: usuarios-senhas.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

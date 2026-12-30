@@ -502,7 +502,7 @@ def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliaca
         cert = Certificado.objects.filter(escola=escola, aluno=aluno, tipo='CONCLUSAO').first()
     if not cert:
         codigo_auth = f"CERT-{uuid.uuid4().hex[:10].upper()}"
-        domain_base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org').rstrip('/')
+        domain_base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigeima.duckdns.org').rstrip('/')
         qr_url = f"{domain_base}/verificar-certificado.html?codigo={codigo_auth}"
         cert = Certificado.objects.create(
             escola=escola,
@@ -518,7 +518,7 @@ def montar_payload_certificado(aluno, escola, dados_disc, media_global, avaliaca
         try:
             import base64
             from apps.documentos.services.pdf_service import gerar_qr_code_image
-            domain_base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org').rstrip('/')
+            domain_base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigeima.duckdns.org').rstrip('/')
             url_verif = f"{domain_base}/verificar-certificado.html?codigo={cert.codigo_autenticidade}"
             qr_buf = gerar_qr_code_image(url_verif)
             qr_img_b64 = f"data:image/png;base64,{base64.b64encode(qr_buf.getvalue()).decode('ascii')}"
@@ -1349,7 +1349,7 @@ class ExportarTabelaXLSXView(APIView):
         bloquear_formato_portal(request, 'xlsx')  # Aluno e Encarregado: nunca Excel, só PDF
         escola = get_tenant_escola(request)
         # O Super Admin sem escola seleccionada (SaaS, Acessos, Utilizadores, Planos) exporta com o Emblema Nacional
-        # e o nome do SIGE, tal como o PDF desses painéis; os restantes perfis precisam sempre de escola.
+        # e o nome do SIGEIMA, tal como o PDF desses painéis; os restantes perfis precisam sempre de escola.
         if not escola and getattr(request.user, 'role', '') != 'SUPERADMIN':
             raise ValidationError({'message': 'Nenhuma escola associada.'})
         dados = request.data or {}

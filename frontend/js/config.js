@@ -1,4 +1,4 @@
-// Configurações Globais do Front-End SIGE baseadas no .env
+// Configurações Globais do Front-End SIGEIMA baseadas no .env
 (function() {
   const currentConfig = window.SIGE_CONFIG || {};
   const isFile = typeof window !== 'undefined' && window.location && window.location.protocol === 'file:';
@@ -14,7 +14,7 @@
 
   window.SIGE_CONFIG = {
     // Nome do sistema: ÚNICO sítio a alterar para mudar a marca nos ecrãs que o usam (ex.: cartões do Gestor de planos).
-    NOME_SISTEMA: currentConfig.NOME_SISTEMA || 'SIGE',
+    NOME_SISTEMA: currentConfig.NOME_SISTEMA || 'SIGEIMA',
     SYSTEM_HOSTNAME: currentConfig.SYSTEM_HOSTNAME || (typeof window !== 'undefined' && window.location ? window.location.hostname : 'localhost'),
     BACKEND_PORT: currentConfig.BACKEND_PORT || '8000',
     BACKEND_HOST: currentConfig.BACKEND_HOST || '127.0.0.1',

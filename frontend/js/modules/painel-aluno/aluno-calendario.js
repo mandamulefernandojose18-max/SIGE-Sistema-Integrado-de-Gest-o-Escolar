@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ALUNO | Calendário Académico
+ * SIGEIMA - PAINEL-ALUNO | Calendário Académico
  * O aluno apenas vê / descarrega o documento oficial publicado pela escola.
  */
 async function carregarAlunoExames(ano) {

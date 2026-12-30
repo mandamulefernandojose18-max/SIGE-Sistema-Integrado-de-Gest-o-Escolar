@@ -98,7 +98,7 @@ class TestRelatorioCadastro:
         e = cenario['escola']
         for esperado in (e.nome, e.codigo_escola, '500111222', 'rel@sige.edu.mz', 'Gaza', 'Chibuto', 'Maria Chissano',
                          'José Macamo', 'Director da Escola', 'Director Pedagógico', 'Chefe da Secretaria',
-                         'https://sigesaas.duckdns.org/'):
+                         'https://sigeima.duckdns.org/'):
             assert esperado in texto, esperado
         for u in Usuario.objects.filter(escola=e, role__in=('ADMIN_ESCOLA', 'DAP', 'CHEFE_SECRETARIA')):
             assert u.codigo_acesso in texto

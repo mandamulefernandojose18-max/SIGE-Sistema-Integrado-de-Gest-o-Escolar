@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SIGE - Configuracao unica do backup horario para o Google Drive (corre a partir do Windows).
+    SIGEIMA - Configuracao unica do backup horario para o Google Drive (corre a partir do Windows).
 
 .DESCRIPTION
     Abre uma sessao SSH interactiva na VM com um tunel (porta 53682) para que o Google confirme o acesso
@@ -17,7 +17,7 @@
     .\scripts\configurar-backup-gdrive.ps1 -Reautorizar
 #>
 param(
-    [Parameter(Mandatory=$false)] [string]$VmIp = "sigesaas.duckdns.org",
+    [Parameter(Mandatory=$false)] [string]$VmIp = "sigeima.duckdns.org",
     [Parameter(Mandatory=$false)] [string]$VmUser = "root",
     [Parameter(Mandatory=$false)] [string]$KeyPath = "$env:USERPROFILE\.ssh\sige_vm_key",
     [Parameter(Mandatory=$false)] [switch]$Reautorizar
@@ -27,7 +27,7 @@ $ErrorActionPreference = "Continue"
 
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "   SIGE - BACKUP HORARIO PARA O GOOGLE DRIVE (configuracao)      " -ForegroundColor Cyan
+Write-Host "   SIGEIMA - BACKUP HORARIO PARA O GOOGLE DRIVE (configuracao)      " -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host "  1) Vai aparecer um endereco http://localhost:53682/... - abra-o no navegador deste computador." -ForegroundColor Gray
 Write-Host "  2) Entre na conta Google que vai guardar os backups e aceite SO o acesso aos ficheiros da aplicacao." -ForegroundColor Gray

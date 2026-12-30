@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-SECRETARIA | Guias de Marcha
+ * SIGEIMA - PAINEL-SECRETARIA | Guias de Marcha
  * Exclusivo da Secretaria (a API recusa os outros perfis). Exporta em PDF, com a assinatura da Chefe da Secretaria.
  */
 let gmDados = null;

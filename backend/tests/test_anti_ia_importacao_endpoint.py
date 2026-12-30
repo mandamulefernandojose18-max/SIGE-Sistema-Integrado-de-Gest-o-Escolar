@@ -61,7 +61,7 @@ def test_importar_pdf_devolve_o_mesmo_pdf_codificado(duas_escolas):
 def test_pdf_e_docx_levam_varios_qr_como_marca_de_agua(duas_escolas):
     import pymupdf
     from apps.ferramentas.services.anti_ai_service import codificar_ficheiro_no_lugar
-    url = 'https://sigesaas.duckdns.org/ia/ABC/'
+    url = 'https://sigeima.duckdns.org/ia/ABC/'
     traços = lambda pdf: len(pymupdf.open(stream=pdf, filetype='pdf')[0].get_drawings())
     com_qr, _ = codificar_ficheiro_no_lugar(_pdf(), 't.pdf', '30/11/2026 às 23:59', url=url)
     sem_qr, _ = codificar_ficheiro_no_lugar(_pdf(), 't.pdf', '30/11/2026 às 23:59', url='')

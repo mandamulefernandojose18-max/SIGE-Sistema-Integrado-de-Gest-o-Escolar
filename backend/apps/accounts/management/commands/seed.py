@@ -6,7 +6,7 @@ from apps.tenants.models import Plano
 from apps.accounts.models import Usuario
 
 class Command(BaseCommand):
-    help = 'Carga inicial limpa (Seed) do SIGE: apenas Planos do SaaS e SuperAdmin oficial (sem dados fictícios)'
+    help = 'Carga inicial limpa (Seed) do SIGEIMA: apenas Planos do SaaS e SuperAdmin oficial (sem dados fictícios)'
 
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE('[SEED] Configurando parâmetros essenciais do sistema...'))

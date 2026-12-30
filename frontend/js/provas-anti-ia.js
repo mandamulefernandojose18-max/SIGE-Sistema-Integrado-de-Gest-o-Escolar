@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - ESCUDO ANTI-IA DE PROVAS (interface refeita a partir da plataforma Pedagogia)
+// SIGEIMA - ESCUDO ANTI-IA DE PROVAS (interface refeita a partir da plataforma Pedagogia)
 // Vistas: Painel · Carregar prova · Página da prova · Selos e cópias
 // API: /api/v1/escudo/...  ·  QR/códigos abrem /ia/v/<prova>/<cópia>/...
 // =====================================================================
@@ -335,7 +335,7 @@
       (p.sala ? '<p class="aviso">' + ico('info') + '<span>Estado: <strong>' + (p.sala.estado === 'aberta' ? 'aberta agora' : p.sala.estado === 'antes' ? 'ainda por abrir' : 'fechada') + '</strong> · de ' + esc(p.sala.inicio_texto) + ' a ' + esc(p.sala.fim_texto) + '.</span></p>' : '') +
       '<form id="escudoFormSala"><label class="campo"><span>Dados da sala <small>(vazio remove)</small></span><textarea name="texto" rows="3" maxlength="2000" placeholder="Ex.: Use g = 9,8 m/s² e R = 4 Ω">' + esc(p.sala ? p.sala.texto : '') + '</textarea></label>' +
       '<div class="duas"><label class="campo"><span>Abre em (hora de Maputo)</span><input type="datetime-local" name="inicio" value="' + esc(p.sala ? p.sala.inicio : '') + '"></label><label class="campo"><span>Durante (minutos)</span><input type="number" name="minutos" min="10" max="480" value="' + esc(p.sala ? p.sala.minutos : 120) + '"></label></div><button class="btn secundario">Guardar dados da sala</button></form></div>' +
-      '<div class="cartao" style="margin-top:1rem"><h2>Avisos por e-mail</h2><p class="sub">Quando alguém lê o QR ou o código de barras desta prova durante a protecção (na folha, numa fotografia ou numa captura de ecrã), o SIGE avisa-te com a hora, a cópia, o aparelho e, se a pessoa autorizar no telemóvel, o local aproximado. Não detecta o acto de fotografar: só a leitura do código. Máximo de um e-mail a cada 5 minutos por prova.</p>' +
+      '<div class="cartao" style="margin-top:1rem"><h2>Avisos por e-mail</h2><p class="sub">Quando alguém lê o QR ou o código de barras desta prova durante a protecção (na folha, numa fotografia ou numa captura de ecrã), o SIGEIMA avisa-te com a hora, a cópia, o aparelho e, se a pessoa autorizar no telemóvel, o local aproximado. Não detecta o acto de fotografar: só a leitura do código. Máximo de um e-mail a cada 5 minutos por prova.</p>' +
       (p.avisos.email_activo ? '' : '<p class="aviso atencao">' + ico('alert') + '<span>O envio de e-mail ainda não está activado no servidor: o administrador tem de o configurar. Entretanto, as leituras ficam registadas no separador Leituras.</span></p>') +
       '<form id="escudoFormAvisos"><label class="campo"><span>E-mail para onde enviar os avisos</span><input type="email" name="email_avisos" maxlength="120" value="' + esc(p.avisos.email || '') + '" placeholder="' + esc(p.avisos.email_conta || 'o.teu@email.com') + '"><small>Deixa vazio para usar o e-mail da tua conta' + (p.avisos.email_conta ? ' (' + esc(p.avisos.email_conta) + ')' : '') + '.</small></label><label class="campo"><span>Receber avisos</span><select name="notificar_leituras"><option value="1"' + (p.avisos.ativos ? ' selected' : '') + '>Sim, avisar-me por e-mail</option><option value="0"' + (p.avisos.ativos ? '' : ' selected') + '>Não avisar</option></select></label><button class="btn secundario">Guardar</button></form></div>' +
       '<div class="cartao" style="margin-top:1rem"><h2>Editar prova</h2><p class="sub">Corrige o título, troca o ficheiro ou o gabarito sem criar outra prova: o código, as cópias já emitidas, as leituras e as opções de selos mantêm-se.</p>' +
@@ -357,7 +357,7 @@
       cx.className = 'cartao';
       cx.style.marginBottom = '1rem';
       cx.innerHTML = '<h2>Verificar fotografia suspeita</h2>' +
-        '<p class="sub">Carrega uma fotografia da prova (JPEG ou PNG, at\u00e9 12 MB). O SIGE l\u00ea os QR que aparecem nela e diz de que c\u00f3pia, p\u00e1gina e pergunta veio. A fotografia n\u00e3o fica guardada. Se o n.\u00ba da c\u00f3pia n\u00e3o aparecer, a foto est\u00e1 muito pequena, tapada ou sem QR.</p>' +
+        '<p class="sub">Carrega uma fotografia da prova (JPEG ou PNG, at\u00e9 12 MB). O SIGEIMA l\u00ea os QR que aparecem nela e diz de que c\u00f3pia, p\u00e1gina e pergunta veio. A fotografia n\u00e3o fica guardada. Se o n.\u00ba da c\u00f3pia n\u00e3o aparecer, a foto est\u00e1 muito pequena, tapada ou sem QR.</p>' +
         '<p><input type="file" id="escudoFotoSuspeita" accept="image/jpeg,image/png"> <button class="btn" type="button" id="escudoVerificarBtn">Verificar</button></p>' +
         '<div id="escudoVerificarRes" aria-live="polite"></div>';
       alvo.parentNode.insertBefore(cx, alvo);
@@ -540,7 +540,7 @@
         : '<small>Para sair também em Word, carrega a prova em Word (.docx): esta prova só existe em PDF.</small>') + '</label>' +
       '<label class="campo"><span>Guião (resolução detalhada)</span><select name="guiao" id="escudoGuiaoSel"><option value="sem">Sem Guião</option>' +
       '<option value="com"' + (k.usa_guiao === 'com' ? ' selected' : '') + '>Com Guião</option></select>' +
-      '<small>A IA do SIGE resolve a prova passo a passo, sem omitir cálculos, com as equações em forma matemática e a opção correcta no fim. Sai em PDF e em Word, só para o professor.</small></label>' +
+      '<small>A IA do SIGEIMA resolve a prova passo a passo, sem omitir cálculos, com as equações em forma matemática e a opção correcta no fim. Sai em PDF e em Word, só para o professor.</small></label>' +
       '<div id="escudoGuiaoCaixa" class="guiao-caixa" hidden></div>' +
       '<label class="campo"><span>Folha de resposta <small>(opcional)</small></span><select name="folha_resposta" id="escudoFolha"><option value="nao" selected>Não</option><option value="sim">Sim</option></select>' +
         '<small>Se «Sim», a folha de resposta sai como a <strong>primeira página</strong> da própria prova, juntas num só PDF por cópia (a prova não sai sem a folha e a folha nunca vai à parte).</small></label>' +
@@ -563,14 +563,14 @@
         '<label class="campo" id="escudoFolhaLogoCampo" hidden><span>Logótipo próprio da escola</span><select name="folha_logo"><option value="nao" selected>Não</option><option value="sim">Sim (não se aplica ao Exame Final)</option></select></label>' +
         '<label class="campo"><span>Personalizada</span><select name="folha_personalizada" id="escudoFolhaPers"><option value="nao" selected>Não: só os dados do aluno ficam em branco</option><option value="sim">Sim: com os dados de cada aluno</option></select></label>' +
         '<div id="escudoFolhaAlvo" hidden><p class="suave pequeno">Sai uma cópia da prova por aluno, cada uma com a sua folha.</p>' +
-          '<label class="campo"><span>Origem dos alunos</span><select name="folha_fonte" id="escudoFolhaFonte"><option value="sistema" selected>Alunos activos do SIGE (Classe, Secção/Área, Turma)</option><option value="lista">Lista importada (Excel ou CSV)</option></select></label>' +
+          '<label class="campo"><span>Origem dos alunos</span><select name="folha_fonte" id="escudoFolhaFonte"><option value="sistema" selected>Alunos activos do SIGEIMA (Classe, Secção/Área, Turma)</option><option value="lista">Lista importada (Excel ou CSV)</option></select></label>' +
           '<div id="escudoFolhaSistema">' +
           '<label class="campo"><span>Classe</span><select name="folha_classe" id="escudoFolhaClasse"></select></label>' +
           '<label class="campo"><span>Secção / Área</span><select name="folha_area" id="escudoFolhaArea"><option value="">Todas as secções</option></select></label>' +
           '<label class="campo"><span>Turma da secção</span><select name="folha_turma_id" id="escudoFolhaTurma"><option value="">Todas as turmas</option></select></label>' +
           '<p class="suave pequeno" id="escudoFolhaResumo" role="status"></p></div>' +
           '<div id="escudoFolhaLista" hidden><label class="campo"><span>Lista de alunos (.xlsx ou .csv)</span><input type="file" name="folha_lista" accept=".xlsx,.csv,.txt"></label>' +
-            '<small>A primeira linha é o cabeçalho. Obrigatória: <strong>Nome</strong>. Opcionais: Apelido, Classe, Turma, Secção/Área, Nº, Código (matrícula) e Situação. Com o Código, o SIGE completa os dados e verifica faltas, PPF, PDF, transferência e óbito. A lista não fica guardada. Máximo de 200 alunos.</small></div>' +
+            '<small>A primeira linha é o cabeçalho. Obrigatória: <strong>Nome</strong>. Opcionais: Apelido, Classe, Turma, Secção/Área, Nº, Código (matrícula) e Situação. Com o Código, o SIGEIMA completa os dados e verifica faltas, PPF, PDF, transferência e óbito. A lista não fica guardada. Máximo de 200 alunos.</small></div>' +
           '<fieldset id="escudoFolhaRegra" style="border:1px solid var(--linha,#ccc);border-radius:6px;padding:8px;margin:8px 0"><legend class="suave pequeno">Verificação automática (regra da escola)</legend>' +
             '<label class="caixa"><input type="checkbox" id="escudoRegraSempre"><span>Verificar automaticamente e sempre<small>Em todas as folhas personalizadas o sistema salta, sem perguntar, os alunos que estiverem nestas condições.</small></span></label>' +
             '<div id="escudoRegraCaixa" hidden>' +
@@ -595,7 +595,7 @@
             '<label class="caixa"><input type="checkbox" name="folha_excluir_motivo" value="obito"><span>Óbito<small>Estado de falecimento (ou situação indicada na lista importada).</small></span></label>' +
             '<label class="caixa"><input type="checkbox" name="folha_excluir_motivo" value="outros"><span>Outros/as<small>Indicas tu os alunos a excluir.</small></span></label>' +
             '<label class="campo" id="escudoFolhaOutrosCampo" hidden><span>Alunos a excluir (código ou nome, um por linha)</span><textarea name="folha_excluir_outros" rows="3" maxlength="2000"></textarea></label>' +
-            '<small>Os alunos activos do SIGE já excluem automaticamente quem está transferido ou falecido. Recebes um ficheiro CSV no ZIP com os excluídos e o motivo (só para o professor).</small></fieldset></div>' +
+            '<small>Os alunos activos do SIGEIMA já excluem automaticamente quem está transferido ou falecido. Recebes um ficheiro CSV no ZIP com os excluídos e o motivo (só para o professor).</small></fieldset></div>' +
         '<button type="button" class="btn secundario" id="escudoFolhaBtnPrevia">' + ico('eye') + ' Pré-visualizar folha</button>' +
         '<img id="escudoFolhaPreviaImg" alt="Pré-visualização da folha de resposta" hidden style="width:100%;height:auto;border:1px solid var(--linha,#ccc);border-radius:6px;margin-top:8px">' +
         '<p class="suave pequeno" id="escudoFolhaMsg" role="status"></p></div>' +
@@ -825,7 +825,7 @@
       sArea.addEventListener('change', pintarTurmas);
       sTurma.addEventListener('change', pintarTurmas);
     })();
-    // ---- Guião (resolução detalhada pela IA do SIGE) ----
+    // ---- Guião (resolução detalhada pela IA do SIGEIMA) ----
     var guiaoSel = $('#escudoGuiaoSel'), guiaoCaixa = $('#escudoGuiaoCaixa'), guiaoTimer = null, guiaoEstado = k.guiao;
     var fmtUsd = function (v) { return v == null ? '' : 'US$ ' + v.toFixed(2).replace('.', ','); };
     var pararGuiaoTimer = function () { if (guiaoTimer) { clearInterval(guiaoTimer); guiaoTimer = null; } };
@@ -836,7 +836,7 @@
       guiaoCaixa.hidden = false;
       var h = '';
       if (!g.disponivel) {
-        h = '<p class="aviso atencao">' + ico('alert') + '<span>A IA do SIGE ainda não está activada neste servidor. O administrador pode activá-la sem custo com uma chave gratuita do Google Gemini (script <code>definir-chave-ia.ps1</code>). Enquanto isso, escolhe «Sem Guião».</span></p>';
+        h = '<p class="aviso atencao">' + ico('alert') + '<span>A IA do SIGEIMA ainda não está activada neste servidor. O administrador pode activá-la sem custo com uma chave gratuita do Google Gemini (script <code>definir-chave-ia.ps1</code>). Enquanto isso, escolhe «Sem Guião».</span></p>';
       } else if (g.estado === 'gerando') {
         h = '<p class="aviso">' + ico('clock') + '<span><strong>A IA está a resolver a prova…</strong> Pode demorar alguns minutos (provas longas, até uns 10). Podes esperar aqui: o estado actualiza-se sozinho.</span></p>';
       } else if (g.pronto) {
@@ -855,7 +855,7 @@
           '<p class="suave pequeno">Gerações hoje: ' + g.geracoes_24h + ' de ' + g.limite_24h + '. Se mudares a opção correcta de uma questão, o Guião passa a usá-la.</p>';
       } else {
         h = (g.estado === 'erro' ? '<p class="aviso atencao">' + ico('alert') + '<span>' + esc(g.mensagem || 'Não foi possível gerar o Guião.') + '</span></p>' : '') +
-          '<p class="suave pequeno">A IA do SIGE lê a prova e escreve a resolução completa (' + esc(g.modelo) + '). Demora alguns minutos. ' +
+          '<p class="suave pequeno">A IA do SIGEIMA lê a prova e escreve a resolução completa (' + esc(g.modelo) + '). Demora alguns minutos. ' +
           (g.gratuito ? '<strong>Serviço gratuito: sem custo.</strong> ' : 'Custo aproximado de <strong>US$ 0,20 a 0,60</strong> por prova. ') +
           esc(g.aviso_privacidade || '') + ' A prova só é enviada quando carregares em «Gerar Guião».</p>' +
           '<button type="button" class="btn bloco" data-guiao-gerar>' + ico('shield') + ' Gerar Guião com a IA</button>';
@@ -904,7 +904,7 @@
       var menu = ev.target.closest('[data-vista]');
       if (menu) { ev.preventDefault(); ir(menu.dataset.vista); }
     });
-    // O router do SIGE só mostra o módulo depois de escolher o Ano Lectivo: desenha o painel quando ficar visível.
+    // O router do SIGEIMA só mostra o módulo depois de escolher o Ano Lectivo: desenha o painel quando ficar visível.
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
         if (!estado.pronto && es.some(function (e) { return e.isIntersecting; })) ir('painel');

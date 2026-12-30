@@ -1,4 +1,4 @@
-// SIGE — Catálogo único de ícones e cores do menu lateral.
+// SIGEIMA — Catálogo único de ícones e cores do menu lateral.
 // A cor indica a família; a forma identifica o item. Página nova no menu: acrescentar uma linha em ICONES.
 // Não altera a estrutura do menu: decora cada entrada depois de desenhada (painel.html ou app.js).
 (function () {

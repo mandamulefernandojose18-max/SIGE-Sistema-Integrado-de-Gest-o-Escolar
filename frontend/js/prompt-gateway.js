@@ -1,5 +1,5 @@
 /**
- * SIGE — Ferramentas: Script da Página do Prompt do Gateway
+ * SIGEIMA — Ferramentas: Script da Página do Prompt do Gateway
  * Ficheiro estático autónomo e compatível com políticas CSP rigorosas (sem scripts inline).
  * Fornece cópia acessível com fallback (navigator.clipboard -> Range + execCommand)
  * e gestão da região acessível aria-live.
@@ -145,7 +145,7 @@
     inicializarPromptGateway();
   }
 
-  // Exportar para utilização modular no ecossistema SPA do SIGE
+  // Exportar para utilização modular no ecossistema SPA do SIGEIMA
   if (typeof window !== 'undefined') {
     window.inicializarPromptGateway = inicializarPromptGateway;
   }

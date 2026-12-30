@@ -1,5 +1,5 @@
 /**
- * SIGE - Estado de Configuração por sector (Direcção, Sector Pedagógico e Secretaria).
+ * SIGEIMA - Estado de Configuração por sector (Direcção, Sector Pedagógico e Secretaria).
  * Mostra, com dados reais da escola, o que está configurado e o que falta, quem resolve, onde e em que passos.
  * Quem não pode resolver uma etapa vê «Aguarde ... pelo/pela ...» (mesma regra de sige-dependencias.js).
  */

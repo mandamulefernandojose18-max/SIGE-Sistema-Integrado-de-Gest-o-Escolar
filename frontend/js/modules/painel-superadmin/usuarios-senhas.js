@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-SUPERADMIN | Cofre de Credenciais Master
+ * SIGEIMA - PAINEL-SUPERADMIN | Cofre de Credenciais Master
  * Ficheiro de código independente do menu: usuarios-senhas.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  * Filtros em cascata (Escola → Sector/Portal → pesquisa), paginação e exportação feitos no servidor: altura constante para n utilizadores.

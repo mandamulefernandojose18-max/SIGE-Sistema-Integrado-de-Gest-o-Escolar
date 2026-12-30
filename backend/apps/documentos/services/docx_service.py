@@ -1,5 +1,5 @@
 """
-Serviço de Exportação em Word (DOCX) — SIGE (Sistema Integrado de Gestão Escolar)
+Serviço de Exportação em Word (DOCX) — SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)
 Gera documentos oficiais rigorosamente formatados em Times New Roman, tamanho 12, espaçamento 1,5,
 com margens ajustadas, sem corte de conteúdo e controle preciso de orientação
 (Horizontal/Landscape para Pautas e Vertical/Portrait para Boletins, Declarações e Certificados).
@@ -22,7 +22,7 @@ from apps.tenants.identidade_visual import documento
 def aplicar_fonte_times(run, pt_size=12, bold=False, italic=False, color_rgb=None):
     """
     Aplica estritamente a fonte Times New Roman em run do Word.
-    Regra Mandatória SIGE: Todo/qualquer documento descarregado é sempre em Times New Roman, tamanho 12.
+    Regra Mandatória SIGEIMA: Todo/qualquer documento descarregado é sempre em Times New Roman, tamanho 12.
     """
     run.font.name = 'Times New Roman'
     run.font.size = Pt(12)  # Regra universal do sistema: tamanho 12 fixo
@@ -294,7 +294,7 @@ def gerar_pauta_docx(turma, escola, periodo, ano_letivo, dados_alunos, disciplin
     doc.add_paragraph()
     p_foot = doc.add_paragraph()
     p_foot.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    r_foot = p_foot.add_run(f"Documento processado informaticamente pelo SIGE • {datetime.date.today().strftime('%d/%m/%Y')}")
+    r_foot = p_foot.add_run(f"Documento processado informaticamente pelo SIGEIMA • {datetime.date.today().strftime('%d/%m/%Y')}")
     aplicar_fonte_times(r_foot, pt_size=9, italic=True, color_rgb=RGBColor(100, 100, 100))
 
     buffer = io.BytesIO()
@@ -1528,7 +1528,7 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
         r_av = p_av.add_run("AVISO: Esta guia de cobrança indica expressamente NÃO PAGO. Não é recibo nem confere quitação de dívida: o recibo só é emitido depois da liquidação e confirmação do pagamento no sistema.")
         aplicar_fonte_times(r_av, pt_size=8.5, italic=True, color_rgb=(185, 28, 28))
     else:
-        r_av = p_av.add_run("COMPROVATIVO DE QUITAÇÃO: Certifica-se que o valor indicado foi devidamente liquidado e confirmado no sistema oficial SIGE.")
+        r_av = p_av.add_run("COMPROVATIVO DE QUITAÇÃO: Certifica-se que o valor indicado foi devidamente liquidado e confirmado no sistema oficial SIGEIMA.")
         aplicar_fonte_times(r_av, pt_size=8.5, italic=True, color_rgb=(21, 128, 61))
 
     # Carimbo temporal
@@ -1536,7 +1536,7 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     p_auth = doc.add_paragraph()
     p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_auth.paragraph_format.space_after = Pt(10)
-    r_auth = p_auth.add_run(f"Processado por Computador aos {carimbo_dt} | Autenticação Digital SIGE")
+    r_auth = p_auth.add_run(f"Processado por Computador aos {carimbo_dt} | Autenticação Digital SIGEIMA")
     aplicar_fonte_times(r_auth, pt_size=8, italic=True)
 
     p_ass = doc.add_paragraph()
@@ -2258,7 +2258,7 @@ def gerar_pauta_exames_docx(dados_pauta, escola, ano_letivo='2026', orientacao='
     doc.add_paragraph()
     p_foot = doc.add_paragraph()
     p_foot.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    r_foot = p_foot.add_run(f"Documento processado informaticamente pelo SIGE • {datetime.date.today().strftime('%d/%m/%Y')}")
+    r_foot = p_foot.add_run(f"Documento processado informaticamente pelo SIGEIMA • {datetime.date.today().strftime('%d/%m/%Y')}")
     aplicar_fonte_times(r_foot, pt_size=9, italic=True, color_rgb=RGBColor(100, 100, 100))
 
     buffer = io.BytesIO()

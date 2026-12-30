@@ -1,4 +1,4 @@
-// SIGE — Destaque animado do menu lateral (estilos em css/sige-menu-interacao.css).
+// SIGEIMA — Destaque animado do menu lateral (estilos em css/sige-menu-interacao.css).
 // Faz três coisas, sem alterar a estrutura do menu nem o app.js:
 //   1. etiqueta cada entrada com a família (cor) e com a indicação de levar ou não a seta «Entrar»;
 //   2. leva o holofote de luz atrás do cursor (--mx/--my);

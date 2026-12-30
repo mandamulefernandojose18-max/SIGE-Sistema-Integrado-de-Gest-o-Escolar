@@ -13,7 +13,7 @@ if m:
     new_section_4 = '''## 4. Autenticação Inteligente, Perfis de Acesso (RBAC), Tarefas e Matriz de Permissões
 
 ### 4.1 Os 10 Perfis Nativos + 2 Cargos Homologáveis
-O SIGE implementa Controlo de Acesso Baseado em Papéis (`RBAC`) com 10 perfis nativos no modelo `Usuario` e 2 cargos pedagógicos atribuíveis a docentes:
+O SIGEIMA implementa Controlo de Acesso Baseado em Papéis (`RBAC`) com 10 perfis nativos no modelo `Usuario` e 2 cargos pedagógicos atribuíveis a docentes:
 
 | Perfil / Código Role | Designação Institucional | Formato do Código Oficial de Acesso | Escopo de Atuação Principal |
 | :--- | :--- | :--- | :--- |

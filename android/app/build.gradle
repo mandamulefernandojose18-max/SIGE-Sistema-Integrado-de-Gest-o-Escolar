@@ -4,7 +4,7 @@ plugins {
     id 'com.android.application'
 }
 
-// A versão visível na loja é a do SIGE; o versionCode tem de subir em cada envio (nº da execução no GitHub)
+// A versão visível na loja é a do SIGEIMA; o versionCode tem de subir em cada envio (nº da execução no GitHub)
 def versaoSige = new JsonSlurper().parse(rootProject.file('../frontend/version.json'), 'UTF-8').version
 def codigoVersao = (System.getenv('SIGE_VERSION_CODE') ?: '1') as Integer
 // A chave de envio nunca está no repositório: chega por variáveis de ambiente (segredos do GitHub)

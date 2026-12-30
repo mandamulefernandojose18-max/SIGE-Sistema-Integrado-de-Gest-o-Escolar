@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Backup HORÁRIO (de 60 em 60 minutos) de TODOS os dados para o Google Drive.
+# SIGEIMA — Backup HORÁRIO (de 60 em 60 minutos) de TODOS os dados para o Google Drive.
 #
 #   bash scripts/backup-gdrive.sh            # faz o backup (é o que o cron chama, ao minuto 15 de cada hora)
 #   bash scripts/backup-gdrive.sh --testar   # confirma a ligação ao Drive e a cifra (não envia dados reais)

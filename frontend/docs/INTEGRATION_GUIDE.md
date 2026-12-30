@@ -1,4 +1,4 @@
-# Guia de Integração Frontend ↔ Backend — SIGE
+# Guia de Integração Frontend ↔ Backend — SIGEIMA
 
 ## 1. Configuração da URL Base da API (`js/config.js`)
 

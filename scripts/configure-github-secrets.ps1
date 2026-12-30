@@ -1,5 +1,5 @@
 # ==============================================================================
-# SIGE — Configurar GitHub Secrets e disparar Deploy Automático
+# SIGEIMA — Configurar GitHub Secrets e disparar Deploy Automático
 # Uso: .\scripts\configure-github-secrets.ps1 -VmIp "34.90.123.45" -VmUser "seu_utilizador"
 # ==============================================================================
 param(
@@ -29,7 +29,7 @@ $ErrorActionPreference = "Stop"
 
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "  SIGE — Configurar GitHub Secrets para Deploy Automático" -ForegroundColor Cyan
+Write-Host "  SIGEIMA — Configurar GitHub Secrets para Deploy Automático" -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
 

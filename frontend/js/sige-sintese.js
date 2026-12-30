@@ -1,4 +1,4 @@
-/* SIGE — Dashboard de cada portal: gráficos e resumo de todas as páginas do portal do utilizador.
+/* SIGEIMA — Dashboard de cada portal: gráficos e resumo de todas as páginas do portal do utilizador.
  *
  * Os cartões saem do próprio menu (MENUS_POR_PAINEL), por isso uma página nova aparece aqui sozinha; os números
  * vêm de GET /api/v1/dashboard/sintese/ (backend/apps/dashboard/sintese.py). Regra: skill `dashboard-portais`.

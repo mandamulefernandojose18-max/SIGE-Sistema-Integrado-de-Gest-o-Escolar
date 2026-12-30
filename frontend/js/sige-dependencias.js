@@ -1,4 +1,4 @@
-// SIGE — Dependências entre campos (orientação automática).
+// SIGEIMA — Dependências entre campos (orientação automática).
 // Regra: um campo que depende de outro (Classe → Secção → Turma → Disciplina...) não aceita interacção
 // enquanto o campo de que depende estiver vazio; em vez disso reorienta de imediato o utilizador:
 //   · «Seleccione primeiro a Classe.»  (o campo-pai fica em destaque e recebe o foco);

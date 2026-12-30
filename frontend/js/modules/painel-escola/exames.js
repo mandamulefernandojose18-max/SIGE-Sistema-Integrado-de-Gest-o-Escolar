@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - Módulo Exames | Pautas Oficiais de Exame (MEC / Moçambique)
+// SIGEIMA - Módulo Exames | Pautas Oficiais de Exame (MEC / Moçambique)
 // Modelagem e Cálculo Estrito: Dados reais das pautas de frequência,
 // lançamento de notas de 1ª e 2ª época, janela de parâmetros (pesos e nota mínima),
 // e integração com Certificados e Declarações.
@@ -413,7 +413,7 @@ function renderizarTabelaExamesHtml(d) {
       const temE2 = e2Val !== '' && !isNaN(Number(e2Val));
       const numE2 = temE2 ? Number(e2Val) : null;
 
-      // Regra Oficial SIGE: NUNCA pintar fundos, valores livres com notas negativas a vermelho e positivas a preto
+      // Regra Oficial SIGEIMA: NUNCA pintar fundos, valores livres com notas negativas a vermelho e positivas a preto
       const corTextoE1 = temE1 ? (numE1 >= 9.5 ? 'color: #000000; font-weight: bold;' : 'color: #dc2626; font-weight: bold;') : 'color: #000000;';
       const corTextoE2 = temE2 ? (numE2 >= 9.5 ? 'color: #000000; font-weight: bold;' : 'color: #dc2626; font-weight: bold;') : 'color: #000000;';
 

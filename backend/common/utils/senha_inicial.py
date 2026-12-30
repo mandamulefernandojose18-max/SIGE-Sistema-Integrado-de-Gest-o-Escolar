@@ -1,4 +1,4 @@
-"""Palavra-passe inicial (1.º acesso) dos utilizadores do SIGE.
+"""Palavra-passe inicial (1.º acesso) dos utilizadores do SIGEIMA.
 
 O utilizador entra com o código ``escola.ordem`` (ver ``codigo_utilizador``) e, enquanto não escolher a sua
 própria palavra-passe (``senha_redefinida=False``), com a senha inicial.

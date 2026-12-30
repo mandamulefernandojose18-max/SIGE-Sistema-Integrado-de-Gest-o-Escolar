@@ -1,5 +1,5 @@
 /**
- * SIGE - Direcção da Escola (ver, editar, adicionar membros).
+ * SIGEIMA - Direcção da Escola (ver, editar, adicionar membros).
  * Carregado por sigeCarregarDireccao() (app.js): nas Definições da escola e no modal Editar Escola do Super Admin.
  */
 // ==================== DIRECÇÃO DA ESCOLA (ver, editar, adicionar) ====================

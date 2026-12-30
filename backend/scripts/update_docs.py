@@ -1,5 +1,5 @@
 """
-Script de Geração e Atualização Automática de Documentação — SIGE Backend (DRF)
+Script de Geração e Atualização Automática de Documentação — SIGEIMA Backend (DRF)
 Executa a introspecção de rotas, modelos e schemas OpenAPI.
 """
 import os
@@ -20,7 +20,7 @@ from drf_spectacular.generators import SchemaGenerator
 import yaml
 
 def gerar_modelos_markdown():
-    output = ["# Catálogo de Modelos de Dados — SIGE (Django ORM)\n"]
+    output = ["# Catálogo de Modelos de Dados — SIGEIMA (Django ORM)\n"]
     output.append("> Gerado automaticamente via introspecção do Django ORM.\n\n---\n")
 
     app_configs = apps.get_app_configs()
@@ -81,7 +81,7 @@ def gerar_api_reference_markdown():
     api_rotas = [r for r in rotas if r['path'].startswith('/api/v1/') or r['path'].startswith('/health/')]
     api_rotas.sort(key=lambda x: x['path'])
 
-    output = ["# Referência Oficial de Endpoints da API — SIGE RESTful\n"]
+    output = ["# Referência Oficial de Endpoints da API — SIGEIMA RESTful\n"]
     output.append("> Gerado automaticamente via introspecção das URLs e ViewSets do Django REST Framework.\n")
     output.append(f"**Total de Rotas Registadas:** {len(api_rotas)}\n\n---\n")
     output.append("| Rota da API | Nome da Rota | Controlador / View | Autenticação / Tenant |")
@@ -98,7 +98,7 @@ def gerar_api_reference_markdown():
     print(f"[OK] Referência de endpoints gerada em: {target}")
 
 def atualizar_openapi_schema():
-    generator = SchemaGenerator(title="SIGE API", description="API RESTful SaaS Multi-Tenant")
+    generator = SchemaGenerator(title="SIGEIMA API", description="API RESTful SaaS Multi-Tenant")
     schema = generator.get_schema()
     schema_file = BASE_DIR / 'schema.yml'
     with open(schema_file, 'w', encoding='utf-8') as f:

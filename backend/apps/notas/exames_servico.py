@@ -1,5 +1,5 @@
 """
-SIGE — Calendário de Exames e formação automática de Júris.
+SIGEIMA — Calendário de Exames e formação automática de Júris.
 
 Regras (todas sobre dados reais, isoladas por escola):
   * Admitido ao exame: média de frequência (MT1..MT3) superior a 9,4 (regra oficial da pauta de exames).

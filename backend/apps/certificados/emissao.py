@@ -42,7 +42,7 @@ def registar_emissao(escola, aluno, user, aptidao):
             import os
             import uuid
             codigo = f'CERT-{uuid.uuid4().hex[:10].upper()}'
-            base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigesaas.duckdns.org').rstrip('/')
+            base = os.environ.get('SIGE_PUBLIC_URL', 'https://sigeima.duckdns.org').rstrip('/')
             cert = Certificado.objects.create(
                 escola=escola, aluno=aluno, tipo='CONCLUSAO', codigo_autenticidade=codigo,
                 qrcode_data=f'{base}/verificar-certificado.html?codigo={codigo}', emitido_por=nome)

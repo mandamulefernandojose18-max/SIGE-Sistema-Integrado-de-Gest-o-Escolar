@@ -1,5 +1,5 @@
 /**
- * SIGE - Calendário Escolar & Avaliações
+ * SIGEIMA - Calendário Escolar & Avaliações
  * Gestão de eventos lectivos, importação em lote por ficheiro (Excel/CSV) e documento oficial do calendário (PDF/Word).
  */
 

@@ -37,7 +37,7 @@ def criar(senha, destino=DESTINO):
 
     chave = rsa.generate_private_key(public_exponent=65537, key_size=4096)
     nome = x509.Name([
-        x509.NameAttribute(NameOID.COMMON_NAME, 'SIGE'),
+        x509.NameAttribute(NameOID.COMMON_NAME, 'SIGEIMA'),
         x509.NameAttribute(NameOID.COUNTRY_NAME, 'MZ'),
     ])
     agora = datetime.datetime.now(datetime.timezone.utc)

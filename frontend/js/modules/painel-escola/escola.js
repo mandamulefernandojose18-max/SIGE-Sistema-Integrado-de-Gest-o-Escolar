@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Carimbo digital (Definições & Logótipo).
+ * SIGEIMA - PAINEL-ESCOLA | Carimbo digital (Definições & Logótipo).
  * Também os logótipos/emblemas da instituição. Tema, fundo e gravação do formulário vivem só no js/app.js:
  * este ficheiro não pode redefinir essas funções (substituía as actuais ao abrir a página).
  */
@@ -7,7 +7,7 @@
 // Configuração (nível A/B/C, aspecto, imagem). A pergunta «com ou sem carimbo» é feita em cada emissão (app.js).
 const CARIMBO_AJUDA = {
   IMAGEM: 'Nível A: o carimbo aparece no documento. Não tem código nem verificação.',
-  SELO: 'Nível B: carimbo + código único + QR. Quem ler o QR confirma em sigesaas.duckdns.org que o documento foi emitido pela escola.',
+  SELO: 'Nível B: carimbo + código único + QR. Quem ler o QR confirma em sigeima.duckdns.org que o documento foi emitido pela escola.',
   ASSINATURA: 'Nível C: como o B, mais uma assinatura digital com a chave própria da escola; a página de verificação deteta qualquer adulteração do registo. Não substitui um certificado digital de entidade certificadora acreditada.'
 };
 let carimboImagemPendente = null; // data URI escolhido e ainda não guardado

@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ALUNO | Material Didáctico & Escolar
+ * SIGEIMA - PAINEL-ALUNO | Material Didáctico & Escolar
  * Ficheiro de código independente do menu: material-escolar.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

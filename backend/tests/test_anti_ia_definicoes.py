@@ -59,8 +59,8 @@ def test_instrucao_aparece_por_baixo_do_qr_mesmo_sem_fontes_no_sistema(monkeypat
     """No servidor (Docker slim) não há fontes TrueType: a legenda não pode desaparecer em silêncio."""
     from apps.ferramentas.services import anti_ai_service as svc
     monkeypatch.setattr(svc, '_FONTES_CANDIDATAS', {False: [], True: []})
-    com, razao_com = svc._png_qr_marca_agua('https://sigesaas.duckdns.org/ia/X/', {**DEFINICOES_PADRAO})
-    _, razao_sem = svc._png_qr_marca_agua('https://sigesaas.duckdns.org/ia/X/', {**DEFINICOES_PADRAO, 'legenda_qr': ''})
+    com, razao_com = svc._png_qr_marca_agua('https://sigeima.duckdns.org/ia/X/', {**DEFINICOES_PADRAO})
+    _, razao_sem = svc._png_qr_marca_agua('https://sigeima.duckdns.org/ia/X/', {**DEFINICOES_PADRAO, 'legenda_qr': ''})
     assert razao_com > razao_sem + 0.2  # há texto por baixo do QR
 
 
@@ -111,7 +111,7 @@ def test_previa_nao_grava_e_devolve_imagem_e_texto(duas_escolas):
     res = c.post(URL_PREVIA, {'qr_quantidade': 6, 'posicao': 'CABECALHO', 'texto_aviso': 'Leia {url}'}, format='json')
     assert res.status_code == 200
     dados = res.json()
-    assert dados['imagem'].startswith('data:image/png;base64,') and 'sigesaas.duckdns.org/ia/' in dados['texto_aviso']
+    assert dados['imagem'].startswith('data:image/png;base64,') and 'sigeima.duckdns.org/ia/' in dados['texto_aviso']
     assert ConfiguracaoAntiIA.objects.count() == 0
 
 
@@ -125,7 +125,7 @@ def test_posicoes_respeitam_a_quantidade_e_ficam_dentro_da_pagina(posicao, n):
 
 
 def test_codificacao_usa_as_definicoes():
-    url = 'https://sigesaas.duckdns.org/ia/ABC/'
+    url = 'https://sigeima.duckdns.org/ia/ABC/'
     # No PDF, o motor de selagem decide a posição e a quantidade dos QR; a escola controla o texto e a opacidade.
     cfg, _ = normalizar_definicoes({'texto_aviso': 'PARE {data} {url}'})
     custom, _ = codificar_ficheiro_no_lugar(_pdf(), 't.pdf', '30/11/2026', url=url, cfg=cfg)

@@ -1,5 +1,5 @@
 # =====================================================================
-# SIGE - ANÁLISE DE UMA PROVA ANTES DE A APLICAR (em memória; o texto nunca é guardado)
+# SIGEIMA - ANÁLISE DE UMA PROVA ANTES DE A APLICAR (em memória; o texto nunca é guardado)
 #  - dependência da turma: perguntas "genéricas" que uma IA resolve sem ter estado na aula
 #  - originalidade: perguntas que já existem na internet (pesquisa web opcional)
 # =====================================================================

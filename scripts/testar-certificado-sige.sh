@@ -104,7 +104,7 @@ preparar
 correr corrigir-renovacao > saida 2>&1
 confirmar "a correcção fica com um só certificado" [ "$(quantos)" -eq 1 ]
 confirmar "a correcção aponta a pasta servida" grep -qF "Le_Webroot='$P/frontend/dist'" "$A/${DOMINIO}_ecc/$DOMINIO.conf"
-confirmar "a correcção retira os outros nomes" grep -qF "Le_Alt='no'" "$A/${DOMINIO}_ecc/$DOMINIO.conf"
+confirmar "a correcção retira os outros nomes" grep -qF "Le_Alt='sigeima.duckdns.org'" "$A/${DOMINIO}_ecc/$DOMINIO.conf"
 confirmar "a correcção mantém o certificado" igual actual.crt "$P/certs/fullchain.pem"
 confirmar "o estado passa a configurado" grep -q 'Renovação automática: configurada' saida
 

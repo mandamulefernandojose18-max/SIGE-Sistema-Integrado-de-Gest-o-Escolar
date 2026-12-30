@@ -1,5 +1,5 @@
 /**
- * SIGE - Documentos de identificação e fotografia meio corpo (alunos, professores e funcionários).
+ * SIGEIMA - Documentos de identificação e fotografia meio corpo (alunos, professores e funcionários).
  *
  *   SigeId.bloco(prefixo, titular, id)   HTML do campo (titular: 'aluno' | 'professor' | 'funcionario' | 'eu')
  *   SigeId.montar(prefixo)               carrega a lista (depois de o HTML estar na página)

@@ -1,4 +1,4 @@
-// SIGE — envio e abertura de comprovativos de pagamento: têm de usar o token da sessão.
+// SIGEIMA — envio e abertura de comprovativos de pagamento: têm de usar o token da sessão.
 // Uso: node --test tests/comprovativos.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');

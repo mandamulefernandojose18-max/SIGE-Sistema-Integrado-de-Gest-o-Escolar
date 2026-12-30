@@ -1,4 +1,4 @@
-// SIGE - Auto-inscrição pública (página de entrada, sem sessão).
+// SIGEIMA - Auto-inscrição pública (página de entrada, sem sessão).
 // Filtros em cascata: Província → Distrito → Escola → Classe → Secção/Área. API: /api/v1/public/
 (function () {
   'use strict';

@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Corpo Docente
+ * SIGEIMA - PAINEL-ESCOLA | Corpo Docente
  * Ficheiro de código independente do menu: professores.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

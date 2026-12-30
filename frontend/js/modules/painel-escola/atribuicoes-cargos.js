@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Atribuição de Actividades aos Cargos Pedagógicos
+ * SIGEIMA - PAINEL-ESCOLA | Atribuição de Actividades aos Cargos Pedagógicos
  * Director de Turma, Director de Classe e Delegado da Disciplina.
  * Filtros em cascata (Cargo -> Classe -> Turma/Disciplina -> Professor); lista paginada (altura constante).
  */

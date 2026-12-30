@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Configuração ÚNICA do backup horário para o Google Drive (corre na VM, como root, num terminal).
+# SIGEIMA — Configuração ÚNICA do backup horário para o Google Drive (corre na VM, como root, num terminal).
 #
 #   bash scripts/configurar-backup-gdrive.sh                # primeira configuração
 #   bash scripts/configurar-backup-gdrive.sh --reautorizar  # só renova a autorização do Google (mantém a chave de cifra)

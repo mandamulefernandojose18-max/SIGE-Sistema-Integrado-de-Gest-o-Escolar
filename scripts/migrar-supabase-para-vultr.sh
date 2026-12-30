@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Migração única: base principal passa do Supabase para o PostgreSQL da
+# SIGEIMA — Migração única: base principal passa do Supabase para o PostgreSQL da
 # VM Vultr (contentor "postgres"); o Supabase fica como backup.
 #
 #   bash scripts/migrar-supabase-para-vultr.sh --ensaio   # só ensaia (base temporária, nada muda)

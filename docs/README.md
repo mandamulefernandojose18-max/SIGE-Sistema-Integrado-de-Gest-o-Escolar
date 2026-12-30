@@ -1,9 +1,9 @@
-# 📚 Central de Documentação do SIGE (v2.5.0)
+# 📚 Central de Documentação do SIGEIMA (v2.5.0)
 #> **Leitura obrigatória antes de gerar Excel ou PDF:** [REGRAS_EXCEL_E_PDF.md](REGRAS_EXCEL_E_PDF.md)
 
-## Sistema Integrado de Gestão Escolar — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
+## Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
-Bem-vindo à central oficial de documentação técnica, pedagógica, arquitetural e operacional do **SIGE**. Esta documentação foi elaborada para atender desenvolvedores, administradores de sistemas, diretores escolares, equipas pedagógicas e operadores de secretaria.
+Bem-vindo à central oficial de documentação técnica, pedagógica, arquitetural e operacional do **SIGEIMA**. Esta documentação foi elaborada para atender desenvolvedores, administradores de sistemas, diretores escolares, equipas pedagógicas e operadores de secretaria.
 
 ---
 
@@ -55,11 +55,11 @@ flowchart TD
 
 Em conformidade rigorosa com as diretrizes de governança do projeto, todos os acessos oficiais utilizam endereços canónicos protegidos por SSL/TLS:
 
-- **Aplicação Web Oficial:** [https://sigesaas.duckdns.org/](https://sigesaas.duckdns.org/)
-- **API REST Oficial (HTTPS):** [https://sigesaas.duckdns.org/api/v1/](https://sigesaas.duckdns.org/api/v1/)
-- **Documentação Interativa Swagger UI:** [https://sigesaas.duckdns.org/api/docs/](https://sigesaas.duckdns.org/api/docs/)
-- **Documentação Técnica ReDoc:** [https://sigesaas.duckdns.org/api/redoc/](https://sigesaas.duckdns.org/api/redoc/)
-- **Validador Público de Certificados (QR Code):** [https://sigesaas.duckdns.org/verificar-certificado.html](https://sigesaas.duckdns.org/verificar-certificado.html)
+- **Aplicação Web Oficial:** [https://sigeima.duckdns.org/](https://sigeima.duckdns.org/)
+- **API REST Oficial (HTTPS):** [https://sigeima.duckdns.org/api/v1/](https://sigeima.duckdns.org/api/v1/)
+- **Documentação Interativa Swagger UI:** [https://sigeima.duckdns.org/api/docs/](https://sigeima.duckdns.org/api/docs/)
+- **Documentação Técnica ReDoc:** [https://sigeima.duckdns.org/api/redoc/](https://sigeima.duckdns.org/api/redoc/)
+- **Validador Público de Certificados (QR Code):** [https://sigeima.duckdns.org/verificar-certificado.html](https://sigeima.duckdns.org/verificar-certificado.html)
 
 ---
 

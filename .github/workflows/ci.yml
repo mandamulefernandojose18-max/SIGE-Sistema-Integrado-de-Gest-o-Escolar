@@ -1,4 +1,4 @@
-name: SIGE CI/CD Pipeline
+name: SIGEIMA CI/CD Pipeline
 
 on:
   push:

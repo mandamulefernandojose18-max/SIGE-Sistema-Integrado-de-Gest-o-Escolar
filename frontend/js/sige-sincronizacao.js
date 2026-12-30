@@ -1,4 +1,4 @@
-/* SIGE — Indicador de sincronização (ícone ti-refresh na barra superior do painel).
+/* SIGEIMA — Indicador de sincronização (ícone ti-refresh na barra superior do painel).
  *
  * Quatro estados, ligados às chamadas reais à API (apiFetch em js/app.js) e à ligação à internet:
  *   a-actualizar  ti-refresh        (azul, a rodar)   há pedidos à API em curso
@@ -21,7 +21,7 @@
     'disponivel': {
       icone: 'ti-refresh',
       rotulo: 'Actualizar',
-      dica: 'Há uma nova versão do SIGE. Clique para actualizar.',
+      dica: 'Há uma nova versão do SIGEIMA. Clique para actualizar.',
       svg: REFRESH
     },
     'a-actualizar': {
@@ -184,7 +184,7 @@
 
   function iniciarActualizacaoVersao() {
     try { window.sessionStorage.setItem(CHAVE_VERSAO, buildActual()); } catch (e) { /* armazenamento bloqueado */ }
-    forcar('a-actualizar', 'A actualizar o SIGE para a nova versão…');
+    forcar('a-actualizar', 'A actualizar o SIGEIMA para a nova versão…');
   }
 
   function resultadoActualizacaoVersao() {
@@ -196,7 +196,7 @@
     if (de === null) return;
     var actual = buildActual();
     if (actual && actual !== de) {
-      forcar('concluido', 'O SIGE foi actualizado para a nova versão.');
+      forcar('concluido', 'O SIGEIMA foi actualizado para a nova versão.');
     } else {
       forcar('falhou', 'A actualização para a nova versão falhou. Clique para tentar de novo.', aplicarNovaVersao);
     }

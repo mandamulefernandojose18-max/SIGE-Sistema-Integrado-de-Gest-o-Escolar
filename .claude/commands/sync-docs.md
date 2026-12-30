@@ -1,8 +1,8 @@
 ---
-description: Sincroniza e audita a documentação do SIGE na pasta docs/ e nos manuais oficiais.
+description: Sincroniza e audita a documentação do SIGEIMA na pasta docs/ e nos manuais oficiais.
 ---
 
-# Sincronização de Documentação do SIGE
+# Sincronização de Documentação do SIGEIMA
 
 Regra mandatória: Qualquer alteração no código, rotas, regras de negócio ou telas deve ser refletida na documentação oficial em `docs/`.
 

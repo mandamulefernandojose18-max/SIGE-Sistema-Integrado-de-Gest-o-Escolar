@@ -4,23 +4,23 @@ Quem usa: **SuperAdmin**. Custo: zero (aplicação gratuita no telemóvel + a in
 
 ## Como funciona
 
-1. A escola paga a assinatura para a conta M-Pesa/e-Mola oficial da plataforma e **submete o comprovativo** no SIGE,
+1. A escola paga a assinatura para a conta M-Pesa/e-Mola oficial da plataforma e **submete o comprovativo** no SIGEIMA,
    indicando como *referência* o **código da transacção** que vem na SMS de confirmação.
-2. O telemóvel da plataforma recebe a SMS do M-Pesa/e-Mola e uma aplicação reencaminha-a para o SIGE.
-3. O SIGE lê o **valor** e o **código** da SMS. Só confirma o pagamento se existir um comprovativo *pendente* com
+2. O telemóvel da plataforma recebe a SMS do M-Pesa/e-Mola e uma aplicação reencaminha-a para o SIGEIMA.
+3. O SIGEIMA lê o **valor** e o **código** da SMS. Só confirma o pagamento se existir um comprovativo *pendente* com
    **o mesmo código e exactamente o mesmo valor**. Em qualquer dúvida, não confirma nada e fica para validação manual.
 
 O sistema **nunca cria pagamentos** a partir de SMS: só confirma comprovativos já submetidos pela escola.
 
-## Passo 1: criar o token (no SIGE)
+## Passo 1: criar o token (no SIGEIMA)
 
 1. Entre como SuperAdmin → **Assinaturas & Pagamentos** → botão **SMS automático**.
 2. Escreva um nome (ex.: *Telemóvel M-Pesa da sede*) e clique **Criar token**.
-3. **Copie o token agora**: só é mostrado uma vez (o SIGE guarda apenas uma impressão digital, não o valor).
+3. **Copie o token agora**: só é mostrado uma vez (o SIGEIMA guarda apenas uma impressão digital, não o valor).
 4. Anote também o endereço mostrado na janela:
 
 ```
-https://sigesaas.duckdns.org/api/v1/saas/webhook/sms/
+https://sigeima.duckdns.org/api/v1/saas/webhook/sms/
 ```
 
 ## Passo 2: configurar a aplicação no telemóvel (Android)
@@ -31,7 +31,7 @@ com a acção *HTTP Request*). Os nomes dos menus variam por aplicação e vers�
 
 | Campo | Valor |
 |---|---|
-| Endereço (URL) | `https://sigesaas.duckdns.org/api/v1/saas/webhook/sms/` |
+| Endereço (URL) | `https://sigeima.duckdns.org/api/v1/saas/webhook/sms/` |
 | Método | `POST` |
 | Cabeçalho 1 | `Content-Type: application/json` |
 | Cabeçalho 2 | `X-Webhook-Token: <o token copiado no passo 1>` |
@@ -53,13 +53,13 @@ Também é preciso:
 Envie um pedido de teste a partir do computador (PowerShell). Substitua `COLE_AQUI_O_TOKEN` pelo token:
 
 ```powershell
-curl.exe -X POST "https://sigesaas.duckdns.org/api/v1/saas/webhook/sms/" -H "Content-Type: application/json" -H "X-Webhook-Token: COLE_AQUI_O_TOKEN" -d "{\"message\": \"Confirmado PP261118.1023.A12345. Recebeu 3,000.00MT de 841234567 aos 18/11/26\"}"
+curl.exe -X POST "https://sigeima.duckdns.org/api/v1/saas/webhook/sms/" -H "Content-Type: application/json" -H "X-Webhook-Token: COLE_AQUI_O_TOKEN" -d "{\"message\": \"Confirmado PP261118.1023.A12345. Recebeu 3,000.00MT de 841234567 aos 18/11/26\"}"
 ```
 
 Para um teste completo: peça a uma escola (ou use uma escola de teste) para submeter um comprovativo com a referência
 `PP261118.1023.A12345` e o valor `3000.00`, e depois envie o pedido acima.
 
-## O que o SIGE responde
+## O que o SIGEIMA responde
 
 | `status` | Significado | O que fazer |
 |---|---|---|
@@ -75,7 +75,7 @@ Cada confirmação automática fica registada na ficha da instituição como **P
 
 ## Segurança
 
-- O token **só serve para este endereço**; não dá acesso a mais nada no SIGE.
+- O token **só serve para este endereço**; não dá acesso a mais nada no SIGEIMA.
 - Há um limite de 60 pedidos por minuto por origem e um máximo de 10 tokens activos.
 - **Telemóvel perdido ou token exposto?** Em *SMS automático*, clique **Revogar**: deixa de funcionar de imediato. Crie outro.
 - Não partilhe o token por mensagem ou e-mail; trate-o como uma palavra-passe.

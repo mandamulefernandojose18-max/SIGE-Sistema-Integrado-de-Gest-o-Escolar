@@ -1,5 +1,5 @@
 """
-Matriz de Permissões Oficial do SIGE conforme documento "Tarefas e Permissões".
+Matriz de Permissões Oficial do SIGEIMA conforme documento "Tarefas e Permissões".
 Legenda:
 V = ver
 C = criar

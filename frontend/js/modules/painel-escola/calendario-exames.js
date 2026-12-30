@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - CALENDÁRIO DOS EXAMES
+// SIGEIMA - CALENDÁRIO DOS EXAMES
 // Datas/horários por disciplina (1ª e 2ª chamada), formação automática de júris e lista de excluídos.
 // Filtros em cascata: Classe → Disciplina → Júri (altura constante, sem listas abertas de botões).
 // API: /api/v1/notas/calendario-exames  ·  /api/v1/notas/juris-exame

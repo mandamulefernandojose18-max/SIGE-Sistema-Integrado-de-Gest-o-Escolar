@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-FINANCEIRO | Dashboard Financeiro
+ * SIGEIMA - PAINEL-FINANCEIRO | Dashboard Financeiro
  * Ficheiro de código independente do menu: dashboard.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

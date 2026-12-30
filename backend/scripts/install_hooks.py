@@ -10,7 +10,7 @@ GIT_DIR = BASE_DIR / '.git' if (BASE_DIR / '.git').exists() else (BASE_DIR.paren
 HOOKS_DIR = GIT_DIR / 'hooks'
 
 HOOK_CONTENT = """#!/bin/sh
-# Git Hook: Atualização automática de documentação do Backend SIGE
+# Git Hook: Atualização automática de documentação do Backend SIGEIMA
 echo "[HOOK] Verificando alteracoes em modelos, rotas ou configuracoes..."
 
 CHANGED_FILES=$(git diff --cached --name-only | grep -E '^(apps/|config/|common/)')

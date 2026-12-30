@@ -1,4 +1,4 @@
-"""Código oficial de utilizador do SIGE.
+"""Código oficial de utilizador do SIGEIMA.
 
 Formato único para todos os utilizadores (alunos, professores, encarregados e funcionários):
 

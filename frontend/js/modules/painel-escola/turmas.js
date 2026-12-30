@@ -1,5 +1,5 @@
 ﻿/**
- * SIGE - PAINEL-ESCOLA | Turmas & Capacidade
+ * SIGEIMA - PAINEL-ESCOLA | Turmas & Capacidade
  * Ficheiro de código independente do menu: turmas.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

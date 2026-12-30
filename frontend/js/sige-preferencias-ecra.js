@@ -1,5 +1,5 @@
 /*
- * SIGE — Preferências de Ecrã (por utilizador/dispositivo)
+ * SIGEIMA — Preferências de Ecrã (por utilizador/dispositivo)
  *  1. Ajuste de Ecrã: escala do painel (Automático ou 110/100/90/85/80/75 %),
  *     para evitar o zoom manual do navegador.
  *  2. Aparência: modo Claro, Escuro ou igual ao Sistema.

@@ -1,4 +1,4 @@
-# Auditoria de segurança do SIGE — 17/12/2026
+# Auditoria de segurança do SIGEIMA — 17/12/2026
 
 **Âmbito:** backend Django/DRF, frontend SPA, Nginx, Docker/compose, scripts de deploy e backup, CI, dependências Python e a configuração de rede/SSH da VM de produção (verificação **só de leitura**).
 **Método:** revisão de código e de configuração, `pip-audit` sobre as dependências instaladas, verificação de leitura da VM. Não se fez teste de intrusão dinâmico contra o site em produção, nem se alterou nenhum dado.

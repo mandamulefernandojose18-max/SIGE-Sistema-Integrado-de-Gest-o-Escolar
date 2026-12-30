@@ -1,4 +1,4 @@
-# Catálogo de Telas e Módulos — SIGE Frontend (SPA)
+# Catálogo de Telas e Módulos — SIGEIMA Frontend (SPA)
 
 > Documento gerado automaticamente via introspecção do `index.html` e `js/app.js`.
 

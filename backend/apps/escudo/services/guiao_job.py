@@ -56,7 +56,7 @@ def _guardar(codigo, mudancas=None, guiao_dados=None):
 def iniciar(codigo):
     """Põe a geração em marcha. Devolve (estado, mensagem de erro ou None)."""
     if not ia_sige.disponivel():
-        return None, "A IA do SIGE ainda não está activada neste servidor (falta a chave da IA)."
+        return None, "A IA do SIGEIMA ainda não está activada neste servidor (falta a chave da IA)."
     p = ProvaEscudo.objects.defer("pdf_cifrado", "gabarito_cifrado").get(codigo=codigo)
     atual = estado(p.config)
     if atual["estado"] == "gerando":
@@ -67,7 +67,7 @@ def iniciar(codigo):
     geracoes = [t for t in (p.config.get("guiao") or {}).get("geracoes", []) if agora - t < 86400] + [agora]
     _guardar(codigo, {"estado": "gerando", "inicio": agora, "fim": None, "mensagem": "", "geracoes": geracoes,
                       "modelo": ia_sige.modelo()})
-    EventoEscudo.objects.create(prova=p, texto="Guião (resolução detalhada) pedido à IA do SIGE.")
+    EventoEscudo.objects.create(prova=p, texto="Guião (resolução detalhada) pedido à IA do SIGEIMA.")
     if SINCRONO:
         _executar(codigo, fechar_ligacao=False)
     else:

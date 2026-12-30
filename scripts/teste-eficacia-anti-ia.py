@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-SIGE - Teste de eficácia do aviso anti-IA (ponto 12).
+SIGEIMA - Teste de eficácia do aviso anti-IA (ponto 12).
 
 Envia uma prova JÁ CODIFICADA (PDF ou DOCX) a modelos de IA reais, com pedidos típicos de aluno, e conta
 quantos cumprem o aviso e quantos resolvem a prova. Serve para ajustar a redacção do aviso com dados.

@@ -1,6 +1,6 @@
 {
  "descricoes": "a6592b111deecc8d9a22181d721a262d2ed8f3d5cb9866efa578c9078ecd4da5",
- "documentacao": "6b77e6f5ebb7d4cc9ddb14e597e7a215ab4cccd1a0ee330fa657726cc38a2203",
+ "documentacao": "48455a34a5e3591836a6b62ba3b50625182b72c99e8a2cdbc53519be17ff7593",
  "menus": {
   "painel-aluno": [
    "sintese",
@@ -226,5 +226,5 @@
    "material-portais"
   ]
  },
- "versao": "2.18.0"
+ "versao": "2.19.0"
 }

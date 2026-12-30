@@ -17,7 +17,7 @@ def _origens_e_hosts():
 
 def test_allowed_hosts_sem_wildcard():
     assert '*' not in settings.ALLOWED_HOSTS
-    assert 'sigesaas.duckdns.org' in settings.ALLOWED_HOSTS
+    assert 'sigeima.duckdns.org' in settings.ALLOWED_HOSTS
 
 
 def test_sem_ips_nem_dominios_derivados_de_ip():

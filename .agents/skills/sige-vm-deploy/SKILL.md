@@ -1,12 +1,12 @@
 ---
 name: sige-vm-deploy
 description: >-
-  Guia operacional e automação completa para configurar, atualizar, gerenciar e realizar deploy do SIGE (Sistema Integrado de Gestão Escolar) na VM da Google Cloud ou qualquer VPS Ubuntu/Debian. Ative esta skill sempre que o usuário pedir para configurar a VM, fazer deploy, checar o status da VM na nuvem, atualizar serviços na VM, rodar migrações remotas ou configurar chaves SSH e segredos de CI/CD.
+  Guia operacional e automação completa para configurar, atualizar, gerenciar e realizar deploy do SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica) na VM da Google Cloud ou qualquer VPS Ubuntu/Debian. Ative esta skill sempre que o usuário pedir para configurar a VM, fazer deploy, checar o status da VM na nuvem, atualizar serviços na VM, rodar migrações remotas ou configurar chaves SSH e segredos de CI/CD.
 ---
 
-# 🚀 SIGE — Skill de Deploy e Gestão da VM Google Cloud
+# 🚀 SIGEIMA — Skill de Deploy e Gestão da VM Google Cloud
 
-Esta skill reúne todos os parâmetros de infraestrutura, comandos, scripts e passos operacionais para provisionar, configurar e atualizar a Máquina Virtual (VM) de produção do **SIGE** no Google Cloud Compute Engine ou qualquer VPS Linux.
+Esta skill reúne todos os parâmetros de infraestrutura, comandos, scripts e passos operacionais para provisionar, configurar e atualizar a Máquina Virtual (VM) de produção do **SIGEIMA** no Google Cloud Compute Engine ou qualquer VPS Linux.
 
 ---
 
@@ -28,7 +28,7 @@ Esta skill reúne todos os parâmetros de infraestrutura, comandos, scripts e pa
 
 ## 🗄️ Base de Dados de Produção (Supabase)
 
-O SIGE utiliza Supabase PostgreSQL em produção. A VM **não precisa** rodar um banco PostgreSQL pesado localmente se estiver conectada ao Supabase:
+O SIGEIMA utiliza Supabase PostgreSQL em produção. A VM **não precisa** rodar um banco PostgreSQL pesado localmente se estiver conectada ao Supabase:
 
 ```env
 DATABASE_URL=postgresql://postgres:SENHA_DA_BASE_DE_DADOS@db.pkokhrdsffwqsmscirrl.supabase.co:5432/postgres
@@ -53,7 +53,7 @@ Conecte-se à VM e rode o script unificado de configuração:
 # Conectar via SSH:
 ssh -i ~/.ssh/sige_vm_key <USER>@<IP_DA_VM>
 
-# Executar setup (instala Docker, Docker Compose, Git, Firewall e clona o SIGE):
+# Executar setup (instala Docker, Docker Compose, Git, Firewall e clona o SIGEIMA):
 curl -fsSL https://raw.githubusercontent.com/mandamulefernandojose18-max/SIGE-Sistema-Integrado-de-Gest-o-Escolar/main/scripts/setup-vm.sh | bash
 ```
 

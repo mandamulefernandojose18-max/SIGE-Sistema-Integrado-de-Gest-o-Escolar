@@ -1105,7 +1105,7 @@ def colunas_pauta_exames(dados):
 
 def consolidar_pauta_exames(turma, ano_letivo=None):
     """
-    Gera a Pauta Oficial de Exames do SIGE estruturada fielmente ao modelo do MEC:
+    Gera a Pauta Oficial de Exames do SIGEIMA estruturada fielmente ao modelo do MEC:
     - Disciplinas e Médias de Proveniência (Frequência) extraídas diretamente das pautas de frequência (reais, não fictícias).
     - Sub-colunas para disciplinas com exame: Frequência (Proven.), Exame 1ª, Exame 2ª, Média da Disciplina.
     - Coluna única para disciplinas sem exame: Frequência.

@@ -61,9 +61,9 @@ def enviar_aviso(prova_codigo):
              f"Isto acontece quando a folha, a fotografia ou a captura do ecrã com o QR é lida por um telemóvel.\n\n"
              + "\n".join(_linha(l) for l in pendentes[:20])
              + (f"\n... e mais {len(pendentes) - 20} leituras." if len(pendentes) > 20 else "")
-             + "\n\nO SIGE não identifica a pessoa: mostra o aparelho e, se ela autorizou, o local aproximado. "
+             + "\n\nO SIGEIMA não identifica a pessoa: mostra o aparelho e, se ela autorizou, o local aproximado. "
                "Vê o histórico em Provas Anti-IA > a prova > Leituras. Para deixar de receber estes avisos, desliga-os em Gerir.\n")
-    send_mail(f"[SIGE] Código da prova {prova.codigo} lido durante a protecção", corpo, None, [destino], fail_silently=False)
+    send_mail(f"[SIGEIMA] Código da prova {prova.codigo} lido durante a protecção", corpo, None, [destino], fail_silently=False)
     LeituraEscudo.objects.filter(pk__in=[l.pk for l in pendentes]).update(notificada=True)
     return len(pendentes)
 

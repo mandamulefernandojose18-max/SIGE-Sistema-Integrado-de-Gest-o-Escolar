@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verificação de Guia de Transferência — SIGE</title>
+  <title>Verificação de Guia de Transferência — SIGEIMA</title>
   <script>
-    if (window.location.hostname !== 'sigesaas.duckdns.org' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-      window.location.replace('https://sigesaas.duckdns.org' + window.location.pathname + window.location.search);
+    if (window.location.hostname !== 'sigeima.duckdns.org' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      window.location.replace('https://sigeima.duckdns.org' + window.location.pathname + window.location.search);
     }
   </script>
   <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
@@ -36,9 +36,9 @@
         <tr><th class="bg-light">Aprovado em</th><td id="dData"></td></tr>
       </tbody>
     </table>
-    <div class="text-center mt-3"><a href="https://sigesaas.duckdns.org/" class="btn btn-outline-secondary btn-sm">Ir para o Portal SIGE</a></div>
+    <div class="text-center mt-3"><a href="https://sigeima.duckdns.org/" class="btn btn-outline-secondary btn-sm">Ir para o Portal SIGEIMA</a></div>
   </div>
-  <div class="bg-light text-center py-3 text-muted small border-top">SIGE — Sistema Integrado de Gestão Escolar • República de Moçambique</div>
+  <div class="bg-light text-center py-3 text-muted small border-top">SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica • República de Moçambique</div>
 </div>
 <script>
   (async function () {
@@ -56,14 +56,14 @@
       const d = j.data;
       topo.className = 'topo ok'; icone.className = 'bi bi-patch-check-fill display-4';
       document.getElementById('titulo').textContent = 'Documento autêntico';
-      document.getElementById('descricao').textContent = 'Emitido pelo SIGE e aprovado pela Direcção da escola.';
+      document.getElementById('descricao').textContent = 'Emitido pelo SIGEIMA e aprovado pela Direcção da escola.';
       document.getElementById('dTipo').textContent = d.tipo;
       document.getElementById('dNumero').textContent = d.numero;
       document.getElementById('dEscola').textContent = d.escola;
       document.getElementById('dAluno').textContent = d.aluno;
       document.getElementById('dData').textContent = d.data_aprovacao ? d.data_aprovacao.split('-').reverse().join('/') : '-';
       document.getElementById('dados').classList.remove('d-none');
-    } catch (e) { falha('Erro de ligação', 'Não foi possível contactar o servidor SIGE.'); }
+    } catch (e) { falha('Erro de ligação', 'Não foi possível contactar o servidor SIGEIMA.'); }
   })();
 </script>
 </body>

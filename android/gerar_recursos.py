@@ -1,4 +1,4 @@
-"""Gera os ícones e a imagem de arranque da aplicação Android a partir do logótipo do SIGE.
+"""Gera os ícones e a imagem de arranque da aplicação Android a partir do logótipo do SIGEIMA.
 
 Uso (precisa do Pillow, já presente no ambiente do backend):
     python android/gerar_recursos.py

@@ -18,7 +18,7 @@ def main():
     if achados:
         print(
             "BLOQUEADO: endereco IP detectado (" + ", ".join(achados) + "). "
-            "O CLAUDE.md proibe expor IPs; usa https://sigesaas.duckdns.org/ .",
+            "O CLAUDE.md proibe expor IPs; usa https://sigeima.duckdns.org/ .",
             file=sys.stderr,
         )
         return 2

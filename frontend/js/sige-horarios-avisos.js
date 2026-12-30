@@ -1,5 +1,5 @@
 /**
- * SIGE — «O horário foi actualizado»: faixa no topo e número no menu, em todos os portais afectados,
+ * SIGEIMA — «O horário foi actualizado»: faixa no topo e número no menu, em todos os portais afectados,
  * até a pessoa abrir a página do horário.
  */
 (function () {

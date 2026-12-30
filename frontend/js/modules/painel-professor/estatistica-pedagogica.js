@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-PROFESSOR | Estatística do Aproveitamento Pedagógico
+ * SIGEIMA - PAINEL-PROFESSOR | Estatística do Aproveitamento Pedagógico
  * - «As minhas disciplinas»: por disciplina que lecciona, por trimestre e turma (preenche o mapa do Delegado).
  * - «Mapa do Director de Classe»: aproveitamento de cada turma da classe (PDF e Excel).
  * - «Mapa do Delegado de Disciplina»: todos os professores da disciplina, com detalhe de cada um (PDF e Excel).

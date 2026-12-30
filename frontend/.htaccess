@@ -1,7 +1,7 @@
 # ==============================================================================
-# SIGE — .htaccess do FRONTEND (Apache 2.4 + mod_rewrite, mod_headers, mod_authz_core, mod_deflate, mod_expires)
+# SIGEIMA — .htaccess do FRONTEND (Apache 2.4 + mod_rewrite, mod_headers, mod_authz_core, mod_deflate, mod_expires)
 #
-# Nota: em produção o SIGE corre em Nginx (frontend/nginx.conf), que IGNORA este ficheiro e aplica as mesmas regras
+# Nota: em produção o SIGEIMA corre em Nginx (frontend/nginx.conf), que IGNORA este ficheiro e aplica as mesmas regras
 # ("trancar" ficheiros, cabeçalhos, páginas de erro). Este .htaccess protege o mesmo conteúdo se o frontend for alguma
 # vez servido por Apache (alojamento partilhado, cPanel, etc.).
 # ==============================================================================
@@ -17,7 +17,7 @@ ServerSignature Off
 DirectoryIndex index.html
 AddDefaultCharset UTF-8
 
-# ---------------------------------------------------------------- páginas de erro do SIGE
+# ---------------------------------------------------------------- páginas de erro do SIGEIMA
 ErrorDocument 400 /400.html
 ErrorDocument 401 /403.html
 ErrorDocument 403 /403.html
@@ -54,7 +54,7 @@ ErrorDocument 504 /503.html
     # HTTPS obrigatório e domínio oficial (nunca expõe IP nem outros nomes)
     RewriteCond %{HTTPS} !=on [OR]
     RewriteCond %{HTTP_HOST} !^sigesaas\.duckdns\.org$ [NC]
-    RewriteRule ^ https://sigesaas.duckdns.org%{REQUEST_URI} [R=301,L]
+    RewriteRule ^ https://sigeima.duckdns.org%{REQUEST_URI} [R=301,L]
 
     # Rotas limpas: /login e /<perfil>/<página> (painel)
     RewriteRule ^login/?$ /login.html [L]

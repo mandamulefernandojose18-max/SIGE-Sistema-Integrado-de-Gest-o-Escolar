@@ -1,4 +1,4 @@
-# Dockerfile para o Frontend SPA SIGE (Nginx Alpine)
+# Dockerfile para o Frontend SPA SIGEIMA (Nginx Alpine)
 FROM nginx:alpine
 
 # Remove configuração padrão do Nginx

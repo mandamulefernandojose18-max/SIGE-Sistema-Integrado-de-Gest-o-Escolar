@@ -1,5 +1,5 @@
 """
-Pacotes de funcionalidades do SIGE (Essencial, Pedagógico, Completo).
+Pacotes de funcionalidades do SIGEIMA (Essencial, Pedagógico, Completo).
 
 - Catálogo de funcionalidades (chave -> rótulo/descrição) usado na matriz do SuperAdmin e no menu das escolas.
 - Mapeamento de prefixos da API para a funcionalidade que os protege (aplicado por middleware).

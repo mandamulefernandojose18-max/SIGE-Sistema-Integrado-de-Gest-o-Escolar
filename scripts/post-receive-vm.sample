@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Git Hook: post-receive para Servidor / VM
+# SIGEIMA — Git Hook: post-receive para Servidor / VM
 # Localização recomendada na VM: /var/repo/sige.git/hooks/post-receive
 # ==============================================================================
 set -eo pipefail

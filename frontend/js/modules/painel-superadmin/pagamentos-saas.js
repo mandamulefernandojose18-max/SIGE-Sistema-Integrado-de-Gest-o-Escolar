@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - PAINEL-SUPERADMIN | Módulo de Controlo de Assinaturas e Pagamentos SaaS
+// SIGEIMA - PAINEL-SUPERADMIN | Módulo de Controlo de Assinaturas e Pagamentos SaaS
 // =====================================================================
 
 var listaAssinaturasCache = [];
@@ -90,7 +90,7 @@ function dadosRelatorioPagamentosSaas() {
   const rotuloEstado = e => String(e || '-').replace(/_/g, ' ').toUpperCase();
   return {
     titulo: 'Relatório de Pagamentos & Assinaturas SaaS',
-    subtitulo: 'SIGE Cloud Multi-tenant',
+    subtitulo: 'SIGEIMA Cloud Multi-tenant',
     orientacao: 'landscape',
     cabecalhos: ['Instituição', 'Plano', 'Periodicidade', 'Próxima Fatura', 'Estado'],
     linhas: lista.map(a => [

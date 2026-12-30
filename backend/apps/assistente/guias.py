@@ -1,5 +1,5 @@
 """
-Guias "como se faz" por módulo do SIGE. Texto fiel a docs/MANUAL_DE_MODULOS_E_OPERACAO.md e
+Guias "como se faz" por módulo do SIGEIMA. Texto fiel a docs/MANUAL_DE_MODULOS_E_OPERACAO.md e
 docs/DOCUMENTACAO_COMPLETA_DO_SISTEMA.md. Quando a documentação mudar, actualizar também aqui.
 
 Cada guia: id, chaves (palavras-chave já normalizadas, com espaço à volta), texto, destino (id do ecrã do menu) e rótulo do atalho.
@@ -20,7 +20,7 @@ GUIAS = [
      'texto': 'No computador o menu lateral fica retraído, só com ícones. Aproxime o cursor do menu para o expandir e mostrar os nomes; ao afastar o cursor, volta a retrair. No telemóvel abre e fecha pelo botão do menu. A cor de cada ícone indica a família: azul para gestão, violeta para organização pedagógica, verde para notas e resultados, laranja para exames e provas, turquesa para alunos e secretaria, amarelo para finanças e rosa para comunicação. No menu retraído, um ponto vermelho num ícone indica pendentes (homologação ou alertas).'},
     {'id': 'sistema_manutencao', 'destino': None,
      'chaves': [' em manutencao', ' manutencao', ' 404', ' not found', ' pagina nao encontrada', ' sistema indisponivel', ' nao abre o sistema', ' site em baixo'],
-     'texto': 'Se aparecer a mensagem «O sistema está temporariamente em manutenção para melhorias e atualizações», o SIGE está a ser actualizado. '
+     'texto': 'Se aparecer a mensagem «O sistema está temporariamente em manutenção para melhorias e atualizações», o SIGEIMA está a ser actualizado. '
               'Os seus dados estão seguros. Aguarde alguns minutos e carregue em Tentar novamente (ou actualize a página). Se passar muito tempo, contacte o suporte.'},
     {'id': 'lixeira', 'destino': None,
      'chaves': [' lixeira', ' recuperar', ' restaurar', ' apaguei', ' apagado sem querer', ' eliminei sem querer', ' desfazer eliminacao'],
@@ -170,7 +170,7 @@ GUIAS = [
     {'id': 'modelos_documentos', 'destino': 'impressao', 'rotulo': 'Abrir a Central de Impressão',
      'chaves': [' importar modelo', ' modelo importado', ' modelo automatico', ' modelo de documento', ' modelos de documentos', ' modelo de recibo', ' modelo do recibo',
                 ' modelo da ficha', ' modelo de matricula', ' modelo de certificado', ' modelo de declaracao', ' boletim de matricula', ' o nosso modelo', ' modelo da escola'],
-     'texto': 'O Boletim de Matrícula sai numa única página, com o Tipo de Deficiência, se o aluno é repetente (e então só as disciplinas que vai frequentar) e a fotografia meio corpo quando existe; termina, depois das assinaturas, com a data e a hora em que foi processado; no cabeçalho saem o NUIT, o telefone, o email e a localização da escola; as assinaturas são as do Aluno/Encarregado, do Chefe da Secretaria e do Director, e por baixo do traço saem os nomes registados do Chefe da Secretaria e do Director. No recibo sai, do mesmo modo, o nome do Chefe da Secretaria. Ele, a Ficha do Aluno, o Recibo, a Declaração e o Certificado têm duas possibilidades: Automático (o modelo do SIGE) ou Importado (o ficheiro Word ou PDF da própria escola). '
+     'texto': 'O Boletim de Matrícula sai numa única página, com o Tipo de Deficiência, se o aluno é repetente (e então só as disciplinas que vai frequentar) e a fotografia meio corpo quando existe; termina, depois das assinaturas, com a data e a hora em que foi processado; no cabeçalho saem o NUIT, o telefone, o email e a localização da escola; as assinaturas são as do Aluno/Encarregado, do Chefe da Secretaria e do Director, e por baixo do traço saem os nomes registados do Chefe da Secretaria e do Director. No recibo sai, do mesmo modo, o nome do Chefe da Secretaria. Ele, a Ficha do Aluno, o Recibo, a Declaração e o Certificado têm duas possibilidades: Automático (o modelo do SIGEIMA) ou Importado (o ficheiro Word ou PDF da própria escola). '
               'O botão Modelos está na Central de Impressão, em Alunos & Matrículas, em Certificados & Declarações e em Propinas (Modelo do recibo). Gerem-no a Direcção e a Secretaria; o Financeiro só o do recibo. '
               'Ao importar (até 5 MB), o sistema detecta os campos e fica logo configurado: mostra o que reconheceu e o que não reconheceu. Reconhece marcadores como {{nome_completo}} ou «Nome do pai», '
               'etiquetas seguidas de espaço em branco (Nome: ____), tabelas com a célula ao lado vazia, campos de formulário PDF e a tabela das disciplinas. '
@@ -306,6 +306,11 @@ GUIAS = [
     {'id': 'material', 'destino': 'material-escolar', 'rotulo': 'Abrir Material Escolar',
      'chaves': [' carregar material', ' publicar material', ' biblioteca digital', ' manual escolar'],
      'texto': 'A Biblioteca Digital de Material Escolar guarda manuais, fichas e planos organizados por classe. Aceita ficheiros até 15 MB (PDF, DOCX, XLSX, PPTX, imagens) ou ligações externas, com permissões por perfil.'},
+    {'id': 'nome_endereco', 'destino': 'dashboard', 'rotulo': 'Abrir o Início',
+     'chaves': [' sigeima', ' novo nome', ' mudou de nome', ' novo endereco', ' endereco do sistema', ' sigesaas'],
+     'texto': 'O sistema chama-se SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica. '
+              'O endereço oficial é https://sigeima.duckdns.org/. O endereço anterior continua a funcionar, por isso os códigos QR já impressos continuam válidos; '
+              'para usar o novo endereço abra-o no navegador, inicie a sessão e volte a instalar a aplicação.'},
     {'id': 'justificar_falta', 'destino': 'presencas', 'rotulo': 'Abrir Presenças dos Alunos',
      'chaves': [' justificar falta', ' justificar uma falta', ' justificacao de falta', ' pedir justificacao', ' anular justificacao'],
      'texto': 'Cada falta vale 1 (aula simples) ou 2 (aula dupla). O aluno ou encarregado pode pedir a justificação de uma falta injustificada; quem decide é a secretaria/direcção, indicando disciplina, trimestre, '
@@ -578,7 +583,7 @@ GUIAS = [
               'Só o Super Administrador tem acesso: é ele que os entrega e explica aos utilizadores. A documentação completa é reservada e deve ser revista antes de ser entregue.'},
     {'id': 'assistente_guia', 'destino': 'assistente', 'rotulo': 'Abrir o Assistente',
      'chaves': [' o que sabes', ' o que podes', ' ajuda ', ' como funcionas', ' para que serves'],
-     'texto': 'Sou o assistente do SIGE. Respondo (só em leitura) com dados reais da escola e com os guias dos módulos. Pergunte, por exemplo, por faltas, notas, propinas, horário, calendário, exames, transferências, '
+     'texto': 'Sou o assistente do SIGEIMA. Respondo (só em leitura) com dados reais da escola e com os guias dos módulos. Pergunte, por exemplo, por faltas, notas, propinas, horário, calendário, exames, transferências, '
               'ou "como lanço as notas?". Conheço as páginas do seu painel: pergunte "que páginas tem este painel?", "o que faz esta página?", "que campos tem…?" ou "onde está o botão…?". '
               'Para dados de um aluno, escolha-o primeiro. Se eu não souber, diga-me que a resposta não ajudou.'},
 ]

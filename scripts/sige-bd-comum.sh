@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Funções comuns da base de dados (Vultr principal + Supabase backup)
+# SIGEIMA — Funções comuns da base de dados (Vultr principal + Supabase backup)
 # Usado por scripts/migrar-supabase-para-vultr.sh e scripts/backup-supabase.sh.
 # Nunca imprime o conteúdo do .env nem senhas.
 # ==============================================================================

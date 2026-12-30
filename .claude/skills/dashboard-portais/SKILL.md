@@ -1,6 +1,6 @@
 ---
 name: dashboard-portais
-description: Usar SEMPRE que se acrescentar, alterar, renomear, mover ou retirar uma funcionalidade, página, menu, perfil ou portal do SIGE (MENUS_POR_PAINEL, pages/, js/modules/, rotas, novas APIs com dados próprios). Obriga a actualizar na mesma alteração o dashboard / Síntese de cada portal afectado. Regra inquebrável, verificada por teste que bloqueia o deploy.
+description: Usar SEMPRE que se acrescentar, alterar, renomear, mover ou retirar uma funcionalidade, página, menu, perfil ou portal do SIGEIMA (MENUS_POR_PAINEL, pages/, js/modules/, rotas, novas APIs com dados próprios). Obriga a actualizar na mesma alteração o dashboard / Síntese de cada portal afectado. Regra inquebrável, verificada por teste que bloqueia o deploy.
 ---
 
 # Dashboard de cada portal (ids internos: `sintese`)

@@ -1,5 +1,5 @@
 ﻿/**
- * SIGE - PAINEL-ESCOLA | Mensalidades & Propinas
+ * SIGEIMA - PAINEL-ESCOLA | Mensalidades & Propinas
  * Ficheiro de código independente do menu: pagamentos.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

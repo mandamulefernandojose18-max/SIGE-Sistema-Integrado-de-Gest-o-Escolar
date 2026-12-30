@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Gatilho Local de Git Push e Deploy Automático na VM (Bash)
+# SIGEIMA — Gatilho Local de Git Push e Deploy Automático na VM (Bash)
 # ==============================================================================
 
 set -eo pipefail
@@ -17,7 +17,7 @@ BRANCH="${2:-$(git branch --show-current)}"
 REMOTE="${3:-origin}"
 
 echo -e "${CYAN}======================================================================${NC}"
-echo -e "${CYAN}   🚀 SIGE — Gatilho de Push e Deploy Automático na VM (Bash CLI)    ${NC}"
+echo -e "${CYAN}   🚀 SIGEIMA — Gatilho de Push e Deploy Automático na VM (Bash CLI)    ${NC}"
 echo -e "${CYAN}======================================================================${NC}"
 
 if [ -z "${BRANCH}" ]; then
@@ -37,7 +37,7 @@ if [ -n "$(git status --porcelain)" ]; then
         if [ -n "${USER_MSG}" ]; then
             COMMIT_MSG="${USER_MSG}"
         else
-            COMMIT_MSG="feat: deploy automatico SIGE [$(date '+%Y-%m-%d %H:%M')]"
+            COMMIT_MSG="feat: deploy automatico SIGEIMA [$(date '+%Y-%m-%d %H:%M')]"
         fi
     fi
 

@@ -3,13 +3,13 @@ name: modelo-correccao-prova
 description: Usar SEMPRE que se criar, alterar, rever ou testar a folha de resposta corrigida (vistos, círculos, acertos, nota, assinatura), o PDF das provas corrigidas, a lista de notas da avaliação ou a correcção automática de provas. Obriga a consultar o modelo oficial do professor e a respeitar a sua aparência e a rapidez exigida.
 ---
 
-# Modelo obrigatório da correcção de provas (SIGE)
+# Modelo obrigatório da correcção de provas (SIGEIMA)
 
 O professor definiu **um modelo único e obrigatório** de como uma prova corrigida tem de ficar. Não se inventa outro
 estilo. Antes de tocar em qualquer código de correcção, **abrir e olhar para o modelo**:
 
 - Modelo (PDF digitalizado, uma folha corrigida à mão): `docs/modelos/Modelo_de_correccao_da_prova.pdf`
-- Folha digitalizada de teste (16 folhas reais, 40 perguntas, 4 alternativas): `D:\8 SIGE Seguranca System\Testes AT Fisica 11a Classe-Turma 12.pdf` (fora do repositório; só existe na máquina do professor)
+- Folha digitalizada de teste (16 folhas reais, 40 perguntas, 4 alternativas): `D:\8 SIGEIMA Seguranca System\Testes AT Fisica 11a Classe-Turma 12.pdf` (fora do repositório; só existe na máquina do professor)
 - Código: `backend/apps/notas/omr_servico.py` → `anotar_folha` (+ `_circulo_a_mao`, `_visto_a_mao`, `_textos_pil`)
 - Endpoints: `backend/apps/notas/views_omr.py` (`leitura-omr`, `confirmar-omr`, `folhas-pendentes`), `views_correcao.py` (`folhas-corrigidas`, `lista-notas`)
 

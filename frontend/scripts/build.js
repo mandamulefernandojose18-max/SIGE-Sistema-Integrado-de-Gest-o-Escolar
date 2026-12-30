@@ -1,4 +1,4 @@
-// SIGE — Build do frontend: copia o site para dist/ e minifica todo o JavaScript proprio.
+// SIGEIMA — Build do frontend: copia o site para dist/ e minifica todo o JavaScript proprio.
 // Uso: npm run build   (o Nginx de producao serve frontend/dist)
 // O codigo-fonte em js/ mantem-se legivel para desenvolvimento; so o dist/ e minificado
 // (sem comentarios, sem source maps, identificadores locais encurtados).

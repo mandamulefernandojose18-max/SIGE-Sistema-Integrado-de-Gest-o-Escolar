@@ -54,7 +54,7 @@ def test_docx_tipografia_padrao():
     doc = docx.Document()
     configurar_secao_pagina(doc)
     p = doc.add_paragraph()
-    r = p.add_run("Texto de Teste Oficial SIGE")
+    r = p.add_run("Texto de Teste Oficial SIGEIMA")
     aplicar_fonte_times(r, pt_size=8)  # tenta forçar tamanho diferente
 
     tbl = doc.add_table(rows=1, cols=1)

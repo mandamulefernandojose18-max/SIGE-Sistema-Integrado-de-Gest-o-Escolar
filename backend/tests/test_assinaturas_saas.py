@@ -351,7 +351,7 @@ class TestAssinaturasSaaS:
         self.client.force_authenticate(user=self.superadmin)
         res_salvar = self.client.post('/api/v1/saas/coordenadas/', {
             'mpesa_numero': '841112233',
-            'mpesa_titular': 'SIGE Oficial',
+            'mpesa_titular': 'SIGEIMA Oficial',
             'bim_conta': '555444333',
             'nuit_entidade': '999111222'
         }, format='json')

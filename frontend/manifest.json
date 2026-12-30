@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "SIGE — Sistema Integrado de Gestão Escolar",
-  "short_name": "SIGE",
+  "name": "SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica",
+  "short_name": "SIGEIMA",
   "description": "Plataforma de gestão escolar para Moçambique. Funciona online, com os dados sempre actualizados.",
   "lang": "pt-PT",
   "dir": "ltr",

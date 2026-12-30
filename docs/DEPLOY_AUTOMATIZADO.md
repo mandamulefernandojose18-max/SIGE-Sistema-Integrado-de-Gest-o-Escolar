@@ -1,6 +1,6 @@
-# 🚀 Guia de Deploy Automático e Gatilhos — SIGE
+# 🚀 Guia de Deploy Automático e Gatilhos — SIGEIMA
 
-Este documento descreve a arquitetura, configuração e operação do **Gatilho de Git Push e Deploy Automático** do **SIGE (Sistema Integrado de Gestão Escolar)** para Máquinas Virtuais (VMs Linux / VPS na Nuvem).
+Este documento descreve a arquitetura, configuração e operação do **Gatilho de Git Push e Deploy Automático** do **SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)** para Máquinas Virtuais (VMs Linux / VPS na Nuvem).
 
 ---
 
@@ -60,7 +60,7 @@ Para que a automação no GitHub Actions consiga acessar a VM via SSH de forma s
 | `VM_USER` | Usuário com permissão SSH e Docker na VM | `ubuntu`, `debian` ou `sige` |
 | `VM_SSH_KEY` | Conteúdo da **chave privada SSH** | Conteúdo de `~/.ssh/id_ed25519` ou `~/.ssh/id_rsa` |
 | `VM_SSH_PORT` | Porta do serviço SSH da VM *(opcional, default 22)* | `22` ou `2222` |
-| `VM_DEPLOY_PATH` | Diretório onde o SIGE está clonado na VM | `/var/www/sige` ou `/opt/sige` |
+| `VM_DEPLOY_PATH` | Diretório onde o SIGEIMA está clonado na VM | `/var/www/sige` ou `/opt/sige` |
 | `VM_PASSPHRASE` | Senha da chave privada *(caso tenha passphrase)* | *(Opcional)* |
 
 ---

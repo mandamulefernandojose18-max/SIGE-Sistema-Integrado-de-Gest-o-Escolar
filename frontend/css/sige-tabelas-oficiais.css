@@ -1,10 +1,10 @@
-/* SIGE — o tema da escola pinta .bg-primary a cor cheia (!important) e anulava .bg-opacity-10/25:
+/* SIGEIMA — o tema da escola pinta .bg-primary a cor cheia (!important) e anulava .bg-opacity-10/25:
    o cabeçalho «Iº TRIMESTRE» ficava com fundo e texto da mesma cor (invisível). Aqui a transparência volta a valer. */
 html body .bg-primary[class*="bg-opacity-"] {
   background-color: color-mix(in srgb, var(--primary-color, #1e3a8a) calc(var(--bs-bg-opacity, 1) * 100%), transparent) !important;
 }
 
-/* SIGE — Caderneta e Pauta: sem moldura exterior (só as linhas interiores entre células). */
+/* SIGEIMA — Caderneta e Pauta: sem moldura exterior (só as linhas interiores entre células). */
 .caderneta-tabela,
 .pauta-tabela {
   border-collapse: collapse;

@@ -1,5 +1,5 @@
 /**
- * Script de Geração e Atualização Automática de Documentação — SIGE Frontend (SPA)
+ * Script de Geração e Atualização Automática de Documentação — SIGEIMA Frontend (SPA)
  * Analisa index.html e js/app.js para extrair páginas, módulos, rotas e chamadas de API.
  */
 const fs = require('fs');
@@ -97,7 +97,7 @@ function generateDocumentation() {
     const apiCalls = extractAPICallsFromJS(jsContent);
     const functions = extractControllerFunctions(jsContent);
 
-    let doc = `# Catálogo de Telas e Módulos — SIGE Frontend (SPA)\n\n`;
+    let doc = `# Catálogo de Telas e Módulos — SIGEIMA Frontend (SPA)\n\n`;
     doc += `> Documento gerado automaticamente via introspecção do \`index.html\` e \`js/app.js\`.\n\n`;
     doc += `**Total de Telas / Visões Detectadas:** ${views.length}\n`;
     doc += `**Total de Chamadas a Endpoints:** ${apiCalls.length}\n\n---\n\n`;

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SIGE - Pipeline Completa: Git Commit, Git Push, Deploy Separado (API + Web) e Link 'sige'
+    SIGEIMA - Pipeline Completa: Git Commit, Git Push, Deploy Separado (API + Web) e Link 'sige'
 #>
 param(
     [Parameter(Position=0, Mandatory=$false)]
@@ -10,7 +10,7 @@ param(
     [string]$Branch = "chore/migracao-django-rest",
 
     [Parameter(Mandatory=$false)]
-    [string]$VmIp = "sigesaas.duckdns.org",
+    [string]$VmIp = "sigeima.duckdns.org",
 
     [Parameter(Mandatory=$false)]
     [string]$VmUser = "root",
@@ -36,7 +36,7 @@ $ErrorActionPreference = "Continue"
 
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "   SIGE - PIPELINE: COMMIT, PUSH E DEPLOY SEPARADO NA VM        " -ForegroundColor Cyan
+Write-Host "   SIGEIMA - PIPELINE: COMMIT, PUSH E DEPLOY SEPARADO NA VM        " -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host "  Ambiente: Producao | Branch: $Branch" -ForegroundColor Gray
 Write-Host "  Mensagem: $Message" -ForegroundColor Gray
@@ -125,8 +125,8 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host "  OK: Deploy separado concluido com sucesso na VM!" -ForegroundColor Green
 
 # 4. CRIAR LINK PARA WEB CUJO NOME É 'sige' (HTTPS SEGURO DUCKDNS - IP OCULTO)
-Write-Host "[4/5] Criando atalho/link seguro HTTPS para a Web cujo nome e 'sige' (sigesaas.duckdns.org)..." -ForegroundColor Blue
-$sslDomain = "sigesaas.duckdns.org"
+Write-Host "[4/5] Criando atalho/link seguro HTTPS para a Web cujo nome e 'sige' (sigeima.duckdns.org)..." -ForegroundColor Blue
+$sslDomain = "sigeima.duckdns.org"
 $webUrl = "https://${sslDomain}/"
 
 $shortcutLines = @(
@@ -157,7 +157,7 @@ Write-Host "  OK: Atalho CLI 'sige' criado (digite .\sige para abrir)" -Foregrou
 # 5. RESUMO FINAL
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Green
-Write-Host "   PIPELINE SIGE CONCLUIDA COM SUCESSO (HTTPS SEGURO)!          " -ForegroundColor Green
+Write-Host "   PIPELINE SIGEIMA CONCLUIDA COM SUCESSO (HTTPS SEGURO)!          " -ForegroundColor Green
 Write-Host "================================================================" -ForegroundColor Green
 Write-Host "  Link Web (sige): $webUrl" -ForegroundColor Cyan
 Write-Host "  Link API HTTPS:  ${webUrl}api/v1/" -ForegroundColor Cyan

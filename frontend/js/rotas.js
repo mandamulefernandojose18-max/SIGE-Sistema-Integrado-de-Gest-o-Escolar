@@ -1,4 +1,4 @@
-/* SIGE — Rotas limpas por perfil (partilhado pelo login e pelo painel).
+/* SIGEIMA — Rotas limpas por perfil (partilhado pelo login e pelo painel).
  *
  *   /login                       ecrã de início de sessão (login.html)
  *   /<perfil>/<página>           painel do perfil (painel.html), ex.: /professor/dashboard

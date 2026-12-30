@@ -8,7 +8,7 @@
 
 ## 1. Enquadramento e Base Geográfica Oficial
 
-O SIGE implementa integralmente o arcabouço normativo do Ministério da Educação e Cultura de Moçambique.
+O SIGEIMA implementa integralmente o arcabouço normativo do Ministério da Educação e Cultura de Moçambique.
 
 ### 1.1. Divisão Político-Administrativa Oficial de Moçambique
 O sistema integra no seu banco de dados a totalidade das **11 Províncias** e **161 Distritos** de Moçambique (`backend/apps/tenants/models.py` e `geografia_mocambique.py`), estruturando o código oficial de cada escola com base na sua localização:
@@ -96,7 +96,7 @@ flowchart TD
    Língua Portuguesa (`5h`), Língua Inglesa (`3h`), Língua Francesa (`3h`), Introdução à Filosofia (`3h`), História (`5h`), Geografia (`3h`), Introdução à Literatura (`3h`), Educação Física (`2h`), TIC's (`2h`).
 
 > [!IMPORTANT] Princípio do Isolamento Estrito de Secção
-> O motor curricular do SIGE (`CURRICULO_REGRAS_AREAS`) impede que disciplinas exclusivas de Letras (ex: *Língua Francesa* ou *Introdução à Literatura*) constem em turmas de Ciências, ou que disciplinas como *Física*, *Química* e *Biologia* figurem em pautas de turmas de Letras.
+> O motor curricular do SIGEIMA (`CURRICULO_REGRAS_AREAS`) impede que disciplinas exclusivas de Letras (ex: *Língua Francesa* ou *Introdução à Literatura*) constem em turmas de Ciências, ou que disciplinas como *Física*, *Química* e *Biologia* figurem em pautas de turmas de Letras.
 
 ---
 
@@ -231,7 +231,7 @@ No Ensino Secundário Geral de Moçambique, as classes dividem-se formalmente en
 | **12ª Classe** | Conclusão do ESG / Pré-Universitário | **Com Exame Nacional de Admissão/Conclusão** | **Sim (Com Exame)** |
 
 ### 6.2. Parametrização Flexível por Escola (`config_classes_exames`)
-Para além do Ensino Secundário Geral, o SIGE atende escolas técnicas, institutos médios, centros vocacionais e ensino primário/básico. Por este motivo, cada escola tem total autonomia pedagógica para:
+Para além do Ensino Secundário Geral, o SIGEIMA atende escolas técnicas, institutos médios, centros vocacionais e ensino primário/básico. Por este motivo, cada escola tem total autonomia pedagógica para:
 1. Definir explicitamente para qualquer classe ou nível curricular a resposta à pergunta: **"A Classe tem Exame: Sim ou Não"**;
 2. Alternar o status com um único clique na tabela de classes (`/api/v1/escola-admin/classes-exames/`);
 3. Restaurar a qualquer instante os padrões oficiais do MEC através do botão institucional *"Restaurar Padrão MEC (10ª e 12ª com Exame)"*.
@@ -246,7 +246,7 @@ A escolha do modelo estrutural é de responsabilidade da instituição e define 
 
 ### 6.4. Pauta Oficial de Exames Nacionais e de Nível
 
-A Pauta de Exames no SIGE materializa fielmente o modelo do MEC para publicação de resultados finais:
+A Pauta de Exames no SIGEIMA materializa fielmente o modelo do MEC para publicação de resultados finais:
 
 1. **Dados Reais e Integridade Absoluta:**
    - As disciplinas da turma e as **Médias de Frequência da Disciplina (MFD)** têm origem estritamente nas avaliações dos 3 trimestres lançadas nas cadernetas e pautas de frequência. É proibido qualquer dado ou média fictícia.

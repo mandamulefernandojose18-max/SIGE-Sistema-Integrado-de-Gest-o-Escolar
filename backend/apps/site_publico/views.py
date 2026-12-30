@@ -37,7 +37,7 @@ class SiteInfoView(APIView):
     def get(self, request):
         c = getattr(settings, 'SITE_CONTACTO', {}) or {}
         return Response({'contacto': {'email': c.get('email', ''), 'telefone': c.get('telefone', ''), 'endereco': c.get('endereco', '')},
-                         'dominio': 'https://sigesaas.duckdns.org/'})
+                         'dominio': 'https://sigeima.duckdns.org/'})
 
 
 class ContactoView(APIView):

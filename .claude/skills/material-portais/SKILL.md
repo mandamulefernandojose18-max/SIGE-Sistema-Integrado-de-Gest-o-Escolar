@@ -1,6 +1,6 @@
 ---
 name: material-portais
-description: Usar SEMPRE, em TODA a actualização do SIGE (funcionalidade, página, menu, perfil, API, regra de negócio, modelo de dados, infra-estrutura ou nova versão), antes do commit e do deploy, e também quando pedirem manuais, cartazes, roteiros ou documentação. Actualiza toda a documentação (docs/, PDF, Word, roteiros, cartazes, Assistente). Regra inquebrável, verificada por teste que bloqueia o deploy.
+description: Usar SEMPRE, em TODA a actualização do SIGEIMA (funcionalidade, página, menu, perfil, API, regra de negócio, modelo de dados, infra-estrutura ou nova versão), antes do commit e do deploy, e também quando pedirem manuais, cartazes, roteiros ou documentação. Actualiza toda a documentação (docs/, PDF, Word, roteiros, cartazes, Assistente). Regra inquebrável, verificada por teste que bloqueia o deploy.
 ---
 
 # Documentação sempre actualizada

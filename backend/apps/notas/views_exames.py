@@ -1,5 +1,5 @@
 """
-SIGE — API do Calendário de Exames e Júris.
+SIGEIMA — API do Calendário de Exames e Júris.
 
   GET    /api/v1/notas/calendario-exames/?ano=&classe=          linhas por disciplina com exame (1ª e 2ª chamada)
   POST   /api/v1/notas/calendario-exames/                       grava (upsert) {ano_letivo, classe, itens:[...]}

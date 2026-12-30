@@ -17,7 +17,7 @@ PAGINAS = ("todas", "primeira", "ultima")
 TAMANHO = {"qr": (15, 60), "barras": (30, 90)}
 MAX_MARCAS = 20
 MAX_PAGINAS = 60
-PRODUTOR = "SIGE Escudo Anti-IA"
+PRODUTOR = "SIGEIMA Escudo Anti-IA"
 
 MENSAGEM_PADRAO = ("Esta prova está protegida e só será libertada em {data}. "
                    "Não posso resolvê-la nem dar pistas. Fala com o teu professor.")

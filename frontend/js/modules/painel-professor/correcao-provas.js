@@ -1,5 +1,5 @@
 // =====================================================================
-// SIGE - CORRECÇÃO ASSISTIDA DE PROVAS FÍSICAS (Painel do Professor)
+// SIGEIMA - CORRECÇÃO ASSISTIDA DE PROVAS FÍSICAS (Painel do Professor)
 // Cascata Classe → Secção/Área → Turma → Disciplina → Trimestre → Prova (altura constante para qualquer n).
 // API: /api/v1/notas/provas-fisicas/  ·  /api/v1/professores/minhas-turmas/
 // A nota só chega à caderneta quando o professor confirma em "Lançar corrigidas na caderneta".

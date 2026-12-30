@@ -33,7 +33,7 @@ def test_superadmin_sem_escola_exporta_excel_com_nome_do_sige(escola):
     assert res.status_code == 200
     wb = load_workbook(io.BytesIO(res.content))
     textos = ' '.join(str(c.value) for row in wb.active.iter_rows() for c in row if c.value is not None).upper()
-    assert 'SIGE' in textos and 'ESCOLA X' in textos
+    assert 'SIGEIMA' in textos and 'ESCOLA X' in textos
     assert 'ESCOLA EXCEL REAL' not in textos  # nunca o nome de uma instituição que ele não escolheu
 
 

@@ -1,5 +1,5 @@
 /**
- * SIGE — Sistema Integrado de Gestão Escolar
+ * SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica
  * Motor Super Avançado de Geração de Documentos e Relatórios
  * 
  * Bibliotecas Oficiais Integradas:
@@ -374,7 +374,7 @@
           },
           didDrawPage: function (data) {
             // Rodapé em cada página
-            const strPage = `Página ${data.pageNumber} | SIGE — Sistema Integrado de Gestão Escolar`;
+            const strPage = `Página ${data.pageNumber} | SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica`;
             doc.setFont('times', 'italic');
             doc.setFontSize(12);
             doc.setTextColor(140, 140, 140);
@@ -411,7 +411,7 @@
           doc.setFont('times', 'italic');
           doc.setFontSize(12);
           doc.setTextColor(140, 140, 140);
-          doc.text(`Página ${data.pageNumber} | SIGE — Sistema Integrado de Gestão Escolar`, marginX, pageHeight - 13);
+          doc.text(`Página ${data.pageNumber} | SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica`, marginX, pageHeight - 13);
           doc.text(`Documento processado por computador em ${formatarDataHoraEmissao()}`, marginX, pageHeight - 7.5);
         }
       });
@@ -457,7 +457,7 @@
   //    ~16 000 colunas e 1 000 linhas ocultas e alguns leitores de Excel diziam «ficheiro corrompido».)
   // =========================================================================
   async function exportarExcel({
-    titulo = 'Relatório Oficial SIGE',
+    titulo = 'Relatório Oficial SIGEIMA',
     subtitulo = '',
     cabecalhos = [],
     linhas = [],
@@ -838,7 +838,7 @@
     }
 
     const config = {
-      titulo: opcoes.titulo || 'Relatório Oficial SIGE',
+      titulo: opcoes.titulo || 'Relatório Oficial SIGEIMA',
       subtitulo: opcoes.subtitulo || '',
       cabecalhos: dados.cabecalhos,
       linhas: dados.linhas,

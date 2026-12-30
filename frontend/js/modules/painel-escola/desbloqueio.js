@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Desbloqueio de Trimestres & Calendarização Oficial
+ * SIGEIMA - PAINEL-ESCOLA | Desbloqueio de Trimestres & Calendarização Oficial
  * Ficheiro de código independente do menu: desbloqueio.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

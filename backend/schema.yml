@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: SIGE API — Sistema Integrado de Gestão Escolar
+  title: SIGEIMA API — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica
   version: 1.0.0
   description: API RESTful corporativa SaaS Multi-Tenant conforme as normas do MEC.
 paths:

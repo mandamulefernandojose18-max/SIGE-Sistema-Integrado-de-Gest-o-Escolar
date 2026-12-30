@@ -98,7 +98,7 @@ def ler_qrs(dados: bytes) -> list:
 
 
 def interpretar(textos, pid: str) -> dict:
-    """Agrupa as leituras desta prova por cópia (página e perguntas); `outras` conta QR de outras provas ou de fora do SIGE."""
+    """Agrupa as leituras desta prova por cópia (página e perguntas); `outras` conta QR de outras provas ou de fora do SIGEIMA."""
     copias, outras = {}, 0
     for t in textos:
         m = RE_QR.search(t)

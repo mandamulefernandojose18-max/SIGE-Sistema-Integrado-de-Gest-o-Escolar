@@ -1,5 +1,5 @@
 """
-SIGE — Termos de Exame (Direcção, DAP e Secretaria).
+SIGEIMA — Termos de Exame (Direcção, DAP e Secretaria).
 
   GET /api/v1/notas/termos-exame/?ano=                         turmas de exame da escola
   GET /api/v1/notas/termos-exame/?ano=&turma=                  candidatos da turma (com o n.º do termo, se já tiver)

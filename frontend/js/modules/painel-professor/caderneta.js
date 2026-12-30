@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-PROFESSOR | Caderneta Oficial MEC
+ * SIGEIMA - PAINEL-PROFESSOR | Caderneta Oficial MEC
  * Ficheiro de código independente do menu: caderneta.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

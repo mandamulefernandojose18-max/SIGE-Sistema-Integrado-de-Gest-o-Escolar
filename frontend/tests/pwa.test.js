@@ -1,4 +1,4 @@
-// SIGE — testes da aplicação instalável (PWA): manifesto, ícones, páginas e service worker só online.
+// SIGEIMA — testes da aplicação instalável (PWA): manifesto, ícones, páginas e service worker só online.
 // Uso: node --test tests/pwa.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -136,7 +136,7 @@ function carregarServiceWorker({ rede, chaves = [] }) {
       match: () => { throw new Error('o service worker não pode usar a cache'); }
     },
     self: {
-      location: { origin: 'https://sigesaas.duckdns.org' },
+      location: { origin: 'https://sigeima.duckdns.org' },
       crypto: webcrypto,
       registration: {},
       clients: { claim: async () => {} },
@@ -148,7 +148,7 @@ function carregarServiceWorker({ rede, chaves = [] }) {
   return { ouvintes, apagadas };
 }
 
-function pedir(ouvintes, caminho, { mode = 'navigate', method = 'GET', origem = 'https://sigesaas.duckdns.org' } = {}) {
+function pedir(ouvintes, caminho, { mode = 'navigate', method = 'GET', origem = 'https://sigeima.duckdns.org' } = {}) {
   let resposta = null;
   ouvintes.fetch({
     request: { url: origem + caminho, mode, method },

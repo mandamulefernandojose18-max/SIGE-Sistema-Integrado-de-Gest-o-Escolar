@@ -275,7 +275,7 @@ def test_identifica_o_aluno_pelo_qr_assinado():
 
 
 def test_qr_falsificado_e_ignorado():
-    assert omr.identificar('https://sigesaas.duckdns.org/verificar-folha.html?d=eyJhIjoiWCJ9&s=0000000000000000') is None
+    assert omr.identificar('https://sigeima.duckdns.org/verificar-folha.html?d=eyJhIjoiWCJ9&s=0000000000000000') is None
     assert omr.identificar('texto qualquer') is None
     assert omr.identificar('') is None
 

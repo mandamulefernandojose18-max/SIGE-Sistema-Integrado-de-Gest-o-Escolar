@@ -1,5 +1,5 @@
 # ==============================================================================
-# SIGE — Gatilho Local de Git Push e Deploy Automático na VM (PowerShell)
+# SIGEIMA — Gatilho Local de Git Push e Deploy Automático na VM (PowerShell)
 # Executa verificações locais, commit, git push e aciona o deploy na VM.
 # ==============================================================================
 
@@ -53,7 +53,7 @@ function Write-ErrorMsg {
 }
 
 Write-Host "======================================================================" -ForegroundColor Magenta
-Write-Host "   🚀 SIGE — Gatilho de Push e Deploy Automático na VM (Local CLI)   " -ForegroundColor Magenta
+Write-Host "   🚀 SIGEIMA — Gatilho de Push e Deploy Automático na VM (Local CLI)   " -ForegroundColor Magenta
 Write-Host "======================================================================" -ForegroundColor Magenta
 
 # 1. Determinar branch atual
@@ -93,9 +93,9 @@ if ($gitStatus) {
     git status -s
 
     if (-not $Message) {
-        $Message = Read-Host "`nDigite a mensagem do commit para o Deploy (ou ENTER para 'feat: deploy automatico SIGE')"
+        $Message = Read-Host "`nDigite a mensagem do commit para o Deploy (ou ENTER para 'feat: deploy automatico SIGEIMA')"
         if ([string]::IsNullOrWhiteSpace($Message)) {
-            $Message = "feat: deploy automatico SIGE [$(Get-Date -Format 'yyyy-MM-dd HH:mm')]"
+            $Message = "feat: deploy automatico SIGEIMA [$(Get-Date -Format 'yyyy-MM-dd HH:mm')]"
         }
     }
 

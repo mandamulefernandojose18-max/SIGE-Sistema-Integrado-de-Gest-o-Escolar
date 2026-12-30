@@ -1,5 +1,5 @@
 ﻿/**
- * SIGE - PAINEL-ESCOLA | Alunos & Matrículas
+ * SIGEIMA - PAINEL-ESCOLA | Alunos & Matrículas
  * Ficheiro de código independente do menu: alunos.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

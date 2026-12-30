@@ -1,5 +1,5 @@
 """
-Utilitários de segurança para exportação XLSX — SIGE.
+Utilitários de segurança para exportação XLSX — SIGEIMA.
 
 Centraliza o que impede o Excel de abrir (ou de "reparar") um ficheiro:
   * nomes de folha inválidos (``/ \\ ? * [ ] :``, mais de 31 caracteres, apóstrofo nas pontas, duplicados);
@@ -50,7 +50,7 @@ def texto_seguro(valor):
 def sanear_workbook(wb):
     """
     Garante que todo o texto é gravado como texto (nunca como fórmula) e dentro dos limites.
-    O SIGE não exporta fórmulas, por isso qualquer valor a começar por '=' é texto literal.
+    O SIGEIMA não exporta fórmulas, por isso qualquer valor a começar por '=' é texto literal.
     """
     for ws in wb.worksheets:
         for row in ws.iter_rows():
@@ -366,7 +366,7 @@ def _fonte_clara(cel):
 
 def padronizar_fontes_e_cabecalhos(ws):
     """
-    Regra mestra de todos os Excel do SIGE (ver docs/REGRAS_EXCEL_E_PDF.md):
+    Regra mestra de todos os Excel do SIGEIMA (ver docs/REGRAS_EXCEL_E_PDF.md):
       * todo o texto em Times New Roman tamanho 12 (negrito/itálico/cor preservados);
       * cabeçalhos (fundo escuro com letra clara) sempre centrados na horizontal e na vertical, com quebra de linha.
     """
@@ -406,7 +406,7 @@ def aplicar_cor_titulo(wb):
 
 def embelezar_workbook(wb):
     """
-    Apresentação final de todos os documentos Excel do SIGE:
+    Apresentação final de todos os documentos Excel do SIGEIMA:
       * esconde todas as linhas e colunas sem conteúdo: só a área abrangida pelo conteúdo fica visível;
       * centra o logótipo sobre o cabeçalho e deixa-lhe espaço próprio;
       * ajusta a altura das linhas ao texto, sem grelha de fundo e com impressão centrada.

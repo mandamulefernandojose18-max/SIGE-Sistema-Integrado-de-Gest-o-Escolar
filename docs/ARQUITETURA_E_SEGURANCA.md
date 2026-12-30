@@ -1,4 +1,4 @@
-# 🛡️ Arquitetura e Segurança do Sistema — SIGE (v2.5.0)
+# 🛡️ Arquitetura e Segurança do Sistema — SIGEIMA (v2.5.0)
 
 > **Documento Oficial de Engenharia de Software, Segurança e Governança de Dados**  
 > **Conformidade:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
@@ -8,7 +8,7 @@
 
 ## 1. Visão Geral da Arquitetura
 
-O **SIGE (Sistema Integrado de Gestão Escolar)** foi arquitetado como uma aplicação **SaaS Multi-Tenant** de alto desempenho e confiabilidade jurídica, estruturada no modelo desacoplado em duas camadas principais:
+O **SIGEIMA (Sistema Informático de Gestão Escolar Integrada e Monitoria Académica)** foi arquitetado como uma aplicação **SaaS Multi-Tenant** de alto desempenho e confiabilidade jurídica, estruturada no modelo desacoplado em duas camadas principais:
 
 1. **Camada de Backend (API RESTful):** Desenvolvida em **Python 3.12** com **Django 5.1** e **Django REST Framework (DRF)**. É o núcleo central responsável pela execução de regras de negócio, garantia de integridade transacional, processamento matemático de notas e emissão de documentos oficiais.
 2. **Camada de Frontend (SPA / PWA):** Desenvolvida em **Vanilla JavaScript moderno (ES6+)**, **HTML5**, **CSS3**, **Bootstrap 5.3** e **Chart.js**. Funciona como uma Single-Page Application responsiva, instalável como Progressive Web App (PWA) no Android, iPhone e computador, exclusivamente online (o service worker não guarda páginas nem dados no dispositivo).
@@ -17,7 +17,7 @@ O **SIGE (Sistema Integrado de Gestão Escolar)** foi arquitetado como uma aplic
 flowchart TD
     subgraph Cliente ["Camada de Apresentação (Frontend SPA / PWA)"]
         UI_Login["Portal de Entrada (Login Inteligente & Auto-Inscrição)"]
-        UI_Painel["SPA SIGE (18 Módulos de Interface Reativa)"]
+        UI_Painel["SPA SIGEIMA (18 Módulos de Interface Reativa)"]
         UI_QR["Página Pública de Validação QR (verificar-certificado.html)"]
         SW["Service Worker PWA (só de rede, sem dados em cache)"]
     end
@@ -60,7 +60,7 @@ flowchart TD
 
 ## 2. Arquitetura Multi-Tenant e Isolamento de Dados
 
-O SIGE atende centenas de escolas independentes numa mesma infraestrutura compartilhada, exigindo garantias criptográficas e lógicas de não-vazamento de dados entre instituições (*No Cross-Tenant Leaks*).
+O SIGEIMA atende centenas de escolas independentes numa mesma infraestrutura compartilhada, exigindo garantias criptográficas e lógicas de não-vazamento de dados entre instituições (*No Cross-Tenant Leaks*).
 
 ### 2.1. Particionamento Lógico Obrigatório
 Todas as tabelas de dados operacionais (alunos, professores, turmas, notas, pautas, pagamentos, certificados, materiais e logs) contêm obrigatoriamente a chave estrangeira:
@@ -109,7 +109,7 @@ A plataforma aplica uma regra inquebrável de segregação de responsabilidades 
 
 ## 3. Os 6 Pilares de Integridade (Defesa em Profundidade)
 
-O SIGE implementa 6 camadas concêntricas de proteção para garantir a idoneidade acadêmica e jurídica dos dados:
+O SIGEIMA implementa 6 camadas concêntricas de proteção para garantir a idoneidade acadêmica e jurídica dos dados:
 
 | Pilar | Dimensão | Mecanismos de Aplicação | Severidade de Violação |
 | :---: | :--- | :--- | :---: |
@@ -184,7 +184,7 @@ flowchart TD
 
 ## 5. Gestão de Assinaturas e Bloqueio Automático (HTTP 402)
 
-O SIGE inclui controlo contratual automatizado em tempo real através do `TenantExpirationMiddleware`:
+O SIGEIMA inclui controlo contratual automatizado em tempo real através do `TenantExpirationMiddleware`:
 
 ```mermaid
 sequenceDiagram
@@ -219,7 +219,7 @@ Para mitigar falsificações de certificados e declarações escolares:
 1. Ao emitir qualquer certificado (`apps.certificados.views`), o sistema gera um código criptográfico único (`CERT-XXXXXXXXXX`).
 2. É gerado em tempo real um QR Code vetorial de alta definição incorporado no documento impresso.
 3. O QR Code aponta para o validador público oficial:  
-   `https://sigesaas.duckdns.org/verificar-certificado.html?codigo=CERT-XXXXXXXXXX`
+   `https://sigeima.duckdns.org/verificar-certificado.html?codigo=CERT-XXXXXXXXXX`
 4. A rota da API `/api/v1/public/verificar-certificado/<codigo>` é pública e imune a bloqueios de assinatura, permitindo que ministérios, embaixadas, universidades e empresas comprovem a veracidade das notas emitidas a qualquer momento.
 5. **Selos de carimbo (`SEL-...`):** os documentos emitidos com carimbo de nível B ou C seguem o mesmo fluxo na mesma página; o QR abre `.../verificar-certificado.html?codigo=SEL-XXXXXXXXXXXX`. No nível C a resposta inclui o estado da assinatura digital Ed25519 da escola e devolve **HTTP 409** se o registo tiver sido adulterado. Ver secção 3.5 da `DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`.
 
@@ -227,7 +227,7 @@ Para mitigar falsificações de certificados e declarações escolares:
 
 ## 7. Governança e Fidelidade Absoluta de Dados (Zero Dados Fictícios)
 
-Em estrita conformidade com os princípios de confiabilidade jurídica e auditoria institucional do SIGE:
+Em estrita conformidade com os princípios de confiabilidade jurídica e auditoria institucional do SIGEIMA:
 1. **Eliminação Integral de Placeholders e Dados Fictícios:** É expressamente vedada a inserção de nomes simulados, dados de teste ou valores fictícios em modelos de dados, seeds, formulários ou relatórios oficiais (`pdf_service.py`, boletins e certificados).
 2. **Campos Directivos Nativos Limpos:** Modelos como `Escola` iniciam com valores padrão vazios para `director_nome`, `director_carreira`, `dap_nome` e `chefe_secretaria_nome`, exigindo que a instituição ou a autoridade escolar cadastre exclusivamente informações reais e fidedignas.
 3. **Imunidade de Dados Oficiais em Documentos:** Em casos de documentos emitidos com dados de filiação ou certidão incompletos na base escolar, o sistema utiliza marcadores neutros (`---`) em vez de nomes simulados, preservando o valor probatório e a integridade legal da documentação emitida perante o MEC.
@@ -237,7 +237,7 @@ Em estrita conformidade com os princípios de confiabilidade jurídica e auditor
 
 - `SECRET_KEY` é obrigatória fora de desenvolvimento/testes; sem ela o arranque falha com `ImproperlyConfigured`. `JWT_SECRET_KEY` deve ser definida separadamente.
 - `DEBUG` assume `False` por omissão.
-- `ALLOWED_HOSTS` já não aceita `*`: contém `sigesaas.duckdns.org`, `localhost`, `127.0.0.1` e o que for definido em `ALLOWED_HOSTS`/`SYSTEM_HOSTNAME`.
+- `ALLOWED_HOSTS` já não aceita `*`: contém `sigeima.duckdns.org`, `localhost`, `127.0.0.1` e o que for definido em `ALLOWED_HOSTS`/`SYSTEM_HOSTNAME`.
 - CORS usa apenas a lista `CORS_ALLOWED_ORIGINS` (por omissão o domínio oficial e origens locais); `CORS_ALLOW_ALL_ORIGINS` foi removido.
 - Nenhum endereço IP ou domínio derivado de IP consta em código, nginx ou docker-compose; o script `setup-duckdns.ps1` lê o IP da VM da variável `SIGE_VM_IP`.
 
@@ -269,7 +269,7 @@ Em estrita conformidade com os princípios de confiabilidade jurídica e auditor
 
 
 ## Site público, `.htaccess` e páginas de erro (v2.9.84)
-Ver secção 22 da `DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`. Resumo: ficheiros sensíveis trancados no Nginx (produção) e em `.htaccess` (frontend, backend e raiz, para Apache); páginas 400/403/404/429/500/503 do SIGE; a API responde em JSON mesmo com o backend em baixo; formulário de contacto limitado a 5 mensagens por hora por IP, com armadilha anti-robô e sem guardar IP; verificação de cookies com consentimento.
+Ver secção 22 da `DOCUMENTACAO_COMPLETA_DO_SISTEMA.md`. Resumo: ficheiros sensíveis trancados no Nginx (produção) e em `.htaccess` (frontend, backend e raiz, para Apache); páginas 400/403/404/429/500/503 do SIGEIMA; a API responde em JSON mesmo com o backend em baixo; formulário de contacto limitado a 5 mensagens por hora por IP, com armadilha anti-robô e sem guardar IP; verificação de cookies com consentimento.
 
 ## Autorização por perfil na API (v2.9.126)
 

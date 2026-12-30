@@ -193,7 +193,7 @@ def build_pdf(c, outdir, imgdir):
 
     out = os.path.join(outdir, c.META["base"] + "_so_resolucao.pdf")
     doc = BaseDocTemplate(out, pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.4 * cm, bottomMargin=1.5 * cm,
-                          title=c.META["titulo"], author="SIGE")
+                          title=c.META["titulo"], author="SIGEIMA")
     doc.addPageTemplates([PageTemplate(id="p", frames=[Frame(1.5 * cm, 1.5 * cm, A4[0] - 3 * cm, A4[1] - 2.9 * cm, id="f")])])
     doc.build(story, canvasmaker=NC)
 

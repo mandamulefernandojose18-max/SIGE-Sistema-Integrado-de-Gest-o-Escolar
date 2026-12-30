@@ -316,7 +316,7 @@ class MaterialEscolarViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         s_sub = ParagraphStyle('MSub', parent=styles['Normal'], fontName='Times-Bold', fontSize=12, leading=18, alignment=1)
         s_body = ParagraphStyle('MBody', parent=styles['Normal'], fontName='Times-Roman', fontSize=12, leading=18)
 
-        escola_nome = material.escola.nome if material.escola else 'SIGE — Repositório Escolar'
+        escola_nome = material.escola.nome if material.escola else 'SIGEIMA — Repositório Escolar'
         disc_nome = material.disciplina.nome if material.disciplina else 'Geral'
         elems = [
             Paragraph("REPÚBLICA DE MOÇAMBIQUE — MINISTÉRIO DA EDUCAÇÃO E CULTURA", s_sub),

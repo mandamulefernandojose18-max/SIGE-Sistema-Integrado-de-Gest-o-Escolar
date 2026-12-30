@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verificação de Autenticidade de Documento — SIGE</title>
+  <title>Verificação de Autenticidade de Documento — SIGEIMA</title>
   <script>
-    if (window.location.hostname !== 'sigesaas.duckdns.org' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-      window.location.replace('https://sigesaas.duckdns.org' + window.location.pathname + window.location.search);
+    if (window.location.hostname !== 'sigeima.duckdns.org' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      window.location.replace('https://sigeima.duckdns.org' + window.location.pathname + window.location.search);
     }
   </script>
   <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
@@ -24,7 +24,7 @@
   <div id="statusHeader" class="header-valid">
     <i id="statusIcon" class="bi bi-shield-fill-check display-3"></i>
     <h3 id="statusTitle" class="mt-2 fw-bold">Verificação de Autenticidade</h3>
-    <p id="statusDesc" class="mb-0 text-white-50">Validando registro criptográfico oficial no SIGE SaaS...</p>
+    <p id="statusDesc" class="mb-0 text-white-50">Validando registro criptográfico oficial no SIGEIMA SaaS...</p>
   </div>
 
   <div class="card-body p-4">
@@ -135,7 +135,7 @@
     </div>
 
     <div class="text-center pt-2 border-top">
-      <a href="/" class="btn btn-outline-secondary btn-sm"><i class="bi bi-house me-1"></i> Acessar Portal SIGE</a>
+      <a href="/" class="btn btn-outline-secondary btn-sm"><i class="bi bi-house me-1"></i> Acessar Portal SIGEIMA</a>
     </div>
   </div>
 </div>
@@ -167,7 +167,7 @@
         header.className = 'header-valid';
         document.getElementById('statusIcon').className = 'bi bi-shield-fill-check display-3';
         document.getElementById('statusTitle').textContent = 'Documento Autêntico e Válido';
-        document.getElementById('statusDesc').textContent = 'Assinatura digital e registo académico confirmados no SIGE.';
+        document.getElementById('statusDesc').textContent = 'Assinatura digital e registo académico confirmados no SIGEIMA.';
 
         document.getElementById('detalhesContainer').style.display = 'block';
         document.getElementById('dCodigo').textContent = d.codigo || d.codigo_autenticidade || d.codigoAutenticidade || codigo;

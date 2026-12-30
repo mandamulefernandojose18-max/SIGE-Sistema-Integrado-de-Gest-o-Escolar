@@ -2,7 +2,7 @@
   "name": "sige-workspace",
   "version": "1.0.0",
   "private": true,
-  "description": "SIGE — Sistema Integrado de Gestão Escolar (Django REST Framework + Vanilla Frontend SPA)",
+  "description": "SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica (Django REST Framework + Vanilla Frontend SPA)",
   "scripts": {
     "prod:backend": "cd backend && python run_production.py",
     "prod:frontend": "npm --prefix frontend start",
@@ -32,6 +32,6 @@
     "postgresql",
     "pwa"
   ],
-  "author": "SIGE Core Engineering Team",
+  "author": "SIGEIMA Core Engineering Team",
   "license": "MIT"
 }

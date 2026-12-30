@@ -1,5 +1,5 @@
 /**
- * SIGE — Testes Automatizados da Página e Rotas do Prompt do Gateway
+ * SIGEIMA — Testes Automatizados da Página e Rotas do Prompt do Gateway
  * Executado nativamente com node:test e node:assert (sem dependências externas adicionais).
  */
 const { test, describe, before, after } = require('node:test');

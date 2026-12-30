@@ -1,5 +1,5 @@
 """
-SIGE — Leitura óptica (OMR) da Folha de Resposta gerada pelo sistema.
+SIGEIMA — Leitura óptica (OMR) da Folha de Resposta gerada pelo sistema.
 
 A partir de uma fotografia (JPEG/PNG) ou de um PDF digitalizado:
   1. encontra as 4 marcas de registo dos cantos e endireita a página (perspectiva);

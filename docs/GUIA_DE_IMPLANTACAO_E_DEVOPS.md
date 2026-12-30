@@ -1,8 +1,8 @@
-# 🚀 Guia de Implantação, DevOps e Infraestrutura — SIGE (v2.5.0)
+# 🚀 Guia de Implantação, DevOps e Infraestrutura — SIGEIMA (v2.5.0)
 
 > **Manual de Engenharia de Confiabilidade (SRE), CI/CD e Implantação em Nuvem**  
-> **Domínio de Produção Oficial:** `https://sigesaas.duckdns.org/`  
-> **API REST Oficial (HTTPS):** `https://sigesaas.duckdns.org/api/v1/`  
+> **Domínio de Produção Oficial:** `https://sigeima.duckdns.org/`  
+> **API REST Oficial (HTTPS):** `https://sigeima.duckdns.org/api/v1/`  
 > **Guardrail Financeiro Obrigatório:** Custo total de infraestrutura $\le \text{US}\$ 6\text{/mês}$
 
 ---
@@ -12,13 +12,13 @@
 ### 1.1. Regra Inquebrável: Ocultação Total de Endereços IP
 - **NUNCA exibir endereços IP** (nem brutos nem derivados) em documentos, atalhos, mensagens ou documentação pública.
 - Todos os serviços em nuvem são acedidos exclusivamente através do domínio oficial protegido com SSL/TLS:
-  - **Portal Web:** `https://sigesaas.duckdns.org/`
-  - **API REST (HTTPS):** `https://sigesaas.duckdns.org/api/v1/`
-  - **Swagger UI:** `https://sigesaas.duckdns.org/api/docs/`
-- Os atalhos de ambiente de trabalho locais (`sige.url`, `sige.cmd`) devem apontar exclusivamente para `https://sigesaas.duckdns.org/`.
+  - **Portal Web:** `https://sigeima.duckdns.org/`
+  - **API REST (HTTPS):** `https://sigeima.duckdns.org/api/v1/`
+  - **Swagger UI:** `https://sigeima.duckdns.org/api/docs/`
+- Os atalhos de ambiente de trabalho locais (`sige.url`, `sige.cmd`) devem apontar exclusivamente para `https://sigeima.duckdns.org/`.
 
 ### 1.2. Guardrail de Orçamento ($\le \text{US}\$ 6\text{/mês}$)
-A arquitetura do SIGE foi desenhada para operar com altíssima eficiência de recursos, viabilizando execução sustentável:
+A arquitetura do SIGEIMA foi desenhada para operar com altíssima eficiência de recursos, viabilizando execução sustentável:
 - **Máquina Virtual (VM) Recomendada:**
   - *Google Cloud Platform (GCP):* Instância `e2-micro` (gratuita no Free Tier na região `us-central1`, `us-east1` ou `us-west1`) ou VPS básica Ubuntu 22.04 / 24.04 LTS (1 vCPU, 1 a 2 GB RAM, 25 GB SSD) com custo na faixa de US\$ 3,50 a US\$ 5,50/mês.
 - **Estratégias de Otimização de Custos:**
@@ -73,7 +73,7 @@ npm start
 
 ## 3. Orquestração com Docker Compose
 
-O ficheiro `docker-compose.yml` na raiz do projeto permite subir todo o ecossistema SIGE contentorizado com um único comando:
+O ficheiro `docker-compose.yml` na raiz do projeto permite subir todo o ecossistema SIGEIMA contentorizado com um único comando:
 
 ```bash
 docker compose up -d --build
@@ -95,7 +95,7 @@ docker compose logs -f backend
 
 ## 4. Pipeline de Integração Contínua (CI/CD)
 
-O SIGE possui fluxos de trabalho automatizados no GitHub Actions:
+O SIGEIMA possui fluxos de trabalho automatizados no GitHub Actions:
 
 ```mermaid
 flowchart LR
@@ -143,7 +143,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 sudo systemctl restart sige-backend
-curl -f https://sigesaas.duckdns.org/health/ || exit 1
+curl -f https://sigeima.duckdns.org/health/ || exit 1
 
 # 2. Atualizar o Frontend e recarregar o Nginx
 cd /var/www/sige/frontend
@@ -154,7 +154,7 @@ sudo systemctl reload nginx
 ### 5.1. Configuração do Proxy Reverso Nginx (`/etc/nginx/sites-available/sige`)
 ```nginx
 server {
-    server_name sigesaas.duckdns.org;
+    server_name sigeima.duckdns.org;
 
     # Frontend SPA estático
     location / {
@@ -178,8 +178,8 @@ server {
     }
 
     listen 443 ssl http2;
-    ssl_certificate /etc/letsencrypt/live/sigesaas.duckdns.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/sigesaas.duckdns.org/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/sigeima.duckdns.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/sigeima.duckdns.org/privkey.pem;
 }
 ```
 

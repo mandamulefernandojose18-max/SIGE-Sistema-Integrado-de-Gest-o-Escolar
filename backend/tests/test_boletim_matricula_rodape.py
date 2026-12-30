@@ -21,7 +21,7 @@ def test_rodape_processado_por_computador_e_a_ultima_coisa(db):
     pdf = fitz.open(stream=gerar_matricula_pdf(aluno, escola), filetype='pdf')
     assert len(pdf) == 1
     texto = ' '.join(pdf[0].get_text().split())
-    assert re.search(r'Processado por Computador aos \d{2}/\d{2}/\d{4} às \d{2}:\d{2}:\d{2} • Autenticação Digital SIGE', texto)
+    assert re.search(r'Processado por Computador aos \d{2}/\d{2}/\d{4} às \d{2}:\d{2}:\d{2} • Autenticação Digital SIGEIMA', texto)
     rodape = pdf[0].search_for('Processado por Computador')[0]
     assinaturas = [r for alvo in ('O Aluno', 'Chefe da Secretaria', 'O Director da Escola', '_______') for r in pdf[0].search_for(alvo)]
     assert rodape.y0 >= max(r.y1 for r in assinaturas) - 1

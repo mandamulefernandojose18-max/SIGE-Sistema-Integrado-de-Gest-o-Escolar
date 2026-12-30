@@ -1,4 +1,4 @@
-// SIGE — site público: navegação, rodapé, verificação de cookies e formulário de contacto. Sem dependências além do Bootstrap local.
+// SIGEIMA — site público: navegação, rodapé, verificação de cookies e formulário de contacto. Sem dependências além do Bootstrap local.
 (function () {
   'use strict';
   var PAGINAS = [
@@ -17,7 +17,7 @@
     alvo.innerHTML =
       '<a class="salta" href="#conteudo">Saltar para o conteúdo</a>' +
       '<nav class="navbar navbar-expand-lg site-nav" aria-label="Navegação principal"><div class="container">' +
-      '<a class="navbar-brand" href="/"><img src="/img/logo-sige.png" alt="" width="36" height="36"><span>SIGE</span></a>' +
+      '<a class="navbar-brand" href="/"><img src="/img/logo-sige.png" alt="" width="36" height="36"><span>SIGEIMA</span></a>' +
       '<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuSite" aria-controls="menuSite" aria-expanded="false" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>' +
       '<div class="collapse navbar-collapse" id="menuSite"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">' +
       PAGINAS.map(function (p) { return '<li class="nav-item"><a class="nav-link' + (p.id === atual ? ' active' : '') + '"' + (p.id === atual ? ' aria-current="page"' : '') + ' href="' + p.href + '">' + p.texto + '</a></li>'; }).join('') +
@@ -30,10 +30,10 @@
     if (!alvo) return;
     alvo.innerHTML =
       '<footer class="site-rodape"><div class="container"><div class="row g-4">' +
-      '<div class="col-md-5"><h3>SIGE — Sistema Integrado de Gestão Escolar</h3><p>Plataforma de gestão escolar para Moçambique, alinhada com o padrão oficial de avaliação do MEC.</p></div>' +
+      '<div class="col-md-5"><h3>SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica</h3><p>Plataforma de gestão escolar para Moçambique, alinhada com o padrão oficial de avaliação do MEC.</p></div>' +
       '<div class="col-6 col-md-3"><h3>Navegar</h3><ul><li><a href="/">Início</a></li><li><a href="/#funcionalidades">Funcionalidades</a></li><li><a href="/#seguranca">Segurança</a></li><li><a href="/contacto.html">Contacto</a></li><li><a href="/login">Entrar no sistema</a></li></ul></div>' +
       '<div class="col-6 col-md-4"><h3>Legal</h3><ul><li><a href="/privacidade.html">Política de privacidade</a></li><li><a href="/termos.html">Termos de uso</a></li><li><a href="/privacidade.html#cookies">Política de cookies</a></li><li><a href="#" data-cookies-abrir>Gerir cookies</a></li></ul></div>' +
-      '</div><div class="linha d-flex flex-wrap justify-content-between gap-2"><span>© <span id="ano-site"></span> SIGE. Todos os direitos reservados.</span><span>sigesaas.duckdns.org</span></div></div></footer>';
+      '</div><div class="linha d-flex flex-wrap justify-content-between gap-2"><span>© <span id="ano-site"></span> SIGEIMA. Todos os direitos reservados.</span><span>sigeima.duckdns.org</span></div></div></footer>';
     var a = document.getElementById('ano-site');
     if (a) a.textContent = new Date().getFullYear();
   }
@@ -106,7 +106,7 @@
         if (c.email) l.push('<li class="mb-2"><i class="bi bi-envelope me-2"></i><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></li>');
         if (c.telefone) l.push('<li class="mb-2"><i class="bi bi-telephone me-2"></i>' + esc(c.telefone) + '</li>');
         if (c.endereco) l.push('<li class="mb-2"><i class="bi bi-geo-alt me-2"></i>' + esc(c.endereco) + '</li>');
-        l.push('<li class="mb-2"><i class="bi bi-globe me-2"></i><a href="https://sigesaas.duckdns.org/">sigesaas.duckdns.org</a></li>');
+        l.push('<li class="mb-2"><i class="bi bi-globe me-2"></i><a href="https://sigeima.duckdns.org/">sigeima.duckdns.org</a></li>');
         info.innerHTML = l.join('') + (c.email || c.telefone ? '' : '<li class="text-muted small">Os contactos directos ainda não foram publicados; use o formulário.</li>');
       }).catch(function () { info.innerHTML = '<li class="text-muted">Não foi possível carregar os contactos agora. Use o formulário.</li>'; });
     }

@@ -1,4 +1,4 @@
-# Dockerfile para o Backend Django REST Framework (SIGE)
+# Dockerfile para o Backend Django REST Framework (SIGEIMA)
 FROM python:3.12-slim
 
 # Evita arquivos .pyc e forca flush imediato de stdout/stderr

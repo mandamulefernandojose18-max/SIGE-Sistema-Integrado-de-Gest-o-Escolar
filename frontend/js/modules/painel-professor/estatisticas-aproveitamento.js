@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-PROFESSOR | Estatística das Minhas Turmas
+ * SIGEIMA - PAINEL-PROFESSOR | Estatística das Minhas Turmas
  * Ficheiro de código independente do menu: estatisticas-aproveitamento.js
  * Isolamento estrito de painel: Nenhuma ligação entre painéis de níveis distintos.
  */

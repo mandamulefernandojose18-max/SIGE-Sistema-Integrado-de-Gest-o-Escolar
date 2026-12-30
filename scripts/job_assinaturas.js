@@ -1,5 +1,5 @@
 /**
- * SIGE — Ciclo Diário de Assinaturas e Faturação SaaS
+ * SIGEIMA — Ciclo Diário de Assinaturas e Faturação SaaS
  * Execução idempotente (Africa/Maputo):
  * 1. Chama gerar_faturas_do_dia() (ON CONFLICT DO NOTHING)
  * 2. Chama actualizar_estados_assinaturas() (em_atraso -> restrita -> suspensa)
@@ -11,7 +11,7 @@ const path = require('path');
 const fs = require('fs');
 
 console.log('====================================================');
-console.log('  SIGE SaaS — Execução do Ciclo Diário de Assinaturas');
+console.log('  SIGEIMA SaaS — Execução do Ciclo Diário de Assinaturas');
 console.log('  Fuso Horário: Africa/Maputo | Moeda: MZN');
 console.log('====================================================');
 

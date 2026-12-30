@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SIGE — Deploy Separado: API primeiro, Web depois, Ligação Integrada e Link sige
+# SIGEIMA — Deploy Separado: API primeiro, Web depois, Ligação Integrada e Link sige
 # ==============================================================================
 set -eo pipefail
 
@@ -21,8 +21,8 @@ log_warn()    { echo -e "${YELLOW}[AVISO]${NC} $(date '+%Y-%m-%d %H:%M:%S') — 
 log_error()   { echo -e "${RED}[ERRO]${NC} $(date '+%Y-%m-%d %H:%M:%S') — $1"; exit 1; }
 
 echo -e "${CYAN}====================================================================${NC}"
-echo -e "${CYAN}   🚀 SIGE — DEPLOY SEPARADO (API -> WEB -> LIGAÇÃO -> LINK SIGE)  ${NC}"
-echo -e "${CYAN}   Branch: ${DEPLOY_BRANCH} | Domínio: https://sigesaas.duckdns.org/    ${NC}"
+echo -e "${CYAN}   🚀 SIGEIMA — DEPLOY SEPARADO (API -> WEB -> LIGAÇÃO -> LINK SIGEIMA)  ${NC}"
+echo -e "${CYAN}   Branch: ${DEPLOY_BRANCH} | Domínio: https://sigeima.duckdns.org/     ${NC}"
 echo -e "${CYAN}====================================================================${NC}"
 
 cd "${PROJECT_DIR}" || log_error "Diretório ${PROJECT_DIR} não encontrado!"
@@ -63,7 +63,7 @@ PY
   "version": "2.5.0",
   "build": "${COMMIT_HASH}",
   "data": "$(date '+%Y-%m-%d %H:%M:%S')",
-  "nome": "SIGE SaaS",
+  "nome": "SIGEIMA SaaS",
   "commit": "${COMMIT_HASH}",
   "novidades": "Nova actualização do sistema disponível."
 }
@@ -165,25 +165,26 @@ done
 # 3. DEPLOY ISOLADO DA WEB (Frontend SPA / Nginx com HTTPS Let's Encrypt)
 # ------------------------------------------------------------------------------
 log_info "[3/5] === INICIANDO DEPLOY SEPARADO: WEB (FRONTEND HTTPS) ==="
-DUCKDNS_SUBDOMAIN="sigesaas"
-SSL_DOMAIN="sigesaas.duckdns.org"
+DUCKDNS_SUBDOMAIN="sigeima"
+SSL_DOMAIN="sigeima.duckdns.org"
+# Endereço anterior: continua servido (códigos QR impressos) e dá o nome à pasta do certificado no acme.sh.
+DOMINIO_ANTERIOR="sigesaas.duckdns.org"
 # O token do DuckDNS NUNCA fica no repositorio: vem do ambiente ou de ficheiros que so existem no servidor.
 DUCKDNS_DIR="${PROJECT_DIR}/duckdns"
 if [ -z "${DUCKDNS_TOKEN:-}" ] && [ -f "${DUCKDNS_DIR}/token" ]; then
     DUCKDNS_TOKEN="$(tr -d '[:space:]' < "${DUCKDNS_DIR}/token")"
 fi
+# Sem ficheiro de token, lê-se o do duck.sh (criado por scripts/setup-duckdns.ps1; só é lido, nunca executado nem alterado).
+if [ -z "${DUCKDNS_TOKEN:-}" ] && [ -f "${DUCKDNS_DIR}/duck.sh" ]; then
+    DUCKDNS_TOKEN=$(sed -n 's/.*[?&]token=\([0-9A-Za-z-]*\).*/\1/p' "${DUCKDNS_DIR}/duck.sh" | head -n 1)
+fi
 DUCKDNS_RESPOSTA=""
 if [ -n "${DUCKDNS_TOKEN:-}" ]; then
-    DUCKDNS_RESPOSTA=$(curl -sk "https://www.duckdns.org/update?domains=${DUCKDNS_SUBDOMAIN}&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" || true)
-    # Endereço antigo (com gralha): pedido à parte para não invalidar a resposta do domínio oficial.
-    curl -sk "https://www.duckdns.org/update?domains=sigesass&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null 2>&1 || true
-elif [ -f "${DUCKDNS_DIR}/duck.sh" ]; then
-    # Criado por scripts/setup-duckdns.ps1. So se LE o endereco (o ficheiro nao e executado nem alterado) e
-    # envia-se entre aspas: sem aspas, o '&' cortava o pedido antes do token e o DuckDNS respondia KO.
-    DUCKDNS_URL=$(grep -o 'https://www\.duckdns\.org/update?[^ "'\'']*' "${DUCKDNS_DIR}/duck.sh" | head -n 1 | sed "s/ip=[0-9.]*/ip=${VM_IP}/" || true)
-    if [ -n "${DUCKDNS_URL}" ]; then
-        DUCKDNS_RESPOSTA=$(curl -s --max-time 20 "${DUCKDNS_URL}" || true)
-    fi
+    DUCKDNS_RESPOSTA=$(curl -s --max-time 20 "https://www.duckdns.org/update?domains=${DUCKDNS_SUBDOMAIN}&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" || true)
+    # Endereços anteriores: pedidos à parte para não invalidarem a resposta do domínio oficial.
+    for ANTERIOR in sigesaas sigesass; do
+        curl -s --max-time 20 "https://www.duckdns.org/update?domains=${ANTERIOR}&token=${DUCKDNS_TOKEN}&ip=${VM_IP}" >/dev/null 2>&1 || true
+    done
 fi
 if [ "${DUCKDNS_RESPOSTA}" = "OK" ]; then
     log_success "DuckDNS: apontamento do dominio actualizado."
@@ -196,8 +197,8 @@ mkdir -p "${PROJECT_DIR}/certs"
 if [ ! -f "${PROJECT_DIR}/certs/fullchain.pem" ] || [ ! -f "${PROJECT_DIR}/certs/privkey.pem" ]; then
     log_info "Gerando certificado SSL para ${SSL_DOMAIN}..."
     if [ -f "/root/.acme.sh/acme.sh" ]; then
-        /root/.acme.sh/acme.sh --issue --server letsencrypt -d "${SSL_DOMAIN}" -w "${PROJECT_DIR}/frontend/dist" || true
-        /root/.acme.sh/acme.sh --install-cert -d "${SSL_DOMAIN}" \
+        /root/.acme.sh/acme.sh --issue --server letsencrypt -d "${DOMINIO_ANTERIOR}" -d "${SSL_DOMAIN}" -w "${PROJECT_DIR}/frontend/dist" || true
+        /root/.acme.sh/acme.sh --install-cert -d "${DOMINIO_ANTERIOR}" \
             --key-file "${PROJECT_DIR}/certs/privkey.pem" \
             --fullchain-file "${PROJECT_DIR}/certs/fullchain.pem" || true
     fi
@@ -272,7 +273,7 @@ URLEOF
 
 cat > /usr/local/bin/sige << CLISIGEOF
 #!/usr/bin/env bash
-echo "🔒 SIGE Web Seguro (HTTPS): https://${SSL_DOMAIN}/"
+echo "🔒 SIGEIMA Web Seguro (HTTPS): https://${SSL_DOMAIN}/"
 CLISIGEOF
 chmod +x /usr/local/bin/sige 2>/dev/null || true
 
@@ -281,7 +282,7 @@ docker image prune -f >/dev/null 2>&1 || true
 
 echo -e "${GREEN}====================================================================${NC}"
 echo -e "${GREEN}   ✅ DEPLOY CONCLUÍDO COM SUCESSO (HTTPS OFICIAL LET'S ENCRYPT)!   ${NC}"
-echo -e "${GREEN}   🔒 Link Web SIGE: https://${SSL_DOMAIN}/                         ${NC}"
+echo -e "${GREEN}   🔒 Link Web SIGEIMA: https://${SSL_DOMAIN}/                         ${NC}"
 echo -e "${GREEN}   🔌 API via HTTPS: https://${SSL_DOMAIN}/api/v1/                  ${NC}"
 echo -e "${GREEN}   📚 Swagger Docs:  https://${SSL_DOMAIN}/api/docs/                ${NC}"
 echo -e "${GREEN}====================================================================${NC}"

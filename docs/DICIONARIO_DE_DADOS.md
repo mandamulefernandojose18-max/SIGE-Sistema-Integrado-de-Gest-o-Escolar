@@ -1,4 +1,4 @@
-# 🗄️ Dicionário de Dados e Modelos do Sistema — SIGE (v2.5.0)
+# 🗄️ Dicionário de Dados e Modelos do Sistema — SIGEIMA (v2.5.0)
 
 > **Documento de Especificação Técnica do Banco de Dados Relacional**  
 > **Motor:** PostgreSQL 17 (Produção com RLS) / SQLite3 (Desenvolvimento)  
@@ -474,7 +474,7 @@ Cofre persistente de ficheiros emitidos e auditoria de impressões.
 ### 2.18. Módulos SaaS de Assinaturas, Planos e Pagamentos Institucionais
 
 #### `sige_saas_planos` (`apps.tenants.models.SaasPlano`)
-Planos de subscrição corporativa do sistema SIGE SaaS (ex: **Plano Básico**).
+Planos de subscrição corporativa do sistema SIGEIMA SaaS (ex: **Plano Básico**).
 
 | Campo | Tipo SQL | Nulo? | Descrição / Restrição |
 | :--- | :--- | :---: | :--- |
@@ -488,7 +488,7 @@ Planos de subscrição corporativa do sistema SIGE SaaS (ex: **Plano Básico**).
 | `activo` | `BOOLEAN` | Não | Indica se o plano está aberto a novas contratações. |
 
 #### `sige_saas_assinaturas` (`apps.tenants.models.SaasAssinatura`)
-Subscrições ativas das instituições de ensino no SIGE SaaS.
+Subscrições ativas das instituições de ensino no SIGEIMA SaaS.
 
 | Campo | Tipo SQL | Nulo? | Descrição / Restrição |
 | :--- | :--- | :---: | :--- |

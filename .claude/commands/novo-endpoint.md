@@ -1,5 +1,5 @@
 ---
-description: Cria um novo endpoint DRF do SIGE (serializer, view, rota, teste e documentação) no padrão do projecto.
+description: Cria um novo endpoint DRF do SIGEIMA (serializer, view, rota, teste e documentação) no padrão do projecto.
 ---
 
 # Novo endpoint: $ARGUMENTS

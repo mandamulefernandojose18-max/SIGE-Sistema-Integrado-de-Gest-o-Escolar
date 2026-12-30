@@ -1,4 +1,4 @@
-name: SIGE — Aplicação Android
+name: SIGEIMA — Aplicação Android
 
 # Constrói o pacote da Google Play no GitHub, sem instalar ferramentas Android no computador.
 on:

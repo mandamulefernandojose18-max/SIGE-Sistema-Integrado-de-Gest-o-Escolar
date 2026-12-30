@@ -1,5 +1,5 @@
 /**
- * SIGE - PAINEL-ESCOLA | Plano Curricular
+ * SIGEIMA - PAINEL-ESCOLA | Plano Curricular
  * Ficheiro de código independente do menu: plano-curricular.js
  *
  * Ordem lógica (única página, substitui "Classes / Níveis & Exames" e "Disciplinas"):

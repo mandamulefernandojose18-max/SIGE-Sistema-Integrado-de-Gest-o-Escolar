@@ -15,7 +15,7 @@ from urllib.parse import quote
 PERIODO = 30
 DIGITOS = 6
 JANELA = 1  # aceita o passo anterior e o seguinte (tolerância a relógios desajustados)
-EMISSOR = 'SIGE'
+EMISSOR = 'SIGEIMA'
 N_CODIGOS_RECUPERACAO = 8
 
 # Perfis para os quais o 2FA está disponível.

@@ -107,7 +107,7 @@ def test_docx_no_lugar_nao_altera_texto_visivel_nem_tabelas():
     assert "AI NOTICE" in "\n".join(p.text for p in novo.paragraphs)
 
 
-URL = "https://sigesaas.duckdns.org/ia/SIGE-AI-2026-X/"
+URL = "https://sigeima.duckdns.org/ia/SIGE-AI-2026-X/"
 
 
 def test_pdf_no_lugar_leva_codigo_instrucao_por_pergunta_e_titulo():

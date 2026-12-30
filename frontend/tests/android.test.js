@@ -1,4 +1,4 @@
-// SIGE — testes da aplicação Android (Google Play): detecção, áreas ocultas e coerência do pacote.
+// SIGEIMA — testes da aplicação Android (Google Play): detecção, áreas ocultas e coerência do pacote.
 // Uso: node --test tests/android.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -115,7 +115,7 @@ test('o pacote Android usa o mesmo identificador e o domínio oficial', () => {
   assert.ok(doAndroid('app/build.gradle').includes(`applicationId '${PACOTE}'`));
   assert.ok(doAndroid('gerar_assetlinks.py').includes(`PACOTE = '${PACOTE}'`));
   const textos = doAndroid('app/src/main/res/values/strings.xml');
-  assert.ok(textos.includes('https://sigesaas.duckdns.org/login?app=android'));
+  assert.ok(textos.includes('https://sigeima.duckdns.org/login?app=android'));
   assert.ok(textos.includes(`${PACOTE}.fileprovider`));
   // Nenhum endereço IP no pacote
   assert.doesNotMatch(textos, /\b\d{1,3}(\.\d{1,3}){3}\b/);

@@ -154,7 +154,7 @@ def test_regra_automatica_e_exclusoes_na_folha_personalizada(cenario):
     assert not str(ws.cell(row=7, column=1).font.color.rgb).upper().endswith('C00000')   # Carla gerada: letra normal
     assert 'Estatística' in texto and 'Excluídos' in texto
     import re as _re
-    assert 'SIGE' in texto and 'Pág. 1/' in texto and _re.search(r'Emitida em \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}', texto)
+    assert 'SIGEIMA' in texto and 'Pág. 1/' in texto and _re.search(r'Emitida em \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}', texto)
     # um aluno excluído pela regra não recebe folha individual
     r = c.post(URL + 'gerar/', _corpo(escopo='aluno', aluno_id=str(ana.id)), format='json')
     assert r.status_code == 409
@@ -229,7 +229,7 @@ def test_qr_abre_pagina_oficial_e_verificacao_publica(cenario):
     aluno = Aluno.objects.filter(turma=turma).first()
     cfg = fr.normalizar_config({'disciplina': 'Matemática', 'n_perguntas': 10, 'versoes': 'A'}, esc)
     url = fr._payload_qr(esc, fr.montar_dados_aluno(aluno, 1), cfg, '2026', 'A')
-    assert url.startswith('https://sigesaas.duckdns.org/verificar-folha.html?d=')
+    assert url.startswith('https://sigeima.duckdns.org/verificar-folha.html?d=')
     import urllib.parse as up
     q = dict(up.parse_qsl(up.urlparse(url).query))
     r = APIClient().get(URL + 'verificar/', q)  # público: sem login
@@ -390,11 +390,11 @@ def test_lista_pdf_tem_rodape_sige_paginacao_e_emissao_com_segundos():
         pdf = None
     if pdf:
         texto = ''.join(p.get_text() for p in fitz.open(stream=pdf, filetype='pdf'))
-        assert 'SIGE' in texto and 'Pág. 1/1' in texto and re.search(r'Emitida em \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}', texto)
+        assert 'SIGEIMA' in texto and 'Pág. 1/1' in texto and re.search(r'Emitida em \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}', texto)
     import io
     import openpyxl
     wb = openpyxl.load_workbook(io.BytesIO(la.lista_xlsx(esc, 'Lista teste', [d], [], '', [d])))
-    assert 'SIGE' in wb['Alunos'].oddFooter.left.text and re.search(r'Emitida em \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}', wb['Alunos'].oddFooter.right.text)
+    assert 'SIGEIMA' in wb['Alunos'].oddFooter.left.text and re.search(r'Emitida em \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}', wb['Alunos'].oddFooter.right.text)
 
 
 def test_folha_leva_o_numero_de_identificacao_do_aluno(cenario):

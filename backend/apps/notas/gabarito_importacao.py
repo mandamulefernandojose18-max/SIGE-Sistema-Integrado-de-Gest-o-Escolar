@@ -1,5 +1,5 @@
 """
-SIGE — Importação do gabarito (chave de correcção) de uma prova de escolha múltipla.
+SIGEIMA — Importação do gabarito (chave de correcção) de uma prova de escolha múltipla.
 
 Aceita o guião do professor em PDF (com texto), Word (.docx), Excel (.xlsx), CSV/TXT ou texto colado, e devolve uma
 PROPOSTA ({versão: 'ABCD…'}) que o professor revê e corrige numa tabela antes de a prova ser criada.

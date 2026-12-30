@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <script>
-    if (window.location.hostname !== 'sigesaas.duckdns.org' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-      window.location.replace('https://sigesaas.duckdns.org' + window.location.pathname + window.location.search + window.location.hash);
-    } else if (window.location.hostname === 'sigesaas.duckdns.org' && window.location.protocol === 'http:') {
-      window.location.replace('https://sigesaas.duckdns.org' + window.location.pathname + window.location.search + window.location.hash);
+    if (window.location.hostname !== 'sigeima.duckdns.org' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      window.location.replace('https://sigeima.duckdns.org' + window.location.pathname + window.location.search + window.location.hash);
+    } else if (window.location.hostname === 'sigeima.duckdns.org' && window.location.protocol === 'http:') {
+      window.location.replace('https://sigeima.duckdns.org' + window.location.pathname + window.location.search + window.location.hash);
     }
   </script>
   <script>
@@ -29,10 +29,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="SIGE">
-  <meta name="application-name" content="SIGE">
-  <meta name="sige-build" content="20261230_2345">
-  <title>SIGE — Sistema Integrado de Gestão Escolar</title>
+  <meta name="apple-mobile-web-app-title" content="SIGEIMA">
+  <meta name="application-name" content="SIGEIMA">
+  <meta name="sige-build" content="20261230_2400">
+  <title>SIGEIMA — Sistema Informático de Gestão Escolar Integrada e Monitoria Académica</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/img/logo-sige.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -242,7 +242,7 @@
       #sidebar .nav-link { white-space: nowrap; }
       #sidebar .nav-link > i { flex: 0 0 auto; font-size: 1.1rem; }
     }
-    /* Marca de Água Oficial SIGE no Sistema (Visível e Não Invasiva) */
+    /* Marca de Água Oficial SIGEIMA no Sistema (Visível e Não Invasiva) */
     .marca-dagua-sistema {
       position: fixed;
       top: 50%;
@@ -817,9 +817,9 @@
   <aside id="sidebar">
     <div class="brand justify-content-between">
       <div class="d-flex align-items-center gap-2">
-        <img src="/img/logo-sige.png" alt="SIGE" class="rounded shadow-sm" style="width: 36px; height: 36px; object-fit: contain;">
+        <img src="/img/logo-sige.png" alt="SIGEIMA" class="rounded shadow-sm" style="width: 36px; height: 36px; object-fit: contain;">
         <div style="line-height: 1.2;">
-          <span class="text-white d-block fw-bold" style="font-size: 0.95rem;">SIGE</span>
+          <span class="text-white d-block fw-bold" style="font-size: 0.95rem;">SIGEIMA</span>
           <small class="text-white-50" style="font-size: 0.7rem;">Gestão Escolar Integrada</small>
         </div>
       </div>
@@ -837,7 +837,7 @@
           </div>
           <div class="overflow-hidden" style="min-width: 0; line-height: 1.25;">
             <small class="text-white-50 d-block" style="font-size: 0.65rem; text-transform: uppercase;">Instituição</small>
-            <strong id="sidebarEscolaNome" class="text-white d-block text-truncate small">SIGE</strong>
+            <strong id="sidebarEscolaNome" class="text-white d-block text-truncate small">SIGEIMA</strong>
           </div>
         </div>
         <div class="d-flex align-items-center justify-content-between">
@@ -1023,9 +1023,9 @@
         <button type="button" id="btnMobileMenu" class="btn btn-outline-primary d-lg-none px-2 py-1" onclick="alternarSidebarMobile()" aria-label="Abrir Menu">
           <i class="bi bi-list fs-4"></i>
         </button>
-        <img src="/img/logo-sige.png" alt="SIGE" class="d-none d-sm-block shadow-sm" style="width: 38px; height: 38px; object-fit: contain; border-radius: 8px;">
+        <img src="/img/logo-sige.png" alt="SIGEIMA" class="d-none d-sm-block shadow-sm" style="width: 38px; height: 38px; object-fit: contain; border-radius: 8px;">
         <div>
-          <h5 id="pageTitle" class="mb-0 fw-bold text-dark">Sistema Integrado de Gestão Escolar</h5>
+          <h5 id="pageTitle" class="mb-0 fw-bold text-dark">Sistema Informático de Gestão Escolar Integrada e Monitoria Académica</h5>
           <small class="text-muted" id="subPageTitle">Gestão Escolar Integrada</small>
         </div>
         <span id="headerAnoLetivo" class="badge bg-light text-dark border ms-2 d-none">Ano Lectivo: 2026</span>
@@ -1043,7 +1043,7 @@
         </button>
 
         <!-- Botão Indicador de Actualização Pendente -->
-        <button type="button" id="btnActualizacaoPendente" class="btn btn-primary btn-sm fw-bold d-none shadow-sm sige-badge-pulse" onclick="sigeAplicarActualizacao()" title="Clique para sincronizar e aplicar a actualização do SIGE">
+        <button type="button" id="btnActualizacaoPendente" class="btn btn-primary btn-sm fw-bold d-none shadow-sm sige-badge-pulse" onclick="sigeAplicarActualizacao()" title="Clique para sincronizar e aplicar a actualização do SIGEIMA">
           <svg xmlns="http://www.w3.org/2000/svg" class="ti ti-refresh me-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg><span>Sincronizar</span>
         </button>
 
@@ -1058,13 +1058,13 @@
         </button>
 
         <!-- Botão Instalar Aplicação PWA -->
-        <button type="button" id="btnInstallPwa" class="btn btn-outline-dark btn-sm d-none text-nowrap" data-pwa-instalar title="Instalar SIGE como aplicação" aria-label="Instalar SIGE como aplicação">
+        <button type="button" id="btnInstallPwa" class="btn btn-outline-dark btn-sm d-none text-nowrap" data-pwa-instalar title="Instalar SIGEIMA como aplicação" aria-label="Instalar SIGEIMA como aplicação">
           <i class="bi bi-download"></i><span class="d-none d-xxl-inline ms-1">Instalar App</span>
         </button>
 
         <!-- Botão Comprovativo de Contrato (para Escolas) -->
-        <button id="btnComprovativoEscola" class="btn btn-outline-primary btn-sm d-none text-nowrap" onclick="baixarComprovativoMinhaEscola()" title="Comprovativo de Contrato SIGE" aria-label="Comprovativo de Contrato SIGE">
-          <i class="bi bi-file-earmark-check"></i><span class="d-none d-xxl-inline ms-1">Comprovativo de Contrato SIGE</span>
+        <button id="btnComprovativoEscola" class="btn btn-outline-primary btn-sm d-none text-nowrap" onclick="baixarComprovativoMinhaEscola()" title="Comprovativo de Contrato SIGEIMA" aria-label="Comprovativo de Contrato SIGEIMA">
+          <i class="bi bi-file-earmark-check"></i><span class="d-none d-xxl-inline ms-1">Comprovativo de Contrato SIGEIMA</span>
         </button>
 
         <!-- Ajuste de Ecrã (escala) e alternância Claro/Escuro — js/sige-preferencias-ecra.js -->
@@ -1140,7 +1140,7 @@
         </div>
         <h3 class="fw-bold text-danger mb-2">Acesso Temporariamente Suspenso</h3>
         <p class="text-muted mx-auto" style="max-width: 650px;">
-          A subscrição do SIGE para esta instituição encontra-se suspensa devido a faturas pendentes de liquidação.
+          A subscrição do SIGEIMA para esta instituição encontra-se suspensa devido a faturas pendentes de liquidação.
           <strong>Nenhum dado foi eliminado</strong> — todas as informações escolares e notas permanecem invioláveis e guardadas em segurança.
         </p>
         <div class="d-flex justify-content-center gap-3 mt-3">
@@ -1239,7 +1239,7 @@
     </div>
     <div class="flex-grow-1">
       <div class="fw-bold text-dark" id="sigeTituloActualizacao">Nova Actualização Disponível</div>
-      <div class="small text-muted" id="sigeDescricaoActualizacao">O sistema SIGE tem uma actualização pendente pronta a instalar.</div>
+      <div class="small text-muted" id="sigeDescricaoActualizacao">O sistema SIGEIMA tem uma actualização pendente pronta a instalar.</div>
     </div>
     <div class="d-flex flex-column gap-1 flex-shrink-0">
       <button type="button" class="btn btn-primary btn-sm fw-semibold text-nowrap px-3 shadow-sm" onclick="sigeAplicarActualizacao()">
@@ -1257,7 +1257,7 @@
   <div class="modal-dialog modal-dialog-centered modal-sm">
     <div class="modal-content text-center p-4 border-0 shadow-lg" style="border-radius: 20px;">
       <div class="spinner-border text-primary mx-auto mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
-      <h6 class="fw-bold text-dark mb-1">A Actualizar o SIGE</h6>
+      <h6 class="fw-bold text-dark mb-1">A Actualizar o SIGEIMA</h6>
       <p class="text-muted small mb-0" id="sigeTextoProgressoActualizacao">A aplicar nova versão e limpar cache do navegador...</p>
     </div>
   </div>
