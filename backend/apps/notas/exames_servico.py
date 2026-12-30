@@ -49,7 +49,6 @@ def nota_minima_exame(escola):
 
 def analisar_turma(turma):
     """{chave_disciplina: {'nome': str, 'alunos': {aluno_id: dados}}} só para disciplinas COM exame."""
-    from apps.alunos.models import Aluno
     from apps.notas.models import Nota, NotaExame
     from apps.pautas.services import (
         disciplina_tem_exame_na_turma, obter_disciplinas_pauta_turma, obter_nome_completo_aluno,
@@ -58,7 +57,8 @@ def analisar_turma(turma):
     disciplinas = [d for d in obter_disciplinas_pauta_turma(turma) if disciplina_tem_exame_na_turma(d, turma)]
     if not disciplinas:
         return {}
-    alunos = list(Aluno.objects.filter(turma=turma, status='ATIVO').order_by('nome', 'apelido'))
+    from apps.documentos.services.ano_documento import alunos_da_turma
+    alunos = alunos_da_turma(turma)
     notas = {}
     for n in Nota.objects.filter(turma=turma):
         notas.setdefault((n.aluno_id, n.disciplina_id), {})[n.periodo] = n

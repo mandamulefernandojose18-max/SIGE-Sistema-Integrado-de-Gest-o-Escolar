@@ -89,9 +89,11 @@ def _obter_nome_completo_aluno(aluno) -> str:
         nome_completo = nome or "Estudante"
     return _sanitizar_para_nome_arquivo(nome_completo) or "Estudante"
 
-from .services.ano_documento import ano_do_aluno, do_ano_da_turma
+from .services.ano_documento import ano_do_aluno, do_ano_da_turma, ano_pedido, colocar_no_ano, alunos_da_turma
 
 def _obter_ano_letivo_documento(aluno=None, escola=None, pagamento=None) -> str:
+    if aluno and getattr(aluno, '_ano_documento', None):
+        return aluno._ano_documento
     if aluno and getattr(aluno, 'turma', None) and getattr(aluno.turma, 'ano_letivo', None):
         ano_turma = str(aluno.turma.ano_letivo).strip()
         if ano_turma:
@@ -191,6 +193,10 @@ def _obter_aluno_e_escola(request, aluno_id):
         raise PermissionDenied("Acesso negado: o estudante pertence a outra instituição de ensino.")
     _exigir_ambito_aluno(request, aluno)
     _guarda_exportacao_portal(request, escola or aluno.escola)
+    # Ano escolhido por quem emite (o Certificado não: sai sempre pelo ano de conclusão)
+    ano = ano_pedido(request)
+    if ano and request.method == 'GET' and '/impressao/' in request.path and 'certificad' not in request.path:
+        colocar_no_ano(aluno, escola or aluno.escola, ano)
     _t = getattr(aluno, 'turma', None)
     definir_limiar_positiva(escola or aluno.escola, getattr(_t, 'grau_ano', None), getattr(_t, 'ano_letivo', None))
     return aluno, (escola or aluno.escola)
@@ -213,6 +219,13 @@ def _obter_turma_e_escola(request, turma_id):
     return turma, (escola or turma.escola)
 
 
+def _pagamentos_do_ano(pagamentos, ano):
+    """Cobranças do ano lectivo (referências AAAA-MM, MATRIC-AAAA e EXAME-AAAA-NE)."""
+    from django.db.models import Q
+    return pagamentos.filter(Q(mes_referencia__startswith=f'{ano}-') | Q(mes_referencia=f'MATRIC-{ano}')
+                             | Q(mes_referencia__startswith=f'EXAME-{ano}-'))
+
+
 def _obter_pagamento_e_escola(request, pagamento_id):
     from common.utils.tenant import get_tenant_escola
     from rest_framework.exceptions import PermissionDenied, NotFound
@@ -224,8 +237,11 @@ def _obter_pagamento_e_escola(request, pagamento_id):
     pagamento = Pagamento.objects.select_related('aluno', 'aluno__turma', 'escola').filter(id=pagamento_id).first()
     if not pagamento:
         from django.db.models import Case, F, IntegerField, Value, When
-        pagamento = (Pagamento.objects.select_related('aluno', 'aluno__turma', 'escola')
-                     .filter(aluno_id=pagamento_id).exclude(status='CANCELADO')
+        do_aluno = Pagamento.objects.filter(aluno_id=pagamento_id)
+        if ano_pedido(request):
+            do_aluno = _pagamentos_do_ano(do_aluno, ano_pedido(request))
+        pagamento = (do_aluno.select_related('aluno', 'aluno__turma', 'escola')
+                     .exclude(status='CANCELADO')
                      .order_by(Case(When(status='PAGO', then=Value(0)), default=Value(1), output_field=IntegerField()),
                                F('data_pagamento').desc(nulls_last=True), '-created_at').first())
 
@@ -243,7 +259,8 @@ def _obter_pagamento_e_escola(request, pagamento_id):
     if aluno:
         if escola and aluno.escola_id != escola.id:
             raise PermissionDenied("Acesso negado: o estudante pertence a outra instituição de ensino.")
-        raise NotFound("Este aluno ainda não tem nenhum pagamento registado: não há recibo de propina para emitir.")
+        do_ano = f" em {ano_pedido(request)}" if ano_pedido(request) else ""
+        raise NotFound(f"Este aluno ainda não tem nenhum pagamento registado{do_ano}: não há recibo de propina para emitir.")
 
     raise NotFound("Registo de pagamento não encontrado.")
 
@@ -1054,7 +1071,10 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
     if tipo == 'CERTIFICADO':
         _exigir_classe_com_exame(escola, turma.grau_ano)
     from rest_framework.exceptions import PermissionDenied as SemDireito
-    alunos = list(Aluno.objects.filter(turma=turma, status='ATIVO').select_related('turma').order_by('nome'))
+    if tipo == 'CERTIFICADO':
+        alunos = list(Aluno.objects.filter(turma=turma, status='ATIVO').select_related('turma').order_by('nome'))
+    else:
+        alunos = alunos_da_turma(turma)
     disciplinas_turma = obter_disciplinas_pauta_turma(turma)
     todas_notas = list(Nota.objects.filter(aluno__in=alunos).select_related('disciplina', 'turma'))
     notas_por_aluno = {}
@@ -1077,7 +1097,10 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
         # Recibo de propina = só o pagamento real mais recente de cada aluno (da própria escola).
         # Alunos sem pagamento registado ficam de fora: nunca se emite boletim nem recibo inventado.
         from django.db.models import F
-        for p in (Pagamento.objects.filter(aluno__in=alunos, escola_id=turma.escola_id).exclude(status='CANCELADO')
+        cobrancas = Pagamento.objects.filter(aluno__in=alunos, escola_id=turma.escola_id).exclude(status='CANCELADO')
+        if turma.ano_letivo:
+            cobrancas = _pagamentos_do_ano(cobrancas, turma.ano_letivo)
+        for p in (cobrancas
                   .order_by(F('data_pagamento').desc(nulls_last=True), '-created_at')):
             if p.aluno_id not in pagamentos_por_aluno:
                 pagamentos_por_aluno[p.aluno_id] = p
@@ -1176,6 +1199,18 @@ def _exigir_documentos_lote(tipo, documentos, turma):
     from rest_framework.exceptions import NotFound
     if tipo == 'RECIBO' and not documentos:
         raise NotFound(f"Nenhum aluno da turma {turma.nome} tem pagamentos registados: não há recibos de propina para emitir.")
+
+class AlunosDaTurmaView(APIView):
+    """Destinatários de uma turma na Central de Impressão, incluindo quem já passou de ano."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, turma_id):
+        turma, _ = _obter_turma_e_escola(request, turma_id)
+        return Response({'success': True, 'data': [
+            {'id': str(a.id), 'nome': a.nome, 'apelido': a.apelido or '', 'matricula': a.matricula}
+            for a in alunos_da_turma(turma)
+        ]})
+
 
 class LoteImpressaoView(APIView):
     permission_classes = [IsAuthenticated]
@@ -1569,7 +1604,7 @@ class FichaAlunoView(APIView):
 
         classe_str = getattr(aluno, 'classe', None) or (aluno.turma.grau_ano if aluno.turma else None) or '-'
         area_str = getattr(aluno, 'area', None) or (aluno.turma.area if aluno.turma else None) or '-'
-        ano_letivo_str = getattr(aluno.turma, 'ano_letivo', None) or escola.ano_letivo_ativo or '-'
+        ano_letivo_str = ano_do_aluno(aluno, escola) or '-'
         turno_str = getattr(aluno.turma, 'turno', None) or '-'
         disciplinas = obter_disciplinas_plano_curricular(aluno, escola)
 
@@ -1606,7 +1641,7 @@ class FichaAlunoView(APIView):
                 'nome': escola.nome,
                 'provincia': escola.provincia or '',
                 'distrito': escola.distrito or '',
-                'ano_letivo': escola.ano_letivo_ativo or '2026'
+                'ano_letivo': ano_letivo_str
             }
         }
         return Response({

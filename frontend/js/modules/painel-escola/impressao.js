@@ -59,6 +59,8 @@
     }
     let turmas = window.__impTurmas || [];
     if (classe !== 'GERAL') turmas = turmas.filter(t => (t.grau_ano || '').trim() === classe);
+    const ano = document.getElementById('impressaoAnoSelect')?.value || '';
+    if (ano) turmas = turmas.filter(t => !t.ano_letivo || String(t.ano_letivo) === ano);
     if (tipoDoc() === 'CERTIFICADO') turmas = turmas.filter(t => classeTemExame((t.grau_ano || '').trim()));
     selTurma.innerHTML = '<option value="">Selecione uma turma...</option>' +
       turmas.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.nome)} (${escapeHtml(t.grau_ano || '')})</option>`).join('');
@@ -137,11 +139,11 @@
     const rota = { MATRICULA: 'matricula', DECLARACAO: 'declaracao', CERTIFICADO: 'certificado', RECIBO: 'recibo' }[tipo];
     if (rota) {
       return (alunoId && alunoId !== 'TODOS')
-        ? `/api/v1/impressao/${rota}/${alunoId}/pdf?orientacao=${orientacao}`
+        ? `/api/v1/impressao/${rota}/${alunoId}/pdf?orientacao=${orientacao}${anoNoPedidoImpressao()}`
         : `/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=${tipo}&orientacao=${orientacao}`;
     }
     return (alunoId && alunoId !== 'TODOS')
-      ? `/api/v1/impressao/ficha/${alunoId}/pdf?orientacao=${orientacao}`
+      ? `/api/v1/impressao/ficha/${alunoId}/pdf?orientacao=${orientacao}${anoNoPedidoImpressao()}`
       : `/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=FICHA&orientacao=${orientacao}`;
   }
 
@@ -214,6 +216,18 @@
       return null;
     }
   }
+
+  // Mudar o ano lectivo muda as turmas e os alunos disponíveis
+  async function aoMudarAnoImpressao() {
+    if (!elClasse() || !window.__impTurmas) return;
+    limparPreview();
+    popularTurmas();
+    await window.aoSelecionarTurmaImpressao();
+  }
+  document.addEventListener('change', (e) => { if (e.target?.id === 'impressaoAnoSelect') aoMudarAnoImpressao(); });
+  document.addEventListener('click', (e) => {
+    if (e.target?.closest?.('#view-impressao .btn-sige-buscar-ano')) aoMudarAnoImpressao();
+  });
 
   // ---- Funções usadas pela página (substituem ou envolvem as do app.js) ----
   window.prepararCentralImpressao = async function () {

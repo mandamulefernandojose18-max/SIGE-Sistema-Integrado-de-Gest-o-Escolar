@@ -21,6 +21,7 @@ from .views import (
     CertificadoDOCXView,
     CertificadoXLSXView,
     LoteImpressaoView,
+    AlunosDaTurmaView,
     LoteXLSXView,
     ExportarTabelaXLSXView,
     LotePDFView,
@@ -81,6 +82,7 @@ urlpatterns = [
     path('folha-resposta/exame/', FolhaRespostaExameView.as_view(), name='folha_resposta_exame'),
 
     # Lote de Impressão (Boletins, Declarações e Certificados da turma inteira)
+    path('turma/<uuid:turma_id>/alunos/', AlunosDaTurmaView.as_view(), name='impressao_turma_alunos'),
     path('lote/turma/<uuid:turma_id>', LoteImpressaoView.as_view(), name='impressao_lote_no_slash'),
     path('lote/turma/<uuid:turma_id>/', LoteImpressaoView.as_view(), name='impressao_lote'),
     path('lote/turma/<uuid:turma_id>/xlsx', LoteXLSXView.as_view(), name='impressao_lote_xlsx_no_slash'),

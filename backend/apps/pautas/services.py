@@ -1155,7 +1155,8 @@ def consolidar_pauta_exames(turma, ano_letivo=None):
         disciplinas_info.sort(key=lambda x: _ordem_areas.get(x.get('area_exame'), len(_ordem_areas)))
 
     # 2. Carregar alunos ativos da turma
-    alunos = list(Aluno.objects.filter(turma=turma, status='ATIVO').order_by('nome', 'apelido'))
+    from apps.documentos.services.ano_documento import alunos_da_turma
+    alunos = alunos_da_turma(turma)
 
     # 3. Carregar notas de frequência de todos os trimestres
     todas_notas = list(Nota.objects.filter(turma=turma).select_related('disciplina'))

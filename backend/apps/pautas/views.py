@@ -57,7 +57,8 @@ def consolidar_dados_turma(turma, periodo=None, ano_letivo='2026', alunos_prefet
     if alunos_prefetched is not None:
         alunos = alunos_prefetched
     else:
-        alunos = list(Aluno.objects.filter(turma=turma, status='ATIVO').order_by('nome', 'apelido'))
+        from apps.documentos.services.ano_documento import alunos_da_turma
+        alunos = alunos_da_turma(turma)
 
     # Mapa de notas: (aluno_id, disc_id, periodo) e (aluno_id, disc_nome, periodo)
     notas_map = {}
@@ -782,10 +783,9 @@ def compilar_estatisticas_gerais_escola(escola, ano_letivo='2026', periodo='GLOB
     else:
         ciclo_rotulo = 'Geral (1.º + 2.º Ciclos)' if len(ciclos_disponiveis) == 2 else ''
 
-    todos_alunos = list(Aluno.objects.filter(turma__in=turmas, status='ATIVO').order_by('nome', 'apelido'))
-    alunos_por_turma = {}
-    for al in todos_alunos:
-        alunos_por_turma.setdefault(al.turma_id, []).append(al)
+    from apps.documentos.services.ano_documento import alunos_da_turma
+    alunos_por_turma = {t.id: alunos_da_turma(t) for t in turmas}
+    todos_alunos = [al for lista in alunos_por_turma.values() for al in lista]
 
     todas_notas_escola = list(Nota.objects.filter(turma__in=turmas).select_related('disciplina'))
     notas_por_turma = {}

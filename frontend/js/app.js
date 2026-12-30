@@ -16057,10 +16057,10 @@ async function descarregarReciboPdf(pagamentoId) {
 }
 
 // Duas vias do mesmo recibo numa só folha A4 (cada uma em metade da página)
-async function descarregarReciboDuplicado(pagamentoId) {
+async function descarregarReciboDuplicado(pagamentoId, filtroAno = '') {
   try {
     mostrarNotificacao('A emitir o recibo em duplicado...', 'info');
-    if (await downloadFicheiroBinario(`/api/v1/impressao/recibo/${pagamentoId}/pdf?duplicado=1`, `Recibo_em_Duplicado_${pagamentoId}.pdf`) === false) return;
+    if (await downloadFicheiroBinario(`/api/v1/impressao/recibo/${pagamentoId}/pdf?duplicado=1${filtroAno}`, `Recibo_em_Duplicado_${pagamentoId}.pdf`) === false) return;
     mostrarNotificacao('Recibo em duplicado descarregado com sucesso!', 'success');
   } catch (err) {
     alert('Erro ao descarregar o recibo em duplicado: ' + (err.message || ''));
@@ -16073,10 +16073,16 @@ async function descarregarReciboDuplicadoCentral() {
     mostrarNotificacao('Seleccione primeiro o aluno em "Destinatário".', 'warning');
     return;
   }
-  await descarregarReciboDuplicado(alunoId);
+  await descarregarReciboDuplicado(alunoId, anoNoPedidoImpressao());
 }
 
 // ==================== 11. CENTRAL DE IMPRESSÃO (INDIVIDUAL E LOTE) ====================
+// O documento sai do ano lectivo escolhido na Central (o Certificado ignora: sai pelo ano de conclusão)
+function anoNoPedidoImpressao(sep = '&') {
+  const ano = document.getElementById('impressaoAnoSelect')?.value || '';
+  return /^\d{4}$/.test(ano) ? `${sep}anoLetivo=${ano}` : '';
+}
+
 async function prepararCentralImpressao() {
   try {
     const resTurmas = await apiFetch('/api/v1/escola-admin/turmas');
@@ -16107,7 +16113,7 @@ async function aoSelecionarTurmaImpressao() {
 
   selectAluno.innerHTML = '<option value="">A carregar alunos da turma...</option>';
   try {
-    const res = await apiFetch(`/api/v1/alunos?turmaId=${turmaId}`);
+    const res = await apiFetch(`/api/v1/impressao/turma/${turmaId}/alunos/`, { noCache: true });
     const alunos = res.data || [];
     let opts = `<option value="TODOS">-- Todos os Alunos da Turma (${alunos.length} Alunos - Emissão em Lote) --</option>`;
     opts += alunos.map((a, idx) => 
@@ -16202,12 +16208,12 @@ async function carregarVisualizacaoImpressao() {
 
     // Modo Individual
     if (tipo === 'BOLETIM') {
-      const res = await apiFetch(`/api/v1/impressao/boletim/${alunoId}`);
+      const res = await apiFetch(`/api/v1/impressao/boletim/${alunoId}${anoNoPedidoImpressao('?')}`);
       const d = res.data || res.boletim || res;
       if (res.success && d) renderizarBoletim(d);
       else throw new Error(res.message || 'Falha ao carregar boletim');
     } else if (tipo === 'DECLARACAO') {
-      const res = await apiFetch(`/api/v1/impressao/declaracao/${alunoId}`);
+      const res = await apiFetch(`/api/v1/impressao/declaracao/${alunoId}${anoNoPedidoImpressao('?')}`);
       const d = res.data || res.declaracao || res;
       if (res.success && d) renderizarDeclaracao(d);
       else throw new Error(res.message || 'Falha ao carregar declaração');
@@ -16217,13 +16223,17 @@ async function carregarVisualizacaoImpressao() {
       if (res.success && d) renderizarCertificado(d);
       else throw new Error(res.message || 'Falha ao carregar certificado');
     } else if (tipo === 'FICHA') {
-      const res = await apiFetch(`/api/v1/impressao/ficha/${alunoId}`);
+      const res = await apiFetch(`/api/v1/impressao/ficha/${alunoId}${anoNoPedidoImpressao('?')}`);
       const d = res.data || res.ficha || res;
       if (res.success && d) renderizarFichaAluno(d);
       else throw new Error(res.message || 'Falha ao carregar ficha do aluno');
     } else if (tipo === 'RECIBO') {
       const pagRes = await apiFetch(`/api/v1/pagamentos?alunoId=${alunoId}`).catch(() => ({}));
-      const pags = Array.isArray(pagRes?.data) ? pagRes.data : (pagRes?.data?.results || pagRes?.results || []);
+      const todos = Array.isArray(pagRes?.data) ? pagRes.data : (pagRes?.data?.results || pagRes?.results || []);
+      const anoRecibo = document.getElementById('impressaoAnoSelect')?.value || '';
+      const pags = /^\d{4}$/.test(anoRecibo)
+        ? todos.filter(p => new RegExp(`^(MATRIC-|EXAME-)?${anoRecibo}(-|$)`).test(p.mes_referencia || p.mesReferencia || ''))
+        : todos;
       if (pags.length > 0) {
         carregarReciboIndividual(pags[0].id);
       } else {
@@ -16409,13 +16419,13 @@ async function descarregarPdfCentral() {
     await downloadFicheiroBinario(`/api/v1/pautas/turma/${turmaId}/acta-pdf?${params.toString()}`, `Acta - Conselho - ${anoPadrao}.pdf`);
   } else if (tipo === 'BOLETIM') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/boletim/${alunoId}/pdf?orientacao=${orientacao}`, `Boletim - ${nomeDocPadrao}.pdf`);
+      await downloadFicheiroBinario(`/api/v1/impressao/boletim/${alunoId}/pdf?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Boletim - ${nomeDocPadrao}.pdf`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=BOLETIM&orientacao=${orientacao}`, `Boletins - Turma - ${anoPadrao}.pdf`);
     }
   } else if (tipo === 'DECLARACAO') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/declaracao/${alunoId}/pdf?orientacao=${orientacao}`, `Declaracao - ${nomeDocPadrao}.pdf`);
+      await downloadFicheiroBinario(`/api/v1/impressao/declaracao/${alunoId}/pdf?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Declaracao - ${nomeDocPadrao}.pdf`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=DECLARACAO&orientacao=${orientacao}`, `Declaracoes - Turma - ${anoPadrao}.pdf`);
     }
@@ -16427,19 +16437,19 @@ async function descarregarPdfCentral() {
     }
   } else if (tipo === 'RECIBO') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/recibo/${alunoId}/pdf?orientacao=${orientacao}`, `Recibo - ${nomeDocPadrao}.pdf`);
+      await downloadFicheiroBinario(`/api/v1/impressao/recibo/${alunoId}/pdf?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Recibo - ${nomeDocPadrao}.pdf`);
     } else if (turmaId) {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=RECIBO&orientacao=${orientacao}`, `Recibos - Turma - ${anoPadrao}.pdf`);
     }
   } else if (tipo === 'MATRICULA') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/matricula/${alunoId}/pdf`, `Boletim de Matricula - ${nomeDocPadrao}.pdf`);
+      await downloadFicheiroBinario(`/api/v1/impressao/matricula/${alunoId}/pdf${anoNoPedidoImpressao('?')}`, `Boletim de Matricula - ${nomeDocPadrao}.pdf`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=MATRICULA`, `Boletins de Matricula - Turma - ${anoPadrao}.pdf`);
     }
   } else if (tipo === 'FICHA') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/ficha/${alunoId}/pdf?orientacao=${orientacao}`, `Ficha - ${nomeDocPadrao}.pdf`);
+      await downloadFicheiroBinario(`/api/v1/impressao/ficha/${alunoId}/pdf?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Ficha - ${nomeDocPadrao}.pdf`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=FICHA&orientacao=${orientacao}`, `Fichas - Turma - ${anoPadrao}.pdf`);
     }
@@ -16470,13 +16480,13 @@ async function descarregarDocxCentral() {
     await downloadFicheiroBinario(`/api/v1/pautas/turma/${turmaId}/acta-docx?${params.toString()}`, `Acta - Conselho - ${anoPadrao}.docx`);
   } else if (tipo === 'BOLETIM') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/boletim/${alunoId}/docx?orientacao=${orientacao}`, `Boletim - ${nomeDocPadrao}.docx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/boletim/${alunoId}/docx?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Boletim - ${nomeDocPadrao}.docx`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/docx?tipo=BOLETIM&orientacao=${orientacao}`, `Boletins - Turma - ${anoPadrao}.docx`);
     }
   } else if (tipo === 'DECLARACAO') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/declaracao/${alunoId}/docx?orientacao=${orientacao}`, `Declaracao - ${nomeDocPadrao}.docx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/declaracao/${alunoId}/docx?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Declaracao - ${nomeDocPadrao}.docx`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/docx?tipo=DECLARACAO&orientacao=${orientacao}`, `Declaracoes - Turma - ${anoPadrao}.docx`);
     }
@@ -16488,13 +16498,13 @@ async function descarregarDocxCentral() {
     }
   } else if (tipo === 'RECIBO') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/recibo/${alunoId}/docx?orientacao=${orientacao}`, `Recibo - ${nomeDocPadrao}.docx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/recibo/${alunoId}/docx?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Recibo - ${nomeDocPadrao}.docx`);
     } else if (turmaId) {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/docx?tipo=RECIBO&orientacao=${orientacao}`, `Recibos - Turma - ${anoPadrao}.docx`);
     }
   } else if (tipo === 'FICHA') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/ficha/${alunoId}/docx?orientacao=${orientacao}`, `Ficha - ${nomeDocPadrao}.docx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/ficha/${alunoId}/docx?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Ficha - ${nomeDocPadrao}.docx`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/docx?tipo=FICHA&orientacao=${orientacao}`, `Fichas - Turma - ${anoPadrao}.docx`);
     }
@@ -16523,13 +16533,13 @@ async function descarregarXlsxCentral() {
     await exportarPautaGeralExcel(turmaId, anoPadrao, orientacao);
   } else if (tipo === 'BOLETIM') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/boletim/${alunoId}/xlsx?orientacao=${orientacao}`, `Boletim - ${nomeDocPadrao}.xlsx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/boletim/${alunoId}/xlsx?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Boletim - ${nomeDocPadrao}.xlsx`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/xlsx?tipo=BOLETIM&orientacao=${orientacao}`, `Boletins - Turma - ${anoPadrao}.xlsx`);
     }
   } else if (tipo === 'DECLARACAO') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/declaracao/${alunoId}/xlsx?orientacao=${orientacao}`, `Declaracao - ${nomeDocPadrao}.xlsx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/declaracao/${alunoId}/xlsx?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Declaracao - ${nomeDocPadrao}.xlsx`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/xlsx?tipo=DECLARACAO&orientacao=${orientacao}`, `Declaracoes - Turma - ${anoPadrao}.xlsx`);
     }

@@ -43,7 +43,8 @@ def _emitido_em():
 
 
 def alunos_da_turma(turma):
-    return list(turma.alunos.filter(status='ATIVO').order_by('nome', 'apelido'))
+    from apps.documentos.services.ano_documento import alunos_da_turma
+    return alunos_da_turma(turma)
 
 
 def _nome_aluno(a):
