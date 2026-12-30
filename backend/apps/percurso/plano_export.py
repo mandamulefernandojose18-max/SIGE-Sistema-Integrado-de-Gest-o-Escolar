@@ -20,7 +20,7 @@ CABECALHO = ['Classe', 'Secção / Área', 'Actual', 'Masculino', 'Feminino', 'P
 
 
 def _esc(t):
-    return str(t or '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    return str('' if t is None else t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 
 def _linhas(dados):
@@ -78,8 +78,11 @@ def pdf_plano(escola, dados, estado):
     tabela = Table(tabela_dados, colWidths=[util * p / sum(pesos) for p in pesos], repeatRows=1)
     tabela.setStyle(TableStyle(estilo))
     el += [tabela, Spacer(1, 0.4 * cm)]
-    for rotulo, valor in _resumo(dados):
-        el.append(Paragraph(f'<b>{_esc(rotulo)}:</b> {_esc(valor)}', normal))
+    # Resumo em duas colunas, para não passar linhas soltas para outra página.
+    itens = [Paragraph(f'<b>{_esc(rotulo)}:</b> {_esc(valor)}', normal) for rotulo, valor in _resumo(dados)]
+    meio = (len(itens) + 1) // 2
+    pares = [[itens[i], itens[meio + i] if meio + i < len(itens) else ''] for i in range(meio)]
+    el.append(Table(pares, colWidths=[util / 2] * 2, style=[('VALIGN', (0, 0), (-1, -1), 'TOP')]))
     SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=1.2 * cm, rightMargin=1.2 * cm,
                       topMargin=0.8 * cm, bottomMargin=0.8 * cm).build(el)
     return buf.getvalue()

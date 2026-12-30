@@ -124,3 +124,8 @@ def test_so_a_direccao_e_so_a_sua_escola():
     outra = _escola('Q')
     dados = _cliente(outra).get(URL).data['data']['previsao']
     assert dados['totais']['total'] == 0 and dados['classes'] == []
+
+
+def test_zero_aparece_nos_documentos():
+    from apps.percurso.plano_export import _esc
+    assert _esc(0) == '0' and _esc(None) == ''
