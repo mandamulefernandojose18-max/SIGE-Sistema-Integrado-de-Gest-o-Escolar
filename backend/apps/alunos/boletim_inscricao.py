@@ -28,7 +28,7 @@ def _data(d):
 
 
 def _dinheiro(v):
-    return f'{float(v):,.2f}'.replace(',', ' ').replace('.', ',') + ' MT'
+    return f'{float(v):,.2f}'.replace(',', ' ').replace('.', ',') + ' MZN'
 
 
 def nota_do_pagamento(pedido, a_pagar, multa):

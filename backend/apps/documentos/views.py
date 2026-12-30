@@ -1464,14 +1464,14 @@ class ReciboImpressaoView(APIView):
 
         from .services.numero_extenso import numero_para_extenso_meticais, formatar_valor_com_extenso
         valor_extenso = numero_para_extenso_meticais(pagamento.valor)
-        valor_com_extenso = formatar_valor_com_extenso(pagamento.valor, 'MT')
+        valor_com_extenso = formatar_valor_com_extenso(pagamento.valor, 'MZN')
         if is_pago:
             val_liq_obj = getattr(pagamento, 'valor_pago', None) or pagamento.valor
             valor_pago_extenso = numero_para_extenso_meticais(val_liq_obj)
-            valor_pago_com_extenso = formatar_valor_com_extenso(val_liq_obj, 'MT')
+            valor_pago_com_extenso = formatar_valor_com_extenso(val_liq_obj, 'MZN')
         else:
             valor_pago_extenso = 'Zero meticais'
-            valor_pago_com_extenso = '0 MT (Zero meticais) — Aguardando Liquidação'
+            valor_pago_com_extenso = '0 MZN (Zero meticais) — Aguardando Liquidação'
 
         from apps.alunos.inscricao import disciplinas_por_area, nomes_das_areas
         from apps.pagamentos.referencias import tipo_da_referencia

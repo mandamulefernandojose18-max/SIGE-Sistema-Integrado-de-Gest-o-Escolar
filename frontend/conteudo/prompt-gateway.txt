@@ -109,7 +109,7 @@ O teu objetivo é projetar e implementar um microsserviço/gateway em Node.js (T
      * `+258 82...` e `+258 83...` -> Tmcel Moçambique
 
 2. **Formatação de Moeda:**
-   - Moeda oficial: Metical Moçambicano (`MZN` ou `MT`). Valores formatados com duas casas decimais e separador de milhar.
+   - Moeda oficial: Metical Moçambicano (`MZN`). Valores formatados com duas casas decimais e separador de milhar.
 
 3. **Tolerância a Falhas e Reconciliação:**
    - Se o webhook da operadora não responder em 60 segundos, agendar tarefa de consulta ativa (`polling`) de estado.

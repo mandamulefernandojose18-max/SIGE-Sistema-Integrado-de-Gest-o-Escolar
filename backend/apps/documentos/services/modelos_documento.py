@@ -839,7 +839,7 @@ def valores_do_recibo(pagamento, escola):
     valores = valores_do_aluno(pagamento.aluno, escola) if pagamento.aluno else {}
     extra = {
         'numero_recibo': garantir_recibo(pagamento),
-        'valor': f'{valor:.2f}'.replace('.', ',') + ' MT',
+        'valor': f'{valor:.2f}'.replace('.', ',') + ' MZN',
         'valor_extenso': numero_para_extenso_meticais(valor),
         'mes_referencia': pagamento.mes_referencia, 'descricao': pagamento.descricao,
         'metodo_pagamento': pagamento.metodo_pagamento, 'data_pagamento': _data(pagamento.data_pagamento),

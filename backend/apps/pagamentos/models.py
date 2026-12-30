@@ -237,7 +237,7 @@ class TransacaoFinanceira(models.Model):
         ]
 
     def __str__(self):
-        return f'{self.tipo} ({self.categoria}): {self.valor} MT ({self.status_aprovacao})'
+        return f'{self.tipo} ({self.categoria}): {self.valor} MZN ({self.status_aprovacao})'
 
 class FolhaSalario(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -273,7 +273,7 @@ class FolhaSalario(models.Model):
         ]
 
     def __str__(self):
-        return f'{self.funcionario_nome} ({self.mes}/{self.ano}): {self.salario_liquido} MT'
+        return f'{self.funcionario_nome} ({self.mes}/{self.ano}): {self.salario_liquido} MZN'
 
 class ItemPatrimonio(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

@@ -3090,7 +3090,7 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         banner_border = colors.HexColor('#16a34a')
         estado_str = '<font color="#15803d"><b>PAGO</b></font>'
         val_liq = getattr(pagamento, 'valor_pago', None) or pagamento.valor
-        valor_liquidado_str = f"<b>{formatar_valor_com_extenso(val_liq, 'MT')}</b>"
+        valor_liquidado_str = f"<b>{formatar_valor_com_extenso(val_liq, 'MZN')}</b>"
         metodo_str = str(getattr(pagamento, 'metodo_pagamento', None) or '---')
         data_confirmacao_str = _data(getattr(pagamento, 'data_pagamento', None) or pagamento.created_at)
     else:
@@ -3099,11 +3099,11 @@ def construir_elementos_recibo(pagamento, escola, orientacao='portrait', escala=
         banner_bg = colors.HexColor('#fee2e2')
         banner_border = colors.HexColor('#dc2626')
         estado_str = '<font color="#b91c1c"><b>NÃO PAGO</b></font>'
-        valor_liquidado_str = '<font color="#b91c1c"><b>0 MT (Zero meticais) &bull; Aguardando Liquidação</b></font>'
+        valor_liquidado_str = '<font color="#b91c1c"><b>0 MZN (Zero meticais) &bull; Aguardando Liquidação</b></font>'
         metodo_str = 'Pendente de Liquidação'
         data_confirmacao_str = 'Aguardando Liquidação / Confirmação'
 
-    valor_cobrado_str = f"<b>{formatar_valor_com_extenso(pagamento.valor, 'MT')}</b>"
+    valor_cobrado_str = f"<b>{formatar_valor_com_extenso(pagamento.valor, 'MZN')}</b>"
 
     style_title = ParagraphStyle('RecTitle', parent=styles['Normal'], alignment=1, fontSize=fs(11), leading=fs(13), fontName='Times-Bold')
     elements.append(Paragraph(titulo_doc, style_title))

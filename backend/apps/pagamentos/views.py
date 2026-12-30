@@ -408,8 +408,8 @@ class PagamentoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         valor_total = data['valor'] * criados
         registrar_auditoria(
             request.user, escola, 'PAGAMENTO', 'GERACAO_LOTE', referencia,
-            f"Geradas {criados} cobranças ({TIPOS.get(tipo, 'Cobrança')} {referencia}) {alvo}, de {data['valor']} MT cada "
-            f"(total {valor_total} MT); {ja_existentes} já existiam.",
+            f"Geradas {criados} cobranças ({TIPOS.get(tipo, 'Cobrança')} {referencia}) {alvo}, de {data['valor']} MZN cada "
+            f"(total {valor_total} MZN); {ja_existentes} já existiam.",
             depois={'referencia': referencia, 'tipo': tipo, 'criados': criados, 'existentes': ja_existentes,
                     'valor': str(data['valor']), 'classe': classe, 'turma_id': str(turma_id) if turma_id else None}
         )
@@ -513,7 +513,7 @@ class TransacaoFinanceiraViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     def perform_create(self, serializer):
         escola = getattr(self.request, 'tenant', None) or getattr(self.request.user, 'escola', None)
         obj = serializer.save(escola=escola, registado_por=self.request.user)
-        registrar_auditoria(self.request.user, escola, 'DESPESA', 'CRIACAO', obj.id, f'Registo de {obj.tipo} no valor de {obj.valor} MT ({obj.descricao})')
+        registrar_auditoria(self.request.user, escola, 'DESPESA', 'CRIACAO', obj.id, f'Registo de {obj.tipo} no valor de {obj.valor} MZN ({obj.descricao})')
 
     @action(detail=True, methods=['post'], url_path='aprovar')
     def aprovar(self, request, pk=None):
@@ -530,7 +530,7 @@ class TransacaoFinanceiraViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
         obj.aprovado_por = request.user
         obj.data_aprovacao = timezone.now()
         obj.save()
-        registrar_auditoria(request.user, obj.escola, 'DESPESA', 'APROVACAO', obj.id, f'Aprovação de {obj.tipo} de {obj.valor} MT pelo Director')
+        registrar_auditoria(request.user, obj.escola, 'DESPESA', 'APROVACAO', obj.id, f'Aprovação de {obj.tipo} de {obj.valor} MZN pelo Director')
         from apps.pedagogico import homologacao as hom
         hom.registar_transacao(obj, request.user)   # resposta às Finanças
         return Response({'success': True, 'message': 'Transacção aprovada oficialmente com sucesso!', 'data': self.get_serializer(obj).data})
@@ -570,7 +570,7 @@ class FolhaSalarioViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
     def perform_create(self, serializer):
         escola = getattr(self.request, 'tenant', None) or getattr(self.request.user, 'escola', None)
         obj = serializer.save(escola=escola, processado_por=self.request.user)
-        registrar_auditoria(self.request.user, escola, 'PAGAMENTO', 'CRIACAO', obj.id, f'Processamento de vencimento para {obj.funcionario_nome} ({obj.salario_liquido} MT)')
+        registrar_auditoria(self.request.user, escola, 'PAGAMENTO', 'CRIACAO', obj.id, f'Processamento de vencimento para {obj.funcionario_nome} ({obj.salario_liquido} MZN)')
 
     @action(detail=True, methods=['post'], url_path='aprovar')
     def aprovar(self, request, pk=None):

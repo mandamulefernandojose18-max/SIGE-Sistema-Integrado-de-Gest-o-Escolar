@@ -1840,7 +1840,7 @@ def _adicionar_aba_aluno_lote(wb, idx, doc_item, tipo_documento, turma, escola, 
 
         def _mt(v):
             try:
-                return f"{float(v or 0):,.2f}".replace(',', ' ').replace('.', ',') + ' MT'
+                return f"{float(v or 0):,.2f}".replace(',', ' ').replace('.', ',') + ' MZN'
             except (TypeError, ValueError):
                 return '-'
 

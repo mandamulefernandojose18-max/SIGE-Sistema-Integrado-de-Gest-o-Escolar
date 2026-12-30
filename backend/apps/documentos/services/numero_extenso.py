@@ -1,6 +1,6 @@
 """
 Módulo de Conversão Numérica para Extenso em Português (Moçambique) — SIGEIMA
-Converte quantias monetárias em Meticais (MT) e Centavos para a forma por extenso
+Converte quantias monetárias em Meticais (MZN) e Centavos para a forma por extenso
 rigorosamente em conformidade com as normas gramaticais de Moçambique.
 """
 from decimal import Decimal, ROUND_HALF_UP
@@ -143,12 +143,12 @@ def numero_para_extenso_meticais(valor: Union[int, float, Decimal, str, None], c
     return res
 
 
-def formatar_valor_com_extenso(valor: Union[int, float, Decimal, str, None], sufixo_moeda: str = 'MT') -> str:
+def formatar_valor_com_extenso(valor: Union[int, float, Decimal, str, None], sufixo_moeda: str = 'MZN') -> str:
     """
     Formata o valor exibindo tanto os algarismos quanto o extenso.
     Exemplos:
-        1500    -> "1500 MT (Mil e quinhentos meticais)"
-        1500.50 -> "1500,50 MT (Mil e quinhentos meticais e cinquenta centavos)"
+        1500    -> "1500 MZN (Mil e quinhentos meticais)"
+        1500.50 -> "1500,50 MZN (Mil e quinhentos meticais e cinquenta centavos)"
     """
     if valor is None or valor == '':
         return f"0 {sufixo_moeda} (Zero meticais)"

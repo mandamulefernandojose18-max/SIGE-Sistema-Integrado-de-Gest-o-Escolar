@@ -106,7 +106,7 @@ def test_boletim_com_o_estado_do_pagamento(cenario):
     assert nota_do_pagamento(pedido, pedido.valor_taxa, 0)[0] == 'PAGAMENTO COMUNICADO, POR CONFIRMAR'
     pedido.pagamento_confirmado_em, pedido.pagamento_data = timezone.now(), timezone.localdate()
     titulo, texto, _ = nota_do_pagamento(pedido, pedido.valor_taxa, 0)
-    assert titulo == 'PAGAMENTO CONFIRMADO' and '150,00 MT' in texto and 'TX1' in texto
+    assert titulo == 'PAGAMENTO CONFIRMADO' and '150,00 MZN' in texto and 'TX1' in texto
 
 
 @pytest.mark.django_db

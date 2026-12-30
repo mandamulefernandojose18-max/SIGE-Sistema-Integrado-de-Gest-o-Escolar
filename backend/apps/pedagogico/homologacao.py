@@ -77,12 +77,12 @@ def _d_transferencia(tr):
 
 
 def _d_transacao(x):
-    return (f'{x.get_tipo_display().split(" ")[0]} — {x.descricao}', f'{x.valor} MT · {x.categoria} · {x.data:%d/%m/%Y}',
+    return (f'{x.get_tipo_display().split(" ")[0]} — {x.descricao}', f'{x.valor} MZN · {x.categoria} · {x.data:%d/%m/%Y}',
             getattr(x.registado_por, 'nome', '') or '', x.created_at)
 
 
 def _d_folha(f):
-    return (f'Vencimento — {f.funcionario_nome} ({f.mes:02d}/{f.ano})', f'{f.funcionario_cargo} · líquido {f.salario_liquido} MT',
+    return (f'Vencimento — {f.funcionario_nome} ({f.mes:02d}/{f.ano})', f'{f.funcionario_cargo} · líquido {f.salario_liquido} MZN',
             getattr(f.processado_por, 'nome', '') or '', f.created_at)
 
 

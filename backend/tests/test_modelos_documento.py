@@ -227,7 +227,7 @@ class TestModelosApi:
         def texto(identificador):
             return _texto_pdf(self.admin.get(f'/api/v1/impressao/recibo/{identificador}/pdf?carimbo=nao').content)
 
-        assert 'RECIBO ESCOLAR' in texto(pago.id) and '1500,00 MT' in texto(pago.id)
+        assert 'RECIBO ESCOLAR' in texto(pago.id) and '1500,00 MZN' in texto(pago.id)
         assert 'NÃO PAGO' in texto(por_pagar.id) and 'RECIBO ESCOLAR' not in texto(por_pagar.id)
         assert 'RECIBO ESCOLAR' in texto(self.aluno.id)   # pedido pelo aluno: o pago, não a cobrança pendente
         assert self.admin.get(f'/api/v1/impressao/recibo/{cancelado.id}/pdf?carimbo=nao').status_code == 404

@@ -1447,15 +1447,15 @@ def inserir_conteudo_recibo_docx(doc, pagamento, escola):
     turno_sala = f"{getattr(aluno.turma, 'turno', '---')} / Sala: {getattr(aluno.turma, 'sala', '---')}" if aluno and aluno.turma else '---'
     encarregado = (aluno.nome_responsavel or aluno.pai or aluno.mae or '---') if aluno else '---'
 
-    valor_cobrado_str = formatar_valor_com_extenso(pagamento.valor, 'MT')
+    valor_cobrado_str = formatar_valor_com_extenso(pagamento.valor, 'MZN')
     if is_pago:
         val_liq = getattr(pagamento, 'valor_pago', None) or pagamento.valor
-        valor_liq = formatar_valor_com_extenso(val_liq, 'MT')
+        valor_liq = formatar_valor_com_extenso(val_liq, 'MZN')
         estado_txt = "PAGO"
         metodo_txt = str(getattr(pagamento, 'metodo_pagamento', None) or '---')
         data_conf_txt = str(getattr(pagamento, 'data_pagamento', None) or pagamento.created_at)[:10]
     else:
-        valor_liq = "0 MT (Zero meticais) — Aguardando Liquidação"
+        valor_liq = "0 MZN (Zero meticais) — Aguardando Liquidação"
         estado_txt = "NÃO PAGO"
         metodo_txt = "Pendente de Liquidação"
         data_conf_txt = "Aguardando Confirmação"

@@ -14,7 +14,7 @@
   function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML.replace(/"/g, '&quot;'); }
   function toast(m, t) { if (typeof window.mostrarToast === 'function') window.mostrarToast(m, t || 'info'); }
   function opcao(valor, texto) { return '<option value="' + esc(valor) + '">' + esc(texto) + '</option>'; }
-  function dinheiro(v) { return Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2 }) + ' MT'; }
+  function dinheiro(v) { return Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2 }) + ' MZN'; }
   function data(iso) { return iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—'; }
   function enviar(url, corpo, metodo) { return apiFetch(url, { method: metodo || 'POST', body: JSON.stringify(corpo || {}) }); }
 

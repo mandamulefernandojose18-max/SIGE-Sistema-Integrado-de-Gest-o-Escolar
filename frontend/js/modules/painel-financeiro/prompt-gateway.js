@@ -716,7 +716,7 @@ async function carregarTransacoesGateway() {
           <td class="small text-muted text-nowrap">${escapeHtml(t.data)}</td>
           <td>${badgeMetodo}</td>
           <td class="small fw-semibold">${escapeHtml(t.aluno || '-')}</td>
-          <td class="fw-bold text-dark">${(t.valor || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2 })} MT</td>
+          <td class="fw-bold text-dark">${(t.valor || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2 })} MZN</td>
           <td><span class="badge bg-light text-dark border font-monospace">${escapeHtml(t.recibo)}</span></td>
           <td>
             <span class="badge bg-success-subtle text-success border border-success-subtle small">
@@ -761,7 +761,7 @@ async function carregarReconciliacoesSms() {
         <tr>
           <td class="small text-muted text-nowrap">${escapeHtml(r.data)}</td>
           <td class="small fw-semibold">${escapeHtml(r.origem || 'M-Pesa')}</td>
-          <td class="fw-bold text-dark">${(r.valor || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2 })} MT</td>
+          <td class="fw-bold text-dark">${(r.valor || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2 })} MZN</td>
           <td class="font-monospace small">${escapeHtml(r.referencia)}</td>
           <td class="small">${escapeHtml(r.aluno || '-')}</td>
           <td>${badgeSt}</td>
@@ -791,8 +791,8 @@ async function simularRecebimentoSmsMpesa() {
     });
 
     if (res && res.success) {
-      mostrarToast(`SMS processado! Referência: ${res.referencia || 'N/A'} - Valor: ${res.valor || 0} MT`, 'success');
-      alert(`✅ RECONCILIAÇÃO PROCESSADA!\n\nCarteira: ${res.carteira || 'M-Pesa'}\nValor: ${res.valor} MT\nReferência: ${res.referencia}\nEstado: ${res.status}\nEstudante Associado: ${res.aluno || 'Não vinculado automaticamente'}\nRecibo: ${res.recibo || 'N/A'}`);
+      mostrarToast(`SMS processado! Referência: ${res.referencia || 'N/A'} - Valor: ${res.valor || 0} MZN`, 'success');
+      alert(`✅ RECONCILIAÇÃO PROCESSADA!\n\nCarteira: ${res.carteira || 'M-Pesa'}\nValor: ${res.valor} MZN\nReferência: ${res.referencia}\nEstado: ${res.status}\nEstudante Associado: ${res.aluno || 'Não vinculado automaticamente'}\nRecibo: ${res.recibo || 'N/A'}`);
 
       await carregarReconciliacoesSms();
       await carregarTransacoesGateway();

@@ -10,7 +10,7 @@
   function $(id) { return document.getElementById(id); }
   function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML.replace(/"/g, '&quot;'); }
   function opcao(valor, texto) { return '<option value="' + esc(valor) + '">' + esc(texto) + '</option>'; }
-  function dinheiro(v) { return Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2 }) + ' MT'; }
+  function dinheiro(v) { return Number(v || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2 }) + ' MZN'; }
   function data(iso) { return iso ? iso.split('-').reverse().join('/') : ''; }
   function mostrar(el, texto) { el.textContent = texto || ''; el.classList.toggle('d-none', !texto); }
 

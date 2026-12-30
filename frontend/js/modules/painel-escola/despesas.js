@@ -26,7 +26,7 @@ async function carregarListaDespesas() {
         <td class="ps-3 small text-muted">${item.data}</td>
         <td>${badgeTipo}</td>
         <td><strong>${escapeHtml(item.categoria)}</strong><br><small class="text-muted">${escapeHtml(item.descricao)}</small></td>
-        <td class="fw-bold">${Number(item.valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2 })} MT</td>
+        <td class="fw-bold">${Number(item.valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2 })} MZN</td>
         <td><span class="badge bg-light text-dark border">${escapeHtml(item.forma_pagamento)}</span></td>
         <td>${badgeSt}</td>
         <td class="text-end pe-3">${btnAprovar}</td>

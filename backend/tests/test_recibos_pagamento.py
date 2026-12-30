@@ -143,7 +143,7 @@ class TestRecibosPagamentoStatus:
                     full_text += " " + cell.text
 
         assert "PAGO" in full_text
-        assert "1500 MT" in full_text
+        assert "1500 MZN" in full_text
         assert "Mil e quinhentos meticais" in full_text
         assert "MPESA" in full_text
 
