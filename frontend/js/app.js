@@ -15859,7 +15859,9 @@ async function modalCobrancaMatriculas(tipo) {
 window.modalCobrancaMatriculas = modalCobrancaMatriculas;
 
 async function descarregarFichaMatricula(alunoId) {
-  await downloadFicheiroBinario(`/api/v1/impressao/matricula/${alunoId}/pdf`, 'Boletim de Matricula.pdf');
+  const ano = document.getElementById('alunoPerfilAnoSelect')?.value || '';
+  const filtroAno = /^\d{4}$/.test(ano) ? `?anoLetivo=${ano}` : '';
+  await downloadFicheiroBinario(`/api/v1/impressao/matricula/${alunoId}/pdf${filtroAno}`, 'Boletim de Matricula.pdf');
 }
 window.descarregarFichaMatricula = descarregarFichaMatricula;
 
@@ -16077,7 +16079,8 @@ async function descarregarReciboDuplicadoCentral() {
 }
 
 // ==================== 11. CENTRAL DE IMPRESSÃO (INDIVIDUAL E LOTE) ====================
-// O documento sai do ano lectivo escolhido na Central (o Certificado ignora: sai pelo ano de conclusão)
+// O documento sai do ano lectivo escolhido na Central. No Certificado o ano só indica a classe concluída;
+// a data que ele mostra é sempre a da conclusão.
 function anoNoPedidoImpressao(sep = '&') {
   const ano = document.getElementById('impressaoAnoSelect')?.value || '';
   return /^\d{4}$/.test(ano) ? `${sep}anoLetivo=${ano}` : '';
@@ -16218,7 +16221,7 @@ async function carregarVisualizacaoImpressao() {
       if (res.success && d) renderizarDeclaracao(d);
       else throw new Error(res.message || 'Falha ao carregar declaração');
     } else if (tipo === 'CERTIFICADO') {
-      const res = await apiFetch(`/api/v1/impressao/certificado/${alunoId}`);
+      const res = await apiFetch(`/api/v1/impressao/certificado/${alunoId}${anoNoPedidoImpressao('?')}`);
       const d = res.data || res.certificado || res;
       if (res.success && d) renderizarCertificado(d);
       else throw new Error(res.message || 'Falha ao carregar certificado');
@@ -16431,7 +16434,7 @@ async function descarregarPdfCentral() {
     }
   } else if (tipo === 'CERTIFICADO') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/certificado/${alunoId}/pdf?orientacao=${orientacao}`, `Certificado - ${nomeDocPadrao}.pdf`);
+      await downloadFicheiroBinario(`/api/v1/impressao/certificado/${alunoId}/pdf?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Certificado - ${nomeDocPadrao}.pdf`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/pdf?tipo=CERTIFICADO&orientacao=${orientacao}`, `Certificados - Turma - ${anoPadrao}.pdf`);
     }
@@ -16492,7 +16495,7 @@ async function descarregarDocxCentral() {
     }
   } else if (tipo === 'CERTIFICADO') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/certificado/${alunoId}/docx?orientacao=${orientacao}`, `Certificado - ${nomeDocPadrao}.docx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/certificado/${alunoId}/docx?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Certificado - ${nomeDocPadrao}.docx`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/docx?tipo=CERTIFICADO&orientacao=${orientacao}`, `Certificados - Turma - ${anoPadrao}.docx`);
     }
@@ -16545,7 +16548,7 @@ async function descarregarXlsxCentral() {
     }
   } else if (tipo === 'CERTIFICADO') {
     if (alunoId && alunoId !== 'TODOS') {
-      await downloadFicheiroBinario(`/api/v1/impressao/certificado/${alunoId}/xlsx?orientacao=${orientacao}`, `Certificado - ${nomeDocPadrao}.xlsx`);
+      await downloadFicheiroBinario(`/api/v1/impressao/certificado/${alunoId}/xlsx?orientacao=${orientacao}${anoNoPedidoImpressao()}`, `Certificado - ${nomeDocPadrao}.xlsx`);
     } else {
       await downloadFicheiroBinario(`/api/v1/impressao/lote/turma/${turmaId}/xlsx?tipo=CERTIFICADO&orientacao=${orientacao}`, `Certificados - Turma - ${anoPadrao}.xlsx`);
     }
@@ -18146,7 +18149,9 @@ async function carregarAlunoNotas(periodoParam) {
   stateAlunoNotas.periodoAtivo = periodo;
 
   try {
-    const res = await apiFetch(`/api/v1/alunos/me/notas?periodo=${encodeURIComponent(periodo)}`);
+    const anoNotas = document.getElementById('alunoNotasAnoSelect')?.value || '';
+    const filtroAno = /^\d{4}$/.test(anoNotas) ? `&anoLetivo=${anoNotas}` : '';
+    const res = await apiFetch(`/api/v1/alunos/me/notas?periodo=${encodeURIComponent(periodo)}${filtroAno}`);
     if (!res || !res.success || !res.data) return;
 
     const d = res.data;
@@ -18321,6 +18326,11 @@ async function carregarAlunoNotas(periodoParam) {
     }
   } catch (err) {
     console.warn('[NOTAS] Falha ao carregar notas do aluno:', err);
+    // Sem registo no ano escolhido: nunca ficam no ecrã (nem no PDF) as notas de outro ano
+    const corpo = document.getElementById('tabelaAlunoNotasCorpo');
+    if (corpo) corpo.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">${escapeHtml(err.message || 'Não foi possível carregar as notas.')}</td></tr>`;
+    const media = document.getElementById('alunoMediaGeral');
+    if (media) media.textContent = '--';
   }
 }
 
@@ -20356,16 +20366,17 @@ async function exportarBoletimAlunoPdf() {
   if (window.SigeExport && table) {
     const nomeAluno = state.user?.nome || 'Aluno';
     const mapNomes = { '1_TRIMESTRE': 'I Trimestre', '2_TRIMESTRE': 'II Trimestre', '3_TRIMESTRE': 'III Trimestre', 'TODOS': 'Todos os Trimestres (I, II e III)' };
+    const anoNotas = stateAlunoNotas?.dados?.anoLetivo || String(new Date().getFullYear());
     const perTexto = mapNomes[stateAlunoNotas?.periodoAtivo] || 'Todos os Trimestres';
     await window.SigeExport.exportarTabelaHtml(table, 'pdf', {
       titulo: 'Boletim Oficial de Notas & Avaliações',
-      subtitulo: `Aluno(a): ${nomeAluno} | Período: ${perTexto} | Ano Lectivo 2026`,
+      subtitulo: `Aluno(a): ${nomeAluno} | Período: ${perTexto} | Ano Lectivo ${anoNotas}`,
       orientacao: 'portrait',
-      nomeFicheiro: `Boletim_Notas_${nomeAluno.replace(/\\s+/g, '_')}_${stateAlunoNotas?.periodoAtivo || 'TODOS'}_2026.pdf`,
+      nomeFicheiro: `Boletim_Notas_${nomeAluno.replace(/\\s+/g, '_')}_${stateAlunoNotas?.periodoAtivo || 'TODOS'}_${anoNotas}.pdf`,
       metadadosExtras: {
         'Aluno': nomeAluno,
         'Período': perTexto,
-        'Ano Letivo': '2026'
+        'Ano Letivo': anoNotas
       }
     });
   }

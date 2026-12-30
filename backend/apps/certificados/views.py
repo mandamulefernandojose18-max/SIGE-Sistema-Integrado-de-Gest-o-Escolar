@@ -73,6 +73,8 @@ class CertificadoViewSet(LixeiraDestroyMixin, viewsets.ModelViewSet):
             from apps.alunos.educando import educandos_ids
             if aluno.id not in set(educandos_ids(request.user)):
                 raise PermissionDenied('Só pode consultar o seu educando.')
+        from apps.documentos.services.ano_documento import colocar_na_classe_do_certificado
+        colocar_na_classe_do_certificado(request, aluno, escola)
         dados = aptidao.avaliar(aluno, escola)
         cert = emissao.emitido_vigente(escola, aluno)
         dados['classe_emite'] = classe_permite_certificado(escola, dados['classe'])

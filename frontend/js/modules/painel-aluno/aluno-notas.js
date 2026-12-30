@@ -38,7 +38,9 @@ async function carregarAlunoNotas(periodoParam) {
   stateAlunoNotas.periodoAtivo = periodo;
 
   try {
-    const res = await apiFetch(`/api/v1/alunos/me/notas?periodo=${encodeURIComponent(periodo)}`);
+    const anoNotas = document.getElementById('alunoNotasAnoSelect')?.value || '';
+    const filtroAno = /^\d{4}$/.test(anoNotas) ? `&anoLetivo=${anoNotas}` : '';
+    const res = await apiFetch(`/api/v1/alunos/me/notas?periodo=${encodeURIComponent(periodo)}${filtroAno}`);
     if (!res || !res.success || !res.data) return;
 
     const d = res.data;
@@ -228,5 +230,10 @@ async function carregarAlunoNotas(periodoParam) {
     }
   } catch (err) {
     console.warn('[NOTAS] Falha ao carregar notas do aluno:', err);
+    // Sem registo no ano escolhido: nunca ficam no ecrã (nem no PDF) as notas de outro ano
+    const corpo = document.getElementById('tabelaAlunoNotasCorpo');
+    if (corpo) corpo.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">${escapeHtml(err.message || 'Não foi possível carregar as notas.')}</td></tr>`;
+    const media = document.getElementById('alunoMediaGeral');
+    if (media) media.textContent = '--';
   }
 }

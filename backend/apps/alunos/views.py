@@ -361,6 +361,12 @@ class AlunoMeNotasView(APIView):
         else:
             trimestres_publicados = ['1_TRIMESTRE', '2_TRIMESTRE', '3_TRIMESTRE']
 
+        # Ano escolhido no portal: a turma e as notas desse ano
+        from apps.documentos.services.ano_documento import ano_pedido, colocar_no_ano
+        ano = ano_pedido(request)
+        if ano:
+            colocar_no_ano(aluno, escola, ano)
+
         # Disciplinas aplicáveis
         from apps.disciplinas.models import Disciplina
         from apps.pautas.services import obter_disciplinas_pauta_turma
@@ -371,7 +377,10 @@ class AlunoMeNotasView(APIView):
             disciplinas = []
 
         # Se a turma não tiver disciplinas pré-definidas, buscar disciplinas com notas cadastradas
-        notas_qs = list(Nota.objects.filter(aluno=aluno).select_related('disciplina'))
+        notas_do_aluno = Nota.objects.filter(aluno=aluno).select_related('disciplina')
+        if ano:
+            notas_do_aluno = notas_do_aluno.filter(turma__ano_letivo=ano)
+        notas_qs = list(notas_do_aluno)
         if not disciplinas:
             disciplinas_vistas = {}
             for n in notas_qs:
@@ -561,7 +570,8 @@ class AlunoMeNotasView(APIView):
                 'matricula': aluno.matricula,
                 'turma': aluno.turma.nome if aluno.turma else '-',
                 'classe': aluno.classe or (aluno.turma.grau_ano if aluno.turma else '-')
-            }
+            },
+            'anoLetivo': ano or (str(aluno.turma.ano_letivo) if aluno.turma else ''),
         }
 
         return Response({

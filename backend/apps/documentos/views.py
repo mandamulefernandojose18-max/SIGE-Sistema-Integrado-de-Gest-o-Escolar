@@ -89,7 +89,7 @@ def _obter_nome_completo_aluno(aluno) -> str:
         nome_completo = nome or "Estudante"
     return _sanitizar_para_nome_arquivo(nome_completo) or "Estudante"
 
-from .services.ano_documento import ano_do_aluno, do_ano_da_turma, ano_pedido, colocar_no_ano, alunos_da_turma
+from .services.ano_documento import ano_do_aluno, do_ano_da_turma, ano_pedido, colocar_no_ano, colocar_na_classe_do_certificado, alunos_da_turma
 
 def _obter_ano_letivo_documento(aluno=None, escola=None, pagamento=None) -> str:
     if aluno and getattr(aluno, '_ano_documento', None):
@@ -895,6 +895,7 @@ def preparar_certificado(request, aluno, escola, dados_disc=None):
     from apps.certificados import emissao
     from apps.percurso import aptidao as motor, config as percurso
 
+    colocar_na_classe_do_certificado(request, aluno, escola)
     classe = motor.classe_do_aluno(aluno)
     cert = emissao.emitido_vigente(escola, aluno, percurso.rotulo_ciclo(escola, classe))
     if not cert and not classe_permite_certificado(escola, classe):
@@ -1071,10 +1072,7 @@ def _compilar_documentos_lote(request, turma, escola, tipo):
     if tipo == 'CERTIFICADO':
         _exigir_classe_com_exame(escola, turma.grau_ano)
     from rest_framework.exceptions import PermissionDenied as SemDireito
-    if tipo == 'CERTIFICADO':
-        alunos = list(Aluno.objects.filter(turma=turma, status='ATIVO').select_related('turma').order_by('nome'))
-    else:
-        alunos = alunos_da_turma(turma)
+    alunos = alunos_da_turma(turma)
     disciplinas_turma = obter_disciplinas_pauta_turma(turma)
     todas_notas = list(Nota.objects.filter(aluno__in=alunos).select_related('disciplina', 'turma'))
     notas_por_aluno = {}

@@ -6,7 +6,9 @@
 async function descarregarBoletimMatricula() {
   try {
     const res = await apiFetch('/api/v1/alunos/perfil/me');
-    await downloadFicheiroBinario(`/api/v1/impressao/matricula/${res.data.id}/pdf`, 'Boletim de Matricula.pdf');
+    const ano = document.getElementById('alunoPerfilAnoSelect')?.value || '';
+    const filtroAno = /^\d{4}$/.test(ano) ? `?anoLetivo=${ano}` : '';
+    await downloadFicheiroBinario(`/api/v1/impressao/matricula/${res.data.id}/pdf${filtroAno}`, 'Boletim de Matricula.pdf');
   } catch (err) {
     mostrarNotificacao(err.message || 'Não foi possível descarregar o Boletim de Matrícula.', 'danger');
   }

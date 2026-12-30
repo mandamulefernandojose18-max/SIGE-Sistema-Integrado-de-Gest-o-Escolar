@@ -11,7 +11,8 @@ from django.db.models import Count
 
 def ano_pedido(request):
     """Ano escolhido no pedido (?anoLetivo=2026); None se não foi escolhido."""
-    valor = str(request.query_params.get('anoLetivo') or request.query_params.get('ano') or '').strip()
+    params = getattr(request, 'query_params', None) or request.GET
+    valor = str(params.get('anoLetivo') or params.get('ano') or '').strip()
     return valor if re.fullmatch(r'\d{4}', valor) else None
 
 
@@ -49,6 +50,59 @@ def colocar_no_ano(aluno, escola, ano):
     _por_no_ano(aluno, ano, turma, turma.grau_ano if turma else matricula.classe,
                 (turma.area if turma else '') or (matricula.area if matricula else ''))
     return aluno
+
+
+def colocar_na_classe_do_certificado(request, aluno, escola):
+    """O certificado é da classe concluída, mesmo que o aluno já tenha passado de ano (só em memória).
+
+    Se o pedido indica um ano em que o aluno esteve numa classe com certificado, é essa. Sem indicação, e quando a
+    classe actual não dá certificado, vale a classe mais recente em que o aluno está aprovado. As regras de emissão
+    (aprovação, quem pode emitir, ano de conclusão) continuam as mesmas.
+    """
+    from rest_framework.exceptions import NotFound
+    from apps.alunos.models import Aluno
+    from apps.certificados import emissao
+    from apps.documentos.views import classe_permite_certificado
+    from apps.documentos.services.regras_medias import definir_limiar_positiva
+    from apps.notas.models import Nota, NotaExame
+    from apps.percurso import aptidao
+    from apps.percurso.models import Matricula
+
+    def limiar(a):
+        turma = a.turma
+        definir_limiar_positiva(escola, getattr(turma, 'grau_ano', None), getattr(turma, 'ano_letivo', None))
+
+    def no_ano(ano):
+        """Cópia do aluno posta nesse ano, se a classe desse ano tiver certificado."""
+        copia = Aluno.objects.select_related('turma', 'escola').get(pk=aluno.pk)
+        try:
+            colocar_no_ano(copia, escola, ano)
+        except NotFound:
+            return None
+        return copia if classe_permite_certificado(escola, aptidao.classe_do_aluno(copia)) else None
+
+    def escolher(ano):
+        colocar_no_ano(aluno, escola, ano)
+        limiar(aluno)
+
+    actual = str(getattr(aluno.turma, 'ano_letivo', '') or '')
+    pedido = ano_pedido(request)
+    if pedido and pedido != actual and no_ano(pedido):
+        return escolher(pedido)
+    if classe_permite_certificado(escola, aptidao.classe_do_aluno(aluno)) or emissao.emitido_vigente(escola, aluno):
+        return
+
+    anos = set(Matricula.objects.filter(aluno=aluno, escola=escola).values_list('ano_lectivo', flat=True))
+    for modelo in (Nota, NotaExame):
+        anos |= set(modelo.objects.filter(aluno=aluno, escola=escola).values_list('turma__ano_letivo', flat=True))
+    for ano in sorted((str(a) for a in anos if a and str(a) != actual), reverse=True):
+        copia = no_ano(ano)
+        if not copia:
+            continue
+        limiar(copia)
+        if aptidao.avaliar(copia, escola)['estado'] == 'DISPONIVEL':
+            return escolher(ano)
+    limiar(aluno)
 
 
 def alunos_da_turma(turma):

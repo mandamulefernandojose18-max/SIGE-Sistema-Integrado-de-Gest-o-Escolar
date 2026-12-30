@@ -111,3 +111,62 @@ def test_turma_de_um_ano_anterior_mantem_os_seus_alunos(cenario):
     lote = cliente.get(f'/api/v1/impressao/lote/turma/{turma.id}/?tipo=BOLETIM').data
     assert lote['total'] == 1
     assert lote['documentos'][0]['anoLectivo'] == '2026'
+
+
+def test_portal_do_aluno_mostra_as_notas_do_ano_escolhido(cenario):
+    escola, turma, aluno, cliente = cenario
+    _nota_2026(escola, turma, aluno)
+    _passar_para_2027(escola, aluno)
+    escola.permitir_visualizacao_notas = True
+    escola.publicacao_notas_trimestre = 'TODOS'
+    escola.save()
+
+    url = f'/api/v1/alunos/me/notas/?aluno_id={aluno.id}'
+    antigo = cliente.get(url + '&anoLetivo=2026').data['data']
+    assert antigo['anoLetivo'] == '2026'
+    assert [d['t1'] for d in antigo['disciplinas'] if d['t1'] is not None]
+    actual = cliente.get(url + '&anoLetivo=2027').data['data']
+    assert not [d['t1'] for d in actual['disciplinas'] if d['t1'] is not None]
+    assert cliente.get(url + '&anoLetivo=2019').status_code == 404
+
+
+def _concluir_a_10a(escola, turma, aluno):
+    """Aprovação em todas as disciplinas do plano da 10ª, em 2026."""
+    from common.utils.avaliacoes_mocambique import obter_disciplinas_plano_curricular
+    for n, item in enumerate(obter_disciplinas_plano_curricular(aluno, escola), 1):
+        disciplina = Disciplina.objects.create(escola=escola, nome=item['nome'], codigo=f'D{n}')
+        for periodo in ('1_TRIMESTRE', '2_TRIMESTRE', '3_TRIMESTRE'):
+            Nota.objects.create(escola=escola, aluno=aluno, turma=turma, disciplina=disciplina, periodo=periodo,
+                                teste1=15, teste2=15, trabalho=15, avaliacao_trimestral=15)
+
+
+def test_certificado_da_classe_concluida_depois_de_passar_de_ano(cenario):
+    escola, turma, aluno, cliente = cenario
+    _concluir_a_10a(escola, turma, aluno)
+    _passar_para_2027(escola, aluno)
+
+    for sufixo in ('?anoLetivo=2026', ''):
+        resposta = cliente.get(f'/api/v1/impressao/certificado/{aluno.id}/{sufixo}')
+        assert resposta.status_code == 200, (sufixo, resposta.data)
+        assert resposta.data['grauAno'] == '10ª Classe'
+        assert resposta.data['anoConclusao'] == '2026'
+    aluno.refresh_from_db()
+    assert aluno.turma.ano_letivo == '2027' and aluno.classe == '11ª Classe'
+
+
+def test_certificados_em_lote_da_turma_antiga_incluem_quem_passou_de_ano(cenario):
+    escola, turma, aluno, cliente = cenario
+    _concluir_a_10a(escola, turma, aluno)
+    _passar_para_2027(escola, aluno)
+
+    lote = cliente.get(f'/api/v1/impressao/lote/turma/{turma.id}/?tipo=CERTIFICADO').data
+    assert lote['total'] == 1
+    assert lote['documentos'][0]['anoConclusao'] == '2026'
+    assert lote['documentos'][0]['grauAno'] == '10ª Classe'
+
+
+def test_sem_aprovacao_continua_sem_certificado(cenario):
+    escola, turma, aluno, cliente = cenario
+    _nota_2026(escola, turma, aluno)
+    _passar_para_2027(escola, aluno)
+    assert cliente.get(f'/api/v1/impressao/certificado/{aluno.id}/').status_code == 403
