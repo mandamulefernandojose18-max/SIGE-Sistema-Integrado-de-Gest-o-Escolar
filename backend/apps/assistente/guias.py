@@ -342,7 +342,7 @@ GUIAS = [
               'os restantes pela taxa da classe (resultados lançados dos últimos 3 anos; sem eles, as cadernetas; sem elas, a média da escola; sem nada, 100 %, assinalado «Sem histórico»). '
               'Em Ajustes a Direcção muda a aprovação, o abandono, os novos ingressos, os alunos por turma e a repartição por área (campo vazio = valor calculado, mostrado a cinzento), '
               'carrega em Calcular, depois em Guardar e Aprovar. Os cenários Prudente e Elevado variam os novos ingressos em 10 % e a aprovação em 5 pontos. '
-              'Turmas = previstos a dividir pelos alunos por turma, arredondado para cima, sem misturar áreas. Exporta em PDF e Excel, e no ano planeado mostra Previsto × Real.'},
+              'Turmas = previstos a dividir pelos alunos por turma, arredondado para cima, sem misturar áreas. Os pedidos de inscrição online do ano previsto (pendentes ou aprovados) são o mínimo de alunos novos: não se somam à estimativa pelo histórico e ficam na Secção / Área pedida; um valor de Novos escrito em Ajustes prevalece. Contam os pedidos registados com o ano lectivo previsto, que é o ano activo da escola quando o candidato se inscreve. Exporta em PDF e Excel, e no ano planeado mostra Previsto × Real.'},
     {'id': 'sumarios', 'destino': 'sumarios', 'rotulo': 'Abrir Planos de Aula & Sumários',
      'chaves': [' plano de aula', ' planos de aula', ' sumario', ' sumarios'],
      'texto': 'Em Planos de Aula & Sumários o professor submete planos quinzenais ou mensais e regista o sumário diário de cada aula por disciplina e turma; a revisão e o parecer são do DAP. '

@@ -2,6 +2,8 @@
 
 Fluxo de cada classe d no ano seguinte:
     previstos(d) = transitam da classe anterior + repetem em d + novos ingressos em d
+Os pedidos de inscrição online do ano previsto (pendentes ou aprovados) são o mínimo de novos ingressos: não se somam à
+estimativa pelo histórico, para ninguém contar duas vezes, e ficam na Secção / Área que o candidato escolheu.
 Quem já tem resultado lançado conta pelo resultado; os restantes pela taxa da classe (resultados lançados dos últimos
 3 anos -> cadernetas do ano -> média da escola -> 100 %, assinalado «Sem histórico»). Só entram registos reais; as
 taxas, os novos ingressos, a repartição por área e a lotação podem ser ajustados pela Direcção.
@@ -11,7 +13,7 @@ from collections import defaultdict
 
 from apps.alunos import area as areas_aluno
 from apps.alunos.estatistica_inicio_ano import ciclo_da_classe
-from apps.alunos.models import Aluno
+from apps.alunos.models import Aluno, PedidoInscricao
 from apps.disciplinas import plano
 from apps.turmas.models import Turma
 
@@ -102,6 +104,9 @@ class Base:
                             for c in self.classes}
         self.alunos, self.saidas, self.sem_classe = [], defaultdict(int), 0
         self._ler_alunos()
+        self.inscritos = defaultdict(lambda: defaultdict(int))     # (classe, sexo) -> {área: pedidos}
+        self.por_decidir = 0
+        self._ler_inscricoes()
         self.tem_historico = (Matricula.objects.filter(escola=escola, ano_lectivo__lt=self.ano).exists()
                               or Aluno.objects.filter(escola=escola, ano_ingresso__lt=self.ano).exists())
         self._ler_taxas()
@@ -142,6 +147,25 @@ class Base:
                 'resultado': None if not res else res in ResultadoClasse.POSITIVOS,
                 'novo': str(a['ano_ingresso'] or '') == ano and not a['repetente'],
             })
+
+    def _ler_inscricoes(self):
+        """Pedidos do portal público para o ano previsto (o ano seguinte ao de partida)."""
+        pedidos = PedidoInscricao.objects.filter(
+            escola=self.escola, ano_letivo=str(int(self.ano) + 1), estado__in=('PENDENTE', 'APROVADO'),
+        ).values_list('estado', 'classe', 'area', 'genero', 'numero_documento', 'aluno__status')
+        matriculados = {str(d).strip().upper() for d in Aluno.objects.filter(
+            escola=self.escola, id__in=[a['id'] for a in self.alunos]).values_list('numero_documento', flat=True) if d}
+        for estado, classe, area, genero, documento, status in pedidos:
+            nome = self.oficial(classe)
+            if not nome:
+                continue
+            if estado == 'APROVADO' and str(status or '').upper() != 'ATIVO':
+                continue                    # o aluno criado pelo pedido saiu ou foi apagado
+            if estado == 'PENDENTE':
+                if str(documento or '').strip().upper() in matriculados:
+                    continue                # já está contado como aluno do ano de partida
+                self.por_decidir += 1
+            self.inscritos[(nome, _sexo(genero))][str(area or '').strip()] += 1
 
     def _ler_taxas(self):
         """self.taxas[(classe, sexo)] = (taxa de aprovação 0..1, fonte)."""
@@ -275,7 +299,7 @@ def _projectar(base, parametros, factor_novos=1.0, delta_aprovacao=0):
             concluintes[sexo] += passa
         juntar(classe, a['area'], sexo, 'repetem', (1 - passa) * fica)
 
-    novos_usados = {}
+    novos_usados, online = {}, {}
     for classe in base.classes:
         for sexo in SEXOS:
             definido = (ajustes.get(classe) or {}).get(f'novos_{sexo.lower()}')
@@ -283,10 +307,17 @@ def _projectar(base, parametros, factor_novos=1.0, delta_aprovacao=0):
                 # Sem anos anteriores no sistema todos parecem «novos»: só a classe de entrada tem ingresso.
                 conta = base.tem_historico or base.e_entrada(classe)
                 definido = sum(1 for a in por_classe[classe] if a['novo'] and a['sexo'] == sexo) if conta else 0
+            pedidos = base.inscritos.get((classe, sexo)) or {}
+            inscritos = sum(pedidos.values())
             n = _inteiro(definido * factor_novos)
-            novos_usados[(classe, sexo)] = n
-            if n:
-                juntar(classe, '', sexo, 'novos', n)
+            if (ajustes.get(classe) or {}).get(f'novos_{sexo.lower()}') is None:
+                n = max(n, inscritos)           # sem valor da Direcção, os pedidos são o mínimo
+            novos_usados[(classe, sexo)], online[(classe, sexo)] = n, inscritos
+            # primeiro os candidatos, na área que pediram; o resto reparte-se pelas percentagens
+            parte = min(1.0, n / inscritos) if inscritos else 0
+            for area, quantos in pedidos.items():
+                juntar(classe, area, sexo, 'novos', quantos * parte)
+            juntar(classe, '', sexo, 'novos', n - min(n, inscritos))
 
     linhas = []
     for classe in base.classes:
@@ -319,6 +350,7 @@ def _projectar(base, parametros, factor_novos=1.0, delta_aprovacao=0):
             'transitam': _inteiro(sum(v for k, v in cel.items() if k[0] == classe and k[3] == 'transitam')),
             'repetem': _inteiro(sum(v for k, v in cel.items() if k[0] == classe and k[3] == 'repetem')),
             'novos_m': novos_usados[(classe, 'M')], 'novos_f': novos_usados[(classe, 'F')],
+            'inscritos': online[(classe, 'M')] + online[(classe, 'F')],
             'aprovacao': round(aprovacao * 100, 1), 'abandono': round(abandono(classe) * 100, 1),
             'fonte': fonte, 'fonte_nome': FONTES[fonte], 'lotacao': lotacao,
             'm': sum(g['m'] for g in grupos), 'f': sum(g['f'] for g in grupos), 'total': total,
@@ -333,7 +365,7 @@ def _projectar(base, parametros, factor_novos=1.0, delta_aprovacao=0):
 def _somas(linhas):
     return {k: sum(ln[k] for ln in linhas)
             for k in ('actual', 'actual_m', 'actual_f', 'm', 'f', 'total', 'turmas', 'turmas_actuais',
-                      'transitam', 'repetem', 'novos_m', 'novos_f')}
+                      'transitam', 'repetem', 'novos_m', 'novos_f', 'inscritos')}
 
 
 def _recursos(base, totais, turnos):
@@ -373,6 +405,8 @@ def _sugestoes(base, linhas, recursos):
     sem_area = sum(1 for a in base.alunos if a['classe'] in ids and not a['area'])
     if sem_area:
         saida.append({'tom': 'warning', 'texto': f'{sem_area} aluno(s) sem Secção / Área.'})
+    if base.por_decidir:
+        saida.append({'tom': 'info', 'texto': f'{base.por_decidir} pedido(s) de inscrição online por decidir.'})
     if base.sem_classe:
         saida.append({'tom': 'warning', 'texto': f'{base.sem_classe} aluno(s) sem classe: fora da previsão.'})
     return saida

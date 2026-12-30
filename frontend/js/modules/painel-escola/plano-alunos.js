@@ -10,6 +10,7 @@
   const esc = (t) => escapeHtml(t == null ? '' : t);
   const aviso = (m, t) => mostrarNotificacao(m, t || 'info');
   const soma = (o) => (o.M || 0) + (o.F || 0);
+  const online = (n) => (n ? ` <span class="badge text-bg-light border" title="Inscrições online">online ${n}</span>` : '');
 
   function textoErro(r) {
     const e = r && (r.errors || r.error || r.data);
@@ -73,7 +74,7 @@
     const corpo = linhasDoCiclo().map((c) => {
       const cabeca = `<tr class="${c.com_areas ? 'table-light fw-semibold' : ''}">
         <td class="text-start">${esc(c.classe)}</td><td>${c.com_areas ? 'Todas' : '—'}</td><td>${c.actual}</td>
-        <td>${c.transitam}</td><td>${c.repetem}</td><td>${c.novos_m + c.novos_f}</td>
+        <td>${c.transitam}</td><td>${c.repetem}</td><td>${c.novos_m + c.novos_f}${online(c.inscritos)}</td>
         <td>${c.m}</td><td>${c.f}</td><td class="fw-bold">${c.total}</td><td class="fw-bold text-success">${c.turmas}</td>
         <td>${c.com_areas ? '' : c.areas[0].por_turma}</td><td>${c.turmas_actuais}</td><td>${sinal(c.turmas - c.turmas_actuais)}</td></tr>`;
       if (!c.com_areas) return cabeca;
@@ -87,7 +88,7 @@
     $('plaTabela').innerHTML = `<thead class="table-primary"><tr><th class="text-start">Classe</th><th>Secção / Área</th><th>Actual</th>
       <th>Transitam</th><th>Repetem</th><th>Novos</th><th>M</th><th>F</th><th>Previsto</th><th>Turmas</th><th>Por turma</th><th>Turmas actuais</th><th>Dif.</th></tr></thead>
       <tbody>${corpo}</tbody><tfoot class="table-secondary fw-bold"><tr><td class="text-start">Total</td><td></td><td>${s('actual')}</td>
-      <td>${s('transitam')}</td><td>${s('repetem')}</td><td>${s('novos_m') + s('novos_f')}</td><td>${s('m')}</td><td>${s('f')}</td>
+      <td>${s('transitam')}</td><td>${s('repetem')}</td><td>${s('novos_m') + s('novos_f')}${online(l.reduce((a, c) => a + (c.inscritos || 0), 0))}</td><td>${s('m')}</td><td>${s('f')}</td>
       <td>${s('total')}</td><td>${s('turmas')}</td><td></td><td>${s('turmas_actuais')}</td><td>${sinal(s('turmas') - s('turmas_actuais'))}</td></tr></tfoot>`;
     $('plaSugestoes').innerHTML = dados.previsao.sugestoes
       .map((x) => `<div class="alert alert-${x.tom} py-1 px-2 mb-0 small">${esc(x.texto)}</div>`).join('');

@@ -9,7 +9,7 @@ from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts.models import Usuario
-from apps.alunos.models import Aluno
+from apps.alunos.models import Aluno, PedidoInscricao
 from apps.disciplinas.models import AreaSeccao
 from apps.percurso.models import Matricula, PlanoAlunos, ResultadoClasse
 from apps.tenants.models import Escola, Plano
@@ -114,6 +114,43 @@ def test_ajustes_gravar_aprovar_e_exportar():
     assert xlsx.status_code == 200
     texto = [c.value for linha in load_workbook(io.BytesIO(xlsx.content)).active.iter_rows() for c in linha]
     assert 'TOTAL' in texto and 'Letras' in texto
+
+
+def _pedido(escola, n, classe, genero, area='', ano='2027', estado='PENDENTE', documento=None):
+    for i in range(n):
+        ref = f'{PedidoInscricao.objects.count():010d}'
+        PedidoInscricao.objects.create(
+            escola=escola, referencia=ref, ano_letivo=ano, classe=classe, area=area, nome='Candidato', apelido=ref,
+            genero=genero, data_nascimento='2011-01-01', tipo_documento='Cédula Pessoal',
+            numero_documento=documento or f'DOC-{ref}', nome_responsavel='Responsável',
+            contato_responsavel='+258840000000', estado=estado)
+
+
+@pytest.mark.django_db
+def test_inscricoes_online_sao_o_minimo_de_novos():
+    escola = _montar()
+    _pedido(escola, 90, '9ª Classe', 'M')                                   # acima da estimativa (40)
+    _pedido(escola, 5, '9ª Classe', 'F')                                    # abaixo: não se somam
+    _pedido(escola, 8, '10ª Classe', 'F', area='Letras')
+    _pedido(escola, 3, '10ª Classe', 'F', estado='REJEITADO')
+    _pedido(escola, 3, '10ª Classe', 'F', ano='2026')
+    antigo = Aluno.objects.filter(escola=escola, turma__grau_ano='9ª Classe').first()
+    antigo.numero_documento = 'JA-MATRICULADO'
+    antigo.save(update_fields=['numero_documento'])
+    _pedido(escola, 1, '10ª Classe', 'F', documento='JA-MATRICULADO')
+    dados = _cliente(escola).get(URL).data['data']['previsao']
+    classes = {c['classe']: c for c in dados['classes']}
+    assert classes['9ª Classe']['novos_m'] == 90 and classes['9ª Classe']['inscritos'] == 95
+    assert classes['9ª Classe']['novos_f'] == 30
+    decima = {g['area']: g for g in classes['10ª Classe']['areas']}
+    assert decima['Letras']['f'] == 8 and classes['10ª Classe']['inscritos'] == 8
+    assert dados['totais']['inscritos'] == 103
+
+    # o valor definido pela Direcção prevalece sobre os pedidos
+    r = _cliente(escola, 'ADMIN_ESCOLA').post(
+        URL + 'calcular/', {'parametros': {'classes': {'10ª Classe': {'novos_f': 2}}}}, format='json')
+    decima = {c['classe']: c for c in r.data['data']['previsao']['classes']}['10ª Classe']
+    assert decima['novos_f'] == 2 and {g['area']: g for g in decima['areas']}['Letras']['f'] == 2
 
 
 @pytest.mark.django_db

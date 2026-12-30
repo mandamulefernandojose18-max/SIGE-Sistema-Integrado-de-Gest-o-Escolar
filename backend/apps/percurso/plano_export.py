@@ -46,6 +46,8 @@ def _resumo(dados):
              ('Professores previstos', r['docentes_previstos'] or '—'),
              ('Professores actuais', r['docentes_actuais']),
              ('Concluintes previstos', sum(dados['concluintes'].values()))]
+    if dados['totais'].get('inscritos'):
+        saida.append(('Inscrições online (incluídas nos novos)', dados['totais']['inscritos']))
     saida += [(f"Cenário {c['nome'].lower()}", f"{c['total']} alunos, {c['turmas']} turmas") for c in dados['cenarios']]
     return saida
 

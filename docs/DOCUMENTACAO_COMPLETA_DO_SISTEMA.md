@@ -2,7 +2,7 @@
 ### Sistema Integrado de Gestão Escolar — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.17.0`  
+> **Versão do Sistema:** `2.18.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -2788,3 +2788,15 @@ Só a Direcção da escola (Administrador e Director). Prevê o ano lectivo segu
 **Ecrã:** Distribuição (classe, área, M, F, turmas e diferença face às actuais), Ajustes (aprovação, abandono, novos M/F, lotação e % por área), Cenários (Prudente, Esperado, Elevado: ∓10 % nos ingressos e ∓5 pontos na aprovação), Gráfico e Previsto × Real quando o ano planeado chega. Guardar, Aprovar (registado na auditoria), PDF e Excel.
 
 **API:** `GET|PUT /api/v1/percurso/plano-alunos/`, `POST .../calcular/`, `POST .../aprovar/`, `GET .../exportar/?formato=pdf|xlsx`. Tabela `sige_planos_alunos` (um plano por escola e ano). Código: `apps/percurso/plano_motor.py`, `plano_views.py`, `plano_export.py`. Testes: `tests/test_plano_alunos.py`.
+
+## Inscrições online no Plano de Alunos (v2.18.0)
+
+A previsão continua a partir do plano (transitam, repetem e novos ingressos). Os pedidos de `PedidoInscricao` com o ano lectivo previsto entram assim:
+
+- contam os pendentes e os aprovados cujo aluno está activo; os rejeitados não;
+- um pedido pendente com o número de documento de um aluno do ano de partida não conta outra vez;
+- são o **mínimo** de novos ingressos por classe e género: não se somam à estimativa pelo histórico;
+- no 2.º Ciclo cada candidato fica na Secção / Área que pediu;
+- o valor de Novos definido pela Direcção em Ajustes prevalece.
+
+O ano do pedido é o ano lectivo activo da escola no momento da inscrição. Para alimentar a previsão do ano seguinte, os pedidos têm de estar registados com esse ano.
