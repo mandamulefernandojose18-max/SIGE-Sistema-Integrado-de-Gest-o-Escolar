@@ -77,6 +77,13 @@ def test_super_admin_fica_de_fora(escola):
 
 
 @override_settings(EXIGIR_TROCA_PRIMEIRO_ACESSO=True)
+@pytest.mark.parametrize('role', ['ALUNO', 'ENCARREGADO'])
+def test_aluno_e_encarregado_nao_sao_obrigados_a_trocar(escola, role):
+    r = _cliente(role, escola, redefinida=False).get('/api/v1/turmas/')
+    assert r.status_code != 403 or r.json().get('codigo') != 'PRIMEIRO_ACESSO'
+
+
+@override_settings(EXIGIR_TROCA_PRIMEIRO_ACESSO=True)
 def test_rotas_publicas_e_login_continuam_abertas(escola):
     c = APIClient(raise_request_exception=False)
     assert c.get('/health/').status_code == 200

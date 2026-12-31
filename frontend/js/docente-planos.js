@@ -81,6 +81,15 @@
     $('dcSenha').classList.remove('d-none');
   }
 
+  // A troca da palavra-passe é facultativa: abre-se pelo botão do cabeçalho e pode ser cancelada.
+  function fecharTroca() {
+    $('dcSenha').classList.add('d-none');
+    $('dcSenha').reset();
+    $('dcConteudo').classList.remove('d-none');
+  }
+  $('dcMudarSenha').addEventListener('click', () => { limparAviso(); mostrarTroca(); });
+  $('dcSenhaCancelar').addEventListener('click', () => { limparAviso(); fecharTroca(); });
+
   const motivoSemGerar = () => (!iaActiva ? 'A geração automática ainda não está activada. Aguarde a activação pelo Super Administrador.'
     : !disponiveis ? 'Não tem planos disponíveis. Adquira um pacote ou aguarde que o Super Administrador lhe atribua planos.' : '');
 
@@ -134,7 +143,6 @@
   async function iniciar() {
     const u = sessao.user || {};
     $('dcQuem').textContent = u.nome || '';
-    if (u.senha_redefinida === false) { mostrarTroca(); return; }
     const d = await json('/planos-docente/opcoes/');
     $('dcQuem').textContent = `${d.professor} · ${d.escola}`;
     $('dcDisciplina').innerHTML = opcoes(d.disciplinas.map((x) => [x, x]), 'Seleccione a disciplina');
@@ -182,10 +190,8 @@
     try {
       await json('/auth/minha-senha/', { senha_atual: $('dcSenhaActual').value, nova_senha: $('dcSenhaNova').value });
       sessao.user.senha_redefinida = true;
-      $('dcSenha').classList.add('d-none');
-      $('dcSenha').reset();
+      fecharTroca();
       avisar('Palavra-passe gravada.', 'success');
-      await iniciar();
     } catch (e) { falhou(e); }
   });
 

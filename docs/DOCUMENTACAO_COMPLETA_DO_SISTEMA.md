@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.26.1)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.26.2)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.26.1`  
+> **Versão do Sistema:** `2.26.2`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -46,9 +46,13 @@ No cadastro dos docentes com acesso próprio, a **Província** e o **Distrito** 
 
 Sem planos no saldo (ou sem IA activada), o clique diz o motivo e abre os pacotes, em vez de o botão ficar apagado. O saldo é relido no clique, por isso os planos atribuídos com a página aberta contam logo.
 
+## Troca da palavra-passe facultativa (v2.26.2)
+
+O **aluno**, o **encarregado de educação** e o **docente dos planos de aula** já não são obrigados a trocar a senha inicial: entram e usam o sistema directamente. Quem quiser troca-a em **Meu Perfil & Alterar Senha** (aluno e encarregado) ou no botão **Palavra-passe** (docente). O pessoal da escola continua obrigado a trocá-la no primeiro acesso. Enquanto a senha for a inicial, quem a souber (no aluno, a data de nascimento) consegue entrar na conta.
+
 ## Docentes com acesso próprio aos Planos de Aula (v2.24.0)
 
-A função de planos de aula ainda não está aberta às escolas: o **Super Administrador** cadastra cada docente em **Planos de Aula (Word e PDF) → Docentes com acesso próprio** (escola, nome, género, contacto; e-mail, província e distrito opcionais). O sistema gera o código `DOC.n` e a senha inicial aleatória, trocada no primeiro acesso. A conta (`DOCENTE_PLANOS`) não pertence a nenhuma escola do sistema e a API recusa-lhe tudo o que não sejam os planos de aula.
+A função de planos de aula ainda não está aberta às escolas: o **Super Administrador** cadastra cada docente em **Planos de Aula (Word e PDF) → Docentes com acesso próprio** (escola, nome, género, contacto; e-mail, província e distrito opcionais). O sistema gera o código `DOC.n` e a senha inicial aleatória, que o docente troca se quiser (botão «Palavra-passe»). A conta (`DOCENTE_PLANOS`) não pertence a nenhuma escola do sistema e a API recusa-lhe tudo o que não sejam os planos de aula.
 
 O docente entra pelo início de sessão normal e vê uma única página (`/docente.html`): disciplina, classe, tipo de aula (**Nova/Introdutória** ou **Continuação**), turma(s) (opcional), duração (45' ou 90'), lição n.º (opcional), máximo de páginas (opcional) e tema. Objectivos, funções didácticas, actividades, resumo, exemplos, exercícios, TPC, gabarito e nota são gerados pela IA no formato dos planos-modelo, em Word e PDF, com o nome e a escola do cadastro (sem logótipo). Ao serviço de IA não seguem o nome nem a escola. Sem chave de IA no servidor (`scripts/definir-chave-ia.ps1`) a geração fica indisponível. O docente deve rever o plano antes de o usar.
 
@@ -2620,7 +2624,7 @@ Relatório completo em `docs/AUDITORIA_SEGURANCA_2026-12.md`; cópias de seguran
 - **Token só no cabeçalho:** a API deixou de aceitar o JWT em `?token=` ou no cookie `sige_token`; só `Authorization: Bearer`.
 - **Anti-SSRF:** `common/utils/url_segura.py` — o gateway de SMS (`android_gateway_url`, `android_url`), o `whatsapp_api_url` e as imagens por URL dos documentos só aceitam `https://` para servidores públicos, sem redirecções. Endereços internos/reservados são recusados (400 ao gravar a configuração).
 - **Segredo do webhook de SMS:** aleatório por escola (`ConfiguracaoGateway.webhook_secret_sms`, migração `ferramentas.0010`); o valor público antigo foi substituído.
-- **Primeiro acesso:** o painel pede a troca da senha inicial (aleatória na Direcção; data de nascimento, telefone ou código nos outros perfis) no início da sessão. `EXIGIR_TROCA_PRIMEIRO_ACESSO=True` (`.env`) faz a API recusar tudo (403 `PRIMEIRO_ACESSO`) excepto a troca da senha a quem ainda não a trocou (`common/permissions/primeiro_acesso.py`); o Super Admin fica de fora. Desligado por omissão.
+- **Primeiro acesso:** o painel pede a troca da senha inicial (aleatória na Direcção; data de nascimento, telefone ou código nos outros perfis) no início da sessão. `EXIGIR_TROCA_PRIMEIRO_ACESSO=True` (`.env`) faz a API recusar tudo (403 `PRIMEIRO_ACESSO`) excepto a troca da senha a quem ainda não a trocou (`common/permissions/primeiro_acesso.py`); o Super Admin, o aluno, o encarregado e o docente dos planos de aula ficam de fora (para os três últimos a troca é facultativa). Ligado por omissão.
 - **Sessão:** o *access token* dura 30 minutos por omissão (renovado em segundo plano pelo *refresh*); validadores de palavra-passe comuns e só numéricas.
 - **Infra:** o `docker-compose.yml` exige `POSTGRES_PASSWORD` (sem valor por omissão); o pgAdmin só sobe com `--profile ferramentas`; o `seed` já não corre em cada arranque do contentor (corre-se à mão: `docker compose exec backend python manage.py seed`); o deploy usa `StrictHostKeyChecking=accept-new` e a acção `appleboy/ssh-action` está fixada por SHA.
 - **Backup horário cifrado para o Google Drive:** `scripts/backup-gdrive.sh` (cron ao minuto 15), configuração única com `scripts/configurar-backup-gdrive.ps1`, restauro e ensaio com `scripts/restaurar-backup-gdrive.sh`.

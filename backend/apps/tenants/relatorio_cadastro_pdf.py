@@ -306,7 +306,7 @@ def gerar_relatorio_cadastro_pdf(escola, senhas_definidas=None, emitido_por=''):
         Spacer(1, 0.3 * cm),
         Paragraph('3. Como entrar', est['secao']),
         Paragraph(f'Abra <b>{URL_SISTEMA}</b>, escreva o <b>código de utilizador</b> (ou o e-mail) e a senha da '
-                  'conta. No primeiro acesso o sistema pede que cada utilizador escolha uma senha nova e pessoal.',
+                  'conta. No primeiro acesso o sistema pede ao pessoal da escola que escolha uma senha nova e pessoal.',
                   est['nota']),
         Paragraph('A senha inicial é aleatória (formato XXXX-XXXX; maiúsculas e minúsculas valem o mesmo e o hífen é '
                   'opcional). Depois de a senha ser mudada ela deixa de poder ser consultada: '

@@ -240,11 +240,11 @@ def test_resposta_da_ia_fora_do_formato_e_arrumada():
     assert dados['problemas'] == ['(Mercado) Uma comerciante.']
 
 
-def test_primeiro_acesso_obriga_a_trocar_a_senha(sa, settings):
+def test_primeiro_acesso_nao_obriga_o_docente_a_trocar_a_senha(sa, settings):
     d = cadastrar(sa).data['data']
     settings.EXIGIR_TROCA_PRIMEIRO_ACESSO = True
     r = entrar(d).get(URL + 'opcoes/')
-    assert r.status_code == 403 and r.json()['codigo'] == 'PRIMEIRO_ACESSO'
+    assert r.status_code == 200, r.content
 
 
 @pytest.mark.parametrize('latex, simbolo', [(r'Q \not\equiv 0', '≢'), (r'x \not\in A', '∉'), (r'\nexists', '∄'), (r'a \gtrless 0', '≷')])

@@ -3,6 +3,8 @@
 
 _TROCA = ('No primeiro acesso o sistema pede uma palavra-passe nova (pelo menos 8 caracteres). '
           'Mais tarde pode alterá-la em <b>Meu Perfil &amp; Alterar Senha</b>, no fundo do menu.')
+_TROCA_FACULTATIVA = ('Se quiser, escolha a sua própria palavra-passe (pelo menos 8 caracteres) em '
+                     '<b>Meu Perfil &amp; Alterar Senha</b>, no fundo do menu. Não é obrigatório.')
 _CODIGO = ('Em <b>Código do utilizador</b>, escreva o seu código: código da escola, ponto e número de ordem '
            '(por exemplo, 03029924.1).')
 _ESQUECEU = 'Esqueceu a senha? Peça a redefinição ao Administrador ou à Direcção da sua escola.'
@@ -19,7 +21,7 @@ ENTRAR = {
     'aluno': {'passos': [
         'Em <b>Código do utilizador</b>, escreva o código do aluno (o curto ou o que aparece nos documentos).',
         'Escreva a palavra-passe e clique em <b>Autenticar</b>. A inicial é a data de nascimento (dd.mm.aaaa).',
-        _TROCA],
+        _TROCA_FACULTATIVA],
         'nota': 'O encarregado de educação tem um código próprio, que começa por EE; a palavra-passe inicial é '
                 'esse mesmo código. ' + _ESQUECEU},
     'plataforma': {'passos': [

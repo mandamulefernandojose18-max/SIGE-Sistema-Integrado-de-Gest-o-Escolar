@@ -2052,7 +2052,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   aplicarResponsividadeUniversalTabelas();
   await iniciarApp();
 
-  // Contas ainda com a senha inicial (data de nascimento / telefone): pede a troca uma vez por sessão.
+  // Pessoal da escola ainda com a senha inicial: pede a troca uma vez por sessão.
   if (sigeTrocaSenhaObrigatoria()) setTimeout(sigeExigirTrocaSenha, 600);
 });
 
@@ -2070,10 +2070,10 @@ async function carregarDadosGeografia() {
 
 
 // Quem ainda tem a senha inicial (data de nascimento / telefone) é OBRIGADO a escolher a sua antes de usar o sistema.
-// O Super Admin fica de fora (conta de plataforma, protegida por 2FA).
+// Ficam de fora o Super Admin (protegido por 2FA), o aluno e o encarregado (para eles a troca é facultativa).
 function sigeTrocaSenhaObrigatoria() {
   const u = state.user;
-  return !!(u && u.senha_redefinida === false && u.role !== 'SUPERADMIN');
+  return !!(u && u.senha_redefinida === false && !['SUPERADMIN', 'ALUNO', 'ENCARREGADO'].includes(u.role));
 }
 
 // Bloqueia a janela de troca: sem ×, sem «Cancelar» e sem Esc, até a senha ser mudada.
@@ -2110,7 +2110,7 @@ function modalRedefinirMinhaSenha() {
     : (u.role === 'ALUNO' ? 'a sua data de nascimento (dd.mm.aaaa)' : 'o seu número de telefone ou, se não o tiver, o seu código de acesso');
   const statusSenha = u.senha_redefinida
     ? '<span class="badge bg-success">Personalizada pelo Utilizador</span>'
-    : '<span class="badge bg-warning text-dark">Senha inicial: tem de a mudar</span>';
+    : `<span class="badge bg-warning text-dark">${obrigatoria ? 'Senha inicial: tem de a mudar' : 'Senha inicial'}</span>`;
   const avisoObrigatoria = obrigatoria
     ? `<div class="alert alert-warning small mb-3"><i class="bi bi-shield-lock-fill me-1"></i><strong>Escolha a sua própria palavra-passe para continuar.</strong> A senha inicial (${dicaSenhaInicial}) é conhecida por mais pessoas e, por segurança, tem de ser substituída antes de usar o sistema.</div>`
     : '';

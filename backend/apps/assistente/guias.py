@@ -355,7 +355,7 @@ GUIAS = [
     {'id': 'docentes_planos_de_aula', 'destino': 'planos-de-aula', 'rotulo': 'Abrir Planos de Aula (Word e PDF)',
      'chaves': [' cadastrar docente', ' docente dos planos', ' docentes com acesso', ' pacote de planos', ' pagamento de planos',
                 ' comprar planos', ' saldo de planos', ' gerar plano pelo tema', ' plano automatico'],
-     'texto': 'O Super Administrador cadastra em Planos de Aula (Word e PDF) → Docentes com acesso próprio: província, distrito, escola (escolhida na lista das cadastradas nesse distrito, ou escrita), nome, género, contacto e, se quiser, e-mail. O sistema gera o código (DOC.n) e a senha inicial, que o docente troca no primeiro acesso. '
+     'texto': 'O Super Administrador cadastra em Planos de Aula (Word e PDF) → Docentes com acesso próprio: província, distrito, escola (escolhida na lista das cadastradas nesse distrito, ou escrita), nome, género, contacto e, se quiser, e-mail. O sistema gera o código (DOC.n) e a senha inicial, que o docente pode trocar no botão «Palavra-passe» (não é obrigatório). '
               'Esse docente entra pelo ecrã normal de início de sessão e só vê a página dos planos: escolhe disciplina, classe, tipo de aula (Nova ou Continuação), turma(s) (opcional), duração (45\' ou 90\'), se quiser o máximo de páginas (até 30; a IA encurta os textos para se aproximar dele), escreve o tema e o resto do plano é gerado automaticamente, em Word e PDF. '
               'Cada plano gerado gasta 1 plano do saldo (um que falhe não gasta). Sem planos no saldo, «Gerar plano» diz o motivo e abre os pacotes; o Super Administrador atribui planos no botão «Planos» do docente. Os pacotes (quantos planos, por quanto em MZN) e as instruções de pagamento definem-se em «Pacotes e instruções de pagamento». O docente envia a referência e o Super Administrador confirma em «Pagamentos», ou regista planos directamente no botão «Planos» do docente. '
               'A geração automática só funciona com a IA activada no servidor; o que sai deve ser revisto pelo docente antes de usar.'},
@@ -568,8 +568,9 @@ GUIAS = [
                 ' mudar a senha', ' conta bloqueada', ' primeiro acesso', ' senha inicial', ' defina a sua palavra-passe', ' senha igual a inicial', ' obrigado a trocar'],
      'texto': 'Se não consegue entrar, use "Esqueci a senha" no ecrã de login. Se continuar sem acesso, peça a redefinição da palavra-passe à Direcção ou à Secretaria da escola, '
               'que gerem as contas. Pode alterar a sua própria senha em "Meu Perfil & Alterar Senha", no fundo do menu. '
-              'No primeiro acesso, a Direcção da escola entra com uma senha inicial aleatória no formato XXXX-XXXX (maiúsculas ou minúsculas valem o mesmo, o hífen é opcional), que o Super Admin e a Direcção consultam no Cofre. Os restantes utilizadores entram com a data de nascimento (aluno), o telefone ou o código de acesso, e podem trocá-la quando quiserem. '
-              'Ao entrar com ela abre-se a janela "Defina a sua palavra-passe", que não se pode fechar: escreva a senha inicial como senha actual e escolha uma nova com pelo menos 8 caracteres, '
+              'No primeiro acesso, a Direcção da escola entra com uma senha inicial aleatória no formato XXXX-XXXX (maiúsculas ou minúsculas valem o mesmo, o hífen é opcional), que o Super Admin e a Direcção consultam no Cofre. Os restantes utilizadores entram com a data de nascimento (aluno), o telefone ou o código de acesso. '
+              'Para o aluno, o encarregado e o docente dos planos de aula a troca é facultativa. Ao pessoal da escola, '
+              'ao entrar com a senha inicial abre-se a janela "Defina a sua palavra-passe", que não se pode fechar: escreva a senha inicial como senha actual e escolha uma nova com pelo menos 8 caracteres, '
               'diferente da inicial. Só depois o sistema abre.'},
     {'id': 'sair_sistema', 'destino': None,
      'chaves': [' sair do sistema', ' terminar sessao', ' terminar a sessao', ' botao sair', ' logout'],

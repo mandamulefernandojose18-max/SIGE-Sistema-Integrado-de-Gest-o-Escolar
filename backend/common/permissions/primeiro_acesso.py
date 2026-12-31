@@ -5,7 +5,8 @@ sequencial, por isso uma conta que nunca trocou a senha é facilmente adivinháv
 ligado, a API recusa tudo (excepto entrar, sair, a troca da própria senha e o 2FA) a quem ainda tem `senha_redefinida=False`.
 
 A recusa é um 403 com `codigo: PRIMEIRO_ACESSO`; o painel reconhece-o e abre logo a janela de troca de senha.
-O Super Admin fica de fora (conta de plataforma, protegida por 2FA e pelo bloqueio de entrada).
+O Super Admin fica de fora (conta de plataforma, protegida por 2FA e pelo bloqueio de entrada). Para o aluno, o
+encarregado e o docente dos planos de aula a troca é facultativa (`PERFIS_ISENTOS`).
 Desligado por omissão: ligar só depois de os utilizadores terem sido avisados (o painel pede a troca no início da sessão).
 """
 import re
@@ -25,6 +26,8 @@ PERMITIDOS = [re.compile(p) for p in (
     r'site/[\w/-]*',
 )]
 
+PERFIS_ISENTOS = ('SUPERADMIN', 'ALUNO', 'ENCARREGADO', 'DOCENTE_PLANOS')
+
 MENSAGEM = 'Por segurança, defina a sua própria palavra-passe antes de continuar.'
 
 
@@ -38,7 +41,7 @@ class PrimeiroAcessoMiddleware(MiddlewareMixin):
         user = _utilizador(request)
         if user is None or getattr(user, 'senha_redefinida', True):
             return None
-        if getattr(user, 'role', '') == 'SUPERADMIN' or getattr(user, 'is_superuser', False):
+        if getattr(user, 'role', '') in PERFIS_ISENTOS or getattr(user, 'is_superuser', False):
             return None
         prefixo = _API.match(caminho)
         resto = caminho[prefixo.end():] if prefixo else ''
