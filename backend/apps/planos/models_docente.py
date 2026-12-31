@@ -97,6 +97,7 @@ class PlanoDocente(models.Model):
     estado = models.CharField(max_length=8, choices=ESTADOS, default='A_GERAR')
     erro = models.CharField(max_length=300, blank=True, default='')
     dados = models.JSONField(default=dict)
+    eliminado_em = models.DateTimeField(null=True, blank=True)   # escondido e sem conteúdo; continua a contar no saldo
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

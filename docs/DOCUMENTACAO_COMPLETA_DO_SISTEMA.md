@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.26.2)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.27.0)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.26.2`  
+> **Versão do Sistema:** `2.27.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -38,9 +38,9 @@ No cadastro dos docentes com acesso próprio, a **Província** e o **Distrito** 
 
 **Estrutura dos planos-modelo.** O cabeçalho traz Escola, Data, Disciplina / Classe, Lição n.º, Professor, Duração, Tema, Tipo de aula, Objectivo geral e Meios; os pré-requisitos vêm por baixo. A aula tem cinco momentos (90': 10, 20, 25, 25 e 10 minutos), com duas fases de Mediação e Assimilação, quatro exemplos resolvidos (com quadro de sinais quando o tema pede), prática, desafio STEM, bilhete de saída, TPC e gabarito completo.
 
-**Nenhuma equação em linha.** Se a resposta da IA trouxer fracções, potências, raízes ou unidades compostas em linha, o sistema pede a correcção (até três tentativas) e, se persistirem, não emite o plano.
+**Nenhuma equação em linha.** Se a resposta da IA trouxer fracções, potências, raízes ou unidades compostas em linha, o sistema converte o que consegue, pede a correcção do resto dentro do prazo e, se persistirem, não emite o plano.
 
-**Máx. de páginas** (opcional, até 30): disponível também na página do docente. É um objectivo de extensão pedido à IA; na página do docente, se o documento passar o limite, o sistema pede até duas vezes que encurte; o resultado pode ficar uma página acima, porque há partes fixas (quadro dos momentos, exemplos e gabarito).
+**Máx. de páginas** (opcional, até 30): disponível também na página do docente. É um objectivo de extensão pedido à IA; na página do docente, se o documento passar o limite e ainda houver tempo, o sistema pede uma vez que encurte; o resultado pode ficar uma página acima, porque há partes fixas (quadro dos momentos, exemplos e gabarito).
 
 ## Botão «Gerar plano» do docente (v2.26.1)
 
@@ -49,6 +49,16 @@ Sem planos no saldo (ou sem IA activada), o clique diz o motivo e abre os pacote
 ## Troca da palavra-passe facultativa (v2.26.2)
 
 O **aluno**, o **encarregado de educação** e o **docente dos planos de aula** já não são obrigados a trocar a senha inicial: entram e usam o sistema directamente. Quem quiser troca-a em **Meu Perfil & Alterar Senha** (aluno e encarregado) ou no botão **Palavra-passe** (docente). O pessoal da escola continua obrigado a trocá-la no primeiro acesso. Enquanto a senha for a inicial, quem a souber (no aluno, a data de nascimento) consegue entrar na conta.
+
+## Planos em poucos segundos, figuras do próprio plano e botão «Eliminar» (v2.27.0)
+
+**Tempo.** O plano é pedido em partes paralelas a modelos rápidos e sai, em regra, em poucos segundos (medido: 6 a 20 segundos; quando o serviço de IA está congestionado, até cerca de 30). Nunca passa de 45 segundos: esgotado o prazo, o professor recebe a mensagem para gerar de novo. O gabarito é escrito depois, a resolver exactamente os exercícios que saíram no plano.
+
+**Figuras.** Em funções, equações e inequações (polinómios até ao 2.º grau e o seu quociente), o gráfico, o quadro de sinais e a recta real são calculados pelo sistema com os valores do Exemplo 1 do plano. Sem valores verdadeiros não sai nenhuma figura de equação. Os restantes temas mantêm os esquemas da biblioteca.
+
+**Eliminar.** Cada plano gerado tem o botão **Eliminar**, com confirmação. No professor e no Super Administrador apaga o plano e os documentos emitidos (só o dono). No docente com acesso próprio retira o plano da lista e apaga o conteúdo, mas **continua a contar no saldo**.
+
+A rapidez usa um modelo de IA mais leve: **o docente deve rever o plano e conferir as contas do gabarito antes de o usar.**
 
 ## Docentes com acesso próprio aos Planos de Aula (v2.24.0)
 

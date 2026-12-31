@@ -595,6 +595,207 @@ def _capacitores(tema):
              'As regras são as inversas das dos resistores.'], d)
 
 
+# ---------------------------------------------------------------- figuras calculadas com os valores do próprio plano
+# Figuras de equações com valores fixos: num plano gerado dão lugar às do Exemplo 1 (ou a nenhuma)
+DE_EQUACAO = {'recta', 'recta_solucao', 'sistema', 'parabola', 'recta_real', 'hiperbole', 'quadro_sinais'}
+RELACOES = {'maior': ('>', '>'), 'maior_igual': ('>=', '\\geq'), 'menor': ('<', '<'), 'menor_igual': ('<=', '\\leq'),
+            'igual': ('=', '='), '': ('', '')}
+
+
+def _polinomio(coeficientes):
+    """Coeficientes do maior grau para o menor (grau até 2), ou None."""
+    if not isinstance(coeficientes, list) or not 0 < len(coeficientes) <= 3:
+        return None
+    if not all(isinstance(c, (int, float)) and not isinstance(c, bool) and abs(c) <= 1000 for c in coeficientes):
+        return None
+    while coeficientes and not coeficientes[0]:
+        coeficientes = coeficientes[1:]
+    return list(coeficientes) or None
+
+
+def _valor(p, x):
+    total = 0
+    for c in p:
+        total = total * x + c
+    return total
+
+
+def _raizes(p):
+    if len(p) == 2:
+        return [-p[1] / p[0]]
+    if len(p) == 3:
+        a, b, c = p
+        delta = b * b - 4 * a * c
+        if delta < 0:
+            return []
+        return sorted({(-b - math.sqrt(delta)) / (2 * a), (-b + math.sqrt(delta)) / (2 * a)})
+    return []
+
+
+def _n(v):
+    return f'{round(v, 2) + 0:g}'.replace('.', ',')
+
+
+def _expressao(p, potencia):
+    """'x^{2} - 4' (LaTeX) ou 'x² - 4' (desenho)."""
+    texto = ''
+    for i, c in enumerate(p):
+        grau = len(p) - 1 - i
+        if not c:
+            continue
+        numero = '' if abs(c) == 1 and grau else _n(abs(c))
+        termo = numero + ('' if not grau else 'x' if grau == 1 else potencia)
+        texto += (f' {"-" if c < 0 else "+"} ' if texto else '-' if c < 0 else '') + termo
+    return texto or '0'
+
+
+def ler_grafico(dados):
+    """(numerador, denominador, relação) a partir do que veio com o Exemplo 1; None se não servir para desenhar."""
+    if not isinstance(dados, dict):
+        return None
+    num = _polinomio(dados.get('numerador'))
+    den = _polinomio(dados.get('denominador') or [1])
+    relacao = str(dados.get('relacao') or '')
+    if not num or not den or relacao not in RELACOES or (len(num) == 1 and len(den) == 1):
+        return None
+    if any(abs(r) > 12 for r in _raizes(num) + _raizes(den)):      # fora disto o desenho fica ilegível
+        return None
+    return num, den, relacao
+
+
+def do_plano(disciplina, tema, unidade, grafico):
+    """Figuras de um plano gerado: as equações saem com os valores do plano; nunca um exemplo alheio."""
+    chaves = [c for c in escolher(disciplina, tema, unidade) if c not in DE_EQUACAO]
+    lido = ler_grafico(grafico)
+    if lido:
+        base = dict(zip(('numerador', 'denominador', 'relacao'), lido))
+        tipos = ['grafico'] + (['quadro', 'solucao'] if base['relacao'] else [])
+        chaves = [{'tipo': tipos[0], **base}] + chaves[:1] + [{'tipo': t, **base} for t in tipos[1:]]
+    return chaves
+
+
+def _analise(num, den, relacao):
+    """Pontos críticos, sinais por troço, conjunto-solução em troços (início, fim, fecha_início, fecha_fim)."""
+    zeros_den = _raizes(den) if len(den) > 1 else []
+    criticos = []
+    for r in sorted(_raizes(num) + zeros_den):
+        if not criticos or r - criticos[-1] > 1e-9:
+            criticos.append(r)
+    nulo = lambda p, x: abs(_valor(p, x)) < 1e-7
+    cortes = [-math.inf] + criticos + [math.inf]
+    pecas = []                                             # alternam intervalo, ponto, intervalo…
+    for i in range(len(cortes) - 1):
+        a, b = cortes[i], cortes[i + 1]
+        meio = 0 if math.isinf(a) and math.isinf(b) else b - 1 if math.isinf(a) else a + 1 if math.isinf(b) else (a + b) / 2
+        pecas.append(('intervalo', a, b, meio))
+        if not math.isinf(b):
+            pecas.append(('ponto', b, b, b))
+
+    def serve(tipo, x):
+        if len(den) > 1 and nulo(den, x):
+            return False
+        v = 0 if nulo(num, x) else _valor(num, x) / _valor(den, x)
+        return {'>': v > 0, '>=': v >= 0, '<': v < 0, '<=': v <= 0, '=': v == 0}.get(RELACOES[relacao][0], False)
+
+    solucao, aberta = [], None
+    for tipo, a, b, x in pecas + [('fim', 0, 0, 0)]:
+        if tipo != 'fim' and serve(tipo, x):
+            if aberta is None:
+                aberta = [a, b, tipo == 'ponto', tipo == 'ponto']
+            else:
+                aberta[1], aberta[3] = b, tipo == 'ponto'
+        elif aberta:
+            solucao.append(tuple(aberta))
+            aberta = None
+    return criticos, pecas, solucao
+
+
+def _conjunto(solucao):
+    if not solucao:
+        return '\\emptyset'
+    partes = []
+    for a, b, fa, fb in solucao:
+        if a == b:
+            partes.append('\\{' + _n(a) + '\\}')
+            continue
+        esq = '\\left[' if fa else '\\left]'
+        dir_ = '\\right]' if fb else '\\right['
+        partes.append(f'{esq}{"-\\infty" if math.isinf(a) else _n(a)};\\, {"+\\infty" if math.isinf(b) else _n(b)}{dir_}')
+    return ' \\cup '.join(partes)
+
+
+def _calculada(dados):
+    num, den, relacao, tipo = dados['numerador'], dados['denominador'], dados['relacao'], dados['tipo']
+    criticos, pecas, solucao = _analise(num, den, relacao)
+    fraccao = len(den) > 1
+    latex = (f'\\frac{{{_expressao(num, "x^{2}")}}}{{{_expressao(den, "x^{2}")}}}' if fraccao
+             else _expressao([c / den[0] for c in num], 'x^{2}'))
+    condicao = f'${latex} {RELACOES[relacao][1]} 0$' if relacao else f'$y = {latex}$'
+    d = Drawing(LARGURA, ALTURA)
+    if tipo == 'grafico':
+        xmin, xmax = math.floor(min(criticos + [0])) - 3, math.ceil(max(criticos + [0])) + 3
+        f = lambda x: _valor(num, x) / _valor(den, x)
+        polos = _raizes(den) if fraccao else []
+        ymin, ymax = -6, 6
+        if not fraccao:
+            valores = [f(xmin + (xmax - xmin) * i / 40) for i in range(41)]
+            ymin, ymax = max(-20, math.floor(min(valores + [0]))), min(20, math.ceil(max(valores + [0])))
+            ymin, ymax = min(ymin, -2), max(ymax, 2)
+        px, py = _eixos(d, xmin, xmax, ymin, ymax)
+        limites = [xmin] + polos + [xmax]
+        for a, b in zip(limites, limites[1:]):
+            _curva(d, px, py, f, a + (0.02 if a in polos else 0), b - (0.02 if b in polos else 0), ymin, ymax)
+        for p in polos:
+            d.add(Line(px(p), py(ymin), px(p), py(ymax), strokeColor=VERMELHO, strokeDashArray=[4, 3]))
+        for z in _raizes(num):
+            if not any(abs(z - p) < 1e-9 for p in polos):
+                _ponto(d, px(z), py(0), AZUL)
+                _texto(d, px(z), py(0) + 6, _n(z), 9, AZUL)
+        detalhes = [f'Do Exemplo 1: {condicao}.',
+                    'Zeros do numerador: ' + (', '.join(f'$x = {_n(z)}$' for z in _raizes(num)) or 'não há') + '.']
+        if polos:
+            detalhes.append('O denominador anula-se em ' + ', '.join(f'$x = {_n(p)}$' for p in polos)
+                            + ': assíntota vertical ou ponto excluído.')
+        return ('Gráfico da expressão do Exemplo 1', detalhes, d)
+    if tipo == 'quadro':
+        largura = (LARGURA - 70) / len(pecas)
+        xs = [70 + largura * (i + 0.5) for i in range(len(pecas))]
+        topo, tam = 180, 8 if len(pecas) > 5 else 10
+        _texto(d, 35, topo, 'x', 12, AZUL, negrito=True)
+        for x, (tipo_peca, a, b, _) in zip(xs, pecas):
+            rotulo = (_n(a) if tipo_peca == 'ponto' else f'x < {_n(b)}' if math.isinf(a)
+                      else f'x > {_n(a)}' if math.isinf(b) else f'{_n(a)} < x < {_n(b)}')
+            _texto(d, x, topo, rotulo, tam, AZUL, negrito=True)
+        linhas = [(_expressao(num, 'x²'), lambda x: _valor(num, x), False)]
+        if fraccao:
+            linhas += [(_expressao(den, 'x²'), lambda x: _valor(den, x), False),
+                       ('quociente', lambda x: _valor(num, x) / _valor(den, x) if abs(_valor(den, x)) > 1e-7 else None, True)]
+        for i, (nome, funcao, _) in enumerate(linhas):
+            y = topo - 34 - i * 34
+            d.add(Line(4, y + 22, LARGURA - 4, y + 22, strokeColor=CINZA, strokeWidth=0.6))
+            _texto(d, 35, y, nome, 10)
+            for x, (_, _, _, amostra) in zip(xs, pecas):
+                v = funcao(amostra)
+                s = 'n.d.' if v is None else '0' if abs(v) < 1e-7 else '+' if v > 0 else '-'
+                _texto(d, x, y, s, 12, VERMELHO if s in ('n.d.', '0') else colors.black)
+        d.add(Line(68, topo - 34 * len(linhas) - 8, 68, topo + 14, strokeColor=CINZA, strokeWidth=0.8))
+        return ('Quadro de sinais do Exemplo 1', [f'Resolução de {condicao}.', f'Solução: $S = {_conjunto(solucao)}$.'], d)
+    # recta real com o conjunto-solução
+    menor, maior = math.floor(min(criticos + [0])) - 2, math.ceil(max(criticos + [0])) + 2
+    y, px = 100, lambda x: 20 + (x - menor) / (maior - menor) * 300
+    _seta(d, 8, y, 334, y)
+    for x in criticos:
+        d.add(Line(px(x), y - 4, px(x), y + 4, strokeColor=colors.black))
+        _texto(d, px(x), y - 20, _n(x), 12)
+    for a, b, fa, fb in solucao:
+        d.add(Line(12 if math.isinf(a) else px(a), y, 322 if math.isinf(b) else px(b), y, strokeColor=AZUL, strokeWidth=5))
+    for x in criticos:
+        dentro = any(a <= x <= b and not (x == a and not fa) and not (x == b and not fb) for a, b, fa, fb in solucao)
+        _ponto(d, px(x), y, AZUL, aberto=not dentro)
+    return ('Conjunto-solução do Exemplo 1 na recta real',
+            [f'Solução de {condicao}.', f'$S = {_conjunto(solucao)}$.', 'Bola cheia: o número pertence; bola aberta: não pertence.'], d)
+
+
 DESENHOS = {
     'recta': _recta, 'recta_solucao': _recta_solucao, 'sistema': _sistema, 'parabola': _parabola, 'recta_real': _recta_real, 'triangulo': _triangulo,
     'trigonometria': _circulo_trig, 'circunferencia': _circunferencia, 'rectangulo': _rectangulo, 'barras': _barras,
@@ -648,7 +849,10 @@ def escolher(disciplina, tema, unidade=''):
 
 def figura(chave, tema, ramos=(), largura=None):
     """(título, pormenores, desenho); `largura` em pontos reduz o desenho para a coluna."""
-    titulo, detalhes, desenho = DESENHOS[chave](tema) if chave in DESENHOS else COM_RAMOS.get(chave, _mapa)(tema, ramos)
+    if isinstance(chave, dict):
+        titulo, detalhes, desenho = _calculada(chave)
+    else:
+        titulo, detalhes, desenho = DESENHOS[chave](tema) if chave in DESENHOS else COM_RAMOS.get(chave, _mapa)(tema, ramos)
     if largura:
         k = largura / desenho.width
         desenho.scale(k, k)

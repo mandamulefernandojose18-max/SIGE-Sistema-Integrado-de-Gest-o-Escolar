@@ -26,7 +26,7 @@ def ia_simulada(monkeypatch):
     """A IA é um serviço externo: aqui só se simula a resposta, para testar o que o SIGEIMA faz com ela."""
     pedidos = []
 
-    def resposta(nome, pedido, sistema=''):
+    def resposta(nome, pedido, sistema='', **kw):
         pedidos.append(pedido)
         momento = {'objectivos': 'Identificar', 'metodo': 'Elaboração conjunta', 'professor': 'Orienta',
                    'aluno': 'Resolvem', 'competencias': 'Raciocínio'}
@@ -200,24 +200,25 @@ def test_equacao_em_linha_e_pedida_de_novo_e_recusada_se_persistir(ia_simulada, 
     pedidos = []
     certo = ia._openai
 
-    def com_fraccao(nome, pedido, sistema=''):
+    def com_fraccao(nome, pedido, sistema='', **kw):
         pedidos.append(json.loads(pedido))
         dados = json.loads(certo(nome, pedido, sistema))
-        dados['resumo'] = 'A razão x/2 escrita em linha.'
+        dados['resumo'] = 'A potência x^2 escrita em linha.'
         return json.dumps(dados)
 
     monkeypatch.setattr(ia, '_openai', com_fraccao)
     item = docente._atributos('Matemática')
     with pytest.raises(ia.ia_sigeima.IAIndisponivel):
         ia.redigir_docente(item, '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90)
-    assert len(pedidos) == 3 and 'fracção em linha' in pedidos[1]['corrigir'][0]
+    assert any('potência em linha' in c for p in pedidos for c in p.get('corrigir', []))
 
 
 def test_maximo_de_paginas_chega_a_ia_e_pede_para_encurtar(ia_simulada):
     item = docente._atributos('Matemática')
     ia.redigir_docente(item, '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90, 1)
     pedidos = [json.loads(p) for p in ia_simulada]
-    assert [p['max_paginas'] for p in pedidos] == [1, 1, 1] and 'páginas' in pedidos[1]['corrigir'][0]
+    assert len(pedidos) == 2 * (len(ia.PARTES) + len(ia.GRUPOS_GABARITO)) and all(p['max_paginas'] == 1 for p in pedidos)
+    assert 'páginas' in pedidos[-1]['corrigir'][0]
 
 
 def test_catalogo_e_validacao_da_provincia_e_distrito(sa):
@@ -256,12 +257,139 @@ def test_negacoes_e_simbolos_nao_saem_como_palavras_nem_ao_contrario(latex, simb
 def test_falha_do_servico_ao_encurtar_nao_perde_o_plano_ja_obtido(ia_simulada, monkeypatch):
     certo, chamadas = ia._openai, []
 
-    def falha_depois(nome, pedido, sistema=''):
+    def falha_depois(nome, pedido, sistema='', **kw):
         chamadas.append(1)
-        if len(chamadas) > 1:
+        if len(chamadas) > len(ia.PARTES) + len(ia.GRUPOS_GABARITO):
             raise ia.ia_sigeima.IAIndisponivel('A IA devolveu um erro (503).')
         return certo(nome, pedido, sistema)
 
     monkeypatch.setattr(ia, '_openai', falha_depois)
     campos, _ = ia.redigir_docente(docente._atributos('Matemática'), '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90, 1)
-    assert campos['objectivos_gerais'] == 'Resolver equações.' and len(chamadas) == 2
+    assert campos['objectivos_gerais'] == 'Resolver equações.'
+
+
+def test_tempo_o_plano_e_pedido_em_partes_paralelas_e_dentro_do_prazo(ia_simulada, monkeypatch):
+    """Skill tempo-geracao-plano: cada parte demora 1 s; em paralelo o plano não pode demorar a soma delas."""
+    import time
+    certo = ia._openai
+
+    def lenta(nome, pedido, sistema='', **kw):
+        assert kw['modelo'] in ia.MODELOS_RAPIDOS and kw['espera'] <= ia.ESPERA_PARTE
+        time.sleep(1)
+        return certo(nome, pedido, sistema)
+
+    monkeypatch.setattr(ia, '_openai', lenta)
+    inicio = time.monotonic()
+    ia.redigir_docente(docente._atributos('Matemática'), '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90)
+    assert time.monotonic() - inicio < 3.5 and ia.PRAZO_PLANO <= 45
+
+
+def test_parte_que_falha_salta_para_o_modelo_seguinte(ia_simulada, monkeypatch):
+    certo, usados = ia._openai, []
+
+    def primeiro_sobrecarregado(nome, pedido, sistema='', **kw):
+        usados.append(kw['modelo'])
+        if kw['modelo'] == ia.MODELOS_RAPIDOS[0]:
+            raise ia.ia_sigeima.IAIndisponivel('503')
+        return certo(nome, pedido, sistema)
+
+    monkeypatch.setattr(ia, '_openai', primeiro_sobrecarregado)
+    ia.redigir_docente(docente._atributos('Matemática'), '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90)
+    assert ia.MODELOS_RAPIDOS[1] in usados
+
+
+@pytest.mark.parametrize('antes, depois', [('a razão 3/4 do total', 'a razão $\\frac{3}{4}$ do total'),
+                                           ('a 5 m/s', 'a 5 $\\frac{\\text{m}}{\\text{s}}$'), ('$x/2 = 1$', '$\\frac{x}{2} = 1$')])
+def test_formas_em_linha_comuns_passam_a_vertical(antes, depois):
+    assert ia._verticalizar(antes) == depois
+
+
+def test_o_gabarito_resolve_os_exercicios_ja_escritos(ia_simulada):
+    ia.redigir_docente(docente._atributos('Matemática'), '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90)
+    resolver = [json.loads(p).get('exercicios', {}) for p in ia_simulada]
+    assert any(r.get('pratica') == ['Um', 'Dois', 'Três', 'Quatro'] for r in resolver)
+
+
+def test_quadro_e_passos_escritos_numa_linha_voltam_a_ter_linhas():
+    junto = 'Passo 1: zeros. Passo 2: quadro. | x | a | | x - 2 | 0 | Passo 3: solução.'
+    assert ia._linhas(junto).split('\n') == ['Passo 1: zeros.', 'Passo 2: quadro.', '| x | a |', '| x - 2 | 0 |', 'Passo 3: solução.']
+
+
+
+def test_quadro_so_com_separadores_nao_rebenta_o_documento():
+    from apps.planos import documentos
+    assert documentos.texto_em_blocos('Antes\n|---|---|\nDepois')
+
+
+def test_eliminar_plano_do_docente_nao_devolve_saldo(sa, ia_simulada, django_capture_on_commit_callbacks):
+    dados = cadastrar(sa).data['data']
+    dar_planos(sa, dados['id'])
+    cliente = entrar(dados)
+    with django_capture_on_commit_callbacks(execute=True):
+        r = cliente.post(URL + 'planos/', pedido(), format='json')
+    pk = r.data['data']['id']
+    antes = cliente.get(URL + 'assinatura/').data['data']['saldo']
+    assert antes['usados'] == 1 and cliente.delete(f'{URL}planos/{pk}/').status_code == 200
+    assert cliente.get(URL + 'planos/').data['data']['total'] == 0
+    assert cliente.get(f'{URL}planos/{pk}/pdf/').status_code == 404
+    assert cliente.delete(f'{URL}planos/{pk}/').status_code == 404
+    assert cliente.get(URL + 'assinatura/').data['data']['saldo'] == antes
+
+
+def test_gabarito_com_instrucoes_proprias_e_formato_arrumado(ia_simulada, monkeypatch):
+    certo, sistemas = ia._openai, []
+
+    def ver(nome, pedido, sistema='', **kw):
+        sistemas.append((sistema, 'exercicios' in json.loads(pedido)))
+        return certo(nome, pedido, sistema)
+
+    monkeypatch.setattr(ia, '_openai', ver)
+    ia.redigir_docente(docente._atributos('Matemática'), '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90)
+    assert [e for s, e in sistemas if s == ia.SISTEMA_GABARITO] == [True] * len(ia.GRUPOS_GABARITO)
+    assert ia._linhas('os zeros $$x=3$$ e o resto') == 'os zeros $x=3$ e o resto'
+    assert ia._linhas('Logo:\n$$x=3$$') == 'Logo:\n$$x=3$$'
+    assert ia._linhas('| Q | + | 0 | . S = vazio.') == '| Q | + | 0 |\nS = vazio.'
+
+
+def test_figuras_das_equacoes_saem_dos_valores_do_plano():
+    from apps.planos import figuras
+    spec = {'numerador': [1, 0, -4], 'denominador': [1, 1], 'relacao': 'menor_igual'}
+    chaves = figuras.do_plano('Matemática', 'Inequações fraccionárias', '', spec)
+    assert [c['tipo'] for c in chaves if isinstance(c, dict)] == ['grafico', 'quadro', 'solucao']
+    assert not figuras.DE_EQUACAO & {c for c in chaves if isinstance(c, str)}
+    _, detalhes, _ = figuras.figura(chaves[-1], 'x')
+    assert detalhes[1] == '$S = \\left]-\\infty;\\, -2\\right] \\cup \\left]-1;\\, 2\\right]$.'
+    for chave in chaves:
+        assert figuras.png(figuras.figura(chave, 'Inequações fraccionárias')[2])
+
+
+@pytest.mark.parametrize('spec', [None, {'numerador': ['x'], 'relacao': 'maior'}, {'numerador': [1, -500]},
+                                  {'numerador': [1, 2, 3, 4]}, {'numerador': [5]}])
+def test_sem_valores_validos_nao_ha_figura_de_equacao(spec):
+    from apps.planos import figuras
+    chaves = figuras.do_plano('Matemática', 'Inequações fraccionárias', '', spec)
+    assert chaves == ['fluxo_inequacao']
+
+
+
+def test_numeros_do_grafico_chegam_as_figuras_do_plano(ia_simulada, monkeypatch):
+    certo = ia._openai
+    spec = {'numerador': [1, -1], 'denominador': [1, 2], 'relacao': 'maior_igual'}
+
+    def com_grafico(nome, pedido, sistema='', **kw):
+        dados = json.loads(certo(nome, pedido, sistema))
+        return json.dumps({**dados, 'grafico': spec} if '«grafico»' in sistema else dados)
+
+    monkeypatch.setattr(ia, '_openai', com_grafico)
+    campos, _ = ia.redigir_docente(docente._atributos('Matemática'), '10.ª Classe', 'Inequações fraccionárias',
+                                   'Nova (Introdutória)', 90)
+    assert campos['grafico'] == spec
+
+
+def test_quadros_com_maiusculas_e_separador_colado_ficam_inteiros():
+    linha = '| Operação | Sinal do Numerador |'
+    assert ia._linhas(linha) == linha
+    assert ia._linhas('| x | a ||---|---|').split('\n') == ['| x | a |', '|---|---|']
+    dados = ia._arrumar({'exemplos': [{'titulo': 'Exemplo 1: Básico'}]})
+    assert dados['exemplos'][0]['titulo'] == 'Básico'
+

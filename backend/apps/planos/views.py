@@ -158,10 +158,10 @@ def _serializar(plano, completo=False, user=None):
         'classe': _classe(plano), 'turma': plano.turma.nome if plano.turma else '',
         'turma_id': str(plano.turma_id or ''), 'estado': plano.estado, 'atualizado_em': plano.updated_at,
         'versoes': [{'numero': v.numero, 'emitido_em': v.emitido_em} for v in plano.versoes.all()],
+        'meu': bool(user) and (plano.autor_id == user.id if plano.professor_id is None
+                               else str(plano.professor_id) == str(user.professor_id or '')),
     }
     if completo:
-        d['meu'] = bool(user) and (plano.autor_id == user.id if plano.professor_id is None
-                                   else str(plano.professor_id) == str(user.professor_id or ''))
         d.update({k: getattr(plano, k) for k in ('unidade_tematica', 'objectivos_gerais', 'duracao', 'numero_licao',
                                                    'contexto', 'tipo_aula', 'meios', 'pre_requisitos')})
         d['conteudo'] = regras.sanear_conteudo(plano.conteudo, plano.duracao)
@@ -216,7 +216,7 @@ class PlanosView(_Base):
         total = qs.count()
         linhas = qs.prefetch_related('versoes')[(pagina - 1) * 20:pagina * 20]
         return Response({'success': True, 'data': {'total': total, 'pagina': pagina, 'paginas': max(1, (total + 19) // 20),
-                                                    'linhas': [_serializar(p) for p in linhas]}})
+                                                    'linhas': [_serializar(p, user=request.user) for p in linhas]}})
 
     def post(self, request):
         escola, prof = self.autor(request)
@@ -272,6 +272,13 @@ class PlanoView(_Base):
         plano.estado = 'RASCUNHO'
         plano.save()
         return Response({'success': True, 'data': _serializar(plano, completo=True, user=request.user)})
+
+    def delete(self, request, pk):
+        escola, prof = self.autor(request)
+        plano = self.meu(request, escola, prof, pk)
+        _registar(request, escola, 'PLANO_ELIMINADO', plano.id, tema=plano.tema)
+        plano.delete()
+        return Response({'success': True, 'data': {}})
 
 
 class RascunhoIAView(_Base):

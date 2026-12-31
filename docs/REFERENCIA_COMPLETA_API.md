@@ -456,6 +456,7 @@ Isolado por escola. Violações de regra do percurso respondem 409.
 | `GET/POST assinatura/` | Docente | Saldo, pacotes, histórico; envia um pagamento. |
 | `GET/POST planos/`, `GET planos/{id}/` | Docente | Pede a geração (202; 15 por hora) e consulta o estado `A_GERAR`/`PRONTO`/`ERRO`. |
 | `GET planos/{id}/docx\|pdf/` | Docente | Descarrega o plano pronto. |
+| `DELETE planos/{id}/` | Docente | Retira o plano e apaga o conteúdo; continua a contar no saldo (400 enquanto está a ser gerado) (v2.27.0). |
 
 ## Planos de Aula — `/api/v1/planos-aula/` (v2.10.0)
 
@@ -463,6 +464,7 @@ Isolado por escola. Violações de regra do percurso respondem 409.
 |---|---|
 | `GET opcoes/` | Turmas e disciplinas do professor, durações (45, 90), máximo de momentos. |
 | `GET\|POST` (raiz), `GET\|PUT <id>/` | Lista paginada, criação (com `chave_idempotencia`) e edição de rascunho. Campos não previstos: 400; outra escola ou professor: 403. |
+| `DELETE <id>/` | Só o dono: apaga o plano e as versões emitidas (v2.27.0). |
 | `POST <id>/rascunho-ia/` | Proposta por IA (10/hora). |
 | `POST <id>/emitir/` | Nova versão imutável (30/hora). 422 com `detalhes` se faltar conteúdo; 422 `PERFIL_NOME_INCOMPLETO`. |
 | `GET <id>/versoes/<n>/(docx\|pdf)/?carimbo=sim\|nao` | Ficheiro da versão. |

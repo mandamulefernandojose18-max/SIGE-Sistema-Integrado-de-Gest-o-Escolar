@@ -255,7 +255,7 @@ def gerar(plano_id):
             'pre_requisitos': campos['pre_requisitos'], 'data': timezone.localtime().strftime('%d/%m/%Y %H:%M'),
         }
         dados = {'cabecalho': cabecalho, 'conteudo': conteudo,
-                 'figuras': figuras.escolher(item.nome, plano.tema, campos['unidade_tematica'])}
+                 'figuras': figuras.do_plano(item.nome, plano.tema, campos['unidade_tematica'], campos.get('grafico'))}
         documentos.gerar_docx(dados, None)
         documentos.gerar_pdf(dados, None)
         plano.dados, plano.estado, plano.erro = dados, 'PRONTO', ''
@@ -283,7 +283,7 @@ class PlanosView(_Docente):
         return [LimiteGeracao()] if self.request.method == 'POST' else super().get_throttles()
 
     def get(self, request):
-        qs = self.docente(request).planos.all()
+        qs = self.docente(request).planos.filter(eliminado_em__isnull=True)
         try:
             pagina = max(1, int(request.query_params.get('pagina') or 1))
         except ValueError:
@@ -335,12 +335,24 @@ class PlanosView(_Docente):
 
 class PlanoView(_Docente):
     def get(self, request, pk):
-        return Response({'success': True, 'data': _serializar(get_object_or_404(self.docente(request).planos, pk=pk))})
+        return Response({'success': True, 'data': _serializar(self._plano(request, pk))})
+
+    def _plano(self, request, pk):
+        return get_object_or_404(self.docente(request).planos, pk=pk, eliminado_em__isnull=True)
+
+    def delete(self, request, pk):
+        plano = self._plano(request, pk)
+        if a_gerar(self.docente(request)).filter(pk=plano.pk).exists():
+            raise ValidationError({'detail': 'Este plano ainda está a ser gerado. Aguarde que termine.'})
+        plano.eliminado_em, plano.dados = timezone.now(), {}
+        plano.save(update_fields=['eliminado_em', 'dados', 'updated_at'])
+        _auditar(request, 'PLANO_ELIMINADO', plano.id)
+        return Response({'success': True, 'data': {}})
 
 
 class DescarregarView(_Docente):
     def get(self, request, pk, formato):
-        plano = get_object_or_404(self.docente(request).planos, pk=pk, estado='PRONTO')
+        plano = get_object_or_404(self.docente(request).planos, pk=pk, estado='PRONTO', eliminado_em__isnull=True)
         gerar_ficheiro = documentos.gerar_docx if formato == 'docx' else documentos.gerar_pdf
         resposta = HttpResponse(gerar_ficheiro(plano.dados, None), content_type=TIPOS[formato])
         nome = regras.nome_ficheiro(plano.tema, timezone.localtime(plano.created_at), formato)

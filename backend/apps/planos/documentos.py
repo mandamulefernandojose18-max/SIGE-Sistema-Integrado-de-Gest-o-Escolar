@@ -142,6 +142,9 @@ def texto_em_blocos(texto):
         if not quadro:
             return
         linhas = [l for l in quadro if not all(re.fullmatch(r':?-{2,}:?', c or '--') for c in l)]
+        if not linhas:          # quadro só com o separador: não há nada a desenhar
+            quadro.clear()
+            return
         n = max(len(l) for l in linhas)
         linhas = [l + [''] * (n - len(l)) for l in linhas]
         saida.append(('tabela', linhas[0], linhas[1:], [LARGURA_UTIL_CM / n] * n))

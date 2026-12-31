@@ -72,7 +72,7 @@
     if ($('paModuloDocentes')) return null;
     const s = document.createElement('script');
     s.id = 'paModuloDocentes';
-    s.src = `/js/modules/painel-superadmin/docentes-planos.js?v=${encodeURIComponent(window.SIGE_BUILD || '20261231_5000')}`;
+    s.src = `/js/modules/painel-superadmin/docentes-planos.js?v=${encodeURIComponent(window.SIGE_BUILD || '20261231_6000')}`;
     s.onload = () => window.carregarDocentesPlanos();
     document.body.appendChild(s);
     return null;
@@ -130,6 +130,7 @@
           <button type="button" class="btn btn-sm btn-outline-primary py-0" data-pa-abrir="${E(p.id)}">Abrir</button>
           ${v ? `<button type="button" class="btn btn-sm btn-outline-secondary py-0" data-pa-baixar="${E(p.id)}" data-versao="${v.numero}" data-formato="docx">Word</button>
           <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-pa-baixar="${E(p.id)}" data-versao="${v.numero}" data-formato="pdf">PDF</button>` : ''}
+          ${p.meu && ehAutor() ? `<button type="button" class="btn btn-sm btn-outline-danger py-0" data-pa-eliminar="${E(p.id)}" data-tema="${E(p.tema)}">Eliminar</button>` : ''}
         </td></tr>`;
     }).join('');
     $('paLista').innerHTML = `
@@ -479,6 +480,14 @@
     if (!b) return;
     const d = b.dataset;
     if (d.paAbrir) return abrir(d.paAbrir);
+    if (d.paEliminar) {
+      if (!window.confirm(`Eliminar o plano «${d.tema}» e os documentos emitidos? Não se pode recuperar.`)) return;
+      if (!await executar(() => apiFetch(`${API}/${d.paEliminar}/`, { method: 'DELETE', headers: cabecalhos() }), 'Plano eliminado.')) return;
+      plano = null;
+      $('paEditor').innerHTML = '';
+      pagina = 1;
+      return carregarLista();
+    }
     if (d.paPag) { pagina += Number(d.paPag); return carregarLista(); }
     if (d.paBaixar) {
       let url = `${API}/${d.paBaixar}/versoes/${d.versao}/${d.formato}/`;
@@ -502,7 +511,7 @@
     if (d.paLista) return alterarLista(d.paLista, Number(d.paDelta));
     if (b.id === 'paIA') {
       if (!window.confirm('O novo texto da IA substitui o conteúdo actual deste plano. Continuar?')) return;
-      return comEspera(b, 'A gerar (pode demorar 2 minutos)', async () => {
+      return comEspera(b, 'A gerar', async () => {
         if (!(await gravar(true))) return;
         const r = await redigirComIA();
         if (!r) return;
@@ -511,7 +520,7 @@
         await emitir();
       });
     }
-    if (b.id === 'paGerar') return comEspera(b, 'A gerar (pode demorar 2 minutos)', gerarAutomatico);
+    if (b.id === 'paGerar') return comEspera(b, 'A gerar', gerarAutomatico);
     if (b.id === 'paEmitir') {
       return comEspera(b, 'A emitir', async () => {
         if (await gravar(true)) await emitir();

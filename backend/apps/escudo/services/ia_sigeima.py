@@ -212,12 +212,12 @@ def _normalizar(dados):
 
 
 # ----------------------------------------------------------------------------- serviços tipo OpenAI (Gemini, Groq, …)
-def _pedido_openai(url_base, chave, corpo, tentativas=3):
+def _pedido_openai(url_base, chave, corpo, tentativas=3, espera=600):
     pedido = urllib.request.Request(url_base.rstrip("/") + "/chat/completions", json.dumps(corpo).encode("utf-8"),
                                     {"Content-Type": "application/json", "Authorization": f"Bearer {chave}"})
     for k in range(tentativas):
         try:
-            with urllib.request.urlopen(pedido, timeout=600) as r:
+            with urllib.request.urlopen(pedido, timeout=espera) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             detalhe = ""

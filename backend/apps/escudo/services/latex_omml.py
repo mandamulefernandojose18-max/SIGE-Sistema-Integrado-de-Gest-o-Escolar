@@ -24,7 +24,7 @@ SIMBOLOS = {
     "ll": "≪", "gg": "≫", "mid": "∣", "setminus": "∖", "oplus": "⊕", "otimes": "⊗", "uparrow": "↑", "downarrow": "↓",
     "langle": "⟨", "rangle": "⟩", "ast": "∗", "star": "⋆", "bullet": "•", "prime": "′",
     "vee": "∨", "lor": "∨", "wedge": "∧", "land": "∧",
-    "nexists": "∄", "gtrless": "≷", "lessgtr": "≶", "gtreqless": "⋛", "nequiv": "≢", "not": "/",
+    "nexists": "∄", "gtrless": "≷", "lessgtr": "≶", "gtreqless": "⋛", "lesseqgtr": "⋚", "lesseqqgtr": "⪋", "gtreqqless": "⪌", "nequiv": "≢", "not": "/",
 }
 ESPACOS = {",": " ", ";": " ", ":": " ", "!": "", " ": " ", "quad": "  ", "qquad": "    "}
 FUNCOES = {"sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "log", "ln", "lg",

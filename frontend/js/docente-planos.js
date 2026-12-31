@@ -104,7 +104,7 @@
       <td class="text-center">${p.estado === 'PRONTO' ? '<span class="badge bg-success">Pronto</span>'
         : p.estado === 'A_GERAR' ? '<span class="badge bg-warning text-dark"><span class="spinner-border spinner-border-sm me-1"></span>A gerar</span>'
           : `<span class="badge bg-danger">Falhou</span><div class="small text-danger">${E(p.erro)}</div>`}</td>
-      <td class="text-end text-nowrap">${p.estado === 'PRONTO' ? `
+      <td class="text-end text-nowrap">${p.estado !== 'A_GERAR' ? `<button type="button" class="btn btn-sm btn-outline-danger py-0 float-end ms-1" data-eliminar="${E(p.id)}" data-tema="${E(p.tema)}">Eliminar</button>` : ''}${p.estado === 'PRONTO' ? `
         <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-baixar="${E(p.id)}" data-formato="docx">Word</button>
         <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-baixar="${E(p.id)}" data-formato="pdf">PDF</button>` : ''}</td></tr>`).join('');
     $('dcPlanos').innerHTML = d.total
@@ -113,7 +113,7 @@
     const aGerar = d.linhas.some((p) => p.estado === 'A_GERAR');
     if (!aGerar && $('dcAviso').classList.contains('alert-info')) limparAviso();
     if (aGerar) {
-      relogio = setTimeout(() => carregarPlanos().then(carregarAssinatura).catch(falhou), 6000);
+      relogio = setTimeout(() => carregarPlanos().then(carregarAssinatura).catch(falhou), 2000);
     }
   }
 
@@ -154,6 +154,14 @@
     if (!d.ia) avisar('A geração automática ainda não está activada. Aguarde a activação pelo Super Administrador.', 'warning');
     $('dcConteudo').classList.remove('d-none');
     await Promise.all([carregarPlanos(), carregarAssinatura()]);
+  }
+
+  async function eliminar(id, tema) {
+    if (!window.confirm(`Eliminar o plano «${tema}»? Não se pode recuperar e o plano continua a contar no saldo.`)) return;
+    limparAviso();
+    await json(`/planos-docente/planos/${id}/`, null, 'DELETE');
+    paginaPlanos = 1;
+    await carregarPlanos();
   }
 
   async function descarregar(id, formato) {
@@ -212,7 +220,7 @@
         numero_licao: $('dcLicao').value, max_paginas: $('dcPaginas').value, tema: $('dcTema').value });
       $('dcTema').value = '';
       paginaPlanos = 1;
-      avisar('O plano está a ser gerado. Demora alguns minutos.', 'info');
+      avisar('O plano está a ser gerado. Demora poucos segundos.', 'info');
       await carregarPlanos();
       await carregarAssinatura();
     } catch (e) { falhou(e); estadoDoBotao(); }
@@ -235,7 +243,8 @@
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
-    if (b.dataset.baixar) descarregar(b.dataset.baixar, b.dataset.formato).catch(falhou);
+    if (b.dataset.eliminar) eliminar(b.dataset.eliminar, b.dataset.tema).catch(falhou);
+    else if (b.dataset.baixar) descarregar(b.dataset.baixar, b.dataset.formato).catch(falhou);
     else if (b.dataset.pagPlanos) { paginaPlanos += Number(b.dataset.pagPlanos); carregarPlanos().catch(falhou); }
     else if (b.dataset.pagPagamentos) { paginaPagamentos += Number(b.dataset.pagPagamentos); carregarAssinatura().catch(falhou); }
   });
