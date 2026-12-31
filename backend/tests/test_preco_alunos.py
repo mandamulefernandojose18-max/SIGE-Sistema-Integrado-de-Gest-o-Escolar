@@ -77,15 +77,15 @@ def test_transferencia_para_outra_escola_actualiza_as_duas(django_capture_on_com
 
 
 @pytest.mark.django_db
-def test_contrato_fixo_so_avisa_o_super_admin_e_reconciliar_apanha_o_update_em_massa():
+def test_plano_por_escaloes_nunca_fica_em_contrato_fixo_e_reconciliar_apanha_o_update_em_massa():
     escola = _escola(5, facturar=False)
+    assert Escola.objects.get(pk=escola.pk).facturar_por_pacote
     _aluno(escola, 30)                                  # sem commit: os sinais não correm
     assert preco_alunos.reconciliar() == 0              # primeira leitura: grava a base sem notificar
     assert not AvisoSector.objects.exists()
     Aluno.objects.filter(escola=escola).update(status='EVADIDO')
     assert preco_alunos.reconciliar() == 1
-    assert 'contrato fixo' in _titulo(escola, 'superadmin')
-    assert not AvisoSector.objects.filter(sector='direccao').exists()
+    assert '1 → 0' in _titulo(escola, 'superadmin') and '1 → 0' in _titulo(escola, 'direccao')
     assert preco_alunos.reconciliar() == 0              # sem mudança, sem nova notificação
 
 

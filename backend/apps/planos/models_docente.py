@@ -93,6 +93,7 @@ class PlanoDocente(models.Model):
     tema = models.CharField(max_length=200)
     duracao = models.PositiveSmallIntegerField(default=90)
     numero_licao = models.PositiveIntegerField(null=True, blank=True)
+    max_paginas = models.PositiveSmallIntegerField(default=0)     # 0 = sem limite
     estado = models.CharField(max_length=8, choices=ESTADOS, default='A_GERAR')
     erro = models.CharField(max_length=300, blank=True, default='')
     dados = models.JSONField(default=dict)

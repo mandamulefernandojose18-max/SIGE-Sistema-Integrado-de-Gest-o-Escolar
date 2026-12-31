@@ -33,7 +33,7 @@ def ia_simulada(monkeypatch):
         return json.dumps({
             'unidade_tematica': 'Equações', 'objectivos_gerais': 'Resolver equações.', 'meios': 'Quadro e giz',
             'pre_requisitos': 'Operações', 'objectivos_especificos': ['Um', 'Dois', 'Três'],
-            'momentos': [momento] * 4, 'resumo': 'Texto.', 'desafio': 'Desafio.', 'tpc': 'Ficha.', 'gabarito': 'Respostas.',
+            'momentos': [momento] * 5, 'resumo': 'Texto.', 'desafio': 'Desafio.', 'tpc': 'Ficha.', 'gabarito': 'Respostas.',
             'nota_metodologica': 'Nota.', 'bilhete': ['a', 'b', 'c'], 'pratica': ['Um', 'Dois', 'Três', 'Quatro'],
             'problemas': ['Problema.'], 'exemplos': [{'titulo': 't', 'dados': 'd', 'resolucao': 'r', 'quotidiano': True}]})
 
@@ -187,6 +187,49 @@ class TestPagamentos:
         assert r.status_code == 400
 
 
+@pytest.mark.parametrize('duracao, minutos', [(90, [10, 20, 25, 25, 10]), (45, [5, 10, 13, 12, 5])])
+def test_momentos_como_nos_planos_modelo(duracao, minutos):
+    momentos = ia._como_no_modelo(ia.regras.conteudo_vazio(duracao)['momentos'])
+    guardados = ia.regras.sanear_conteudo({'momentos': momentos}, duracao)['momentos']
+    assert [m['tempo'] for m in guardados] == minutos
+    assert [m['funcao'] for m in guardados][1:3] == ['Mediação e Assimilação'] * 2
+    assert sum(minutos) == duracao
+
+
+def test_equacao_em_linha_e_pedida_de_novo_e_recusada_se_persistir(ia_simulada, monkeypatch):
+    pedidos = []
+    certo = ia._openai
+
+    def com_fraccao(nome, pedido, sistema=''):
+        pedidos.append(json.loads(pedido))
+        dados = json.loads(certo(nome, pedido, sistema))
+        dados['resumo'] = 'A razão x/2 escrita em linha.'
+        return json.dumps(dados)
+
+    monkeypatch.setattr(ia, '_openai', com_fraccao)
+    item = docente._atributos('Matemática')
+    with pytest.raises(ia.ia_sigeima.IAIndisponivel):
+        ia.redigir_docente(item, '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90)
+    assert len(pedidos) == 3 and 'fracção em linha' in pedidos[1]['corrigir'][0]
+
+
+def test_maximo_de_paginas_chega_a_ia_e_pede_para_encurtar(ia_simulada):
+    item = docente._atributos('Matemática')
+    ia.redigir_docente(item, '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90, 1)
+    pedidos = [json.loads(p) for p in ia_simulada]
+    assert [p['max_paginas'] for p in pedidos] == [1, 1, 1] and 'páginas' in pedidos[1]['corrigir'][0]
+
+
+def test_catalogo_e_validacao_da_provincia_e_distrito(sa):
+    r = sa.get('/api/v1/planos-docente/catalogo/')
+    assert 'Inhambane' in r.data['data']['provincias']
+    assert 'Morrumbene' in r.data['data']['distritos']['Inhambane']
+    assert r.data['data']['escolas'] == []
+    r = cadastrar(sa, provincia='Inhambane', distrito='Beira')
+    assert r.status_code == 400
+    assert cadastrar(sa, provincia='Inhambane', distrito='Morrumbene').status_code == 201
+
+
 def test_resposta_da_ia_fora_do_formato_e_arrumada():
     dados = ia._arrumar({'tpc': ['1. Resolve $x=1$.', '2. Resolve $x=2$.'], 'gabarito': {'a': '## Resolução de P1'},
                          'pratica': ['P1. Resolve.', 'Exercício 2: Calcula.', '2,5 kg de arroz custam quanto?'],
@@ -202,3 +245,23 @@ def test_primeiro_acesso_obriga_a_trocar_a_senha(sa, settings):
     settings.EXIGIR_TROCA_PRIMEIRO_ACESSO = True
     r = entrar(d).get(URL + 'opcoes/')
     assert r.status_code == 403 and r.json()['codigo'] == 'PRIMEIRO_ACESSO'
+
+
+@pytest.mark.parametrize('latex, simbolo', [(r'Q \not\equiv 0', '≢'), (r'x \not\in A', '∉'), (r'\nexists', '∄'), (r'a \gtrless 0', '≷')])
+def test_negacoes_e_simbolos_nao_saem_como_palavras_nem_ao_contrario(latex, simbolo):
+    from apps.escudo.services.latex_omml import latex_para_omml
+    assert simbolo in latex_para_omml(latex)
+
+
+def test_falha_do_servico_ao_encurtar_nao_perde_o_plano_ja_obtido(ia_simulada, monkeypatch):
+    certo, chamadas = ia._openai, []
+
+    def falha_depois(nome, pedido, sistema=''):
+        chamadas.append(1)
+        if len(chamadas) > 1:
+            raise ia.ia_sigeima.IAIndisponivel('A IA devolveu um erro (503).')
+        return certo(nome, pedido, sistema)
+
+    monkeypatch.setattr(ia, '_openai', falha_depois)
+    campos, _ = ia.redigir_docente(docente._atributos('Matemática'), '10.ª Classe', 'Razões', 'Nova (Introdutória)', 90, 1)
+    assert campos['objectivos_gerais'] == 'Resolver equações.' and len(chamadas) == 2

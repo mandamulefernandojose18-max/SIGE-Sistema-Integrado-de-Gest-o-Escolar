@@ -127,8 +127,10 @@ def _uuids(valor):
 
 def _aplicar(plano, d):
     """Valida e copia os campos da aula para o plano (sem gravar)."""
-    for campo, limite, obrigatorio in (('unidade_tematica', 200, 'Unidade temática'), ('tema', 200, 'Tema'),
-                                       ('objectivos_gerais', 2000, 'Objectivos gerais'), ('contexto', 2000, ''),
+    manual = not ia.disponivel()      # com IA activa só o tema é pedido: o resto é gerado
+    for campo, limite, obrigatorio in (('unidade_tematica', 200, 'Unidade temática' if manual else ''), ('tema', 200, 'Tema'),
+                                       ('objectivos_gerais', 2000, 'Objectivos gerais' if manual else ''),
+                                       ('contexto', 2000, ''),
                                        ('tipo_aula', 120, ''), ('meios', 300, ''), ('pre_requisitos', 300, '')):
         if campo in d:
             setattr(plano, campo, regras.limpar_texto(d[campo], limite))

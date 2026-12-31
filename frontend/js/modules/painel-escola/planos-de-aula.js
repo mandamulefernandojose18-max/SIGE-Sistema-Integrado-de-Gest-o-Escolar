@@ -72,7 +72,7 @@
     if ($('paModuloDocentes')) return null;
     const s = document.createElement('script');
     s.id = 'paModuloDocentes';
-    s.src = `/js/modules/painel-superadmin/docentes-planos.js?v=${encodeURIComponent(window.SIGE_BUILD || '20261231_2900')}`;
+    s.src = `/js/modules/painel-superadmin/docentes-planos.js?v=${encodeURIComponent(window.SIGE_BUILD || '20261231_3000')}`;
     s.onload = () => window.carregarDocentesPlanos();
     document.body.appendChild(s);
     return null;
@@ -162,21 +162,39 @@
     </div>`;
   }
 
-  function dadosDaAula(p) {
-    return `<div class="row g-2 mt-1">
-      ${campo('paUnidade', 'Unidade temática *', p.unidade_tematica, 6, 'maxlength="200"')}
-      ${campo('paTema', 'Tema *', p.tema, 6, 'maxlength="200"')}
-      ${area('paObjectivos', 'Objectivos gerais *', p.objectivos_gerais, 2)}
-      ${[0, 1, 2].map((i) => area(`paEsp${i}`, `Objectivo específico ${i + 1} *`, p.conteudo?.objectivos_especificos?.[i], 2, 4)).join('')}
+  const TIPOS_AULA = ['Nova (Introdutória)', 'Continuação'];
+  const automatico = () => !!opc?.ia;     // com IA activa o professor só indica o essencial
+
+  // O que o professor escolhe sempre
+  function essenciais(p) {
+    const tipos = p.tipo_aula && !TIPOS_AULA.includes(p.tipo_aula) ? [...TIPOS_AULA, p.tipo_aula] : TIPOS_AULA;
+    return `${campo('paTema', 'Tema *', p.tema, 12, 'maxlength="200"')}
       <div class="col-md-2"><label class="form-label small fw-bold mb-1" for="paDuracao">Duração</label>
         <select id="paDuracao" class="form-select form-select-sm">${opc.duracoes.map((m) => `<option value="${m}" ${m === (p.duracao || 90) ? 'selected' : ''}>${m}'</option>`).join('')}</select></div>
-      ${campo('paLicao', 'Lição n.º', p.numero_licao || '', 2, 'type="number" min="1"')}
-      ${campo('paMaxPag', 'Máx. de páginas', p.conteudo?.max_paginas || '', 2, 'type="number" min="1" max="30"')}
-      ${campo('paTipo', 'Tipo de aula', p.tipo_aula, 4, 'maxlength="120"')}
-      ${campo('paMeios', 'Meios', p.meios, 4, 'maxlength="300"')}
+      ${campo('paLicao', 'Lição n.º', p.numero_licao || '', 3, 'type="number" min="1"')}
+      ${campo('paMaxPag', 'Máx. de páginas', p.conteudo?.max_paginas || '', 3, 'type="number" min="1" max="30"')}
+      <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="paTipo">Tipo de aula</label>
+        <select id="paTipo" class="form-select form-select-sm">${tipos.map((t) => `<option value="${E(t)}" ${t === p.tipo_aula ? 'selected' : ''}>${E(t)}</option>`).join('')}</select></div>`;
+  }
+
+  // O resto do cabeçalho: gerado pela IA; escreve-se à mão só quando não há IA activada
+  function textosDaAula(p) {
+    const obr = automatico() ? '' : ' *';
+    return `${campo('paUnidade', `Unidade temática${obr}`, p.unidade_tematica, 12, 'maxlength="200"')}
+      ${area('paObjectivos', `Objectivos gerais${obr}`, p.objectivos_gerais, 2)}
+      ${[0, 1, 2].map((i) => area(`paEsp${i}`, `Objectivo específico ${i + 1}${obr}`, p.conteudo?.objectivos_especificos?.[i], 2, 4)).join('')}
+      ${campo('paMeios', 'Meios', p.meios, 6, 'maxlength="300"')}
       ${campo('paPre', 'Pré-requisitos', p.pre_requisitos, 6, 'maxlength="300"')}
-      ${campo('paContexto', 'Contexto escolar', p.contexto, 6, 'maxlength="2000"')}
-    </div>`;
+      ${campo('paContexto', 'Contexto escolar', p.contexto, 12, 'maxlength="2000"')}`;
+  }
+
+  function corpoEditor(novo) {
+    if (!automatico()) {
+      return `<div class="row g-2 mt-1">${essenciais(plano)}${textosDaAula(plano)}</div>${novo ? '' : conteudoEditor(plano.conteudo)}`;
+    }
+    return `<div class="row g-2 mt-1">${essenciais(plano)}</div>${novo ? '' : `
+      <details class="border rounded p-2 mt-2" id="paRever"><summary class="fw-bold">Rever o texto gerado (opcional)</summary>
+        <div class="row g-2 mt-1">${textosDaAula(plano)}</div>${conteudoEditor(plano.conteudo)}</details>`}`;
   }
 
   function conteudoEditor(c) {
@@ -228,19 +246,21 @@
       return;
     }
     const novo = !plano.id;
+    const aRever = !!$('paRever')?.open;
     $('paEditor').innerHTML = `<div class="border rounded p-3 mt-3">
       <div class="d-flex justify-content-between mb-2"><strong>${novo ? 'Novo plano' : E(`${plano.disciplina} · ${plano.classe} ${plano.turma}`)}</strong>
         <button type="button" class="btn-close" id="paFechar" aria-label="Fechar"></button></div>
-      ${novo ? cabecalhoNovo() : ''}${dadosDaAula(plano)}
-      ${novo ? '' : conteudoEditor(plano.conteudo)}
+      ${novo ? cabecalhoNovo() : ''}${corpoEditor(novo)}
       <div id="paErros" class="mt-2"></div>
       <div class="d-flex flex-wrap gap-2 mt-2">
-        <button type="button" class="btn btn-sm btn-primary" id="paGravar"><i class="bi bi-save me-1"></i>${novo ? 'Criar rascunho' : 'Guardar'}</button>
-        ${!novo && opc.ia ? '<button type="button" class="btn btn-sm btn-outline-primary" id="paIA"><i class="bi bi-stars me-1"></i>Rascunho com IA</button>' : ''}
+        ${novo && automatico() ? '<button type="button" class="btn btn-sm btn-primary" id="paGerar"><i class="bi bi-stars me-1"></i>Gerar plano</button>'
+          : `<button type="button" class="btn btn-sm btn-primary" id="paGravar"><i class="bi bi-save me-1"></i>${novo ? 'Criar rascunho' : 'Guardar'}</button>`}
+        ${!novo && opc.ia ? '<button type="button" class="btn btn-sm btn-outline-primary" id="paIA"><i class="bi bi-stars me-1"></i>Gerar de novo</button>' : ''}
         ${novo ? '' : '<button type="button" class="btn btn-sm btn-success" id="paEmitir"><i class="bi bi-file-earmark-check me-1"></i>Emitir Word e PDF</button>'}
       </div>
       ${novo ? '' : `<div class="mt-2">${versoes()}</div>`}
     </div>`;
+    if (aRever && $('paRever')) $('paRever').open = true;
     mostrarTotal();
   }
 
@@ -352,6 +372,26 @@
     return true;
   }
 
+  const redigirComIA = () => executar(() => enviar(`${API}/${plano.id}/rascunho-ia/`, {}, 'POST', { timeout: 600000 }));
+
+  // Um só clique: cria o plano, a IA escreve-o e saem o Word e o PDF. Se um passo falhar, o rascunho fica aberto.
+  async function gerarAutomatico() {
+    if (!valor('paTema').trim()) return mostrarNotificacao('Indique o tema.', 'warning');
+    if (!(await gravar(true))) return null;
+    const r = await redigirComIA();
+    if (!r) return null;
+    plano = r.data;
+    desenharEditor();
+    return emitir();
+  }
+
+  async function emitir() {
+    const id = plano.id;
+    const r = await executar(() => enviar(`${API}/${id}/emitir/`, {}), 'Plano pronto em Word e PDF.');
+    if (r) { await abrir(id); carregarLista(); }
+    return r;
+  }
+
   async function abrir(id) {
     const r = await executar(() => obter(`${API}/${id}/`));
     if (!r) return;
@@ -461,20 +501,20 @@
     if (b.id === 'paGravar') return comEspera(b, 'A gravar', () => gravar(false));
     if (d.paLista) return alterarLista(d.paLista, Number(d.paDelta));
     if (b.id === 'paIA') {
-      if (!window.confirm('O rascunho da IA substitui o conteúdo actual deste plano. Continuar?')) return;
-      return comEspera(b, 'A redigir', async () => {
+      if (!window.confirm('O novo texto da IA substitui o conteúdo actual deste plano. Continuar?')) return;
+      return comEspera(b, 'A gerar (pode demorar 2 minutos)', async () => {
         if (!(await gravar(true))) return;
-        const r = await executar(() => enviar(`${API}/${plano.id}/rascunho-ia/`, {}, 'POST', { timeout: 600000 }),
-          'Rascunho criado: reveja tudo antes de emitir.');
-        if (r) { plano = r.data; desenharEditor(); }
+        const r = await redigirComIA();
+        if (!r) return;
+        plano = r.data;
+        desenharEditor();
+        await emitir();
       });
     }
+    if (b.id === 'paGerar') return comEspera(b, 'A gerar (pode demorar 2 minutos)', gerarAutomatico);
     if (b.id === 'paEmitir') {
       return comEspera(b, 'A emitir', async () => {
-        if (!(await gravar(true))) return;
-        const id = plano.id;
-        const r = await executar(() => enviar(`${API}/${id}/emitir/`, {}), 'Plano emitido em Word e PDF.');
-        if (r) { await abrir(id); carregarLista(); }
+        if (await gravar(true)) await emitir();
       });
     }
     if (b.id === 'paCatGravar') return gravarCatalogo();

@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.25.0)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.26.0)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.25.0`  
+> **Versão do Sistema:** `2.26.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -20,21 +20,33 @@ Para consulta aprofundada por domínio técnico ou operacional:
 
 ---
 
-## Preço actualizado pelos alunos activos (v2.25.0)
+## Preço actualizado pelos alunos activos (v2.26.0)
 
 Nas escolas com **plano por escalões**, cada aluno que entra, sai, é transferido ou muda de estado recalcula logo a mensalidade (maior valor entre a tarifa do escalão × alunos activos e o mínimo mensal). Sempre que o número de activos ou o valor muda:
 
 - o **Gestor SaaS** (Gestão de Escolas, coluna «Plano & Contrato») mostra «N activos → valor/mês»;
-- o **Super Administrador** recebe uma notificação e, se a escola for facturada pelo pacote, a **Direcção** também. Há uma só notificação por atender por escola: a mais recente substitui a anterior;
+- o **Super Administrador** e a **Direcção** recebem uma notificação. Há uma só notificação por atender por escola: a mais recente substitui a anterior;
 - fica o registo no histórico SaaS (`ACTUALIZAR_PRECO_ALUNOS`, valor anterior e novo).
 
-Importações em massa e mudanças de plano ou de escalões são apanhadas ao abrir a Gestão de Escolas, pelo monitor de alarmes e pela rotina diária. **Contratos fixos** (escola sem «facturar pelo pacote») mostram «(contrato fixo)», avisam só o Super Administrador e a sua facturação não muda. Faturas já emitidas não se alteram: o novo valor vale a partir da seguinte.
+Importações em massa e mudanças de plano ou de escalões são apanhadas ao abrir a Gestão de Escolas, pelo monitor de alarmes e pela rotina diária. **Desde a v2.26.0 não há contratos fixos nos planos por escalões:** todas as escolas com um desses planos são facturadas pelos alunos activos. Faturas já emitidas não se alteram: o novo valor vale a partir da seguinte.
+
+## Planos de aula gerados só com o tema (v2.26.0)
+
+Com a IA activada, o professor e o Super Administrador já não preenchem unidade temática, objectivos, meios, pré-requisitos, conteúdos, exemplos nem exercícios: escolhem Classe → Turma → Disciplina, escrevem o tema, escolhem a duração e o tipo de aula (lição n.º e máximo de páginas são opcionais) e carregam em **Gerar plano**. O sistema cria o plano, a IA escreve-o e emite o Word e o PDF. A revisão é opcional (**Rever o texto gerado**) e **Gerar de novo** substitui o texto. Sem IA activada, o preenchimento manual continua disponível.
+
+No cadastro dos docentes com acesso próprio, a **Província** e o **Distrito** escolhem-se em listas encadeadas e a **Escola** na lista das cadastradas nesse distrito, ou escreve-se.
+
+**Estrutura dos planos-modelo.** O cabeçalho traz Escola, Data, Disciplina / Classe, Lição n.º, Professor, Duração, Tema, Tipo de aula, Objectivo geral e Meios; os pré-requisitos vêm por baixo. A aula tem cinco momentos (90': 10, 20, 25, 25 e 10 minutos), com duas fases de Mediação e Assimilação, quatro exemplos resolvidos (com quadro de sinais quando o tema pede), prática, desafio STEM, bilhete de saída, TPC e gabarito completo.
+
+**Nenhuma equação em linha.** Se a resposta da IA trouxer fracções, potências, raízes ou unidades compostas em linha, o sistema pede a correcção (até três tentativas) e, se persistirem, não emite o plano.
+
+**Máx. de páginas** (opcional, até 30): disponível também na página do docente. É um objectivo de extensão pedido à IA; na página do docente, se o documento passar o limite, o sistema pede até duas vezes que encurte; o resultado pode ficar uma página acima, porque há partes fixas (quadro dos momentos, exemplos e gabarito).
 
 ## Docentes com acesso próprio aos Planos de Aula (v2.24.0)
 
 A função de planos de aula ainda não está aberta às escolas: o **Super Administrador** cadastra cada docente em **Planos de Aula (Word e PDF) → Docentes com acesso próprio** (escola, nome, género, contacto; e-mail, província e distrito opcionais). O sistema gera o código `DOC.n` e a senha inicial aleatória, trocada no primeiro acesso. A conta (`DOCENTE_PLANOS`) não pertence a nenhuma escola do sistema e a API recusa-lhe tudo o que não sejam os planos de aula.
 
-O docente entra pelo início de sessão normal e vê uma única página (`/docente.html`): disciplina, classe, tipo de aula (**Nova/Introdutória** ou **Continuação**), turma(s) (opcional), duração (45' ou 90'), lição n.º (opcional) e tema. Objectivos, funções didácticas, actividades, resumo, exemplos, exercícios, TPC, gabarito e nota são gerados pela IA no formato dos planos-modelo, em Word e PDF, com o nome e a escola do cadastro (sem logótipo). Ao serviço de IA não seguem o nome nem a escola. Sem chave de IA no servidor (`scripts/definir-chave-ia.ps1`) a geração fica indisponível. O docente deve rever o plano antes de o usar.
+O docente entra pelo início de sessão normal e vê uma única página (`/docente.html`): disciplina, classe, tipo de aula (**Nova/Introdutória** ou **Continuação**), turma(s) (opcional), duração (45' ou 90'), lição n.º (opcional), máximo de páginas (opcional) e tema. Objectivos, funções didácticas, actividades, resumo, exemplos, exercícios, TPC, gabarito e nota são gerados pela IA no formato dos planos-modelo, em Word e PDF, com o nome e a escola do cadastro (sem logótipo). Ao serviço de IA não seguem o nome nem a escola. Sem chave de IA no servidor (`scripts/definir-chave-ia.ps1`) a geração fica indisponível. O docente deve rever o plano antes de o usar.
 
 **Pagamento por número de planos:** o Super Administrador define os pacotes (quantidade e preço em MZN) e as instruções de pagamento. O docente escolhe o pacote e envia método, referência e, se quiser, o comprovativo; o Super Administrador confirma ou rejeita, ou regista directamente um pagamento (ou uma oferta, com valor 0). Cada plano gerado gasta 1 do saldo; o que falha não gasta.
 

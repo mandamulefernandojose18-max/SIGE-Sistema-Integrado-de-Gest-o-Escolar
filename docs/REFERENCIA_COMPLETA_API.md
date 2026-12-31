@@ -447,6 +447,7 @@ Isolado por escola. Violações de regra do percurso respondem 409.
 
 | Método e rota | Quem | O que faz |
 |---|---|---|
+| `GET catalogo/?provincia=&distrito=` | Super Admin | Províncias, distritos e as escolas cadastradas no distrito (v2.26.0). |
 | `GET/POST docentes/`, `PUT docentes/{id}/` | Super Admin | Lista, cadastra (devolve código e senha inicial), altera e activa/desactiva. |
 | `POST docentes/{id}/nova-senha/` | Super Admin | Gera nova senha inicial. |
 | `GET/POST pacotes/`, `PUT instrucoes/` | Super Admin | Pacotes (nome, n.º de planos, preço MZN) e instruções de pagamento. |

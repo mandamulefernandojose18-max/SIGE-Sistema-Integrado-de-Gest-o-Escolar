@@ -80,19 +80,55 @@
       : vazio('Ainda não há docentes cadastrados.');
   }
 
-  function formDocente(x = {}) {
+  // Província → Distrito → Escola. A escola escolhe-se na lista das cadastradas no distrito ou escreve-se.
+  let geografia = null;
+  const lista = (nomes) => nomes.map((n) => [n, n]);
+
+  function encadear() {
+    const provincia = valor('dpProvincia');
+    const distrito = valor('dpDistrito');
+    $('dpDistrito').disabled = !provincia;
+    $('dpEscola').disabled = !distrito;
+    $('dpEscola').placeholder = distrito ? 'Seleccione na lista ou escreva' : 'Seleccione primeiro o distrito';
+  }
+
+  async function carregarEscolas() {
+    $('dpEscolas').innerHTML = '';
+    if (!valor('dpDistrito')) return;
+    const r = await executar(() => obter(`${API}/catalogo/?provincia=${encodeURIComponent(valor('dpProvincia'))}&distrito=${encodeURIComponent(valor('dpDistrito'))}`));
+    if (r && $('dpEscolas')) $('dpEscolas').innerHTML = r.data.escolas.map((n) => `<option value="${E(n)}"></option>`).join('');
+  }
+
+  function preencherDistritos(escolhido = '') {
+    const provincia = valor('dpProvincia');
+    $('dpDistrito').innerHTML = opcoes(lista(geografia.distritos[provincia] || []),
+      provincia ? 'Seleccione' : 'Seleccione primeiro a província', escolhido);
+  }
+
+  async function formDocente(x = {}) {
+    if (!geografia) {
+      const r = await executar(() => obter(`${API}/catalogo/`));
+      if (!r) return;
+      geografia = r.data;
+    }
     $('dpForm').innerHTML = `<div class="border rounded p-2 mb-2"><div class="row g-2">
-      ${campo('dpEscola', 'Escola *', x.escola, 6, 'maxlength="200"')}
+      <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="dpProvincia">Província *</label>
+        <select id="dpProvincia" class="form-select form-select-sm">${opcoes(lista(geografia.provincias), 'Seleccione', x.provincia)}</select></div>
+      <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="dpDistrito">Distrito *</label>
+        <select id="dpDistrito" class="form-select form-select-sm"></select></div>
+      ${campo('dpEscola', 'Escola *', x.escola, 6, 'maxlength="200" list="dpEscolas" autocomplete="off"')}
+      <datalist id="dpEscolas"></datalist>
       ${campo('dpNome', 'Nome do docente *', x.nome, 6, 'maxlength="255"')}
       <div class="col-md-3"><label class="form-label small fw-bold mb-1" for="dpGenero">Género *</label>
         <select id="dpGenero" class="form-select form-select-sm">${opcoes([['M', 'Masculino'], ['F', 'Feminino']], 'Seleccione', x.genero)}</select></div>
       ${campo('dpTelefone', 'Contacto / celular *', x.telefone, 3, 'maxlength="50" inputmode="tel"')}
       ${campo('dpEmail', 'E-mail', x.email, 6, 'maxlength="254" type="email"')}
-      ${campo('dpProvincia', 'Província', x.provincia, 6, 'maxlength="100"')}
-      ${campo('dpDistrito', 'Distrito', x.distrito, 6, 'maxlength="100"')}
       </div><div class="d-flex gap-2 mt-2"><button type="button" class="btn btn-sm btn-primary" id="dpGravar" data-dp-id="${E(x.id || '')}">
       <i class="bi bi-save me-1"></i>${x.id ? 'Guardar' : 'Cadastrar e gerar credenciais'}</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" data-dp-fechar>Fechar</button></div></div>`;
+    preencherDistritos(x.distrito);
+    encadear();
+    await carregarEscolas();
   }
 
   function mostrarCredenciais(x) {
@@ -102,6 +138,7 @@
   }
 
   async function gravarDocente(id) {
+    if (!valor('dpProvincia') || !valor('dpDistrito')) return mostrarNotificacao('Seleccione a província e o distrito.', 'danger');
     const corpo = { escola: valor('dpEscola'), nome: valor('dpNome'), genero: valor('dpGenero'), telefone: valor('dpTelefone'),
       email: valor('dpEmail'), provincia: valor('dpProvincia'), distrito: valor('dpDistrito') };
     const r = await executar(() => enviar(id ? `${API}/docentes/${id}/` : `${API}/docentes/`, corpo, id ? 'PUT' : 'POST'),
@@ -170,6 +207,13 @@
   }
 
   document.addEventListener('change', (ev) => {
+    if (ev.target.id === 'dpProvincia' || ev.target.id === 'dpDistrito') {
+      if (ev.target.id === 'dpProvincia') preencherDistritos();
+      $('dpEscola').value = '';
+      encadear();
+      carregarEscolas();
+      return;
+    }
     if (ev.target.id !== 'dpPacoteId') return;
     const p = pacotes.find((x) => x.id === ev.target.value);
     $('dpPacNome').value = p ? p.nome : '';

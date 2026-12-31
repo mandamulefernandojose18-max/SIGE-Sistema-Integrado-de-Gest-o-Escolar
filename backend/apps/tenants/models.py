@@ -375,6 +375,11 @@ class Escola(models.Model):
             )
         else:
             self.codigo_escola = cod_atual
+        # Plano por escalões: o preço depende dos alunos, por isso factura sempre pelo plano (não há contrato fixo)
+        if self.pacote_id and not self.facturar_por_pacote and self.pacote.escaloes:
+            self.facturar_por_pacote = True
+            if kwargs.get('update_fields') is not None:
+                kwargs['update_fields'] = {*kwargs['update_fields'], 'facturar_por_pacote'}
         super().save(*args, **kwargs)
         try:
             from .services import garantir_anos_lectivos_escola
@@ -443,6 +448,13 @@ def _invalidar_cache_pacotes(sender, instance, **kwargs):
     limpar_cache_funcionalidades()
 
 
+def _facturar_pelos_alunos(sender, instance, **kwargs):
+    # Um plano que passa a ter escalões muda a facturação das escolas que já o usam
+    if instance.escaloes:
+        Escola.todas.filter(pacote=instance, facturar_por_pacote=False).update(facturar_por_pacote=True)
+
+
+models.signals.post_save.connect(_facturar_pelos_alunos, sender=Pacote, dispatch_uid='pacote_escaloes_factura')
 models.signals.post_save.connect(_invalidar_cache_pacotes, sender=Pacote, dispatch_uid='cache_pacote_save')
 models.signals.post_save.connect(_invalidar_cache_pacotes, sender=Escola, dispatch_uid='cache_escola_pacote_save')
 

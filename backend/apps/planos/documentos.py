@@ -40,9 +40,8 @@ def blocos(dados):
         classe += f", turma(s) {cab['turmas']}"
     campos = [('Escola', cab['escola']), ('Data', cab['data']), ('Disciplina / Classe', classe),
               ('Lição n.º', cab['licao'] or 'Não aplicável'), (cab.get('rotulo_professor') or 'Professor', cab['professor']),
-              ('Duração', f"{cab['duracao']} minutos"), ('Unidade temática', cab['unidade']), ('Tipo de aula', cab['tipo_aula']),
-              ('Tema', cab['tema']), ('Meios / Recursos', cab['meios']), ('Objectivo geral', cab['objectivos']),
-              ('Objectivos específicos', _numerar(c.get('objectivos_especificos')))]
+              ('Duração', f"{cab['duracao']} minutos"), ('Tema', cab['tema']), ('Tipo de aula', cab['tipo_aula']),
+              ('Objectivo geral', cab['objectivos']), ('Meios / Recursos', cab['meios'])]
     b = [('titulo', 'Plano de Aula'), ('subtitulo', cab['tema']),
          ('cabecalho', linhas_de_campos([x for x in campos if str(x[1] or '').strip()]))]     # o vazio não aparece
     if str(cab.get('pre_requisitos') or '').strip():

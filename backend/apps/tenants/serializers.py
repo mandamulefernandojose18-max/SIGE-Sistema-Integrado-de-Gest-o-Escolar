@@ -129,8 +129,7 @@ class EscolaListSerializer(serializers.ModelSerializer):
         registo = getattr(obj, 'preco_alunos', None)
         if registo is None or not (obj.pacote_id and obj.pacote.escaloes):
             return None
-        return {'alunos': registo.alunos, 'mensalidade': float(registo.mensalidade),
-                'facturado': obj.facturar_por_pacote, 'actualizado_em': registo.actualizado_em}
+        return {'alunos': registo.alunos, 'mensalidade': float(registo.mensalidade), 'actualizado_em': registo.actualizado_em}
 
     def get_funcionalidades(self, obj):
         """Funcionalidades efectivas: sem pacote = acesso total."""

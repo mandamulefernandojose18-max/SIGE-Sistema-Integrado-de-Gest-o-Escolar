@@ -369,7 +369,7 @@ async function carregarPainelSaaS() {
                   <span class="badge bg-light text-dark border">${escapeHtml(planoNome)}</span>
                   <span class="badge bg-primary-subtle text-primary border border-primary-subtle" title="Pacote de funcionalidades">${escapeHtml(e.pacote_nome || 'Acesso total')}</span>
                   <br><strong class="small text-success">${valorContrato}</strong>
-                  ${e.preco_alunos ? `<br><small class="text-muted" title="Actualizado automaticamente a cada entrada, saída ou transferência de aluno">${Number(e.preco_alunos.alunos)} activos → <strong>${formatarMoeda(Number(e.preco_alunos.mensalidade))}/mês</strong>${e.preco_alunos.facturado ? '' : ' (contrato fixo)'}</small>` : ''}
+                  ${e.preco_alunos ? `<br><small class="text-muted" title="Actualizado automaticamente a cada entrada, saída ou transferência de aluno">${Number(e.preco_alunos.alunos)} activos → <strong>${formatarMoeda(Number(e.preco_alunos.mensalidade))}/mês</strong></small>` : ''}
                 </td>
                 <td><small title="${e.validade?.origem === 'saas' ? 'Validade da facturação (próxima fatura)' : 'Fim do contrato'}">${escapeHtml(dataFim)}</small><br>${badgeDiasRestantesSaaS(e)}</td>
                 <td><span class="badge ${badgeClasse}">${escapeHtml(statusUpper)}</span></td>

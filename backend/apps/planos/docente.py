@@ -25,6 +25,8 @@ from apps.accounts.audit import registrar_auditoria
 from apps.accounts.models import Usuario
 from apps.escudo.services.catalogo import CLASSES, DISCIPLINAS
 from apps.escudo.services.ia_sigeima import IAIndisponivel
+from apps.tenants.models import Escola
+from common.utils.geografia_mocambique import DISTRITOS_POR_PROVINCIA, PROVINCIAS_MOCAMBIQUE
 from common.utils.senha_inicial import definir_senha_inicial, senha_inicial_de
 
 from . import documentos, figuras, ia, regras
@@ -84,9 +86,29 @@ def _dados_docente(dados, docente=None):
         erros['telefone'] = 'Indique o contacto de telefone (pelo menos 9 algarismos).'
     if saida['email'] and not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', saida['email']):
         erros['email'] = 'O e-mail não é válido.'
+    # Só quando vierem no pedido: cadastros antigos com texto livre continuam a poder ser desactivados
+    if 'provincia' in dados or 'distrito' in dados:
+        if saida['provincia'] and saida['provincia'] not in PROVINCIAS_MOCAMBIQUE:
+            erros['provincia'] = 'Seleccione a província na lista.'
+        elif saida['distrito'] and saida['distrito'] not in DISTRITOS_POR_PROVINCIA.get(saida['provincia'], []):
+            erros['distrito'] = 'Seleccione um distrito da província indicada.'
     if erros:
         raise ValidationError({**erros, 'detail': ' '.join(erros.values())})
     return saida
+
+
+class CatalogoView(_SuperAdmin):
+    """Províncias e distritos para o cadastro, e as escolas do sistema no distrito escolhido."""
+
+    def get(self, request):
+        provincia = (request.query_params.get('provincia') or '').strip()
+        distrito = (request.query_params.get('distrito') or '').strip()
+        escolas = []
+        if provincia and distrito:
+            escolas = list(Escola.objects.filter(provincia__iexact=provincia, distrito__iexact=distrito)
+                           .order_by('nome').values_list('nome', flat=True).distinct())
+        return Response({'success': True, 'data': {'provincias': PROVINCIAS_MOCAMBIQUE, 'distritos': DISTRITOS_POR_PROVINCIA,
+                                                   'escolas': escolas}})
 
 
 def _item_docente(d):
@@ -220,7 +242,8 @@ def gerar(plano_id):
     plano = PlanoDocente.objects.select_related('docente__usuario').get(pk=plano_id)
     try:
         item = _atributos(plano.disciplina)
-        campos, conteudo = ia.redigir_docente(item, plano.classe, plano.tema, plano.get_tipo_aula_display(), plano.duracao)
+        campos, conteudo = ia.redigir_docente(item, plano.classe, plano.tema, plano.get_tipo_aula_display(), plano.duracao,
+                                            plano.max_paginas)
         docente = plano.docente
         cabecalho = {
             'professor': docente.usuario.nome, 'rotulo_professor': 'Professora' if docente.genero == 'F' else 'Professor',
@@ -287,8 +310,11 @@ class PlanosView(_Docente):
         try:
             duracao = int(d.get('duracao') or 90)
             licao = None if d.get('numero_licao') in (None, '') else int(d['numero_licao'])
+            max_paginas = int(d.get('max_paginas') or 0)
         except (TypeError, ValueError):
-            raise ValidationError({'detail': 'A duração e o número da lição são números inteiros.'})
+            raise ValidationError({'detail': 'A duração, o número da lição e o de páginas são números inteiros.'})
+        if not 0 <= max_paginas <= regras.MAX_PAGINAS:
+            raise ValidationError({'detail': f'O número de páginas vai até {regras.MAX_PAGINAS}.'})
         if duracao not in regras.DURACOES or (licao is not None and not 1 <= licao <= 1000):
             raise ValidationError({'detail': "Duração de 45' ou 90' e número de lição positivo."})
         if not ia.disponivel():
@@ -300,7 +326,8 @@ class PlanosView(_Docente):
             if not saldo(docente)['disponiveis']:
                 raise ValidationError({'detail': 'Não tem planos disponíveis. Adquira um pacote.'})
             plano = PlanoDocente.objects.create(docente=docente, disciplina=disciplina, classe=classe, tipo_aula=tipo,
-                                                turmas=turmas, tema=tema, duracao=duracao, numero_licao=licao)
+                                                turmas=turmas, tema=tema, duracao=duracao, numero_licao=licao,
+                                                max_paginas=max_paginas)
         _auditar(request, 'PLANO_PEDIDO', plano.id)
         transaction.on_commit(lambda: lancar(plano.id))
         return Response({'success': True, 'data': _serializar(plano)}, status=status.HTTP_202_ACCEPTED)

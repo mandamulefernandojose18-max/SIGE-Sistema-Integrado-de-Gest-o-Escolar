@@ -193,7 +193,7 @@
     try {
       await json('/planos-docente/planos/', { disciplina: $('dcDisciplina').value, classe: $('dcClasse').value,
         tipo_aula: $('dcTipo').value, turmas: $('dcTurmas').value, duracao: $('dcDuracao').value,
-        numero_licao: $('dcLicao').value, tema: $('dcTema').value });
+        numero_licao: $('dcLicao').value, max_paginas: $('dcPaginas').value, tema: $('dcTema').value });
       $('dcTema').value = '';
       paginaPlanos = 1;
       avisar('O plano está a ser gerado. Demora alguns minutos.', 'info');

@@ -24,13 +24,14 @@ SIMBOLOS = {
     "ll": "≪", "gg": "≫", "mid": "∣", "setminus": "∖", "oplus": "⊕", "otimes": "⊗", "uparrow": "↑", "downarrow": "↓",
     "langle": "⟨", "rangle": "⟩", "ast": "∗", "star": "⋆", "bullet": "•", "prime": "′",
     "vee": "∨", "lor": "∨", "wedge": "∧", "land": "∧",
+    "nexists": "∄", "gtrless": "≷", "lessgtr": "≶", "gtreqless": "⋛", "nequiv": "≢", "not": "/",
 }
 ESPACOS = {",": " ", ";": " ", ":": " ", "!": "", " ": " ", "quad": "  ", "qquad": "    "}
 FUNCOES = {"sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "log", "ln", "lg",
            "exp", "max", "min", "det", "gcd", "lim", "sup", "inf", "mod", "arg", "dim", "ker"}
 NARIOS = {"sum": "∑", "prod": "∏", "int": "∫", "iint": "∬", "iiint": "∭", "oint": "∮", "bigcup": "⋃", "bigcap": "⋂"}
 ACENTOS = {"vec": "⃗", "hat": "^", "bar": "¯", "tilde": "~", "dot": "˙", "ddot": "¨", "overrightarrow": "⃗", "widehat": "^", "widetilde": "~"}
-RELACOES = set("=<>") | {"≤", "≥", "≠", "≈", "≡", "→", "⇒", "⇔", "∈", "∼", "≅", "∝", "⊂", "⊆", "∨", "∧"}
+RELACOES = set("=<>") | {"≤", "≥", "≠", "≈", "≡", "→", "⇒", "⇔", "∈", "∼", "≅", "∝", "⊂", "⊆", "∨", "∧", "≷", "≶", "⋛", "≢"}
 DELIMITADORES = {"(": "(", ")": ")", "[": "[", "]": "]", "|": "|", ".": "", "\\{": "{", "\\}": "}", "\\|": "‖", "\\langle": "⟨",
                  "\\rangle": "⟩", "\\lfloor": "⌊", "\\rfloor": "⌋", "\\lceil": "⌈", "\\rceil": "⌉", "{": "{", "}": "}"}
 CONJUNTOS = {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ"}
@@ -46,7 +47,12 @@ class ErroLatex(ValueError):
 _COMANDOS_DE_TEXTO = ("\\text", "\\textbf", "\\textit", "\\mbox")
 
 
+_NEGACOES = {"\\equiv": "\\nequiv ", "\\in": "\\notin ", "=": "\\neq ", "\\exists": "\\nexists "}
+
+
 def _tokens(texto):
+    # \not\equiv e afins passam a um só símbolo: perder o traço diria o contrário
+    texto = re.sub(r"\\not\s*(\\equiv\b|\\in\b|=|\\exists\b)", lambda m: _NEGACOES[m.group(1)], texto)
     t, i, n = [], 0, len(texto)
     em_texto = 0        # profundidade dentro de \\text{…}, onde os espaços contam
     while i < n:

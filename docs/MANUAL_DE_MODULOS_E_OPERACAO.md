@@ -340,4 +340,5 @@ Todos os painéis: "Mostre o calendário académico". Painéis de escola (except
 
 ## Planos de Aula em Word e PDF (v2.10.0)
 - **Quem usa:** Professor (cria e emite); Direcção e DAP (consultam e gerem o catálogo).
-- **Passos:** Classe → Turma → Disciplina; Unidade temática, Tema, Objectivos gerais, 3 objectivos específicos, máximo de páginas (opcional) e duração (45' ou 90'); Criar rascunho; preencher as funções didácticas (4 obrigatórias, mais as que o professor quiser acrescentar) e as secções; Guardar; Emitir Word e PDF.
+- **Passos (v2.26.0, com a IA activada):** Classe → Turma → Disciplina; Tema, duração (45' ou 90'), tipo de aula e, se quiser, lição n.º e máximo de páginas; **Gerar plano**. A IA escreve o plano inteiro e saem o Word e o PDF. A revisão é opcional (*Rever o texto gerado*). Sem IA activada, os campos e as secções preenchem-se à mão.
+- **Cadastro dos docentes com acesso próprio:** Província → Distrito → Escola (lista das cadastradas no distrito, ou escrita à mão).

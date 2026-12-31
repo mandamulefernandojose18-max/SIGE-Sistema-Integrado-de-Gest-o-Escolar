@@ -10,6 +10,7 @@ urlpatterns = [
     path('pagamentos/<uuid:pk>/comprovativo/', pag.ComprovativoView.as_view(), name='docentes_comprovativo'),
     re_path(r'^pagamentos/(?P<pk>[0-9a-f-]{36})/(?P<decisao>confirmar|rejeitar)/$',
             pag.DecidirPagamentoView.as_view(), name='docentes_decidir'),
+    path('catalogo/', docente.CatalogoView.as_view(), name='docentes_catalogo'),
     path('docentes/', docente.DocentesView.as_view(), name='docentes_planos'),
     path('docentes/<uuid:pk>/', docente.DocenteView.as_view(), name='docente_planos'),
     path('docentes/<uuid:pk>/nova-senha/', docente.NovaSenhaView.as_view(), name='docente_planos_senha'),

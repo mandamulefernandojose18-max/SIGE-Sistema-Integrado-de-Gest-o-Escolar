@@ -2,8 +2,7 @@
 Preço em função dos alunos activos (planos por escalões).
 
 Cada entrada, saída ou transferência de aluno recalcula a mensalidade da escola e, se o número de alunos activos ou o
-valor mudar, grava o novo estado, regista no histórico SaaS e notifica o Super Administrador (e a Direcção, quando a
-escola é facturada pelo pacote). Alterações feitas sem sinais (`update()` em massa) e mudanças de plano ou de escalões
+valor mudar, grava o novo estado, regista no histórico SaaS e notifica o Super Administrador e a Direcção. Alterações feitas sem sinais (`update()` em massa) e mudanças de plano ou de escalões
 são apanhadas por `reconciliar()`, chamado pelo Gestor SaaS, pelos alarmes e pela rotina diária.
 
 Faturas já emitidas não mudam: o novo valor vale a partir da fatura seguinte.
@@ -31,12 +30,12 @@ def _ultima_assinatura(escola):
 
 
 def calcular(escola, assinatura=None):
-    """{'alunos', 'mensalidade', 'facturado'} da escola; None se o plano dela não é por escalões de alunos."""
+    """{'alunos', 'mensalidade'} da escola; None se o plano dela não é por escalões de alunos."""
     pacote = escola.pacote if escola.pacote_id else None
     if pacote is None or not pacote.escaloes:
         return None
     n, _origem = alunos_a_facturar(escola, getattr(assinatura, 'alunos_manual', None))
-    return {'alunos': n, 'mensalidade': mensal_por_escaloes(pacote, n), 'facturado': bool(escola.facturar_por_pacote)}
+    return {'alunos': n, 'mensalidade': mensal_por_escaloes(pacote, n)}
 
 
 def _notificar(escola, antes, actual):
@@ -46,10 +45,7 @@ def _notificar(escola, antes, actual):
     else:
         texto = (f"Alunos activos: {antes.alunos} → {actual['alunos']}. "
                  f"Mensalidade: {_mt(antes.mensalidade)} → {_mt(actual['mensalidade'])}")
-    destinos = [('superadmin', 'saas', f'{escola.nome} · {texto}'
-                 + ('' if actual['facturado'] else ' (contrato fixo: a facturação não muda)'))]
-    if actual['facturado']:
-        destinos.append(('direccao', 'assinatura-escola', texto))
+    destinos = [('superadmin', 'saas', f'{escola.nome} · {texto}'), ('direccao', 'assinatura-escola', texto)]
     for sector, pagina, titulo in destinos:
         AvisoSector.objects.filter(escola=escola, sector=sector, assunto=ASSUNTO, atendido_em=None).delete()
         AvisoSector.objects.create(escola=escola, sector=sector, assunto=ASSUNTO, titulo=titulo[:200], pagina=pagina,
@@ -81,8 +77,7 @@ def sincronizar(escola_id, por_evento=False):
             SaasLogAssinatura.objects.create(
                 instituicao=escola, assinatura=assinatura, accao='ACTUALIZAR_PRECO_ALUNOS',
                 valor_anterior=antes.mensalidade if antes else None, valor_novo=actual['mensalidade'], feito_por='sistema',
-                motivo=f"Alunos activos: {antes.alunos if antes else '—'} → {actual['alunos']}"
-                       + ('' if actual['facturado'] else ' (contrato fixo)'))
+                motivo=f"Alunos activos: {antes.alunos if antes else '—'} → {actual['alunos']}")
         _notificar(escola, antes, actual)
     return True
 
