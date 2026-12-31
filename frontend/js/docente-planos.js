@@ -81,8 +81,11 @@
     $('dcSenha').classList.remove('d-none');
   }
 
+  const motivoSemGerar = () => (!iaActiva ? 'A geração automática ainda não está activada. Aguarde a activação pelo Super Administrador.'
+    : !disponiveis ? 'Não tem planos disponíveis. Adquira um pacote ou aguarde que o Super Administrador lhe atribua planos.' : '');
+
   function estadoDoBotao() {
-    $('dcGerar').disabled = !iaActiva || !disponiveis;
+    $('dcGerar').disabled = false;      // um botão apagado não diz porquê: o motivo aparece ao clicar
   }
 
   async function carregarPlanos() {
@@ -189,6 +192,13 @@
   $('dcNovo').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     limparAviso();
+    if (!disponiveis) await carregarAssinatura().catch(falhou);     // podem ter sido atribuídos com a página aberta
+    const motivo = motivoSemGerar();
+    if (motivo) {
+      if (iaActiva) $('dcAssinatura').open = true;
+      avisar(motivo, 'warning');
+      return;
+    }
     $('dcGerar').disabled = true;
     try {
       await json('/planos-docente/planos/', { disciplina: $('dcDisciplina').value, classe: $('dcClasse').value,

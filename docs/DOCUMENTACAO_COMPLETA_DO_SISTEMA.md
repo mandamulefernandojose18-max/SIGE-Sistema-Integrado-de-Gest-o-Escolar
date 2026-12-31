@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.26.0)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.26.1)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.26.0`  
+> **Versão do Sistema:** `2.26.1`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -41,6 +41,10 @@ No cadastro dos docentes com acesso próprio, a **Província** e o **Distrito** 
 **Nenhuma equação em linha.** Se a resposta da IA trouxer fracções, potências, raízes ou unidades compostas em linha, o sistema pede a correcção (até três tentativas) e, se persistirem, não emite o plano.
 
 **Máx. de páginas** (opcional, até 30): disponível também na página do docente. É um objectivo de extensão pedido à IA; na página do docente, se o documento passar o limite, o sistema pede até duas vezes que encurte; o resultado pode ficar uma página acima, porque há partes fixas (quadro dos momentos, exemplos e gabarito).
+
+## Botão «Gerar plano» do docente (v2.26.1)
+
+Sem planos no saldo (ou sem IA activada), o clique diz o motivo e abre os pacotes, em vez de o botão ficar apagado. O saldo é relido no clique, por isso os planos atribuídos com a página aberta contam logo.
 
 ## Docentes com acesso próprio aos Planos de Aula (v2.24.0)
 
