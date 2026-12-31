@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.23.0)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.23.1)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.23.0`  
+> **Versão do Sistema:** `2.23.1`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -19,6 +19,10 @@ Para consulta aprofundada por domínio técnico ou operacional:
 > **Nota (frontend 2.5.11):** o botão do menu lateral em ecrãs < 992px alterna a classe `sidebar-mobile-open` no `body` (única classe usada pelo CSS), abrindo o menu e o fundo de sobreposição.
 
 ---
+
+## Marca de água do sistema (v2.23.1)
+
+A marca de água do sistema é o logótipo do SIGEIMA em uso. Só muda na escola que escolher outra imagem (ou nenhuma) nas Definições; o Emblema Nacional e o logótipo da escola deixam de entrar sozinhos no fundo dos ecrãs. Os documentos em PDF mantêm as suas próprias regras de marca de água.
 
 ## Logótipo (v2.23.0)
 

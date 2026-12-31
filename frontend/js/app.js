@@ -5721,13 +5721,7 @@ async function carregarEscolaETurmas() {
 
       let fundoVal = e.imagem_fundo_url || e.imagem_fundo_base64 || '';
       if (!fundoVal && modoFundo !== 'nenhum') {
-        if (e.usar_emblema_nacional !== false) {
-          fundoVal = 'img/emblema-mocambique.png';
-        } else if (e.logo_url || e.logo_base64) {
-          fundoVal = e.logo_url || e.logo_base64;
-        } else {
-          fundoVal = 'img/logo-sigeima.png';
-        }
+        fundoVal = 'img/logo-sigeima.png';
       }
       setInpVal('confEscolaFundoFinalValue', fundoVal);
       const urlFundoInput = document.getElementById('confEscolaFundoUrl');
@@ -6264,15 +6258,10 @@ function aplicarTemaEFundoInstituicao(escola, opcoes = {}) {
   // Definições & Logótipo: a imagem escolhida «como marca de água no sistema» (só desta instituição) manda no fundo
   const marcaSistema = escola.marca_sistema || '';
   let imgFundo = marcaSistema === 'nenhum' ? 'SEM_IMAGEM' : (marcaSistema || escola.imagem_fundo_url || escola.imagem_fundo_base64 || '');
-  if (!imgFundo) {
-    if (escola.usar_emblema_nacional) {
-      imgFundo = 'img/emblema-mocambique.png';
-    } else if (escola.logo_url || escola.logo_base64) {
-      imgFundo = escola.logo_url || escola.logo_base64;
-    } else {
-      imgFundo = 'img/logo-sigeima.png';
-    }
-  }
+  // Sem escolha da escola, a marca de água é o logótipo do SIGEIMA em uso
+  if (!imgFundo) imgFundo = 'img/logo-sigeima.png';
+  // versão no endereço: o navegador não fica com o logótipo anterior em memória
+  const urlFundo = imgFundo === 'img/logo-sigeima.png' ? `${imgFundo}?v=2240` : imgFundo;
 
   const elMarcaDagua = document.querySelector('.marca-dagua-sistema');
   if (elMarcaDagua) {
@@ -6287,7 +6276,7 @@ function aplicarTemaEFundoInstituicao(escola, opcoes = {}) {
       elMarcaDagua.style.maxWidth = '100vw';
       elMarcaDagua.style.maxHeight = '100vh';
       elMarcaDagua.style.transform = 'none';
-      elMarcaDagua.style.backgroundImage = `url("${imgFundo}")`;
+      elMarcaDagua.style.backgroundImage = `url("${urlFundo}")`;
       elMarcaDagua.style.backgroundRepeat = 'no-repeat';
       elMarcaDagua.style.backgroundPosition = 'center center';
       elMarcaDagua.style.backgroundSize = 'cover';
@@ -6304,7 +6293,7 @@ function aplicarTemaEFundoInstituicao(escola, opcoes = {}) {
       elMarcaDagua.style.maxWidth = '100vw';
       elMarcaDagua.style.maxHeight = '100vh';
       elMarcaDagua.style.transform = 'none';
-      elMarcaDagua.style.backgroundImage = `url("${imgFundo}")`;
+      elMarcaDagua.style.backgroundImage = `url("${urlFundo}")`;
       elMarcaDagua.style.backgroundRepeat = 'repeat';
       elMarcaDagua.style.backgroundPosition = 'top left';
       elMarcaDagua.style.backgroundSize = '200px 200px';
@@ -6323,7 +6312,7 @@ function aplicarTemaEFundoInstituicao(escola, opcoes = {}) {
       elMarcaDagua.style.height = '520px';
       elMarcaDagua.style.maxWidth = '65vw';
       elMarcaDagua.style.maxHeight = '65vh';
-      elMarcaDagua.style.backgroundImage = `url("${imgFundo}")`;
+      elMarcaDagua.style.backgroundImage = `url("${urlFundo}")`;
       elMarcaDagua.style.backgroundRepeat = 'no-repeat';
       elMarcaDagua.style.backgroundPosition = 'center center';
       elMarcaDagua.style.backgroundSize = 'contain';
@@ -6834,13 +6823,7 @@ function renderizarGaleriaFundos() {
           isAtivo = true;
         }
       } else {
-        if (e.usar_emblema_nacional !== false) {
-          isAtivo = (item.id === 'fundo_emblema_nacional');
-        } else if (e.logo_url || e.logo_base64) {
-          isAtivo = (item.id === 'fundo_logo_escola');
-        } else {
-          isAtivo = (item.id === 'fundo_logo_sige');
-        }
+        isAtivo = (item.id === 'fundo_logo_sige');
       }
     }
 
