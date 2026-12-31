@@ -63,6 +63,7 @@ api_v1_patterns = [
     re_path(r'^lixeira/', include('apps.lixeira.urls')),
     re_path(r'^percurso/', include('apps.percurso.urls')),
     re_path(r'^planos-aula/', include('apps.planos.urls')),
+    re_path(r'^planos-docente/', include('apps.planos.urls_docente')),
     path('', include('apps.tenants.urls')),
 ]
 

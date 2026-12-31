@@ -443,6 +443,19 @@ Isolado por escola. Violações de regra do percurso respondem 409.
 | `GET /api/v1/certificados/aptidao/<aluno_id>/` | Autenticado autorizado | Aptidão: disciplinas, nota, ano, situação e ano de conclusão. |
 | `POST /api/v1/certificados/<id>/anular/` `{motivo}` | Direcção, Secretaria | Anula; a verificação pública responde 410. |
 
+## Docentes dos Planos de Aula — `/api/v1/planos-docente/` (v2.24.0)
+
+| Método e rota | Quem | O que faz |
+|---|---|---|
+| `GET/POST docentes/`, `PUT docentes/{id}/` | Super Admin | Lista, cadastra (devolve código e senha inicial), altera e activa/desactiva. |
+| `POST docentes/{id}/nova-senha/` | Super Admin | Gera nova senha inicial. |
+| `GET/POST pacotes/`, `PUT instrucoes/` | Super Admin | Pacotes (nome, n.º de planos, preço MZN) e instruções de pagamento. |
+| `GET/POST pagamentos/`, `POST pagamentos/{id}/confirmar\|rejeitar/`, `GET pagamentos/{id}/comprovativo/` | Super Admin | Lista, regista directamente e decide pagamentos. |
+| `GET opcoes/` | Docente | Dados do cadastro, listas de disciplinas, classes, tipos de aula e durações. |
+| `GET/POST assinatura/` | Docente | Saldo, pacotes, histórico; envia um pagamento. |
+| `GET/POST planos/`, `GET planos/{id}/` | Docente | Pede a geração (202; 15 por hora) e consulta o estado `A_GERAR`/`PRONTO`/`ERRO`. |
+| `GET planos/{id}/docx\|pdf/` | Docente | Descarrega o plano pronto. |
+
 ## Planos de Aula — `/api/v1/planos-aula/` (v2.10.0)
 
 | Método e rota | Descrição |

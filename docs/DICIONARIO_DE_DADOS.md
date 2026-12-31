@@ -600,6 +600,11 @@ Armazenamento e auditoria de SMS de confirmação recebidos do M-Pesa ou e-Mola 
 | `sige_resultados_classe` | Resultado de cada matrícula; `substituido` marca os corrigidos. | Um vigente por matrícula. |
 | `sige_planos_aula` | Rascunho: escola, professor, disciplina, turma, tema, duração, `conteudo` (JSON), `chave_idempotencia`. | Chave única por professor. |
 | `sige_planos_aula_versoes` | Instantâneo de cada emissão, nome do professor, resumo SHA-256. | Versão única por plano. |
+| `sige_docentes_planos` | (v2.24.0) Docente com acesso próprio: conta, escola (texto), género, contacto, e-mail, província, distrito. Sem `escola_id`: conta da plataforma. | Uma por conta. |
+| `sige_planos_docente` | Plano gerado: disciplina, classe, tipo de aula, turmas, tema, duração, estado, `dados` (JSON). | Isolado por docente. |
+| `sige_pacotes_docente` | Pacote: nome, n.º de planos, preço MZN, à venda. | Nome único. |
+| `sige_pagamentos_docente` | Compra: pacote (cópia do nome, quantidade e valor), método, referência, comprovativo, estado, quem decidiu. | Só `confirmado` dá saldo. |
+| `sige_config_docentes` | Instruções de pagamento mostradas ao docente. | Registo único. |
 
 Campos acrescentados: `sige_certificados` (instantâneo, ano de conclusão, numeração e anulação), catálogo de disciplinas (`codigo`, `classes`, `area_plano`, `tipo_plano`, `usa_matematica`, `figuras`, `activa`), `Escola.config_percurso` e `Escola.proteger_notas_turmas` (ligado de origem: turma com notas não se elimina).
 

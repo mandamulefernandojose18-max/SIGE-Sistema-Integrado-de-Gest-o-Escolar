@@ -27,6 +27,9 @@ from django.conf import settings
 # Perfis da Direcção da escola: só estes têm senha inicial aleatória (os restantes entram com a regra de sempre).
 ROLES_DIRECCAO = frozenset({'ADMIN_ESCOLA', 'DIRECTOR_ESCOLA', 'DAP', 'CHEFE_SECRETARIA'})
 
+# Contas com senha inicial aleatória: a Direcção e os docentes só de planos de aula (credenciais geradas pelo sistema).
+ROLES_SENHA_ALEATORIA = ROLES_DIRECCAO | {'DOCENTE_PLANOS'}
+
 # Sem 0/O, 1/I/L (confundem-se em papel e no ecrã).
 ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 TAMANHO = 8
@@ -137,8 +140,8 @@ def e_direccao(usuario) -> bool:
 
 
 def tem_senha_aleatoria(usuario) -> bool:
-    """True se a conta é da Direcção e tem a cópia cifrada da senha inicial aleatória."""
-    return e_direccao(usuario) and bool(getattr(usuario, 'senha_inicial_cifrada', ''))
+    """True se a conta tem senha inicial aleatória e a respectiva cópia cifrada."""
+    return getattr(usuario, 'role', '') in ROLES_SENHA_ALEATORIA and bool(getattr(usuario, 'senha_inicial_cifrada', ''))
 
 
 def regra_senha_inicial(usuario, consultar=True) -> str:
@@ -199,7 +202,7 @@ def definir_senha_inicial(usuario) -> str:
     Direcção: gera uma senha aleatória, grava-a no hash e na cópia cifrada. Restantes perfis: a regra de sempre
     (aluno: data de nascimento dd.mm.aaaa; restantes: telefone; sem esse dado, o código de acesso) e nenhuma cópia
     cifrada. A conta fica em 1.º acesso."""
-    if e_direccao(usuario):
+    if getattr(usuario, 'role', '') in ROLES_SENHA_ALEATORIA:
         senha = gerar_senha_aleatoria()
         usuario.set_password(senha)
         usuario.senha_inicial_cifrada = cifrar(senha)

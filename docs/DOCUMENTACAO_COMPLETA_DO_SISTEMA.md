@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.23.1)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.24.0)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.23.1`  
+> **Versão do Sistema:** `2.24.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -19,6 +19,14 @@ Para consulta aprofundada por domínio técnico ou operacional:
 > **Nota (frontend 2.5.11):** o botão do menu lateral em ecrãs < 992px alterna a classe `sidebar-mobile-open` no `body` (única classe usada pelo CSS), abrindo o menu e o fundo de sobreposição.
 
 ---
+
+## Docentes com acesso próprio aos Planos de Aula (v2.24.0)
+
+A função de planos de aula ainda não está aberta às escolas: o **Super Administrador** cadastra cada docente em **Planos de Aula (Word e PDF) → Docentes com acesso próprio** (escola, nome, género, contacto; e-mail, província e distrito opcionais). O sistema gera o código `DOC.n` e a senha inicial aleatória, trocada no primeiro acesso. A conta (`DOCENTE_PLANOS`) não pertence a nenhuma escola do sistema e a API recusa-lhe tudo o que não sejam os planos de aula.
+
+O docente entra pelo início de sessão normal e vê uma única página (`/docente.html`): disciplina, classe, tipo de aula (**Nova/Introdutória** ou **Continuação**), turma(s) (opcional), duração (45' ou 90'), lição n.º (opcional) e tema. Objectivos, funções didácticas, actividades, resumo, exemplos, exercícios, TPC, gabarito e nota são gerados pela IA no formato dos planos-modelo, em Word e PDF, com o nome e a escola do cadastro (sem logótipo). Ao serviço de IA não seguem o nome nem a escola. Sem chave de IA no servidor (`scripts/definir-chave-ia.ps1`) a geração fica indisponível. O docente deve rever o plano antes de o usar.
+
+**Pagamento por número de planos:** o Super Administrador define os pacotes (quantidade e preço em MZN) e as instruções de pagamento. O docente escolhe o pacote e envia método, referência e, se quiser, o comprovativo; o Super Administrador confirma ou rejeita, ou regista directamente um pagamento (ou uma oferta, com valor 0). Cada plano gerado gasta 1 do saldo; o que falha não gasta.
 
 ## Marca de água do sistema (v2.23.1)
 

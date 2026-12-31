@@ -65,7 +65,7 @@ DESCRICOES = {
     'estatistica-inicio-escola': 'Mapa do início do ano, de toda a escola.',
     'material-escolar': 'Manuais, fichas e outros materiais por classe.',
     'sumarios': 'Sumários das aulas e planos quinzenais ou mensais.',
-    'planos-de-aula': 'Preparar o plano de uma lição, em Word e PDF.',
+    'planos-de-aula': 'Preparar o plano de uma lição, em Word e PDF; no Super Administrador, também os docentes com acesso próprio, pacotes e pagamentos.',
     'alunos': 'Matrículas e dados dos alunos.',
     'inscricoes-online': 'Pedidos de inscrição do portal público: prazo, taxa, pagamento e aprovação.',
     'percurso': 'Percurso do aluno ano a ano e renovação de matrícula.',

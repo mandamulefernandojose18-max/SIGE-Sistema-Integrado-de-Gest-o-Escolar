@@ -192,7 +192,8 @@ class LoginSerializer(serializers.Serializer):
         # Validação estrita do estado da escola:
         # SÓ E SÓ O SUPER ADMIN DEVE TER ACESSO SEMPRE INDEPENDENTEMENTE DE A ESCOLA ESTAR OU NÃO ACTIVA.
         # Todos os outros perfis são rigorosamente bloqueados se a instituição não estiver ATIVA ou estiver bloqueada.
-        if getattr(user, 'role', '') != 'SUPERADMIN':
+        # DOCENTE_PLANOS é uma conta da plataforma sem escola: a barreira de perfis limita-a aos planos de aula.
+        if getattr(user, 'role', '') not in ('SUPERADMIN', 'DOCENTE_PLANOS'):
             escola = getattr(user, 'escola', None)
             if escola:
                 status_escola = str(getattr(escola, 'status', '') or '').strip().upper()

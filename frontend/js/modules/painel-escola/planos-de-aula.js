@@ -58,12 +58,25 @@
     $('paCatalogo').classList.add('d-none');
     $('paEscola').classList.add('d-none');
     $('paLista').innerHTML = '';
+    if (ehSuper()) carregarDocentes();
     if (semEscolaAberta()) {
       await desenharEscolas();
       if (!escolaSA) return;
     }
     await carregarEscola();
   };
+
+  // Super Admin: docentes com acesso próprio, pacotes e pagamentos (módulo carregado só quando é preciso)
+  function carregarDocentes() {
+    if (window.carregarDocentesPlanos) return window.carregarDocentesPlanos();
+    if ($('paModuloDocentes')) return null;
+    const s = document.createElement('script');
+    s.id = 'paModuloDocentes';
+    s.src = `/js/modules/painel-superadmin/docentes-planos.js?v=${encodeURIComponent(window.SIGE_BUILD || '20261231_2800')}`;
+    s.onload = () => window.carregarDocentesPlanos();
+    document.body.appendChild(s);
+    return null;
+  }
 
   async function carregarEscola() {
     if (ehAutor()) {

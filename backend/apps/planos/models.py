@@ -60,3 +60,7 @@ class PlanoAulaVersao(models.Model):
         db_table = 'sige_planos_aula_versoes'
         ordering = ['numero']
         constraints = [models.UniqueConstraint(fields=['plano', 'numero'], name='unique_plano_versao_numero')]
+
+
+from .models_docente import (ConfigDocentes, DocentePlanos, PacoteDocente, PagamentoDocente,  # noqa: E402,F401
+                             PlanoDocente)

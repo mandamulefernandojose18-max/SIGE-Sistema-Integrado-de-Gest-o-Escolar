@@ -352,6 +352,13 @@ GUIAS = [
      'chaves': [' plano de aula', ' planos de aula', ' sumario', ' sumarios'],
      'texto': 'Em Planos de Aula & Sumários o professor submete planos quinzenais ou mensais e regista o sumário diário de cada aula por disciplina e turma; a revisão e o parecer são do DAP. '
               'Para preparar o plano de uma lição e descarregá-lo em Word e PDF, use o ecrã Planos de Aula (Word e PDF).'},
+    {'id': 'docentes_planos_de_aula', 'destino': 'planos-de-aula', 'rotulo': 'Abrir Planos de Aula (Word e PDF)',
+     'chaves': [' cadastrar docente', ' docente dos planos', ' docentes com acesso', ' pacote de planos', ' pagamento de planos',
+                ' comprar planos', ' saldo de planos', ' gerar plano pelo tema', ' plano automatico'],
+     'texto': 'O Super Administrador cadastra em Planos de Aula (Word e PDF) → Docentes com acesso próprio: escola, nome, género, contacto e, se quiser, e-mail, província e distrito. O sistema gera o código (DOC.n) e a senha inicial, que o docente troca no primeiro acesso. '
+              'Esse docente entra pelo ecrã normal de início de sessão e só vê a página dos planos: escolhe disciplina, classe, tipo de aula (Nova ou Continuação), turma(s) (opcional), duração (45\' ou 90\'), escreve o tema e o resto do plano é gerado automaticamente, em Word e PDF. '
+              'Cada plano gerado gasta 1 plano do saldo (um que falhe não gasta). Os pacotes (quantos planos, por quanto em MZN) e as instruções de pagamento definem-se em «Pacotes e instruções de pagamento». O docente envia a referência e o Super Administrador confirma em «Pagamentos», ou regista planos directamente no botão «Planos» do docente. '
+              'A geração automática só funciona com a IA activada no servidor; o que sai deve ser revisto pelo docente antes de usar.'},
     {'id': 'planos_de_aula_documento', 'destino': 'planos-de-aula', 'rotulo': 'Abrir Planos de Aula (Word e PDF)',
      'chaves': [' plano de aula em word', ' plano de aula em pdf', ' gerar plano de aula', ' descarregar plano de aula', ' funcao didactica', ' funcoes didacticas',
                 ' momentos da aula', ' bilhete de saida', ' gabarito do professor', ' plano de licao'],

@@ -51,6 +51,14 @@ ESCRITA_PORTAL = [re.compile(p) for p in (
     rf'alunos/presencas/({UUID}/)?pedir-justificacao/?',
 )]
 
+# Docente só de planos de aula: entra, troca a senha e usa as suas rotas. Recusa tudo o resto.
+ROTAS_DOCENTE_PLANOS = [re.compile(p) for p in (
+    r'auth/(login|token|logout|refresh|me|minha-senha)/?',
+    r'auth/2fa/[\w-]+/?',
+    r'health/?',
+    r'planos-docente/(opcoes|planos|assinatura)(/[\w-]+)*/?',
+)]
+
 # Documentos de um aluno: o identificador tem de ser o próprio aluno, um educando ou um pagamento seu
 DOCUMENTO_DO_ALUNO = re.compile(rf'(documentos|impressao)/(boletim|declaracao|certificado|ficha|recibo|matricula)/({UUID})(/(pdf|docx))?/?')
 
@@ -111,7 +119,11 @@ class BarreiraPerfisMiddleware(MiddlewareMixin):
         if user is None:
             return None
         perfil = getattr(user, 'role', '')
-        if perfil in PERFIS_PORTAL:
+        if perfil == 'DOCENTE_PLANOS':
+            prefixo = _API.match(caminho)
+            if not prefixo or not any(p.fullmatch(caminho[prefixo.end():]) for p in ROTAS_DOCENTE_PLANOS):
+                return _recusa('A sua conta só tem acesso aos planos de aula.')
+        elif perfil in PERFIS_PORTAL:
             if not portal_pode(user, request.method, caminho):
                 return _recusa('O seu perfil não tem permissão para esta operação.')
         elif _PROVAS.match(caminho) and perfil not in PERFIS_PROVAS and not user.is_superuser:

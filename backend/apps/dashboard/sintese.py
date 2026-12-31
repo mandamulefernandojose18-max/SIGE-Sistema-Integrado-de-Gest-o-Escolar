@@ -390,6 +390,11 @@ def i_sumarios(c):
 def i_planos_de_aula(c):
     if c.painel == 'painel-superadmin':
         qs = modelo('planos', 'PlanoAula').objects.all()
+        docentes = modelo('planos', 'PlanoDocente').objects
+        return [v('Planos', qs.count()), v('Emitidos', qs.filter(estado='EMITIDO').count(), 'ok'),
+                v('Docentes com acesso', modelo('planos', 'DocentePlanos').objects.filter(usuario__ativo=True).count()),
+                v('Planos gerados', docentes.filter(estado='PRONTO').count(), 'ok'),
+                v('Pagamentos por confirmar', modelo('planos', 'PagamentoDocente').objects.filter(estado='enviado').count(), 'alerta')]
     else:
         qs = c.do_ambito(c.da_escola('planos', 'PlanoAula', ano_letivo=c.ano))
     return [v('Planos', qs.count()), v('Emitidos', qs.filter(estado='EMITIDO').count(), 'ok'),

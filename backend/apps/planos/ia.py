@@ -49,11 +49,53 @@ def _pedido(plano, item):
     }, ensure_ascii=False)
 
 
-def _anthropic(pedido):
+SISTEMA_DOCENTE = SISTEMA + """
+
+Neste pedido o docente só deu a disciplina, a classe, o tipo de aula e o tema: TUDO o resto é teu. Além das chaves da \
+regra 1, devolve: unidade_tematica (a unidade do programa do MINEDH onde o tema se insere), objectivos_gerais (um texto), \
+meios (os meios de ensino) e pre_requisitos. Preenche TODOS os campos de TODOS os momentos.
+Tipo de aula «Nova (Introdutória)»: parte das concepções prévias e de uma situação do quotidiano, constrói o conceito \
+pela primeira vez, com exemplos simples antes dos complexos e avaliação diagnóstica.
+Tipo de aula «Continuação»: começa por corrigir o TPC e recapitular a aula anterior sobre o mesmo tema, não repete a \
+introdução do conceito, aprofunda com aplicações e problemas de maior exigência."""
+
+
+def redigir_docente(item, classe, tema, tipo_aula, duracao):
+    """Plano completo a partir do tema (docentes só de planos). Nenhum dado pessoal nem nome de escola é enviado.
+    Devolve (campos do cabeçalho, conteúdo saneado)."""
+    nome = ia_sigeima.provedor()
+    if not nome:
+        raise ia_sigeima.IAIndisponivel('A geração automática ainda não está activada no SIGEIMA.')
+    base = regras.conteudo_vazio(duracao)
+    pedido = json.dumps({
+        'disciplina': item.nome, 'tipo_de_plano': 'A (com cálculo e dedução)' if item.tipo_plano == 'A' else 'B (casos, textos ou esquemas)',
+        'usa_matematica': item.usa_matematica, 'classe': classe, 'tema': tema, 'tipo_de_aula': tipo_aula,
+        'duracao_minutos': duracao,
+        'momentos': [{'funcao_didactica': m['funcao'], 'minutos': m['tempo']} for m in base['momentos']],
+    }, ensure_ascii=False)
+    texto = (_anthropic(pedido, SISTEMA_DOCENTE) if nome == 'anthropic' else _openai(nome, pedido, SISTEMA_DOCENTE))
+    dados = ia_sigeima._extrair_json(texto)
+    if not isinstance(dados, dict):
+        raise ia_sigeima.IAIndisponivel('A IA devolveu uma resposta que não se consegue ler. Tente de novo.')
+    propostos = [m if isinstance(m, dict) else {} for m in (dados.get('momentos') or [])]
+    propostos += [{}] * (len(base['momentos']) - len(propostos))
+    dados['momentos'] = [{**p, 'funcao': m['funcao'], 'tempo': m['tempo']} for p, m in zip(propostos, base['momentos'])]
+    dados['max_paginas'] = 0
+    conteudo = regras.sanear_conteudo(dados, duracao)
+    campos = {c: regras.limpar_texto(dados.get(c), limite) for c, limite in
+              (('unidade_tematica', 200), ('objectivos_gerais', 2000), ('meios', 300), ('pre_requisitos', 300))}
+    em_falta = (not campos['objectivos_gerais'] or not all(conteudo['objectivos_especificos'])
+                or not all(m['professor'] and m['aluno'] for m in conteudo['momentos']))
+    if em_falta:
+        raise ia_sigeima.IAIndisponivel('A IA devolveu o plano incompleto. Tente gerar de novo.')
+    return campos, conteudo
+
+
+def _anthropic(pedido, sistema=SISTEMA):
     import anthropic
     cliente = anthropic.Anthropic(max_retries=2, timeout=900.0)
     try:
-        with cliente.messages.stream(model=ia_sigeima.modelo(), max_tokens=ia_sigeima.MAX_TOKENS, system=SISTEMA,
+        with cliente.messages.stream(model=ia_sigeima.modelo(), max_tokens=ia_sigeima.MAX_TOKENS, system=sistema,
                                      thinking={'type': 'adaptive'},
                                      messages=[{'role': 'user', 'content': pedido}]) as fluxo:
             resposta = fluxo.get_final_message()
@@ -64,14 +106,14 @@ def _anthropic(pedido):
     return ''.join(b.text for b in resposta.content if b.type == 'text')
 
 
-def _openai(nome, pedido):
+def _openai(nome, pedido, sistema=SISTEMA):
     url = ia_sigeima.FORNECEDORES[nome][1]
     if nome == 'openai':
         import os
         url = (os.environ.get('SIGE_IA_URL') or '').strip()
     r = ia_sigeima._pedido_openai(url, ia_sigeima._chave(nome), {
         'model': ia_sigeima.modelo(), 'temperature': 0.3, 'max_tokens': 32000,
-        'messages': [{'role': 'system', 'content': SISTEMA}, {'role': 'user', 'content': pedido}]})
+        'messages': [{'role': 'system', 'content': sistema}, {'role': 'user', 'content': pedido}]})
     return ((r.get('choices') or [{}])[0].get('message') or {}).get('content') or ''
 
 

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>SIGEIMA — Planos de Aula</title>
+  <link rel="icon" type="image/png" href="/icons/icon-192.png?v=2230">
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+</head>
+<body class="bg-light">
+  <header class="bg-white border-bottom">
+    <div class="container py-2 d-flex align-items-center justify-content-between gap-2" style="max-width: 960px">
+      <div class="d-flex align-items-center gap-2">
+        <img src="/icons/icon-192.png?v=2230" alt="SIGEIMA" width="36" height="36">
+        <strong>Planos de Aula</strong>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span id="dcQuem" class="small text-muted text-end"></span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="dcSair"><i class="bi bi-box-arrow-right"></i> Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-3" style="max-width: 960px">
+    <div id="dcAviso" class="alert d-none" role="alert"></div>
+
+    <form id="dcSenha" class="card p-3 d-none">
+      <h6 class="fw-bold">Defina a sua palavra-passe</h6>
+      <div class="row g-2">
+        <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcSenhaActual">Palavra-passe actual</label>
+          <input type="password" id="dcSenhaActual" class="form-control form-control-sm" autocomplete="current-password" required></div>
+        <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcSenhaNova">Nova palavra-passe</label>
+          <input type="password" id="dcSenhaNova" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required></div>
+        <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcSenhaRepete">Repita a nova</label>
+          <input type="password" id="dcSenhaRepete" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required></div>
+      </div>
+      <div class="mt-2"><button type="submit" class="btn btn-sm btn-primary">Gravar palavra-passe</button></div>
+    </form>
+
+    <div id="dcConteudo" class="d-none">
+      <form id="dcNovo" class="card p-3 mb-3">
+        <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+          <h6 class="fw-bold mb-0">Novo plano</h6>
+          <span id="dcSaldo" class="badge bg-secondary"></span>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcDisciplina">Disciplina</label>
+            <select id="dcDisciplina" class="form-select form-select-sm" required></select></div>
+          <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcClasse">Classe</label>
+            <select id="dcClasse" class="form-select form-select-sm" required></select></div>
+          <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcTipo">Tipo de aula</label>
+            <select id="dcTipo" class="form-select form-select-sm" required></select></div>
+          <div class="col-md-6"><label class="form-label small fw-bold mb-1" for="dcTurmas">Turma(s) (opcional)</label>
+            <input id="dcTurmas" class="form-control form-control-sm" maxlength="60" placeholder="1, 3, 4 e 6 ou A, C, D e F"></div>
+          <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1" for="dcDuracao">Duração</label>
+            <select id="dcDuracao" class="form-select form-select-sm"></select></div>
+          <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1" for="dcLicao">Lição n.º (opcional)</label>
+            <input id="dcLicao" type="number" min="1" max="1000" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="form-label small fw-bold mb-1" for="dcTema">Tema</label>
+            <input id="dcTema" class="form-control form-control-sm" maxlength="200" required></div>
+        </div>
+        <div class="mt-2"><button type="submit" class="btn btn-sm btn-primary" id="dcGerar"><i class="bi bi-stars me-1"></i>Gerar plano</button></div>
+      </form>
+
+      <section class="card p-3 mb-3">
+        <h6 class="fw-bold">Os meus planos</h6>
+        <div id="dcPlanos"></div>
+      </section>
+
+      <details class="card p-3" id="dcAssinatura">
+        <summary class="fw-bold">Pacotes e pagamentos</summary>
+        <div id="dcInstrucoes" class="alert alert-info small mt-2 d-none" style="white-space: pre-line"></div>
+        <form id="dcPagar" class="row g-2 mt-1">
+          <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcPacote">Pacote</label>
+            <select id="dcPacote" class="form-select form-select-sm" required></select></div>
+          <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcMetodo">Método de pagamento</label>
+            <select id="dcMetodo" class="form-select form-select-sm" required></select></div>
+          <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="dcReferencia">Referência da transacção</label>
+            <input id="dcReferencia" class="form-control form-control-sm" maxlength="100" minlength="4" required></div>
+          <div class="col-md-8"><label class="form-label small fw-bold mb-1" for="dcAnexo">Comprovativo (opcional, até 2 MB)</label>
+            <input id="dcAnexo" type="file" class="form-control form-control-sm" accept="image/png,image/jpeg,application/pdf"></div>
+          <div class="col-md-4 d-flex align-items-end"><button type="submit" class="btn btn-sm btn-success w-100">Enviar pagamento</button></div>
+        </form>
+        <div id="dcPagamentos" class="mt-3"></div>
+      </details>
+    </div>
+  </main>
+
+  <script src="/js/config.js?v=20261231_2800"></script>
+  <script src="/js/docente-planos.js?v=20261231_2800"></script>
+</body>
+</html>

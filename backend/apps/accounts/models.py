@@ -52,6 +52,7 @@ class Usuario(AbstractUser):
         ('ALUNO', 'Aluno'),
         ('ENCARREGADO', 'Encarregado de Educação'),
         ('FINANCEIRO', 'Financeiro'),
+        ('DOCENTE_PLANOS', 'Docente (só Planos de Aula)'),
     ]
     role = models.CharField(max_length=30, choices=ROLE_CHOICES, default='ADMIN_ESCOLA')
     escola = models.ForeignKey(

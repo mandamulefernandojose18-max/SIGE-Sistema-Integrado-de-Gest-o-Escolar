@@ -36,8 +36,10 @@ def blocos(dados):
     """dados = instantâneo da versão. Devolve [(tipo, ...)] pela ordem obrigatória do modelo."""
     cab, c = dados['cabecalho'], dados['conteudo']
     classe = f"{cab['disciplina']} — {cab['classe']}" + (f", turma {cab['turma']}" if cab.get('turma') else '')
+    if cab.get('turmas'):       # o mesmo plano para várias turmas: «Turma(s): 1, 3, 4 e 6»
+        classe += f", turma(s) {cab['turmas']}"
     campos = [('Escola', cab['escola']), ('Data', cab['data']), ('Disciplina / Classe', classe),
-              ('Lição n.º', cab['licao'] or 'Não aplicável'), ('Professor', cab['professor']),
+              ('Lição n.º', cab['licao'] or 'Não aplicável'), (cab.get('rotulo_professor') or 'Professor', cab['professor']),
               ('Duração', f"{cab['duracao']} minutos"), ('Unidade temática', cab['unidade']), ('Tipo de aula', cab['tipo_aula']),
               ('Tema', cab['tema']), ('Meios / Recursos', cab['meios']), ('Objectivo geral', cab['objectivos']),
               ('Objectivos específicos', _numerar(c.get('objectivos_especificos')))]

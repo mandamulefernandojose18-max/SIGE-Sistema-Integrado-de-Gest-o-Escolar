@@ -47,6 +47,8 @@
 
   // URL de entrada após o login: /<perfil>/dashboard (alias da página inicial)
   function urlInicial(role) {
+    // Docente cadastrado só para os planos de aula: uma única página, sem painel nem menus
+    if (role === 'DOCENTE_PLANOS') return '/docente.html';
     var slug = slugDoRole(role);
     return slug ? '/' + slug + '/dashboard' : '/login';
   }
