@@ -1,6 +1,7 @@
 """Rascunho do plano pela IA já configurada no SIGEIMA. O nome do professor nunca é enviado ao modelo;
 o contexto escrito pelo professor vai como dado, nunca como instrução. O professor revê tudo antes de emitir."""
 import json
+import re
 
 from apps.escudo.services import ia_sigeima
 
@@ -20,14 +21,40 @@ nota_metodologica. Se vier max_paginas maior que zero, sê conciso para o docume
 2. Toda a matemática vai em LaTeX: dentro da frase entre $…$, sozinha numa linha entre $$…$$. Nunca escrevas a/b, x^2, raízes \
 ou unidades como m/s fora de LaTeX; dentro do LaTeX usa sempre \\frac e nunca a barra.
 3. Quadros (ex.: quadro de sinais) em linhas «| célula | célula |». Caixas de figura entre «::: título» e «:::».
-4. Notação de Moçambique: vírgula decimal, «recta», «conjunto-solução», intervalos com parênteses rectos invertidos.
+4. Notação de Moçambique: vírgula decimal, «recta», «conjunto-solução», intervalos com parênteses rectos invertidos; \
+os elementos de um conjunto separam-se com ponto e vírgula, por exemplo $S=\\{{-4};\\,4\\}$.
 5. Objectivos mensuráveis (verbos de Bloom), cada um avaliado no bilhete de saída ou na prática. Verifica cada resultado do \
 gabarito por cálculo antes de o escrever. No desafio não apresentes dados inventados como se fossem reais: diz que são hipotéticos.
 6. O resumo teórico começa com a definição formal e divide-se em 3 ou 4 subsecções, cada uma numa linha «## 1. Título»,
 com dedução, regras de ouro e o erro comum; termina com um quadro comparativo. As figuras são postas pelo sistema ao lado
 de cada subsecção: não as descrevas. No gabarito usa linhas «## Resolução de P1». Nas resoluções separa os passos com
-linhas terminadas em dois pontos e põe as equações em $$…$$.
+linhas terminadas em dois pontos e põe as equações em $$…$$. tpc, gabarito, desafio, resumo e nota_metodologica são um \
+único texto cada (nunca listas). Os exercícios, problemas e questões vêm sem número nem rótulo: o sistema numera-os, \
+continuando a numeração da prática nos problemas (com 6 exercícios, o primeiro problema é o P7, também no gabarito).
 7. Não escrevas nomes de pessoas como autor ou professor do plano."""
+
+
+_ROTULO = re.compile(r'^\s*(?:(?:P|Pr|Q)\s*\d{1,2}|(?:Questão|Exercício|Problema)\s+\d{1,2}|\d{1,2})\s*[.):]\s+', re.I)
+
+
+def _texto(valor):
+    """O modelo nem sempre cumpre o tipo pedido: listas e objectos passam a texto, uma linha por elemento."""
+    if isinstance(valor, list):
+        return '\n'.join(_texto(v) for v in valor)
+    if isinstance(valor, dict):
+        return '\n'.join(_texto(v) for v in valor.values())
+    return '' if valor is None else str(valor)
+
+
+def _arrumar(dados):
+    """Textos corridos como texto e exercícios sem o rótulo, que o documento já põe."""
+    for c in ('resumo', 'desafio', 'tpc', 'gabarito', 'nota_metodologica'):
+        if c in dados:
+            dados[c] = _texto(dados[c])
+    for c in ('pratica', 'problemas', 'bilhete'):
+        if isinstance(dados.get(c), list):
+            dados[c] = [_ROTULO.sub('', _texto(v)) for v in dados[c]]
+    return dados
 
 
 def disponivel():
@@ -81,7 +108,7 @@ def redigir_docente(item, classe, tema, tipo_aula, duracao):
     propostos += [{}] * (len(base['momentos']) - len(propostos))
     dados['momentos'] = [{**p, 'funcao': m['funcao'], 'tempo': m['tempo']} for p, m in zip(propostos, base['momentos'])]
     dados['max_paginas'] = 0
-    conteudo = regras.sanear_conteudo(dados, duracao)
+    conteudo = regras.sanear_conteudo(_arrumar(dados), duracao)
     campos = {c: regras.limpar_texto(dados.get(c), limite) for c, limite in
               (('unidade_tematica', 200), ('objectivos_gerais', 2000), ('meios', 300), ('pre_requisitos', 300))}
     em_falta = (not campos['objectivos_gerais'] or not all(conteudo['objectivos_especificos'])
@@ -135,4 +162,4 @@ def redigir(plano, item):
     propostos = [m if isinstance(m, dict) else {} for m in (dados.get('momentos') or [])]
     propostos += [{}] * (len(escolhidos) - len(propostos))
     dados['momentos'] = [{**p, 'funcao': e['funcao'], 'tempo': e['tempo']} for p, e in zip(propostos, escolhidos)]
-    return regras.sanear_conteudo(dados, plano.duracao)
+    return regras.sanear_conteudo(_arrumar(dados), plano.duracao)

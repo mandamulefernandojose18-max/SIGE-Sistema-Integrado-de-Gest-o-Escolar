@@ -28,6 +28,8 @@ O docente entra pelo início de sessão normal e vê uma única página (`/docen
 
 **Pagamento por número de planos:** o Super Administrador define os pacotes (quantidade e preço em MZN) e as instruções de pagamento. O docente escolhe o pacote e envia método, referência e, se quiser, o comprovativo; o Super Administrador confirma ou rejeita, ou regista directamente um pagamento (ou uma oferta, com valor 0). Cada plano gerado gasta 1 do saldo; o que falha não gasta.
 
+**Arrumação da resposta da IA:** textos devolvidos como lista passam a texto corrido e os exercícios chegam sem o número repetido; o «ou» e o «e» lógicos (∨, ∧) são desenhados como símbolos no Word e no PDF.
+
 ## Marca de água do sistema (v2.23.1)
 
 A marca de água do sistema é o logótipo do SIGEIMA em uso. Só muda na escola que escolher outra imagem (ou nenhuma) nas Definições; o Emblema Nacional e o logótipo da escola deixam de entrar sozinhos no fundo dos ecrãs. Os documentos em PDF mantêm as suas próprias regras de marca de água.

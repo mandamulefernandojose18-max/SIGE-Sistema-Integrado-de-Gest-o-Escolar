@@ -187,6 +187,16 @@ class TestPagamentos:
         assert r.status_code == 400
 
 
+def test_resposta_da_ia_fora_do_formato_e_arrumada():
+    dados = ia._arrumar({'tpc': ['1. Resolve $x=1$.', '2. Resolve $x=2$.'], 'gabarito': {'a': '## Resolução de P1'},
+                         'pratica': ['P1. Resolve.', 'Exercício 2: Calcula.', '2,5 kg de arroz custam quanto?'],
+                         'problemas': ['Pr1. (Mercado) Uma comerciante.']})
+    assert dados['tpc'] == '1. Resolve $x=1$.\n2. Resolve $x=2$.'
+    assert dados['gabarito'] == '## Resolução de P1'
+    assert dados['pratica'] == ['Resolve.', 'Calcula.', '2,5 kg de arroz custam quanto?']
+    assert dados['problemas'] == ['(Mercado) Uma comerciante.']
+
+
 def test_primeiro_acesso_obriga_a_trocar_a_senha(sa, settings):
     d = cadastrar(sa).data['data']
     settings.EXIGIR_TROCA_PRIMEIRO_ACESSO = True

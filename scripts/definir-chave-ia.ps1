@@ -93,5 +93,7 @@ $chave = $null
 
 Start-Sleep -Seconds 15
 Write-Host "A confirmar no servidor..." -ForegroundColor Cyan
-Invocar-Remoto "docker exec sige_backend python manage.py shell -c ""from apps.escudo.services import ia_sigeima as i; print('IA do SIGEIMA:', i.provedor(), '| modelo:', i.modelo(), '| gratuito:', i.gratuito())"""
+# o codigo segue pela entrada padrao: o PowerShell 5.1 perde as aspas de um argumento; o tr tira o BOM
+$verificar = "from apps.escudo.services import ia_sigeima as i; print('IA do SIGEIMA:', i.provedor(), '| modelo:', i.modelo(), '| gratuito:', i.gratuito())"
+Invocar-Remoto "tr -d '\357\273\277' | docker exec -i sige_backend python manage.py shell" $verificar
 Write-Host "Pronto. O Guiao ja pode ser gerado em Selos e copias > Gerar > Com Guiao." -ForegroundColor Green

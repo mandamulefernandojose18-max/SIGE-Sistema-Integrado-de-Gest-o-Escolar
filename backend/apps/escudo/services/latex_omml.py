@@ -23,13 +23,14 @@ SIMBOLOS = {
     "cdots": "⋯", "sim": "∼", "cong": "≅", "triangle": "△", "emptyset": "∅", "therefore": "∴", "because": "∵",
     "ll": "≪", "gg": "≫", "mid": "∣", "setminus": "∖", "oplus": "⊕", "otimes": "⊗", "uparrow": "↑", "downarrow": "↓",
     "langle": "⟨", "rangle": "⟩", "ast": "∗", "star": "⋆", "bullet": "•", "prime": "′",
+    "vee": "∨", "lor": "∨", "wedge": "∧", "land": "∧",
 }
 ESPACOS = {",": " ", ";": " ", ":": " ", "!": "", " ": " ", "quad": "  ", "qquad": "    "}
 FUNCOES = {"sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "log", "ln", "lg",
            "exp", "max", "min", "det", "gcd", "lim", "sup", "inf", "mod", "arg", "dim", "ker"}
 NARIOS = {"sum": "∑", "prod": "∏", "int": "∫", "iint": "∬", "iiint": "∭", "oint": "∮", "bigcup": "⋃", "bigcap": "⋂"}
 ACENTOS = {"vec": "⃗", "hat": "^", "bar": "¯", "tilde": "~", "dot": "˙", "ddot": "¨", "overrightarrow": "⃗", "widehat": "^", "widetilde": "~"}
-RELACOES = set("=<>") | {"≤", "≥", "≠", "≈", "≡", "→", "⇒", "⇔", "∈", "∼", "≅", "∝", "⊂", "⊆"}
+RELACOES = set("=<>") | {"≤", "≥", "≠", "≈", "≡", "→", "⇒", "⇔", "∈", "∼", "≅", "∝", "⊂", "⊆", "∨", "∧"}
 DELIMITADORES = {"(": "(", ")": ")", "[": "[", "]": "]", "|": "|", ".": "", "\\{": "{", "\\}": "}", "\\|": "‖", "\\langle": "⟨",
                  "\\rangle": "⟩", "\\lfloor": "⌊", "\\rfloor": "⌋", "\\lceil": "⌈", "\\rceil": "⌉", "{": "{", "}": "}"}
 CONJUNTOS = {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ"}
