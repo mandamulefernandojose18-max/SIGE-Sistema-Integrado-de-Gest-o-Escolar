@@ -676,6 +676,10 @@ def _executar_rotina_diaria_core():
     # 3. Escolas só com contrato antigo (sem assinatura SaaS) cuja validade terminou: passam a EXPIRADA (só visualização)
     alteracoes_estado += expirar_contratos_vencidos()
 
+    # 4. Preço por alunos activos: apanha alterações em massa e mudanças de plano (notifica quando muda)
+    from .preco_alunos import reconciliar
+    reconciliar()
+
     return {
         'sucesso': True,
         'faturas_geradas': faturas_geradas,

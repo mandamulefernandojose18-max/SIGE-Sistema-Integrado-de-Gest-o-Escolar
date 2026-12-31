@@ -803,6 +803,20 @@ class SaasBloqueioPlano(models.Model):
         return f'{self.instituicao_id} · {self.funcionalidade} · {self.total}'
 
 
+class SaasPrecoAlunos(models.Model):
+    """Última mensalidade calculada pelos alunos activos (planos por escalões). Ver preco_alunos.py."""
+    escola = models.OneToOneField(Escola, on_delete=models.CASCADE, related_name='preco_alunos')
+    alunos = models.PositiveIntegerField(default=0)
+    mensalidade = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    actualizado_em = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'sige_saas_preco_alunos'
+
+    def __str__(self):
+        return f'{self.escola_id} · {self.alunos} alunos · {self.mensalidade} MZN'
+
+
 class SaasCoordenadasPagamento(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     mpesa_numero = models.CharField(max_length=50, blank=True, default='')
@@ -874,7 +888,8 @@ class AvisoSector(models.Model):
     assunto = models.CharField(max_length=80)
     titulo = models.CharField(max_length=200)
     pagina = models.CharField(max_length=60, blank=True, default='')
-    remetente = models.ForeignKey('accounts.Usuario', on_delete=models.CASCADE, related_name='+')
+    # Vazio = aviso automático do sistema (ex.: preço actualizado pelos alunos activos)
+    remetente = models.ForeignKey('accounts.Usuario', on_delete=models.CASCADE, null=True, blank=True, related_name='+')
     remetente_nome = models.CharField(max_length=255)
     remetente_sector = models.CharField(max_length=60, blank=True, default='')
     criado_em = models.DateTimeField(default=timezone.now)

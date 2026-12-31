@@ -128,6 +128,9 @@ class AvisoAtendidoView(APIView):
         if not aviso:
             return Response({'success': False, 'message': 'Notificação não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
         # Resolvido o que faltava, fecham-se todos os pedidos pendentes do mesmo assunto nesta escola.
-        AvisoSector.objects.filter(escola=aviso.escola, assunto=aviso.assunto, atendido_em=None).update(
+        pendentes = AvisoSector.objects.filter(escola=aviso.escola, assunto=aviso.assunto, atendido_em=None)
+        if aviso.remetente_id is None:   # aviso informativo do sistema: cada sector marca só o seu
+            pendentes = pendentes.filter(sector=aviso.sector)
+        pendentes.update(
             atendido_em=timezone.now(), atendido_por=(getattr(request.user, 'nome', '') or request.user.email)[:255])
         return Response({'success': True, 'message': 'Marcada como atendida.'})

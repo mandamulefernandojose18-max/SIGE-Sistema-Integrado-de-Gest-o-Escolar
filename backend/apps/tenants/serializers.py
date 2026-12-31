@@ -122,6 +122,15 @@ class EscolaListSerializer(serializers.ModelSerializer):
     menu_funcionalidades = serializers.SerializerMethodField()
     suspensao_adiada = serializers.SerializerMethodField()
     validade = serializers.SerializerMethodField()
+    preco_alunos = serializers.SerializerMethodField()
+
+    def get_preco_alunos(self, obj):
+        """Mensalidade pelos alunos activos (só planos por escalões); None nos restantes."""
+        registo = getattr(obj, 'preco_alunos', None)
+        if registo is None or not (obj.pacote_id and obj.pacote.escaloes):
+            return None
+        return {'alunos': registo.alunos, 'mensalidade': float(registo.mensalidade),
+                'facturado': obj.facturar_por_pacote, 'actualizado_em': registo.actualizado_em}
 
     def get_funcionalidades(self, obj):
         """Funcionalidades efectivas: sem pacote = acesso total."""
@@ -170,7 +179,8 @@ class EscolaListSerializer(serializers.ModelSerializer):
             'codigo_gabinete_director', 'codigo_direccao_pedagogica', 'codigo_secretaria',
             'codigos_orgaos', 'bloqueada_manualmente', 'permitir_visualizacao_notas', 'logo_url',
             'eliminada_em', 'eliminada_por',
-            'categoria_escola', 'regime_curricular', 'classes_autorizadas', 'directores_pedagogicos'
+            'categoria_escola', 'regime_curricular', 'classes_autorizadas', 'directores_pedagogicos',
+            'preco_alunos'
         ]
 
     def get_plano(self, obj):

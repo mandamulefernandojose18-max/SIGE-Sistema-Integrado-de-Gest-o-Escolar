@@ -72,7 +72,7 @@
     if ($('paModuloDocentes')) return null;
     const s = document.createElement('script');
     s.id = 'paModuloDocentes';
-    s.src = `/js/modules/painel-superadmin/docentes-planos.js?v=${encodeURIComponent(window.SIGE_BUILD || '20261231_2800')}`;
+    s.src = `/js/modules/painel-superadmin/docentes-planos.js?v=${encodeURIComponent(window.SIGE_BUILD || '20261231_2900')}`;
     s.onload = () => window.carregarDocentesPlanos();
     document.body.appendChild(s);
     return null;

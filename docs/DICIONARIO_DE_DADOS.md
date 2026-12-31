@@ -619,3 +619,8 @@ Pedidos do portal público. Só passam a aluno depois do pagamento confirmado e 
 - **Pagamento:** `forma_pagamento`, `valor_taxa`, `multas` (escalões em vigor no pedido), `pagamento_metodo`, `pagamento_referencia`, `pagamento_data`, `multa_percentual`, `valor_pago`, confirmado em/por.
 - **Decisão:** `estado` (`PENDENTE`, `APROVADO`, `REJEITADO`), `motivo_rejeicao`, `aluno_id`, decidido em/por.
 
+
+
+### `sige_saas_preco_alunos`
+
+(v2.25.0) Última mensalidade calculada pelos alunos activos, uma linha por escola: `escola_id`, `alunos`, `mensalidade`, `actualizado_em`. Em `sige_avisos_sector`, `remetente` pode agora ficar vazio (aviso automático do sistema).

@@ -176,6 +176,8 @@ class SaasAlarmesView(APIView):
         if not is_superadmin_user(request.user):
             return Response({'success': False, 'message': 'Acesso exclusivo ao Super Administrador.'}, status=status.HTTP_403_FORBIDDEN)
         from .saas_alarmes import calcular_alarmes
+        from .preco_alunos import reconciliar
+        reconciliar()   # o monitor do Super Admin mantém os preços em dia
         return Response({'success': True, 'data': calcular_alarmes()})
 
 

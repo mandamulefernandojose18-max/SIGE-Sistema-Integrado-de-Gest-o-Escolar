@@ -1,8 +1,8 @@
-# 📘 Documentação Completa do Sistema — SIGEIMA (v2.24.0)
+# 📘 Documentação Completa do Sistema — SIGEIMA (v2.25.0)
 ### Sistema Informático de Gestão Escolar Integrada e Monitoria Académica — Plataforma SaaS Multi-Tenant (MEC — Moçambique)
 
 > **Documento Mestre de Arquitetura, Regras de Negócio, Módulos Funcionais, API e Infraestrutura**  
-> **Versão do Sistema:** `2.24.0`  
+> **Versão do Sistema:** `2.25.0`  
 > **Conformidade Normativa:** Ministério da Educação e Cultura da República de Moçambique (MEC)  
 > **Arquitetura:** Backend Django 5.1 + Django REST Framework (Python 3.12) | Frontend SPA/PWA Vanilla JS + Bootstrap 5 | PostgreSQL 17 (RLS) / SQLite3
 
@@ -19,6 +19,16 @@ Para consulta aprofundada por domínio técnico ou operacional:
 > **Nota (frontend 2.5.11):** o botão do menu lateral em ecrãs < 992px alterna a classe `sidebar-mobile-open` no `body` (única classe usada pelo CSS), abrindo o menu e o fundo de sobreposição.
 
 ---
+
+## Preço actualizado pelos alunos activos (v2.25.0)
+
+Nas escolas com **plano por escalões**, cada aluno que entra, sai, é transferido ou muda de estado recalcula logo a mensalidade (maior valor entre a tarifa do escalão × alunos activos e o mínimo mensal). Sempre que o número de activos ou o valor muda:
+
+- o **Gestor SaaS** (Gestão de Escolas, coluna «Plano & Contrato») mostra «N activos → valor/mês»;
+- o **Super Administrador** recebe uma notificação e, se a escola for facturada pelo pacote, a **Direcção** também. Há uma só notificação por atender por escola: a mais recente substitui a anterior;
+- fica o registo no histórico SaaS (`ACTUALIZAR_PRECO_ALUNOS`, valor anterior e novo).
+
+Importações em massa e mudanças de plano ou de escalões são apanhadas ao abrir a Gestão de Escolas, pelo monitor de alarmes e pela rotina diária. **Contratos fixos** (escola sem «facturar pelo pacote») mostram «(contrato fixo)», avisam só o Super Administrador e a sua facturação não muda. Faturas já emitidas não se alteram: o novo valor vale a partir da seguinte.
 
 ## Docentes com acesso próprio aos Planos de Aula (v2.24.0)
 

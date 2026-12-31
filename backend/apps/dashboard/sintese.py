@@ -5,6 +5,7 @@ PORTAIS e o seu indicador em INDICADORES. `tests/test_sintese_portais.py` compar
 e falha (bloqueando o deploy automático) quando ficam diferentes.
 """
 import logging
+from datetime import timedelta
 from functools import cached_property
 
 from django.db.models import Count, Q, Sum
@@ -573,7 +574,9 @@ def i_aluno_calendario(c):
 def i_saas(c):
     qs = modelo('tenants', 'Escola').objects.all()
     return [v('Instituições', qs.count()), v('Activas', qs.filter(status='ATIVA').count(), 'ok'),
-            v('Expiradas / suspensas', qs.filter(status__in=['EXPIRADA', 'SUSPENSA']).count(), 'alerta')]
+            v('Expiradas / suspensas', qs.filter(status__in=['EXPIRADA', 'SUSPENSA']).count(), 'alerta'),
+            v('Preços actualizados (30 dias)', modelo('tenants', 'SaasLogAssinatura').objects.filter(
+                accao='ACTUALIZAR_PRECO_ALUNOS', criado_em__gte=timezone.now() - timedelta(days=30)).count())]
 
 
 def i_gestor_planos(c):
