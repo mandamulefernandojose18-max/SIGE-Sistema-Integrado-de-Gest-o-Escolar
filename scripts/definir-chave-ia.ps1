@@ -23,7 +23,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $variavel = @{ gemini = "GEMINI_API_KEY"; groq = "GROQ_API_KEY"; openrouter = "OPENROUTER_API_KEY"; anthropic = "ANTHROPIC_API_KEY" }[$Provedor]
-$formato = @{ gemini = '^AIza[0-9A-Za-z_\-]{30,}$'; groq = '^gsk_[0-9A-Za-z]{20,}$'; openrouter = '^sk-or-[0-9A-Za-z_\-]{20,}$'; anthropic = '^sk-ant-[0-9A-Za-z_\-]{20,}$' }[$Provedor]
+$formato = @{ gemini = '^(AIza|AQ\.)[0-9A-Za-z_\-]{20,}$'; groq = '^gsk_[0-9A-Za-z]{20,}$'; openrouter = '^sk-or-[0-9A-Za-z_\-]{20,}$'; anthropic = '^sk-ant-[0-9A-Za-z_\-]{20,}$' }[$Provedor]
 $gratis = @{ gemini = "GRATUITA (Google Gemini)"; groq = "GRATUITA (Groq)"; openrouter = "gratuita (OpenRouter, modelos :free)"; anthropic = "PAGA (Anthropic)" }[$Provedor]
 
 function Invocar-Remoto([string]$comando, [string]$entrada = $null) {
@@ -87,7 +87,7 @@ if ($chave -notmatch $formato) {
 }
 
 # a chave segue pela entrada padrao do SSH: nao fica no historico nem na lista de processos
-$remoto = "read -r K && cd $Pasta && touch .env && sed -i -e '/^${variavel}=/d' -e '/^SIGE_IA_PROVEDOR=/d' .env && printf '${variavel}=%s\nSIGE_IA_PROVEDOR=${Provedor}\n' ""`$K"" >> .env && chmod 600 .env && docker compose up -d backend"
+$remoto = "read -r K; K=`$(printf %s `"`$K`" | tr -cd 'A-Za-z0-9_.-'); cd $Pasta && touch .env && sed -i -e '/^${variavel}=/d' -e '/^SIGE_IA_PROVEDOR=/d' .env && printf '${variavel}=%s\nSIGE_IA_PROVEDOR=${Provedor}\n' ""`$K"" >> .env && chmod 600 .env && docker compose up -d backend"
 Invocar-Remoto $remoto $chave
 $chave = $null
 
